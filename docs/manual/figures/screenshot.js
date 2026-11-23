@@ -1,7 +1,5 @@
 // (c) 2026 Giorgio Gonnella
 // Screenshots of the sections of a flucut HTML report, for the manual.
-// From the manual of another program (its repository,
-// docs/manual/figures), unchanged except for this header.
 //
 // Usage: node screenshot.js REPORT.html OUTDIR NAME=HEADING [NAME=HEADING...]
 //
