@@ -272,9 +272,10 @@ FAMILIES = {
 # (a grid reaches beyond the value chosen on each side where the tool
 # allows it: a value chosen at an edge of the grid is no optimum)
 GRIDS = {
+    # (cutadapt 5.2 stops on an assertion of --revcomp with the anchored
+    # primers at -e 0.35, so the error rate goes to 0.3)
     "cutadapt": [{"anchor": ["0", "1"],
-                  "e": ["0.05", "0.1", "0.15", "0.2", "0.25", "0.3",
-                        "0.35"],
+                  "e": ["0.05", "0.1", "0.15", "0.2", "0.25", "0.3"],
                   "O": ["3", "6", "9", "12"]}],
     "bbduk": [{"k": ["10", "11", "12"], "mink": ["0", "4", "6", "8"],
                "hdist": ["0", "1", "2", "3"],
