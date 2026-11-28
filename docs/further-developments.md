@@ -82,6 +82,17 @@ support the trimming; they are not the purpose of the program.
   cut the ends without a primer found at the segment terminus (1864
   primer bases left in about 210 of 6400 read ends; the consensus is not
   affected in the benchmark). Not done: few reads.
+- **Full reads still split at an internal primer-like match** (4 reads in
+  30 simulated sets of 3200 reads; up to 3 per set at 12% errors): a
+  full-length read is written in two pieces at a Uni12-like sequence
+  inside the segment, the piece after it classified as internally
+  primed (e.g. NA at reference position 347 and PA at 468-470 of the
+  far genome: reads r00481 and r02333 of seed 1 of the barcoded set,
+  r02382 of seed 1 of the set without flanks, in
+  `/home/baia/prj/flucut/trimmer_comparison/trim/`). The check of the
+  bases next to the match against the reference does not catch these.
+  The template lost is small (a few hundred bases in all), but a read of
+  one amplicon should never be split.
 - **Dashboard and report**: the dashboard (`flucut_dashboard.html`)
   follows the run and stays at its end; the report is written at the
   end. Both show the run overview (a row per sample, a cell per
