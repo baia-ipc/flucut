@@ -12,8 +12,8 @@ The votes alone cannot say which value is right: the vote share says
 how similar the reads are to each reference, not which reference
 classifies them better. This simulation study answers it by simulating
 reads of genomes whose true sequence is known, and measuring what each
-reference gets right. The results are in `../RESULTS.md` ("the choice of
-the reference of each segment").
+reference gets right. `reference_choice_tables.py` writes the tables
+of the results (below).
 
 ## The genomes
 
@@ -49,7 +49,7 @@ Each sample is simulated by `../simulation/simulate.py` (see
 `../simulation/README.md` for the read model), with 400 reads per
 segment, the reads in random order (`--shuffle`), as flucut takes its
 probes from the first reads of a file. The error rate per read is drawn around a mean of 4, 8
-or 12%: the range of the real Nanopore runs measured in `../RESULTS.md`.
+or 12%: the range of the public Nanopore runs (`../public_runs/`).
 
 The truth of every base is written by the simulator, so for each read
 end with a primer it is known whether the amplicon started at a
@@ -110,7 +110,7 @@ parameters, so that other values can be applied to the votes of a run
 without rebuilding the program. It reproduces the choices of flucut in
 all 3672 decisions of the study.
 
-`reference_choice_tables.py` writes the tables of `../RESULTS.md` from
+`reference_choice_tables.py` writes the tables of the results from
 `accuracy.tsv` and `votes.tsv`; the last argument picks one:
 
     python3 benchmark/reference_choice/reference_choice_tables.py work/choice \

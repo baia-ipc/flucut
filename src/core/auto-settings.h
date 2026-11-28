@@ -12,8 +12,8 @@
    bases). The errors allowed are then AUTO_MAX_ERRORS_LOW, or
    AUTO_MAX_ERRORS_HIGH from a rate of AUTO_MAX_ERRORS_HIGH_RATE: on reads
    simulated with mean error rates of 1, 2, 4, 8 and 12%
-   (benchmark/RESULTS.md), whose measured rates were 0.9, 1.7, 3.0, 5.0
-   and 6.3%, 0.2 (2 errors in Uni12) left few primer bases up to 4%,
+   (benchmark/trimmers/run-flucut-options.sh), whose measured rates
+   were 0.9, 1.7, 3.0, 5.0 and 6.3%, 0.2 (2 errors in Uni12) left few primer bases up to 4%,
    while at 8 and 12% 0.3 (3 errors) left 4 times fewer primer bases and
    2 to 4 times fewer bases of the internal priming site than 0.2, at the
    cost of 3 times more template bases removed.
@@ -64,7 +64,7 @@
    values above change the share of read ends classified correctly by
    less than a point: above a close share of 0.25 the reference of the
    common subtype and the leading one are equally good, below it the
-   first is worse; benchmark/RESULTS.md) */
+   first is worse; benchmark/reference_choice/) */
 #define AUTO_REFERENCE_CLOSE_SHARE 0.5
 /* the share of the votes a type must have for the sample to be taken
    for that type alone (see auto_settings_choose_references) */

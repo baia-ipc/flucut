@@ -26,5 +26,5 @@ Requires Playwright with Chromium (as the manual figures).
   with the UTRs), rendered as the manual figure of the same name.
 - `live_report.png`: the head of the report during a live run.
 
-The numbers come from `benchmark/RESULTS.md` and
+The numbers come from the manual (`docs/manual/performance.rst`) and
 `benchmark/trimmers/COMPARISON.md`.

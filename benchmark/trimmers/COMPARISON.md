@@ -2,8 +2,8 @@
 
 What flucut does that the other primer and adapter trimmers do not, and
 where it does not. Every number is from the entry of 2026-11-27 of
-`benchmark/RESULTS.md` (flucut commit d26b9b1; versions and commands
-are there) and from the tables it names, in
+the runs of `run-tools.sh` (flucut commit d26b9b1; versions and
+commands in `TOOLS.md`), with the tables in
 `/home/baia/prj/flucut/trimmer_benchmark_runs/tables/`. The ties and
 the places where flucut loses are stated. dorado trim could not be run
 for that entry: where it appears, the number is that of 2026-10-30 and

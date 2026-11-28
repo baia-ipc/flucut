@@ -846,7 +846,7 @@ up to 7 reads of another one among about 2700, with an excess of up to
 2.4), and the background of a sequenced run alone would give more than
 3. With both, the rule means the same at either depth.
 
-What was measured (`benchmark/RESULTS.md`, 2026-11-28), on simulated
+What was measured (`benchmark/reference_choice/mixed_samples.py`), on simulated
 reads of 17 genomes outside the built-in set and of mixes of two of
 them, at mean error rates of 4, 8 and 12%, in four series (800, 3200
 and 32,000 reads, and 32,000 reads with a scarce NA, of which 20,000
@@ -877,7 +877,7 @@ one read of a second subtype.
 Limits. Two viruses of the same subtype are not told apart. The other
 six segments are not looked at: with the per-reference form of the
 statistic, their excess in samples of one strain is as large as in
-mixes (`benchmark/RESULTS.md`). The reads are those the references are
+mixes (`benchmark/reference_choice/mixed_samples.py`). The reads are those the references are
 chosen from, the first 2000 of the first file of a sample (20,000 if a
 segment has too few votes), so the smallest fraction seen depends on
 how many reads of the HA and of the NA that file begins with. The
@@ -1370,8 +1370,8 @@ template is kept rather than removed. The price is the opposite case: a
 primer base with an error in the read (e.g. its last base read as
 another) is kept when it could also be a template base after a deleted
 primer base. The opposite choice, the innermost of the ends of equal
-cost, would remove both: on simulated reads (`benchmark/RESULTS.md`,
-2026-11-28), 12 template bases and 10 primer bases in 3200 reads at 4%
+cost, would remove both: on simulated reads
+(`/home/baia/prj/flucut/primer_boundary/`), 12 template bases and 10 primer bases in 3200 reads at 4%
 errors, 307 and 318 at 12%, and it never keeps a template base that the
 outermost end removes. The two are not of equal weight. A template base
 is a measurement that cannot be recovered. A primer base kept this way
@@ -3185,7 +3185,8 @@ the codon ATA (isoleucine) is read as AAA (lysine).
   trimmed and untrimmed reads (C6); and in database records and raw
   reads (C7).
 
-Source: `benchmark/`. Results: `benchmark/RESULTS.md`.
+Source: `benchmark/`; the README of each of its directories says how
+its numbers are made.
 
 ## C1. Simulation of reads in which the origin of every base is known
 
@@ -4066,7 +4067,8 @@ constant of the source code that holds each.
   subtype. The built-in set holds four references of every HA and NA
   subtype, of different decades, hosts and places, which is not always
   enough: a sample of a lineage none of them is close to can be named
-  after the reference of another subtype (`benchmark/RESULTS.md`).
+  after the reference of another subtype
+  (`benchmark/reference_choice/subtype_calls.py`).
 - Coverage profiles, placement and junctions come from probes and from
   short alignments around them, not from a full alignment of each read.
 - An end located from inside the read keeps the origin "unknown" for the

@@ -1,7 +1,7 @@
 # The tools compared
 
 Each tool is configured as well as its documentation allows; the exact
-command of every run is recorded here and in `../RESULTS.md`, together with
+command of every run is recorded here and written by `trimmers.py`, together with
 the version used. Where a tool is not meant for a task, this is stated
 instead of running it badly: a comparison is only useful if each tool is
 given its best configuration.

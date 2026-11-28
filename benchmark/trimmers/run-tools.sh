@@ -7,7 +7,7 @@
 # compared with the truth (compare_consensus.py), and the codon of the
 # I351K site is read in the plain consensus of HA.
 #
-# The tools, with the configurations of benchmark/RESULTS.md (each tool
+# The tools, with the configurations of trimmers.py (each tool
 # runs if its program is given, see below):
 # - flucut, in three configurations: default options (the reads
 #   classified against the built-in references, the conserved termini

@@ -19,7 +19,7 @@ What was checked
 ----------------
 
 These points were measured with IRMA 1.4.0 (FLU-minion) on simulated
-reads (``benchmark/RESULTS.md``):
+reads (``benchmark/trimmers/run-irma-checks.sh``):
 
 - **The tags.** IRMA accepts the tags in the titles: the consensus was
   the same with and without them. ``--no-tags`` writes the titles
@@ -107,7 +107,7 @@ built-in set of influenza A, which is what the script covers.
 
 On simulated reads of 17 genomes outside the built-in set (subtypes H1
 to H3, H5, H7, H9 and H10 with six NA subtypes, hosts from poultry to
-horses, 1934 to 2017; ``benchmark/RESULTS.md``), this set and the
+horses, 1934 to 2017; ``benchmark/reference_choice/subtype_calls.py``), this set and the
 built-in set both named the subtype of all 51 samples correctly; on a
 second panel which covers every HA and NA subtype, this set named 48 of
 48 samples and the built-in set 46. Both classified the read ends about

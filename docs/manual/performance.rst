@@ -2,9 +2,9 @@ Performance and accuracy
 ========================
 
 The numbers of this chapter come from the benchmark of the repository
-(``benchmark/``): what was run, on which data, with which versions and
-commands, is in ``benchmark/RESULTS.md``; the scripts are in
-``benchmark/``. The reads are simulated, so that the origin of every
+(``benchmark/``): the README of each of its directories says what is
+run, on which data and how, and each number below names the script
+that measures it. The reads are simulated, so that the origin of every
 base is known: amplicons of a genome made of the segments of
 A/Puerto Rico/8/1934 (H1N1) and the HA of A/chicken/Cambodia/X0815302/
 2013 (H5N1), which carries an internal priming site of the Uni12
@@ -79,7 +79,7 @@ an internal site, and complete HA reads are cut there. Its consensus is
 nonetheless the same as that of flucut in these simulations, also at low
 coverage. The comparison with the other tools (IRMA-core trimmer,
 BBDuk, Porechop_ABI, dorado, Barbell, samtools ampliconclip) is in
-``benchmark/RESULTS.md``.
+``benchmark/trimmers/COMPARISON.md``.
 
 Reads with barcodes
 -------------------
@@ -104,7 +104,7 @@ Nanopore (NB01-NB04) outside the primers:
 Speed and memory
 ----------------
 
-On 32000 reads (53 million bases; ``benchmark/RESULTS.md``), with 4
+On 32000 reads (53 million bases; ``benchmark/trimmers/run-speed.sh``), with 4
 threads on a 4-core machine: flucut 1.6 s (61 MB; 3.8 s and 27 MB with
 one thread; with 8 references, 1.8 s and 78 MB), cutadapt 3.7 s (41
 MB), BBDuk 4.0 s (954 MB), dorado trim 8.1 s (479 MB), minimap2 with

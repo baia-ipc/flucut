@@ -42,18 +42,18 @@ support the trimming; they are not the purpose of the program.
   cut too deep" would, would catch it.
 
 - **Real runs, next**: three real H5N1 Nanopore runs and one Illumina run
-  are done (`benchmark/RESULTS.md`); still to do are the other 7 Illumina
+  are done (`benchmark/public_runs/`); still to do are the other 7 Illumina
   SRA runs whose GenBank HA consensus has the I351K codon, with
   `run-real-illumina.sh` generalised.
 - **Paired Illumina reads**: R1 and R2 are trimmed as two inputs; a
   read too short is dropped from one file only (IRMA accepted it on
   SRR34913296); keep the pairs in sync (an empty read instead).
-- **Benchmark, next** (`benchmark/RESULTS.md`): other error rates and
+- **Benchmark, next** (`benchmark/trimmers/`): other error rates and
   shares of internal priming, several simulations per setting (with
   barcodes, the artefact of the untrimmed reads came down to 158
   reads against 152); the frequencies of the variants; real data.
-- **Where flucut trims better than a generic trimmer** (first results
-  in `benchmark/RESULTS.md`): the consensus of cutadapt is the same on
+- **Where flucut trims better than a generic trimmer**
+  (`benchmark/trimmers/COMPARISON.md`): the consensus of cutadapt is the same on
   the simulated reads; cutadapt removes 80 times as much template (its
   5' primer matches inside the reads, e.g. at the I351K site); the
   IRMA-core trimmer leaves many primers. To measure where the template
@@ -71,7 +71,7 @@ support the trimming; they are not the purpose of the program.
   as at the I351K site): the alignment with fewer errors then takes the
   template G for the primer's. On the simulated reads of the benchmark,
   12 bases in 3200 reads at 4% errors, 79 at 12%
-  (`benchmark/RESULTS.md`, 2026-11-28). With references, the template
+  (`/home/baia/prj/flucut/primer_boundary/`). With references, the template
   base after the primer is known, and such a shortened run could be
   given to the primer. Not done: few bases.
 - **Reads cut too deep** (6 of 3200 reads, about 70 template bases each):
@@ -127,7 +127,7 @@ support the trimming; they are not the purpose of the program.
   configuration; **Barbell** is the reference to match or beat, and its
   `--use-extended` mode has to be included.
 - Real data: public runs amplified with the universal primers (done: three
-  H5N1 Nanopore runs and one Illumina run, `benchmark/RESULTS.md`).
+  H5N1 Nanopore runs and one Illumina run, `benchmark/public_runs/`).
 - The measures which matter for adoption: primer and adapter bases left
   in the reads, template bases wrongly removed, reads lost, and the
   effect on the IRMA consensus at the segment ends. Speed and memory are
@@ -136,7 +136,7 @@ support the trimming; they are not the purpose of the program.
 ## Trimming and detection
 
 - **Is it only HA?** (influenza A) Measured on real data: three H5N1 Nanopore runs and
-  one Illumina run (`benchmark/RESULTS.md`) were classified against the
+  one Illumina run (`benchmark/public_runs/`) were classified against the
   references of all eight segments. The internal priming is concentrated
   in the HA, at the Uni12-like site (nt 1070-1094, the I351K codon), the
   same site in all three Nanopore runs; the other segments show only a few

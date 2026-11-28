@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# The IRMA checks of the benchmark (see benchmark/RESULTS.md): on the
+# The IRMA checks of the benchmark (see benchmark/trimmers/README.md): on the
 # simulated reads, the IRMA consensus of
 #   raw        the untrimmed reads
 #   flucut     flucut with its default options: the reads classified

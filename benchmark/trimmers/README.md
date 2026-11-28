@@ -10,8 +10,7 @@ bases left or removed at the read ends come next; speed and memory
 last.
 
 The tools, and why each is configured as it is: `TOOLS.md`. A summary
-by tool and the features no other tool has: `COMPARISON.md`. The
-results: `../RESULTS.md`.
+by tool and the features no other tool has: `COMPARISON.md`.
 
 ## The configurations
 

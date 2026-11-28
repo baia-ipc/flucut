@@ -68,7 +68,7 @@ error rates of 1, 2, 4, 8 and 12% (measured: 0.9, 1.7, 3.0, 5.0 and
 left few primer bases up to 4%; at 8 and 12%, 30% left 4 times fewer
 primer bases and 2 to 4 times fewer bases of the internal priming site
 than 20%, at the cost of about 3 times more template bases removed
-(``benchmark/RESULTS.md``). The rule has two values and
+(``benchmark/trimmers/run-flucut-options.sh``). The rule has two values and
 one threshold, measured once, before the trimming.
 
 With ``-p illumina``, ``-e auto`` is 15% and nothing is measured. The

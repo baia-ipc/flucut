@@ -13,8 +13,10 @@ script gives its usage in its first lines.
 | `public_runs/` | flucut and the other trimmers on public sequencing runs: the codon of the internal priming site and the consensus |
 | `reference_choice/` | how flucut chooses the reference of each segment, names the subtype of a sample and sees a second subtype, on simulated genomes at graded distances from the built-in references |
 
-`RESULTS.md` is the log of the results, newest first, with the
-versions and the commands.
+The results are not kept here: each script writes its tables where it
+is told to, and the numbers quoted in the manual and the methods name
+the script that measures them, so that they are measured again on the
+build they describe.
 
 ## Quick start
 

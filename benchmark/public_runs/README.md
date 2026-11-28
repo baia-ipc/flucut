@@ -25,3 +25,14 @@ and the largest internal priming sites:
 
     python3 -I benchmark/public_runs/read_origins.py \
         SRR36760543=work/SRR36760543/flucut/flucut_summary.json
+
+## How the runs were chosen
+
+The Illumina run SRR34913296 comes from a scan of the H5N1 HA records
+of GenBank (query `"Influenza A virus"[Organism] AND H5N1 AND (segment
+4 OR hemagglutinin) AND 1600:2000[SLEN]`): of the 29997 records, 109
+have AAA (Lys) at the codon of the Uni12-like site (GLFGAKAG) and 29777
+ATA (Ile); 8 of the 109 link to SRA runs, all of the USDA surveillance
+of H5N1 in dairy cattle (PRJNA1102327; Illumina NextSeq 2000, paired,
+148 bases). The scan is described in the methods
+(`docs/methods/methods.md`, SCAN_RECORDS).

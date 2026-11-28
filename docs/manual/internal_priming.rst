@@ -132,7 +132,7 @@ four references of a subtype are of different decades, hosts and
 places, because the lineages of one subtype can lie decades apart and a
 single record does not stand for all of them: with one reference per
 subtype, a human H2N2 of 1957 is named H5, whose reference is closer to
-it than a recent avian H2 (``benchmark/RESULTS.md``). It is not shipped with the
+it than a recent avian H2 (``benchmark/reference_choice/subtype_calls.py``). It is not shipped with the
 program; it is downloaded from NCBI on the first run that needs it and
 cached (under ``$XDG_CACHE_HOME/flucut`` or ``~/.cache/flucut``), so later
 runs do not download it again. If it cannot be downloaded (no network, no
@@ -251,7 +251,7 @@ does not mean that the reference is close.
 
 How small a second virus it sees was measured on simulated reads of 17
 genomes outside the built-in set and of mixes of two of them, at mean
-error rates of 4, 8 and 12% (``benchmark/RESULTS.md``):
+error rates of 4, 8 and 12% (``benchmark/reference_choice/mixed_samples.py``):
 
 - no sample with one subtype in the gene was remarked, in 528 samples
   for the HA and 648 for the NA; such a sample had at most 1 read of

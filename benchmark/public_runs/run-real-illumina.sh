@@ -4,7 +4,7 @@
 # The I351K artefact in a public Illumina run of H5N1 whose HA consensus
 # in GenBank has AAA (Lys) at the codon of the Uni12-like site (the runs
 # were found by a scan of the public H5N1 HA records with that codon, see
-# benchmark/RESULTS.md):
+# benchmark/public_runs/README.md):
 #
 # 1. the reads (paired, from ENA) and the 8 segments of the consensus of
 #    the isolate (GenBank) are downloaded;
