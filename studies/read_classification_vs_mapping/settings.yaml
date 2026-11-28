@@ -1,0 +1,4 @@
+# flucut's current built-in reference set: the probes at the sites flucut
+# misses are also aligned to it (missed_sites.py), beside the set the
+# stored outputs were made with
+builtin_references: ${XDG_CACHE_HOME:-$HOME/.cache}/flucut/flu-ab-references-v3-v1.fasta

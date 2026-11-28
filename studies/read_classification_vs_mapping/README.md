@@ -1,0 +1,166 @@
+# Read classification against mapping
+
+flucut gives each read end an origin (terminal, internal priming, or
+none found) and each read a class, without aligning the read.
+`flucut-posthoc` (`code/posthoc`) maps every read with minimap2 and
+records, read by read, what the mapping shows. This evaluation compares
+the two over every sample of a processed dataset: how often they agree,
+with which precision and recall, where flucut makes no call, and where
+it is wrong.
+
+Nothing is mapped and flucut is not run: the evaluation reads the
+outputs each sample already has.
+
+## Run
+
+```bash
+code/studies/read_classification_vs_mapping/run.sh \
+    datasets/inhouse_nanopore/dataset.yaml \
+    results/read_classification_vs_mapping/inhouse_nanopore
+```
+
+| step | what it does |
+|---|---|
+| `summaries` | the tables and figures from the mapping summaries (about a minute for 100 samples) |
+| `end_calls` | every amplicon end of every sample with the call of each method and its distance from the segment terminus, from the per-read tables (the slow step: `THREADS` samples at a time) |
+| `check` | the counts recomputed from the end calls against those of the summaries |
+| `precision` | precision, recall and F1 with intervals, the terminal-window sweep, the per-site distribution, the sites flucut misses and the internal calls the mapping cannot confirm, with their figures |
+| `manuscript` | the tables as LaTeX and the precision and recall as one data file, in `results/manuscript/` |
+| `provenance` | `results/provenance.tsv`: the builds and settings behind the stored outputs |
+
+`settings.yaml` names flucut's current built-in reference set, with which
+the probes at the missed sites are compared beside the set of the stored
+outputs. The bootstrap seed is fixed (`scripts/end_call_tables.py`).
+
+## What the dataset must give
+
+`samples.tsv`, one row per processed sample:
+
+| column | |
+|---|---|
+| `sample` | required |
+| `flucut_dir` | required: flucut's output (the trimmed reads, whose titles carry flucut's calls, and `flucut_summary.json`) |
+| `posthoc_dir` | required: flucut-posthoc's output (`posthoc_summary.json`, `reads.tsv.gz`) |
+| `run` | the sequencing run: the bootstrap resamples runs (a sample without one is a run of its own) |
+| `irma_untrimmed_dir` | IRMA on the raw reads: the consensus the probes at missed sites are read from |
+| `label` | the short name of the sample in tables and figures |
+| `role`, `host` | labels the measures are also grouped by |
+| `reads_source` | copied into `samples.tsv` |
+| `subset` | a name: the samples sharing it are also summarised apart |
+
+## Results
+
+| file | content |
+|---|---|
+| `samples.tsv` | one row per sample: chemistry, subtype, reads, the builds behind its flucut output and mapping summary, and the counts of every comparison |
+| `sample_measures.tsv` | the same with each agreement measure as a share (`<measure>`, with its numerator `<measure>_n` and denominator `<measure>_of`) |
+| `measures.tsv` | the list of measures: meaning, numerator, denominator, and the table holding their values |
+| `summary_measures.tsv` | each measure pooled over the samples, with median, range, quartiles and the worst sample; for all samples and for each subset |
+| `summary_by_group.tsv` | the main measures by chemistry, subtype, role, read number, share of influenza reads, share of deletion amplicons and read quality |
+| `summary_correlations.tsv` | rank correlation of each measure with those properties |
+| `end_origin_counts.tsv`, `end_origin_pooled.tsv` | origin of each amplicon end (terminal, internal, not located, no primer): flucut against the mapping, per sample and pooled |
+| `read_class_counts.tsv`, `read_class_pooled.tsv`, `read_origin_pooled.tsv` | class of each amplicon: flucut against the mapping, per sample, pooled by category and pooled by the four read origins of the flucut report |
+| `internal_sites.tsv` | the 200 largest internal priming sites of each sample, with the reads flucut reports there |
+| `recurrent_sites.tsv` | the sites merged over the samples (same reference and end, at most 5 bases apart) |
+| `sites_only_flucut.tsv` | sites flucut reports where the mapping has none |
+| `site_agreement.tsv` | one row per sample: reads at the listed sites by each method, sites missed, sites only flucut has |
+| `segments.tsv` | one row per sample and segment: coverage by read origin drawn by flucut against the measured depth, state of the segment, complete amplicons |
+| `irma_reads_by_kind.tsv`, `irma_reads_by_kind_pooled.tsv` | reads of each kind (as the mapping classes them) that IRMA assembled, in each IRMA run of the summaries |
+| `end_calls/` | per sample, `<sample>.ends.tsv.gz` (`/` written `__`: ends by segment, both calls and both distances from the terminus) and `.sites.tsv.gz` (the ends either method calls internal, by position); `consistency.tsv` |
+| `window_sweep/end_calls_check.tsv` | per sample, the recomputed counts against those of the summaries, and the stored calls against their distances |
+| `window_sweep/flucut_references.tsv` | flucut's reference records, with the bases of the conserved termini each carries |
+| `window_sweep/sweep.tsv` | agreement, precision and recall for a terminal window of 10 to 60 bases, both methods at the same window or flucut as run |
+| `window_sweep/near_terminus.tsv` | the ends the mapping calls internal within 60 bases of the terminus, by segment, distance and flucut's call |
+| `precision_recall/confusion_matrix.tsv` | the condensed cross-table of the end calls |
+| `precision_recall/pooled.tsv` | precision, recall and F1 of each class and end, with Wilson and run-bootstrap intervals, per-sample and per-run spread; all samples, each chemistry, each segment |
+| `precision_recall/per_sample.tsv`, `per_run.tsv`, `same_origin.tsv` | the same per sample and segment, per run, and the agreement on jointly classified ends with its intervals |
+| `sites/listed_sites.tsv`, `harmonised_window.tsv` | the sites of `internal_sites.tsv` with their distance from the terminus; the measure of `site_agreement.tsv` within and beyond 60 bases of it |
+| `sites/sites_read_by_read.tsv`, `distribution.tsv`, `recurrent_read_by_read.tsv` | every site of every sample, read by read: what flucut called the mapping's internal ends there; the distribution of the share found; the sites merged over the samples |
+| `sites/missed_site_probes.tsv` | the probe flucut reads at the sites it misses, against the references of the stored outputs and the current built-in ones |
+| `sites/unconfirmed_calls.tsv`, `opposite_calls.tsv` | the 5' ends flucut calls internal where the mapping finds no primer, by what the mapping saw there; those it calls internal and the mapping terminal, by where flucut placed the probe |
+| `manuscript/` | `end_calls.tex`, `read_end_rows.tex`, `measures.tex`, `site_distribution.tex`, `end_call_precision_recall.tsv` |
+| `provenance.tsv` | the builds and settings behind the stored outputs |
+| `figures/` | `agreement_by_sample`, `priming_site_reads`, `window_sweep`, `site_agreement`, `end_and_site_agreement` (PDF, PNG) |
+
+## How agreement is defined
+
+- **End origin.** Each amplicon has a 5' end (Uni12 side) and a 3' end
+  (Uni13 side). Each method calls an end *terminal* (at the segment
+  terminus) or *internal* (primed inside the segment), or makes no
+  call (flucut: *not located*, or no primer found; mapping: no primer).
+  "Same origin" counts the ends both call. "Confirmed" is the share of
+  flucut's calls the mapping agrees with; "found" the share of the
+  mapping's calls flucut makes.
+- **Precision, recall, F1**, for each class and end, over all ends the
+  mapping compares: an end flucut leaves not located, or where it finds
+  no primer, counts as missed; an end it calls where the mapping finds
+  no primer counts against its precision (`precision`), or is left out
+  (`precision_primer_seen`).
+- **Intervals.** Samples of one sequencing run share library
+  preparation, flow cell and basecalling, so they are not independent.
+  The run-bootstrap intervals are percentiles of 2,000 resamples of the
+  runs (the samples of a run drawn together); the Wilson intervals treat
+  every end as independent.
+- **Terminal window.** The mapping calls an end terminal within 10
+  template bases of the conserved terminus; flucut within 60 bases of
+  the first base of its reference record, which may or may not carry the
+  terminus (`window_sweep/flucut_references.tsv`). The sweep recomputes
+  both calls from the distance each method measured.
+- **Read class.** The categories of both methods are reduced to the
+  four read origins of the flucut report: full template, internally
+  primed, internal deletion, other. Only amplicons that both methods
+  delimit in the same way are compared; reads that flucut splits into a
+  different number of amplicons, and reads that do not map to
+  influenza, are counted apart.
+- **Coverage.** For each segment, the depth flucut draws by read origin
+  against the depth measured from the alignments: ratio of the means,
+  mean absolute difference per position as a share of the measured
+  depth, and the depth drawn under another origin than the measured
+  one. The state of a segment (complete, partial, low depth) is derived
+  from the measured depth with flucut's own rule and compared with the
+  state flucut reports.
+- A share over fewer than 20 cases is not used for the per-sample
+  median and range (it still enters the pooled counts).
+
+The measures follow those of `flucut-posthoc`
+(`code/posthoc/docs/report.md`). One differs on purpose:
+`internal_5p_confirmed` counts only ends where the mapping also finds a
+primer; `internal_5p_confirmed_or_primer_seen` is the stricter measure
+of the post-hoc report, which counts an end without a primer in the
+mapping against flucut.
+
+**Recomputed ends.** The per-read tables do not record where a read
+held an amplicon that does not map, so a read whose parts flucut writes
+in another number than its influenza amplicons is not compared there.
+`window_sweep/end_calls_check.tsv` gives, per sample, how far the
+recomputed counts are from those of the summaries. The tables by segment
+and the window sweep use the recomputed counts; the pooled and
+per-chemistry figures use the counts of the summaries.
+
+## Scripts
+
+| script | role |
+|---|---|
+| `scripts/summaries.py` | the samples of the dataset, loading of the summaries, shared names |
+| `scripts/sample_table.py` | `samples.tsv` |
+| `scripts/count_tables.py` | end-origin and read-class counts |
+| `scripts/priming_site_tables.py` | internal priming sites |
+| `scripts/segment_table.py` | `segments.tsv` |
+| `scripts/irma_table.py` | reads assembled by IRMA |
+| `scripts/sample_measures.py` | measures as shares, per sample; `measures.tsv` |
+| `scripts/summarise.py` | pooled values, ranges, groups, correlations |
+| `scripts/figures.py` | figures of the summaries |
+| `scripts/flucut_references.py` | termini of flucut's reference records (with the code of `code/posthoc`) |
+| `scripts/end_calls.py` | the ends of each sample from the per-read tables |
+| `scripts/end_call_tables.py` | loading of those tables, scores, bootstrap, the definitions of the end-call measures |
+| `scripts/check_end_calls.py` | recomputed counts against the summaries |
+| `scripts/precision_recall.py` | precision, recall, F1, intervals, confusion matrix |
+| `scripts/window_sweep.py` | the terminal-window sweep |
+| `scripts/site_distribution.py` | the per-site distribution, read by read |
+| `scripts/unconfirmed_calls.py` | internal calls the mapping cannot confirm |
+| `scripts/missed_sites.py` | the probe at the missed sites against the references |
+| `scripts/figures_precision.py` | figures of the sweep and the sites |
+| `scripts/manuscript_files.py` | the LaTeX tables and the data file |
+| `scripts/provenance.py` | `provenance.tsv` |
+
+Tests: `make test` in `code/studies`.
