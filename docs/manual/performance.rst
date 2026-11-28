@@ -3,13 +3,13 @@ Performance and accuracy
 
 The numbers of this chapter come from the benchmark of the repository
 (``benchmark/``): the README of each of its directories says what is
-run, on which data and how, and each number below names the script
-that measures it. The reads are simulated, so that the origin of every
-base is known: amplicons of a genome made of the segments of
-A/Puerto Rico/8/1934 (H1N1) and the HA of A/chicken/Cambodia/X0815302/
-2013 (H5N1), which carries an internal priming site of the Uni12
-primer, with Nanopore-like errors (``benchmark/simulation/README.md``). One real
-run, from Illumina, has been measured (below).
+run, on which data and how. The comparison with the other trimmers is
+run by ``benchmark/trimmers/trimmers.py`` and the scoring scripts of
+``benchmark/scoring/``, on reads simulated by
+``benchmark/simulation/simulate.py``, so that the origin of every base
+is known (``benchmark/trimmers/README.md``); its results, tool by tool,
+are in ``benchmark/trimmers/COMPARISON.md``. One real run, from
+Illumina, has been measured (below).
 
 A real run: the artefact in a public consensus
 -----------------------------------------------
@@ -41,135 +41,111 @@ is needed for such reads.
 The consensus
 -------------
 
-On 3200 simulated reads (400 per segment, 60% of the HA reads started
-at the internal site), assembled by IRMA 1.4.0 (FLU-minion):
+Two genomes were simulated: a circulating H5N1 virus close to the
+built-in references (90-98.5% identical) and a genome far from them
+(A/Puerto Rico/8/1934 with the HA of A/chicken/Cambodia/X0815302/2013,
+84-92%). Both HA carry the Uni12-like internal priming site. 3200 reads
+per set (400 per segment, 60% of the HA reads started at the internal
+site, random flanks of 0-40 bases at each end, about 4% errors), five
+seeds, assembled by IRMA 1.4.0 (FLU-minion) with the reference
+elongation:
 
-- the untrimmed reads give the artefact: AAA at the
-  codon of the majority consensus; the reads trimmed by flucut give
-  ATA, the truth;
-- with the reference elongation of IRMA, the consensus of the reads
-  trimmed by flucut has no error, and ends 12 and 13 bases short of the
-  segments (the primers); with ``--references`` it has complete ends,
-  with the primer's conserved-terminus bases there (:doc:`irma`);
-- at 10, 20 and 40 reads per segment (three simulations each), the
-  untrimmed reads give the artefact in 5 of 9 runs, the reads trimmed by
-  flucut in none.
+- with its default options flucut is the only tool compared whose
+  consensus reaches both ends of all eight segments without error: it
+  keeps the conserved terminus at the ends it classifies as terminal
+  (:doc:`irma`); the tools which remove the primers leave the consensus
+  about 200 bases short at the segment ends (25 per segment lie under
+  the primers), and so does flucut with ``-r off``;
+- every tool which removes the primers gives the template codon ATA at
+  the internal site; on the far genome the untrimmed reads give the
+  primer's AAA in 4 of 5 seeds.
 
 The reads
 ---------
 
-Bases of the 3200 reads by their true origin, after the trimming (flucut
-of the current version; the consensus above was made with the reads of
-the previous one, which removed 882 template bases, kept 1852 primer
-bases and 7557 flank bases):
+Bases of the reads of the near genome by their true origin, after the
+trimming (median of five seeds; template removed includes the template
+of the reads not written):
 
-=================== ========= ========= ======== ===========
-tool                template  primer    flank    internal
-                    removed   kept      kept     site kept
-=================== ========= ========= ======== ===========
-untrimmed           0         102554    127032   2698
-flucut              680       1819      7542     23
-cutadapt            102408    3037      8784     25
-=================== ========= ========= ======== ===========
+=========================== ========= ======== ======== ===========
+tool                        template  primer   flank    internal
+                            removed   tails    kept     site kept
+                                      kept
+=========================== ========= ======== ======== ===========
+untrimmed                   0         29047    128053   2687
+flucut                      865       111      7980     47
+flucut ``-r off --virus a`` 917       103      7739     47
+BBDuk, tuned                2511      106      9887     286
+dorado trim                 2686      478      12505    87
+cutadapt, tuned             95386     758      16530    319
+=========================== ========= ======== ======== ===========
 
-cutadapt (``-g`` and ``-a``, not anchored, as the reads have flanking
-bases) removes everything before a primer-like sequence found anywhere
-in a read: with 2 errors, Uni12 also matches inside the segments, e.g. at
-an internal site, and complete HA reads are cut there. Its consensus is
-nonetheless the same as that of flucut in these simulations, also at low
-coverage. The comparison with the other tools (IRMA-core trimmer,
-BBDuk, Porechop_ABI, dorado, Barbell, samtools ampliconclip) is in
-``benchmark/trimmers/COMPARISON.md``.
+flucut with its defaults also keeps about 72,000 bases of conserved
+termini, on purpose. cutadapt (``-g`` and ``-a``, not anchored, as the
+reads have flanking bases) removes everything before a primer-like
+sequence found anywhere in a read: the PA of this virus carries one with
+a single mismatch from Uni12, and every full-length PA read is cut
+there. On reads which begin with the primer, anchored cutadapt removes
+fewer template bases than flucut (168 against 1056) and leaves more
+primer bases at the internal site (108 against 17).
 
 Reads with barcodes
 -------------------
 
-On 3200 reads simulated with the native barcoding adapters of Oxford
-Nanopore (NB01-NB04) outside the primers:
-
-- the untrimmed reads gave the right codon at the site, but only
-  by 158 reads against 152: the aligner of IRMA clips more of the start
-  of the internally primed reads after an adapter. The artefact thus
-  depends on the library and on chance; after flucut, 157 reads against
-  1;
-- with the elongation, the consensus of the reads trimmed by flucut has
-  no error, as with cutadapt, dorado, samtools ampliconclip and Barbell;
-- without the adapter search (``--adapters none``), flucut removed 254
-  template bases and left 2221 primer bases and 28539 bases of adapters,
-  at the read ends where it found no primer; with it (the default), 267,
-  1019 and 698 (Barbell: 1883, 445 and 4375; dorado: 3714, 6452 and 360).
-  The consensus is the same. The reads without barcodes are trimmed as
-  without the search.
+On reads simulated with the native barcoding adapters of Oxford
+Nanopore (NB01-NB04) outside the primers, flucut removes the adapters
+too, at the read ends where it finds no primer (``--adapters``, on by
+default): 879 to 1061 adapter bases are left of about 423,000, 70 to
+107 template bases removed. Barbell leaves 5739 to 5904 and removes
+1917 to 2200; dorado (``dorado demux``, then ``dorado trim``) leaves
+364 to 400 and removes 3469 to 3874.
 
 Speed and memory
 ----------------
 
-On 32000 reads (53 million bases; ``benchmark/trimmers/run-speed.sh``), with 4
-threads on a 4-core machine: flucut 1.6 s (61 MB; 3.8 s and 27 MB with
-one thread; with 8 references, 1.8 s and 78 MB), cutadapt 3.7 s (41
-MB), BBDuk 4.0 s (954 MB), dorado trim 8.1 s (479 MB), minimap2 with
-samtools ampliconclip 15 s (125 MB), Porechop_ABI 34 s (253 MB); the
-IRMA-core trimmer, single-threaded, 7.5 s (11 MB); Barbell, on barcoded
-reads, 2.4 s (44 MB; it writes uncompressed FASTQ).
+On 32000 reads of the near genome (the reads of one seed ten times;
+``benchmark/scoring/measure.py``), with 4 threads where the tool
+has an option for it, confined to the four quietest processors of a
+64-core machine (two Intel Xeon Gold 6154), median of five rounds:
+flucut 4.86 s and 110 MB with its default options, 2.22 s and 73 MB
+without references (``-r off --virus a``), 2.89 s with the 8 segments
+of the genome as references; cutadapt 2.55 s (43 MB), BBDuk 2.77 s
+(457 MB), the IRMA-core trimmer (one thread) 6.13 s (12 MB), dorado
+trim 6.44 s (519 MB), Porechop_ABI 9.27 s (246 MB), minimap2 with
+samtools ampliconclip 12.4 s (124 MB). Most of the time of flucut with
+its defaults is the classification against the 168 built-in
+references.
 
-A large part of the time of flucut is the compression of its output
-(gzip, one member for each batch of 1000 reads). It is compressed with
-libdeflate: with zlib, at the same level (6), flucut took 2.4 s with 4
-threads and 6.6 s with one, for an output 4% larger. The level is set
-by ``--compress-level`` (on the same reads; decompressing the input
-alone takes 0.8 s):
+The output is compressed with libdeflate; the level is set by
+``--compress-level`` (the same reads, flucut with its defaults, median
+of three rounds; ``benchmark/scoring/measure.py``):
 
 .. list-table::
    :header-rows: 1
 
-   * - compression
+   * - level
      - 1 thread, wall s
-     - 1 thread, CPU s
      - 4 threads, wall s
      - 4 threads, CPU s
      - output MB
-   * - zlib, level 6 (before)
-     - 6.58
-     - 6.41
-     - 2.43
-     - 7.98
-     - 41.0
-   * - libdeflate, level 1
-     - 3.28
-     - 3.14
-     - 1.28
-     - 3.76
-     - 49.1
-   * - libdeflate, level 4
-     - 3.64
-     - 3.40
-     - 1.50
-     - 4.80
-     - 42.2
-   * - libdeflate, level 6 (default)
-     - 3.90
-     - 3.70
-     - 1.63
-     - 4.66
-     - 39.3
-   * - libdeflate, level 9
-     - 5.56
-     - 5.34
-     - 2.26
-     - 7.10
-     - 37.2
+   * - 1
+     - 8.18
+     - 4.63
+     - 8.38
+     - 48
+   * - 4
+     - 8.53
+     - 4.75
+     - 8.76
+     - 42
+   * - 6 (default)
+     - 8.81
+     - 4.82
+     - 9.03
+     - 39
+   * - 9
+     - 10.20
+     - 5.22
+     - 10.44
+     - 37
 
-The earlier measures
---------------------
-
-flucut trimmed the 3200 reads (5.3 million bases) in 0.7 seconds with
-one thread. The classification against references, through the k-mer
-index, adds little: 0.8 s instead of 0.7 s with 8 references, 1.1 s with
-80 (measured before the search of the truncated primers; with the
-exhaustive search, 2.0 and 14-16 s).
-
-With threads: the same reads ten times (32,000 reads), with the 8
-references, on a computer with 4 cores (three runs each): 6.7-6.9 s
-with ``-j 1``, 2.1-2.5 s with ``-j 4`` (3.0-3.2 s with the threads of
-the previous version, started for each batch); the output files are
-identical.
