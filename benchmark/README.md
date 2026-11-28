@@ -53,7 +53,9 @@ segment; for influenza B the pair of the IBV-GA2 cocktail designed for
 each segment. 400 reads per segment by default. A share of the HA reads (default 0.6) starts at
 the internal site with the bases of the primer. Each read gets an
 orientation, random flanking bases (0-40 at each end, standing for
-adapter and barcode remnants: random, not a real adapter), sometimes a
+adapter and barcode remnants: random, not a real adapter;
+`--flank-max 0` gives reads without them, which begin with the primer
+as after the removal of the adapters), sometimes a
 start or an end inside a primer (10% each) or a break in the middle
 (5%), and substitutions, insertions and deletions at a rate drawn for
 each read (mean 4%). 1% of the full amplicons are primer dimers. The R
@@ -97,7 +99,8 @@ of each base:
     python3 -I benchmark/score_reads.py work/sim work/flucut/reads.fastq.gz \
         flucut
 
-It counts the reads written and lost, the template bases removed, the
+It counts the reads written and lost (and the template bases of the
+reads lost), the template bases removed from the reads written, the
 primer bases kept (in all, and apart those of the primer tails and
 those of the conserved termini, which flucut keeps on purpose at the
 terminal ends when it has references), the flanking bases kept, the
@@ -124,6 +127,7 @@ program is not given is left out:
 | `run-coverage.sh <genome> <workdir> <flucut> <IRMA> <irma-core>` | 10, 20 and 40 reads per segment, three seeds each: flucut, cutadapt and the IRMA-core trimmer, IRMA majority consensus |
 | `run-flucut-options.sh <simulation> <outdir>` | flucut alone, read-level scores by its options: references, adapter search, errors allowed in a primer |
 | `run-speed.sh <simulation> <outdir> [<copies>]` | time and memory of every tool (`measure.py`) on the reads repeated 10 times |
+| `trimmers.py script <tool> <outdir> <reads> [<param>=<value>...]` | the shell script of one configuration of a tool: the commands run, timed and printed in the tables are the same; `trimmers.py grid <tool>` lists the parameter sets tried when tuning it |
 
 The reads of the other sets are simulated with the options of
 `simulate.py`: `--barcodes 4` (native barcoding adapters outside the
@@ -131,7 +135,15 @@ primers), `--error-rate 0.01` to `0.12`, `--joined-share 0.05`.
 
 `measure.py` reports the wall time, the CPU time and the peak memory
 of a command; with `MEASURE_CPUS=<list>` in the environment the command
-is confined to these processors (e.g. 4 cores of a larger machine).
+is confined to these processors (e.g. 4 cores of a larger machine). It
+also reports how quiet the machine was: the load average when the
+command started, and the CPU time other programs spent on the
+processors of `MEASURE_CPUS` meanwhile (close to 0 when nothing
+disturbed the measurement).
+
+`compare_consensus.py` also reads the codon of the internal priming
+site in the consensus (`site_codon`: bases 5 to 7 of the site, ATA in
+the template, AAA in the primer), whatever the genome.
 
 ## Public runs
 

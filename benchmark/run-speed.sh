@@ -16,7 +16,8 @@
 #
 # Usage: benchmark/run-speed.sh <simulation dir> <output dir> [<copies>]
 # The programs are given in the environment, as for run-tools.sh.
-# Output: <output dir>/speed.tsv (tool, wall s, CPU s, peak MB).
+# Output: <output dir>/speed.tsv (tool, wall s, CPU s, peak MB, load
+# average, CPU s of other programs on MEASURE_CPUS: see measure.py).
 
 set -euo pipefail
 sim=$1
@@ -39,7 +40,7 @@ primers=$out/primers.fasta
 printf '>uni12A\n%s\n>uni12G\n%s\n>mbtuni13\n%s\n' "$uni12a" "$uni12g" \
   "$mbt13" > "$primers"
 table=$out/speed.tsv
-printf 'tool\twall_s\tcpu_s\tpeak_mb\n' > "$table"
+printf 'tool\twall_s\tcpu_s\tpeak_mb\tload1\tother_cpu_s\n' > "$table"
 run() { $measure "$1" "$2" >> "$table"; }
 
 run flucut-j1 "$FLUCUT -q -j 1 -o $out/flucut1 $reads"

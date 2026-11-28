@@ -30,9 +30,9 @@ replace those of the template.
 With --barcodes, each amplicon gets the native barcoding adapter of
 Oxford Nanopore (flank, barcode, flank: sequences of Dorado) of one of
 the first N barcodes at both ends, as in a ligation library. Each read
-gets, independently: an orientation; random flanking bases
-(standing for adapter and barcode remnants: random, not a real adapter
-sequence); sometimes a start or an end inside a primer, or a break in
+gets, independently: an orientation; random flanking bases, 0 to 40
+at each end (--flank-max; standing for adapter and barcode remnants:
+random, not a real adapter sequence); sometimes a start or an end inside a primer, or a break in
 the middle; and sequencing errors (substitutions, insertions and
 deletions) at a rate drawn for each read (--error-rate: its mean).
 With --joined-share, a share of the reads is two amplicons joined end to
@@ -341,6 +341,11 @@ def main():
            "primer bases are not the sequence of the segment there and "
            "must all be removed (default 0: none)")
   parser.add_argument(
+      "--flank-max", type=int, default=40,
+      help="the random flanking bases at each end of a read: 0 to this "
+           "number (default 40; 0: the reads begin and end with their "
+           "amplicon, or with its barcoding adapters)")
+  parser.add_argument(
       "--read-prefix", default="",
       help="a prefix of the read names (default: none)")
   args = parser.parse_args()
@@ -448,7 +453,8 @@ def main():
       if rng.random() < 0.5:
         amp, labels = revcomp(amp), labels[::-1]
         strand = "-"
-      lf, rf = rng.randint(0, 40), rng.randint(0, 40)
+      lf = rng.randint(0, args.flank_max)
+      rf = rng.randint(0, args.flank_max)
       amp = ("".join(rng.choice("ACGT") for _ in range(lf)) + amp +
              "".join(rng.choice("ACGT") for _ in range(rf)))
       labels = "f" * lf + labels + "f" * rf

@@ -9,6 +9,7 @@ benchmark/simulate.py) then tells what was kept and what was removed:
 
   reads_in, reads_out   reads simulated, reads written
   reads_lost            reads with template bases which were not written
+  template_lost         the template bases of these reads
   template_removed      template bases of the written reads removed: in
                         none of the pieces written of the read
   primer_kept           primer bases kept (tail and terminus, at the
@@ -23,8 +24,9 @@ benchmark/simulate.py) then tells what was kept and what was removed:
   not_found             written reads not found in their input read
   pieces                written reads which are pieces of a read split
                         by the tool (named <read>_<n>, e.g. Porechop;
-                        flucut writes a read with an internal deletion
-                        as its two flanks, <read>_j1 and <read>_j2)
+                        chimera-segment-<n>-<read>, fastplong; flucut
+                        writes a read with an internal deletion as its
+                        two flanks, <read>_j1 and <read>_j2)
   split_wrongly         reads written in more pieces than they have
                         amplicons (2 in a read of joined amplicons,
                         simulate.py --joined-share; otherwise 1)
@@ -33,7 +35,9 @@ benchmark/simulate.py) then tells what was kept and what was removed:
 Usage:
   python3 -I benchmark/score_reads.py <simulation dir> <trimmed reads>
       <label> [--no-header]
-Output: a TSV line on the standard output (with a header).
+  python3 -I benchmark/score_reads.py --columns
+Output: a TSV line on the standard output (with a header); --columns
+prints the header without the label.
 """
 
 import gzip
@@ -67,10 +71,13 @@ def read_fastq(path):
 COLUMNS = ["reads_in", "reads_out", "reads_lost", "template_removed",
            "primer_kept", "flank_kept", "internal_kept", "not_found",
            "pieces", "split_wrongly", "not_split", "tail_kept",
-           "terminus_kept"]
+           "terminus_kept", "template_lost"]
 
 
 def main():
+  if sys.argv[1:] == ["--columns"]:
+    print("\t".join(COLUMNS))
+    return
   args = [a for a in sys.argv[1:] if a != "--no-header"]
   if len(args) != 3:
     sys.exit(__doc__)
@@ -90,7 +97,8 @@ def main():
   for name, seq in read_fastq(trimmed):
     c["reads_out"] += 1
     if name not in inputs:
-      m = re.match(r"(.*?)(?:_\d+)?(?:_j\d+)?$", name)
+      m = re.match(r"(?:chimera-segment-\d+-)?(.*?)(?:_\d+)?(?:_j\d+)?$",
+                   name)
       if m is None or m.group(1) not in inputs:
         sys.exit("%s: read not in the simulation" % name)
       name = m.group(1)
@@ -107,6 +115,7 @@ def main():
   for name, (labels, amplicons) in truth.items():
     if name not in kept_parts:
       c["reads_lost"] += "T" in labels
+      c["template_lost"] += labels.count("T")
       continue
     parts = kept_parts[name]
     # a base is removed if no written part of the read holds it

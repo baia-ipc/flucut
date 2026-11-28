@@ -19,12 +19,19 @@ following are reported:
   site_errors            for the segment of the internal priming site
                          (site.tsv): differences in the replaced bases
                          (NA for the other segments)
+  site_codon             the consensus bases aligned to the codon of the
+                         internal priming site, its bases 5 to 7 (the
+                         Ile codon ATA of the template, AAA in the
+                         Uni12 primer); - for a deleted base, NA for
+                         the other segments
 
 Usage:
   python3 -I benchmark/compare_consensus.py [--plain] <simulation dir> \\
       <IRMA output dir> <label>
+  python3 -I benchmark/compare_consensus.py --columns
 Output: a TSV table on the standard output (one line per segment, with
-the label in the first column; a header unless --no-header).
+the label in the first column; a header unless --no-header); --columns
+prints the header without the label.
 """
 
 import glob
@@ -72,10 +79,14 @@ def compare(truth, cons, site):
   extra_5, extra_3 = lead, trail
   subst = ins = dele = amb = n_bases = 0
   site_errors = 0
+  codon = ["-"] * 3
   tpos = start
   for i in range(lead, len(q) - trail):
     a, b = q[i], t[i]
     in_site = site is not None and site[0] <= tpos < site[1]
+    if site is not None and b != "-" and \
+        0 <= tpos - site[0] - CODON_OFFSET < 3:
+      codon[tpos - site[0] - CODON_OFFSET] = a
     if a == "-":
       dele += 1
       site_errors += in_site
@@ -96,12 +107,17 @@ def compare(truth, cons, site):
           "missing_5": start, "missing_3": len(truth) - 1 - end,
           "extra_5": extra_5, "extra_3": extra_3, "subst": subst,
           "ins": ins, "del": dele, "ambiguous": amb, "n_bases": n_bases,
-          "site_errors": site_errors if site is not None else "NA"}
+          "site_errors": site_errors if site is not None else "NA",
+          "site_codon": "".join(codon) if site is not None else "NA"}
 
 
 COLUMNS = ["cons_len", "truth_len", "missing_5", "missing_3", "extra_5",
            "extra_3", "subst", "ins", "del", "ambiguous", "site_errors",
-           "n_bases"]
+           "n_bases", "site_codon"]
+
+# the codon of the internal priming site begins at its fifth base
+# (AGCR|AAA|GCAGG in the primer)
+CODON_OFFSET = 4
 
 # the genes of the segments, in the names of the consensus files of IRMA
 GENES = {1: "PB2", 2: "PB1", 3: "PA", 4: "HA", 5: "NP", 6: "NA", 7: "MP",
@@ -109,6 +125,9 @@ GENES = {1: "PB2", 2: "PB1", 3: "PA", 4: "HA", 5: "NP", 6: "NA", 7: "MP",
 
 
 def main():
+  if sys.argv[1:] == ["--columns"]:
+    print("\t".join(["segment"] + COLUMNS))
+    return
   args = [a for a in sys.argv[1:] if a not in ("--no-header", "--plain")]
   plain = "--plain" in sys.argv
   if len(args) != 3:
