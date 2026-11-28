@@ -1,0 +1,122 @@
+# Evaluations of flucut
+
+Each directory here is an *evaluation*: a program that takes a dataset
+and measures something about flucut on it, such as how it trims, what it
+chooses, or how its calls compare with an independent method. An
+evaluation holds code only: no sample names, no paths of this machine, no
+numbers and no findings. The data and the results live outside the
+repository:
+
+```
+flucut/
+  code/studies/<evaluation>/   this repository: run.sh, scripts/, tests/, README.md
+  datasets/<dataset>/          dataset.yaml, samples.tsv, README.md
+  results/<evaluation>/<dataset>/
+                               the output of one run, with a README of that
+                               run: dataset, commit, machine, what was found
+  .conda/studies/              the environment (make env)
+```
+
+On the machine these evaluations were written on, `flucut/` is
+`/home/baia/prj/flucut`.
+
+## Quick start
+
+```bash
+cd code/studies
+make env                      # once: the environment of envs/analysis.yml
+make test                     # the tests of every evaluation
+
+cd ../..
+code/studies/scheme_detection/run.sh \
+    datasets/public_protocol_runs/dataset.yaml \
+    results/scheme_detection/public_protocol_runs
+```
+
+Every evaluation runs the same way:
+
+```
+run.sh [--settings <settings.yaml>] <dataset.yaml> <output-dir> [step ...]
+```
+
+- Without steps, all its steps run in order; `run.sh` without arguments
+  lists them.
+- The settings file gives what is measured (arms, thresholds, seeds);
+  without `--settings`, the evaluation's own `settings.yaml` is used, if
+  it has one.
+- The output directory must be new or empty, or one this evaluation has
+  already written for the same dataset and settings (to run further steps
+  or run a step again). A directory holding anything else is refused, so
+  no result is overwritten.
+- flucut is `bin/flucut` of this repository (build it with `make`), unless
+  `FLUCUT` names another program. The Python is that of the environment
+  (`STUDIES_PYTHON` overrides it). `THREADS` and `JOBS` set the
+  parallelism.
+
+The output directory holds `results/` (tables, figures, sorted so that
+two runs give the same tables), `work/` (intermediate files), `logs/` (the
+messages of each step) and `run_info/`: the commit of the repository, the
+checksum of the flucut program, the machine, the date, the exact package
+versions, copies of the dataset and settings files, and the steps run.
+
+## The evaluations
+
+| evaluation | measures |
+|---|---|
+| [`scheme_detection`](scheme_detection/README.md) | the primer scheme flucut chooses (`-s auto`) against the protocol's |
+| [`trimming_comparison`](trimming_comparison/README.md) | the trimmed reads of two or more ways of running flucut, read by read, and against the truth on simulated reads |
+
+## Datasets
+
+A dataset is a directory with a `dataset.yaml`:
+
+```yaml
+name: public_protocol_runs
+description: Public influenza A runs whose protocol and platform differ.
+virus: A                  # A or B
+samples: samples.tsv      # one row per sample
+isolates: isolates.tsv    # optional: the isolates of each sample
+resources:                # optional: other files, by name
+  sites: sites.tsv
+```
+
+`samples.tsv` is tab-separated with a header, one row per sample, and
+must have the column `sample`. Other columns have fixed names, and each
+evaluation's README says which it needs:
+
+| column | meaning |
+|---|---|
+| `reads_1`, `reads_2` | the reads (a FASTQ file or a directory of them); `reads_2` for the second reads of a pair |
+| `platform` | `nanopore` or `illumina` |
+| `run` | the sequencing run (samples of a run are not independent) |
+| `protocol`, `primer_scheme` | the amplification protocol, and its scheme as flucut names it |
+| `flucut_options` | options of flucut for this sample (e.g. `-p illumina`) |
+| `truth` | simulated reads: the directory of `benchmark/simulation/simulate.py` |
+| `flucut_dir`, `posthoc_dir`, `irma_dir`, `irma_untrimmed_dir`, `log_dir` | the outputs of a processed sample |
+| `label`, `role`, `host`, `subset` | labels for tables and groupings |
+
+Paths are absolute or relative to the dataset file; the reads stay where
+they are. A dataset may also carry things that tie it to one laboratory
+or one publication, such as a protocol label, a truth table or a list of
+expected residues: those belong in the dataset file, never in an
+evaluation.
+
+## Adding an evaluation
+
+1. Make `code/studies/<what it measures>/` with `run.sh`, `scripts/`,
+   `tests/` and a `README.md` saying what it measures, what the dataset
+   must give, how to run it and what each result file holds. Name it by
+   what it measures, not by a dataset or a finding.
+2. `run.sh` sources `../lib/study.sh`, defines its steps as functions
+   `step_<name>`, lists them in `STEPS`, may define `study_requirements`
+   (e.g. `dataset_require sample,reads_1`) and ends with
+   `study_main "$@"`. It reads the dataset with `dataset_samples` and
+   `dataset_get`, the settings with `settings_get` and `settings_list`
+   (see `lib/study.sh`), and writes into `$OUT/results` and `$OUT/work`.
+3. Scripts import shared code from `lib/studylib/` (the dataset file,
+   the pieces flucut writes) and write tables sorted.
+4. A report states what was measured: numbers, tables and figures come
+   from the result files, and a condition ("no sample exceeded ...") is
+   computed, not written. What the results mean goes into the README of
+   the run in `results/`, not into the code.
+5. Add tests to `tests/` and run `make test`.

@@ -1,0 +1,22 @@
+# The environment of the evaluations: create it with `make env` (in
+# code/studies), which puts it at $STUDIES_ENV (see README.md). The exact
+# package versions of each run are written into its run_info/.
+name: flucut-studies
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12
+  - pyyaml
+  - numpy
+  - pandas
+  - scipy
+  - matplotlib
+  - biopython
+  - pysam
+  - python-edlib
+  - docopt
+  - loguru
+  - minimap2
+  - samtools
+  - pytest

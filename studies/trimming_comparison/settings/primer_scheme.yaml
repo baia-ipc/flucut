@@ -1,0 +1,14 @@
+# The primer scheme chosen from the reads (-s auto) against the scheme of
+# influenza A and B given (the scheme flucut takes from --virus).
+arms:
+  - name: fixed_scheme
+    options: [-s, uni12-mbt13+ibv-ga2]
+  - name: auto_scheme
+    options: [-s, auto]
+# the dataset column the comparisons are summed by
+group_by: protocol
+# the outer bases of a read searched for the conserved terminus (reads
+# without a truth): Illumina reads are fragments, shorter at the ends
+end_region:
+  default: 160
+  illumina: 60
