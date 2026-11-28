@@ -106,7 +106,7 @@ printf 'run\t%s\nHA\t%s\nsite\t%s\ncodon\t%s\n' $run $ha $site $codon \
   > site.tsv
 
 # 2. the reads trimmed by each tool (<tool>.fastq.gz), timed
-printf 'run\ttool\twall_s\tcpu_s\tpeak_mb\n' > speed.tsv
+printf 'run\ttool\twall_s\tcpu_s\tpeak_mb\tload1\tother_cpu_s\n' > speed.tsv
 timed() { $measure "$1" "$2" | sed "s/^/$run\t/" >> speed.tsv; }
 tools="untrimmed flucut flucut-r-off flucut-isolate"
 ln -sf $reads untrimmed.fastq.gz
