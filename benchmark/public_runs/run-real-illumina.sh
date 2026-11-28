@@ -105,7 +105,8 @@ printf 'run\t%s\nHA\t%s\nsite\t%s\ncodon\t%s\n' $run $ha $site $codon \
   > site.tsv
 
 # 2. the reads trimmed by each tool (<tool>_1.fastq.gz, <tool>_2...),
-#    timed (measure.py: wall s, CPU s, peak MB; both files) in speed.tsv
+#    timed (measure.py: wall s, CPU s, peak MB, load, CPU s of other
+#    programs; both files) in speed.tsv
 measure="python3 -I $here/../scoring/measure.py"
 printf 'run\ttool\twall_s\tcpu_s\tpeak_mb\tload1\tother_cpu_s\n' > speed.tsv
 timed() { $measure "$1" "$2" | sed "s/^/$run\t/" >> speed.tsv; }
