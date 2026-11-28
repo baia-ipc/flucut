@@ -166,6 +166,14 @@ all::
 
    flucut --deletions keep -o trimmed barcode01/
 
+A read has an internal deletion when it is shorter than the distance
+between its two ends on the segment by more than 100 bases and by more
+than a tenth of that distance. The tenth allows for the insertions and
+deletions of a long read with many errors. A smaller deletion is not
+seen: in the polymerase segments (about 2,300 bases) a deletion of less
+than about 230 bases leaves the read in the category its ends give it,
+usually ``full``.
+
 The bases before the junction in the read are flank 1, those from the
 junction on are flank 2; together they are the bases of the read
 written whole, with their qualities. The name of the read
