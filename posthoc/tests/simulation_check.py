@@ -2,7 +2,7 @@
 """
 Compare the results of flucut-posthoc on simulated reads with their truth.
 
-The reads come from benchmark/simulate.py, which writes for each read
+The reads come from benchmark/simulation/simulate.py, which writes for each read
 where each of its bases comes from (flank, primer tail, primer at a
 terminus, primer at the internal site, template). The table of reads
 written by flucut-posthoc (reads.tsv.gz) is checked against it: which

@@ -93,7 +93,7 @@ used and the middle rate is reported.
 
 ## How it was checked
 
-On reads simulated by `benchmark/simulate.py`, which records where each
+On reads simulated by `benchmark/simulation/simulate.py`, which records where each
 base of each read comes from (14,000 reads of seven segments, 4% errors
 on average, 40% of the HA reads internally primed):
 

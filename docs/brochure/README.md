@@ -27,4 +27,4 @@ Requires Playwright with Chromium (as the manual figures).
 - `live_report.png`: the head of the report during a live run.
 
 The numbers come from `benchmark/RESULTS.md` and
-`benchmark/COMPARISON.md`.
+`benchmark/trimmers/COMPARISON.md`.

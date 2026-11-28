@@ -8,7 +8,7 @@ commands, is in ``benchmark/RESULTS.md``; the scripts are in
 base is known: amplicons of a genome made of the segments of
 A/Puerto Rico/8/1934 (H1N1) and the HA of A/chicken/Cambodia/X0815302/
 2013 (H5N1), which carries an internal priming site of the Uni12
-primer, with Nanopore-like errors (``benchmark/README.md``). One real
+primer, with Nanopore-like errors (``benchmark/simulation/README.md``). One real
 run, from Illumina, has been measured (below).
 
 A real run: the artefact in a public consensus
@@ -20,7 +20,7 @@ of the Uni12-like site (29777 have ATA);
 H5N1 in dairy cattle (Illumina NextSeq 2000, paired reads of 148
 bases). One of them, SRR34913296 (A/cattle/CA/25-020784-009-original/
 2025, HA consensus PX279898.1), was analysed with
-``benchmark/run-real-illumina.sh``:
+``benchmark/public_runs/run-real-illumina.sh``:
 
 - the reads which cover the codon and start at least 10 bases before
   the site, from amplicons started before it, have ATA in 35, AAA in 2;

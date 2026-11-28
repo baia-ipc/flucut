@@ -72,7 +72,7 @@ least 2.5 reads (3 reads where none is expected) and at least 1% of
 the reads counted.
 
 Measured with the built-in set of 136 records and flucut commit
-e872d2b (`benchmark/README.md`, "Mixed samples";
+e872d2b (`benchmark/reference_choice/README.md`, "Mixed samples";
 `/home/baia/prj/flucut/mixed_sample_evaluation/`): 102 samples of one
 strain (17 genomes, error rates 4, 8 and 12%, two seeds) and 270 mixes
 (9 pairs, the minor strain at 50, 10, 5, 2 and 1% of the reads), in
@@ -787,7 +787,7 @@ rates. The seven other Illumina runs of the scan.
 
 flucut names the subtype of a sample after the references it chooses
 for the HA and the NA. Two panels of simulated reads measure how often
-that name is right (`benchmark/README.md`, "naming the subtype of a
+that name is right (`benchmark/reference_choice/README.md`, "naming the subtype of a
 sample"), at the error rates 4, 8 and 12%:
 
 - the 17 genomes of the reference-choice study (`reference_choice_
@@ -844,7 +844,7 @@ the references get wrong: it is 0.5% of their reads with every set.
 
 **Time and memory.** Counting the votes per subtype costs nothing, and
 neither does a larger set. Reads of a real Nanopore run, 8 threads,
-three runs of each combination (`benchmark/time-reference-sets.sh`),
+three runs of each combination (`benchmark/reference_choice/time-reference-sets.sh`),
 wall seconds and peak memory, with the vote counted per reference
 ("before") and per subtype ("after"):
 
@@ -878,7 +878,7 @@ below do not depend on that.)
 Which reference flucut picks for a segment (`src/core/auto-settings.h`:
 `AUTO_REFERENCE_CLOSE_SHARE`, `AUTO_REFERENCE_MIN_VOTES`,
 `AUTO_REFERENCE_MIN_SHARE`), measured on simulated reads of 17 genomes
-which are not in the built-in set (`benchmark/README.md`, "the choice
+which are not in the built-in set (`benchmark/reference_choice/README.md`, "the choice
 of the reference of each segment"), at the error rates 4, 8 and 12%:
 51 samples of 3200 reads, 2040 scored classifications (each sample
 against the references of each subtype and against the whole set), and
@@ -886,7 +886,7 @@ against the references of each subtype and against the whole set), and
 
 The measure is the share of the read ends with a primer whose origin
 (terminal or internal) and position on the reference flucut gets right
-(`benchmark/score_read_ends.py`, 5 bases of tolerance). The truth of
+(`benchmark/reference_choice/score_read_ends.py`, 5 bases of tolerance). The truth of
 each base comes from the simulator; the true position is carried over
 to each reference by a global alignment of the simulated segment with
 it.
@@ -1123,7 +1123,7 @@ ends are scored here).
 
 flucut on 1,129,506 real Nanopore reads (the three H5N1 runs below,
 pooled and replicated), with the complete-segment references (`-r`), 4
-threads, measured with `benchmark/measure.py`:
+threads, measured with `benchmark/scoring/measure.py`:
 
 | reads | wall | CPU | peak memory |
 |---|---|---|---|
@@ -1190,7 +1190,7 @@ do not.
 **Speed at the scale of a full run.** The three runs concatenated to
 941,255 reads (680 MB gzipped), trimmed with the complete references
 (`-r`, 4 threads), took 32 s wall (115 s CPU) and 45 MB of peak memory
-(`benchmark/measure.py`). The memory does not grow with the number of
+(`benchmark/scoring/measure.py`). The memory does not grow with the number of
 reads (it is the reference index and the per-thread buffers), so a run of
 any size fits in tens of MB; the time is linear in the reads. A typical
 Nanopore run of about a million reads is thus trimmed in well under a
@@ -1198,7 +1198,7 @@ minute on a laptop.
 
 ## 2026-10-30: a real run (Illumina, SRA SRR34913296)
 
-What was run: `benchmark/run-real-illumina.sh` (flucut with
+What was run: `benchmark/public_runs/run-real-illumina.sh` (flucut with
 `-p illumina`, IRMA 1.4.0 FLU, minimap2 2.29 and samtools 1.21 of IRMA),
 downloaded on 2026-10-30.
 
@@ -1248,8 +1248,8 @@ reads here; IRMA accepted the files).
 
 ## 2026-10-30: time and memory, output compressed with libdeflate
 
-What was run: the flucut commands of `benchmark/run-speed.sh` (timed by
-`benchmark/measure.py`: wall time, CPU time, peak resident memory) on
+What was run: the flucut commands of `benchmark/trimmers/run-speed.sh` (timed by
+`benchmark/scoring/measure.py`: wall time, CPU time, peak resident memory) on
 the reads of the section below (32000 reads, 43 MB gzipped), with flucut
 (output compressed with libdeflate 1.26, level 6, the default) and, for
 comparison, with flucut compressing with zlib (level 6); three
@@ -1306,8 +1306,8 @@ the extension is kept.
 
 ## 2026-10-30: time and memory
 
-What was run: `benchmark/run-speed.sh` (the commands of
-`run-tools.sh`, timed by `benchmark/measure.py`: wall time, CPU time of
+What was run: `benchmark/trimmers/run-speed.sh` (the commands of
+`run-tools.sh`, timed by `benchmark/scoring/measure.py`: wall time, CPU time of
 all the processes, peak resident memory of the largest process) on the
 reads of the IRMA checks repeated 10 times (32000 reads, 53 million
 bases, 43 MB gzipped), with 4 threads where the tool has an option for
@@ -1346,7 +1346,7 @@ the same gzipped input; Barbell writes uncompressed FASTQ.
 
 ## 2026-10-30: the errors in a primer, by error rate of the reads (-e auto)
 
-What was run: `benchmark/simulate.py` with `--error-rate` 0.01, 0.02,
+What was run: `benchmark/simulation/simulate.py` with `--error-rate` 0.01, 0.02,
 0.04, 0.08 and 0.12 (the mean of the error rate drawn for each read;
 the genome of the IRMA checks, seed 1, 400 reads per segment, without
 barcodes; 0.04 gives the reads of the other sections), then flucut
@@ -1459,8 +1459,8 @@ Time for the 3200 reads without barcodes, one thread: 0.63-0.71 s
 
 ## 2026-10-30: all the tools (simulated reads with barcodes)
 
-What was run: `benchmark/run-tools.sh` as in the next section, on 3200
-reads simulated with `benchmark/simulate.py --barcodes 4` (same genome
+What was run: `benchmark/trimmers/run-tools.sh` as in the next section, on 3200
+reads simulated with `benchmark/simulation/simulate.py --barcodes 4` (same genome
 and seed defaults as the reads without barcodes; each amplicon carries
 at both ends the native barcoding adapter of Oxford Nanopore of one of
 NB01-NB04, outside the primers). The flank column counts the adapter,
@@ -1542,7 +1542,7 @@ What this shows, on these reads:
 
 ## 2026-10-30: all the tools (simulated reads, without barcodes)
 
-What was run: `benchmark/run-tools.sh` (the commands of each tool are
+What was run: `benchmark/trimmers/run-tools.sh` (the commands of each tool are
 in the script) on the 3200 simulated reads of the IRMA checks; flucut,
 cutadapt 5.2, IRMA-core 0.11.0 (trimmer), BBTools
 40.05 (BBDuk), Porechop_ABI 0.5.1 (commit 0bc9f17), dorado 2.1.2,
@@ -1617,7 +1617,7 @@ What this shows, on these reads:
 
 ## 2026-10-30: low coverage (simulated reads)
 
-What was run: `benchmark/run-coverage.sh` with the genome of
+What was run: `benchmark/trimmers/run-coverage.sh` with the genome of
 `make-genome.sh`: 10, 20 and 40 reads per segment, seeds 1 to 3 (other
 parameters as in `simulate.py`), the tools of `run-tools.sh` with the
 same commands, IRMA 1.4.0 FLU-minion. The
@@ -1671,7 +1671,7 @@ to 1.3 s (one thread).
 
 ## 2026-10-30: tools compared (simulated reads)
 
-What was run: `benchmark/run-tools.sh` on the 3200 simulated reads of
+What was run: `benchmark/trimmers/run-tools.sh` on the 3200 simulated reads of
 the IRMA checks (`work/sim`), flucut (default
 options), cutadapt 5.2, IRMA-core 0.11.0 (trimmer), IRMA 1.4.0
 (FLU-minion, as it is and with `SKIP_E=0`). The commands are in the
@@ -1763,7 +1763,7 @@ as applying to kits). Barbell 0.3.3, commit 057a902.
 
 ## 2026-10-30: read-level scores of flucut (simulated reads)
 
-`benchmark/score_reads.py` on the reads of the IRMA checks (3200 reads;
+`benchmark/scoring/score_reads.py` on the reads of the IRMA checks (3200 reads;
 `work/sim`), flucut, default options, and with
 `--trim terminus -r` the genome. Bases by their true origin (see
 `score_reads.py`):
@@ -1817,7 +1817,7 @@ each 10-mer of the probe); with it, none.
 
 ## 2026-10-30: IRMA checks (simulated reads)
 
-What was run: `benchmark/run-irma-checks.sh` (see `README.md`), on the
+What was run: `benchmark/trimmers/run-irma-checks.sh` (see `README.md`), on the
 genome of `make-genome.sh` (downloaded 2026-10-30), with the defaults of
 `simulate.py` (seed 1, 400 reads per segment, 3200 reads, 239 of them
 started at the internal site of HA).

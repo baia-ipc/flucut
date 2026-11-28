@@ -7,7 +7,7 @@
 
   The sequences are those of the primers (`src/seq/primers/primers.h`) and of the HA
   of KF918483.1 at the internal priming site (see
-  `benchmark/README.md`).
+  `benchmark/simulation/README.md`).
 
 - `title.jpg`: the illustration of the title page, provided by the
   author, converted from PNG to JPEG (quality 90) with Pillow.
@@ -29,11 +29,11 @@
   with a headless Chromium and cuts them at their headings; requires
   Chromium (the program named by `CHROMIUM`), Pillow and numpy. The run
   shown is simulated: four barcodes, from the genome of the benchmark
-  (`benchmark/README.md`), with different numbers of reads and shares of
+  (`benchmark/simulation/README.md`), with different numbers of reads and shares of
   internal priming, so that the samples differ in state:
 
-      benchmark/make-genome.sh genome
-      S="python3 -I benchmark/simulate.py genome/genome.fasta"
+      benchmark/simulation/make-genome.sh genome
+      S="python3 -I benchmark/simulation/simulate.py genome/genome.fasta"
       $S sim/b1 --seed 1 --shuffle
       $S sim/b2 --seed 2 --reads-per-segment 800 --internal-share 0.2 \
         --joined-share 0.05 --shuffle

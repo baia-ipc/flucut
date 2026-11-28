@@ -91,4 +91,4 @@ In the output directory:
     python -m pytest tests
 
 The tests include the whole analysis on simulated reads with a known
-truth (`benchmark/simulate.py` of flucut).
+truth (`benchmark/simulation/simulate.py` of flucut).

@@ -10,7 +10,7 @@ and <name>.png (for the HTML version) of:
                     (the I348K artefact) and the amplicon it starts
 
 The sequences are those of the primers (src/seq/primers/primers.h) and of the HA
-record KF918483.1 (NCBI) at the site (see benchmark/README.md). The
+record KF918483.1 (NCBI) at the site (see benchmark/simulation/README.md). The
 colors are the Okabe-Ito palette (colorblind-safe).
 
 Usage: python3 docs/manual/figures/make_diagrams.py (requires matplotlib)
