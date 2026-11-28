@@ -269,16 +269,20 @@ FAMILIES = {
     "ivar": ivar, "ampliconclip": ampliconclip, "barbell": barbell}
 
 # the parameter sets tried when tuning (a list of {name: values})
+# (a grid reaches beyond the value chosen on each side where the tool
+# allows it: a value chosen at an edge of the grid is no optimum)
 GRIDS = {
     "cutadapt": [{"anchor": ["0", "1"],
-                  "e": ["0.05", "0.1", "0.15", "0.2", "0.25"],
+                  "e": ["0.05", "0.1", "0.15", "0.2", "0.25", "0.3",
+                        "0.35"],
                   "O": ["3", "6", "9", "12"]}],
-    "bbduk": [{"k": ["10", "11", "12"], "mink": ["0", "6", "8"],
-               "hdist": ["0", "1", "2"],
+    "bbduk": [{"k": ["10", "11", "12"], "mink": ["0", "4", "6", "8"],
+               "hdist": ["0", "1", "2", "3"],
                "window": ["25", "40", "60", "80", "100", "150"]}],
     "irma-core": [{"window": ["25", "40", "60", "80", "100", "150"],
-                   "k": ["8", "10", "12"], "fuzzy": ["0", "1"]}],
-    "porechop": [{"end_threshold": ["50", "60", "70", "75", "80", "90"],
+                   "k": ["6", "7", "8", "10", "12"], "fuzzy": ["0", "1"]}],
+    "porechop": [{"end_threshold": ["40", "45", "50", "60", "70", "75",
+                                    "80", "90", "95"],
                   "extra_end_trim": ["0", "2"], "split": ["0", "1"]}],
     "fastplong": [{"d": ["0.1", "0.15", "0.2", "0.25", "0.3", "0.35"],
                    "ext": ["0", "10"], "split": ["0", "1"]}],
