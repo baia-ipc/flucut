@@ -1,10 +1,10 @@
 # The tools compared
 
-Each tool is configured as well as its documentation allows; the exact
-command of every run is recorded here and written by `trimmers.py`, together with
-the version used. Where a tool is not meant for a task, this is stated
-instead of running it badly: a comparison is only useful if each tool is
-given its best configuration.
+Each tool is configured as well as its documentation allows, and tuned
+where it has parameters (below); the exact command of every run is
+written by `trimmers.py`. Where a tool is not meant for a task, this is
+stated instead of running it badly: a comparison is only useful if each
+tool is given its best configuration.
 
 ## Barbell
 
@@ -74,35 +74,76 @@ purpose: it is meant for exactly this step, before IRMA.
 ## dorado trim
 
 Oxford Nanopore's basecaller trimming, with `--primer-sequences` for
-custom primers.
+custom primers (the two forms of Uni12 and the tailed Uni13, each as a
+front and a rear primer). dorado is not a conda package: the release
+binary is downloaded from Oxford Nanopore. On barcoded reads `dorado
+demux` (kit SQK-NBD114-24) runs first. It has no parameter to tune.
 
 ## Porechop / Porechop_ABI
 
 Adapter trimming for Nanopore reads, with the primers added as custom
-adapters.
+adapters and the built-in adapters off (`-cap`, `-ddb`). Run with its
+defaults and tuned (end threshold, extra end trim, splitting of reads at
+a primer in their middle).
 
 ## cutadapt
 
-General-purpose adapter trimming; linked adapters and anchored forms are
-used where they fit, with the error rate set for Nanopore reads.
+General-purpose adapter trimming: Uni12 as a 5' adapter (`-g`), the
+reverse complement of the tailed Uni13 as a 3' adapter (`-a`),
+`--revcomp -n 2`. cutadapt has no search window, so it is run in two
+forms, each tuned (error rate, shortest partial match): not anchored
+(the primers found anywhere in a read, which with flanking bases is the
+only form that finds them) and anchored (`^`, `$`: the read must begin
+and end with the primer, as after the removal of adapters and on
+Illumina fragments). The form with `-e 0.2` of the earlier comparison
+is kept as a row of its own. cutadapt 5.2 stops on an assertion of
+`--revcomp` with the anchored primers at `-e 0.35`, so the grid ends at
+0.3.
 
 ## BBDuk
 
-k-mer based trimming (`ktrim`, `k`, `hdist`, `restrictleft`,
-`restrictright`).
+k-mer based trimming: two passes, the left end (`ktrim=l
+restrictleft=W`) and then the right end (`ktrim=r restrictright=W`),
+both strands (`rcomp=t`). Run anchored (`W` 25: the primer must lie at
+the read end) and windowed (`W` 40 to 150), each tuned (`k`, `mink`,
+`hdist`).
 
-## fastp
+## fastp and fastplong
 
-Mainly for Illumina (the second phase); its adapter options are used for
-the paired-end data.
+fastp is meant for Illumina reads: it trims an adapter found at the 3'
+end of a read together with every base after it, and cannot remove a
+primer at the 5' end. It is given the primers as they are read at the
+3' end in either orientation (`--adapter_fasta`), with its quality,
+length and poly-G filters off. Given the primers in both orientations
+it would cut most reads at their first base. fastplong, the Nanopore
+counterpart of fastp, searches both ends and splits reads at an
+internal adapter; it is tuned (`--distance_threshold`,
+`--trimming_extension`, splitting on or off), with its filters off.
 
 ## Alignment-based trimming
 
 `ivar trim` and `samtools ampliconclip` trim by primer position on a
 mapped BAM, given a primer BED. They need a mapping step, which the
 others do not, and they are the natural comparison for "trim by
-position" rather than by sequence. They are run on reads mapped to the
-segment references, with the primer intervals of the conserved termini.
+position" rather than by sequence. They are run on reads mapped
+(`minimap2 -ax map-ont`) to the true genome of the simulation, with the
+primer intervals of the conserved termini (the first 12 and the last 13
+bases of each segment); `ivar trim -e -q 0 -m 1` (reads without a
+primer kept, no quality trimming), `samtools ampliconclip --hard-clip
+--both-ends`; the soft-clipped ends are removed in both. A real sample
+never has its true genome: their results are upper bounds. Their
+primer intervals lie at the segment ends only, so neither removes the
+primer of an internally primed read.
+
+## The tuning
+
+Every tool with parameters is tuned on reads of its own: the parameter
+sets of its grid (`trimmers.py grid <tool>`) trim reads simulated with
+a seed which the comparison does not use, and the set with the fewest
+misplaced bases (template removed or lost, primer, flank and
+internal-site bases kept) is chosen for each kind of reads. A grid
+reaches past the value chosen on each side where the tool allows it.
+flucut is not tuned: it runs with its defaults.
 
 ## IRMA itself
 
