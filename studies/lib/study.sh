@@ -86,7 +86,7 @@ study_output() {
   if [ -d "$OUT" ] && [ -n "$(ls -A "$OUT")" ]; then
     [ -f "$OUT/run_info/run.tsv" ] ||
       die "$OUT holds files not written by an evaluation: give a new directory"
-    grep -qx "evaluation	$STUDY_NAME" "$OUT/run_info/run.tsv" ||
+    grep -qx "evaluation"$'\t'"$STUDY_NAME" "$OUT/run_info/run.tsv" ||
       die "$OUT was written by another evaluation"
     cmp -s "$DATASET" "$OUT/run_info/dataset.yaml" ||
       die "$OUT was written for another dataset file"
@@ -169,7 +169,8 @@ study_main() {
   export PYTHONPATH=$STUDIES/lib${PYTHONPATH:+:$PYTHONPATH}
   PYTHON=${STUDIES_PYTHON:-$(dirname "$REPO")/.conda/studies/bin/python}
   "$PYTHON" -c 'import yaml, edlib' 2> /dev/null ||
-    die "$PYTHON lacks the packages of envs/analysis.yml (make env, or set STUDIES_PYTHON)"
+    die "$PYTHON lacks the packages of envs/analysis.yml" \
+        "(make env, or set STUDIES_PYTHON)"
   FLUCUT=${FLUCUT:-$REPO/bin/flucut}
   THREADS=${THREADS:-8}
   JOBS=${JOBS:-4}
@@ -183,7 +184,7 @@ study_main() {
     echo "== $STUDY_NAME: $s" >&2
     # each step's messages also in logs/<step>.log
     "step_$s" 2>&1 | tee "$OUT/logs/$s.log"
-    echo -e "$s\t$started\t$(date -Iseconds)\t$(git -C "$REPO" rev-parse HEAD)" \
-      >> "$OUT/run_info/steps.tsv"
+    echo -e "$s\t$started\t$(date -Iseconds)\t$(git -C "$REPO" rev-parse \
+      HEAD)" >> "$OUT/run_info/steps.tsv"
   done
 }

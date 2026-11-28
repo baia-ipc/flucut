@@ -99,42 +99,42 @@ ORIGINS = ["full", "internal", "deletion", "other"]
 
 
 def class_counts(path: str) -> pd.DataFrame:
-    """Per sample: the 4 x 4 counts of the amplicons compared, and the
-    amplicons that are not influenza by the origin flucut gives them."""
-    counts = read_table(path)
-    compared = counts[counts.mapping_origin.isin(ORIGINS)]
-    wide = compared.pivot_table(index="sample_id",
-                                columns=["flucut_origin", "mapping_origin"],
+  """Per sample: the 4 x 4 counts of the amplicons compared, and the
+  amplicons that are not influenza by the origin flucut gives them."""
+  counts = read_table(path)
+  compared = counts[counts.mapping_origin.isin(ORIGINS)]
+  wide = compared.pivot_table(index="sample_id",
+                              columns=["flucut_origin", "mapping_origin"],
+                              values="amplicons", aggfunc="sum",
+                              fill_value=0)
+  out = pd.DataFrame(index=wide.index)
+  for origin in ORIGINS:
+    said = wide.get(origin, pd.DataFrame(index=wide.index))
+    truth = wide.xs(origin, axis=1, level="mapping_origin")
+    hit = said.get(origin, 0)
+    out[f"{origin}_called"] = said.sum(axis=1)
+    out[f"{origin}_measured"] = truth.sum(axis=1)
+    out[f"{origin}_both"] = hit
+  for said, truth in (("full", "deletion"), ("deletion", "full"),
+                      ("full", "internal"), ("internal", "full"),
+                      ("internal", "deletion"), ("deletion", "internal")):
+    out[f"{said}_called_mapping_{truth}"] = wide[said][truth]
+  foreign = counts[counts.mapping_origin.str.startswith("not influenza")
+                   | counts.mapping_origin.eq("joined amplicon, not "
+                                              "influenza")]
+  by_call = foreign.pivot_table(index="sample_id", columns="flucut_origin",
                                 values="amplicons", aggfunc="sum",
-                                fill_value=0)
-    out = pd.DataFrame(index=wide.index)
-    for origin in ORIGINS:
-        said = wide.get(origin, pd.DataFrame(index=wide.index))
-        truth = wide.xs(origin, axis=1, level="mapping_origin")
-        hit = said.get(origin, 0)
-        out[f"{origin}_called"] = said.sum(axis=1)
-        out[f"{origin}_measured"] = truth.sum(axis=1)
-        out[f"{origin}_both"] = hit
-    for said, truth in (("full", "deletion"), ("deletion", "full"),
-                        ("full", "internal"), ("internal", "full"),
-                        ("internal", "deletion"), ("deletion", "internal")):
-        out[f"{said}_called_mapping_{truth}"] = wide[said][truth]
-    foreign = counts[counts.mapping_origin.str.startswith("not influenza")
-                     | counts.mapping_origin.eq("joined amplicon, not "
-                                                "influenza")]
-    by_call = foreign.pivot_table(index="sample_id", columns="flucut_origin",
-                                  values="amplicons", aggfunc="sum",
-                                  fill_value=0).reindex(columns=ORIGINS,
-                                                        fill_value=0)
-    out["not_influenza_written"] = by_call.sum(axis=1)
-    out["not_influenza_called_full"] = by_call["full"]
-    out["not_influenza_called_internal"] = by_call["internal"]
-    out["not_influenza_called_deletion"] = by_call["deletion"]
-    total = counts.pivot_table(index="sample_id", columns="flucut_origin",
-                               values="amplicons", aggfunc="sum",
-                               fill_value=0)
-    out["full_class_all"] = total["full"]
-    return out.fillna(0).astype(int).reset_index()
+                                fill_value=0).reindex(columns=ORIGINS,
+                                                      fill_value=0)
+  out["not_influenza_written"] = by_call.sum(axis=1)
+  out["not_influenza_called_full"] = by_call["full"]
+  out["not_influenza_called_internal"] = by_call["internal"]
+  out["not_influenza_called_deletion"] = by_call["deletion"]
+  total = counts.pivot_table(index="sample_id", columns="flucut_origin",
+                             values="amplicons", aggfunc="sum",
+                             fill_value=0)
+  out["full_class_all"] = total["full"]
+  return out.fillna(0).astype(int).reset_index()
 
 
 CLASS_MEASURES = {
@@ -167,45 +167,46 @@ CLASS_MEASURES = {
 
 
 def segment_measures(path: str) -> pd.DataFrame:
-    seg = read_table(path)
-    seg["state_compared"] = seg.flucut_state.notna().astype(int)
-    seg["segments_same_state"] = (seg.flucut_state == seg.measured_state).astype(int)
-    seg["flucut_complete_mapping_not"] = (
-        (seg.flucut_state == "complete")
-        & (seg.measured_state != "complete")).astype(int)
-    seg["mapping_complete_flucut_not"] = (
-        (seg.measured_state == "complete")
-        & (seg.flucut_state != "complete")
-        & seg.flucut_state.notna()).astype(int)
-    has = seg.main_length_flucut.notna() & (seg.complete_amplicons_mapping
-                                            >= 20)
-    seg["length_compared"] = has.astype(int)
-    seg["segments_same_main_length"] = (
-        has & ((seg.main_length_flucut - seg.main_length_mapping).abs()
-               <= 10)).astype(int)
-    seg["amplicons_flucut_compared"] = seg.complete_amplicons_flucut.where(
-        has, 0)
-    seg["amplicons_mapping_compared"] = seg.complete_amplicons_mapping.where(
-        has, 0)
-    out = seg.groupby("sample_id")[
-        ["state_compared", "segments_same_state", "flucut_complete_mapping_not",
-         "mapping_complete_flucut_not", "length_compared",
-         "segments_same_main_length", "amplicons_flucut_compared",
-         "amplicons_mapping_compared"]].sum().astype(int)
-    ha = seg[seg.gene == "HA"].set_index("sample_id")
-    out["ha_mean_depth"] = ha.measured_mean_depth
-    out["ha_depth_difference"] = ha.depth_difference
-    out["ha_correlation"] = ha.correlation
-    out["ha_depth_in_other_band"] = ha.depth_in_other_band
-    out["ha_deletion_share"] = ha.measured_deletion_share
-    out["ha_deletion_depth_ratio"] = ha.deletion_depth_ratio
-    weights = seg.dropna(subset=["depth_in_other_band"])
-    weights = weights.assign(
-        w=weights.depth_in_other_band * weights.measured_mean_depth)
-    sums = weights.groupby("sample_id")[["w", "measured_mean_depth"]].sum()
-    # mean over the segments, weighted by their depth (not their length)
-    out["depth_in_other_band"] = sums.w / sums.measured_mean_depth
-    return out.reset_index()
+  seg = read_table(path)
+  seg["state_compared"] = seg.flucut_state.notna().astype(int)
+  seg["segments_same_state"] = (
+      seg.flucut_state == seg.measured_state).astype(int)
+  seg["flucut_complete_mapping_not"] = (
+      (seg.flucut_state == "complete")
+      & (seg.measured_state != "complete")).astype(int)
+  seg["mapping_complete_flucut_not"] = (
+      (seg.measured_state == "complete")
+      & (seg.flucut_state != "complete")
+      & seg.flucut_state.notna()).astype(int)
+  has = seg.main_length_flucut.notna() & (seg.complete_amplicons_mapping
+                                          >= 20)
+  seg["length_compared"] = has.astype(int)
+  seg["segments_same_main_length"] = (
+      has & ((seg.main_length_flucut - seg.main_length_mapping).abs()
+             <= 10)).astype(int)
+  seg["amplicons_flucut_compared"] = seg.complete_amplicons_flucut.where(
+      has, 0)
+  seg["amplicons_mapping_compared"] = seg.complete_amplicons_mapping.where(
+      has, 0)
+  out = seg.groupby("sample_id")[
+      ["state_compared", "segments_same_state", "flucut_complete_mapping_not",
+       "mapping_complete_flucut_not", "length_compared",
+       "segments_same_main_length", "amplicons_flucut_compared",
+       "amplicons_mapping_compared"]].sum().astype(int)
+  ha = seg[seg.gene == "HA"].set_index("sample_id")
+  out["ha_mean_depth"] = ha.measured_mean_depth
+  out["ha_depth_difference"] = ha.depth_difference
+  out["ha_correlation"] = ha.correlation
+  out["ha_depth_in_other_band"] = ha.depth_in_other_band
+  out["ha_deletion_share"] = ha.measured_deletion_share
+  out["ha_deletion_depth_ratio"] = ha.deletion_depth_ratio
+  weights = seg.dropna(subset=["depth_in_other_band"])
+  weights = weights.assign(
+      w=weights.depth_in_other_band * weights.measured_mean_depth)
+  sums = weights.groupby("sample_id")[["w", "measured_mean_depth"]].sum()
+  # mean over the segments, weighted by their depth (not their length)
+  out["depth_in_other_band"] = sums.w / sums.measured_mean_depth
+  return out.reset_index()
 
 
 SEGMENT_MEASURES = {
@@ -227,34 +228,34 @@ MEASURES = END_MEASURES | CLASS_MEASURES | SEGMENT_MEASURES
 
 
 def main(out: str) -> None:
-    table = read_table(f"{out}/samples.tsv")
-    table = table.merge(class_counts(f"{out}/read_class_counts.tsv"),
-                        on="sample_id", how="left")
-    table = table.merge(segment_measures(f"{out}/segments.tsv"),
-                        on="sample_id", how="left")
-    sites = read_table(f"{out}/site_agreement.tsv")
-    table = table.merge(sites.rename(columns={
-        "flucut_over_mapping": "site_reads_flucut_over_mapping",
-        "log_correlation": "site_log_correlation"}), on="sample_id",
-        how="left")
-    listed, columns = [], {}
-    for name, (num, den, meaning) in MEASURES.items():
-        n, of = table[num].sum(axis=1), table[den].sum(axis=1)
-        columns[name + "_n"], columns[name + "_of"] = n, of
-        columns[name] = n / of.where(of > 0)
-        listed.append({"measure": name, "meaning": meaning,
-                       "numerator": " + ".join(num),
-                       "denominator": " + ".join(den),
-                       "values": "sample_measures.tsv"})
-    listed += end_call_measures()
-    table = pd.concat([table, pd.DataFrame(columns)], axis=1)
-    table.to_csv(f"{out}/sample_measures.tsv", sep="\t", index=False,
-                 float_format="%.6g")
-    pd.DataFrame(listed).to_csv(f"{out}/measures.tsv", sep="\t", index=False)
-    print(f"{len(table)} samples, {len(listed)} measures written to {out}")
+  table = read_table(f"{out}/samples.tsv")
+  table = table.merge(class_counts(f"{out}/read_class_counts.tsv"),
+                      on="sample_id", how="left")
+  table = table.merge(segment_measures(f"{out}/segments.tsv"),
+                      on="sample_id", how="left")
+  sites = read_table(f"{out}/site_agreement.tsv")
+  table = table.merge(sites.rename(columns={
+      "flucut_over_mapping": "site_reads_flucut_over_mapping",
+      "log_correlation": "site_log_correlation"}), on="sample_id",
+      how="left")
+  listed, columns = [], {}
+  for name, (num, den, meaning) in MEASURES.items():
+    n, of = table[num].sum(axis=1), table[den].sum(axis=1)
+    columns[name + "_n"], columns[name + "_of"] = n, of
+    columns[name] = n / of.where(of > 0)
+    listed.append({"measure": name, "meaning": meaning,
+                   "numerator": " + ".join(num),
+                   "denominator": " + ".join(den),
+                   "values": "sample_measures.tsv"})
+  listed += end_call_measures()
+  table = pd.concat([table, pd.DataFrame(columns)], axis=1)
+  table.to_csv(f"{out}/sample_measures.tsv", sep="\t", index=False,
+               float_format="%.6g")
+  pd.DataFrame(listed).to_csv(f"{out}/measures.tsv", sep="\t", index=False)
+  print(f"{len(table)} samples, {len(listed)} measures written to {out}")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit(__doc__)
-    main(sys.argv[1])
+  if len(sys.argv) != 2:
+    sys.exit(__doc__)
+  main(sys.argv[1])

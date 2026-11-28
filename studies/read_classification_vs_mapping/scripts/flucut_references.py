@@ -22,21 +22,21 @@ import sys
 
 
 def main(posthoc: str, out: str, paths: list[str]) -> None:
-    sys.path.insert(0, posthoc)
-    from flucut_posthoc.references import load_references
-    rows = []
-    for path in sorted(set(paths)):
-        for r in load_references(path):
-            rows.append((path, r.name, r.gene, r.length, r.t12, r.t13))
-    with open(out, "w") as handle:
-        handle.write("fasta\treference\tsegment\tlength\tterminus_12_bases"
-                     "\tterminus_13_bases\n")
-        for row in sorted(rows):
-            handle.write("\t".join(map(str, row)) + "\n")
-    print(f"{len(rows)} references written to {out}")
+  sys.path.insert(0, posthoc)
+  from flucut_posthoc.references import load_references
+  rows = []
+  for path in sorted(set(paths)):
+    for r in load_references(path):
+      rows.append((path, r.name, r.gene, r.length, r.t12, r.t13))
+  with open(out, "w") as handle:
+    handle.write("fasta\treference\tsegment\tlength\tterminus_12_bases"
+                 "\tterminus_13_bases\n")
+    for row in sorted(rows):
+      handle.write("\t".join(map(str, row)) + "\n")
+  print(f"{len(rows)} references written to {out}")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 4:
-        sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2], sys.argv[3:])
+  if len(sys.argv) < 4:
+    sys.exit(__doc__)
+  main(sys.argv[1], sys.argv[2], sys.argv[3:])

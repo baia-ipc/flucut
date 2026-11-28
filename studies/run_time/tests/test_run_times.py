@@ -9,10 +9,10 @@ import run_times  # noqa: E402
 
 LOG = """\
 something before
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01:30
-	Maximum resident set size (kbytes): 2000000
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:00:02.5
-	Maximum resident set size (kbytes): 500000
+\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:01:30
+\tMaximum resident set size (kbytes): 2000000
+\tElapsed (wall clock) time (h:mm:ss or m:ss): 1:00:02.5
+\tMaximum resident set size (kbytes): 500000
 """
 
 

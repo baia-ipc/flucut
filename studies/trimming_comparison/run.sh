@@ -3,7 +3,8 @@
 # program and its options) on the same reads, compared read by read, and
 # scored against the truth where the reads are simulated (see README.md).
 #
-# Usage: run.sh --settings <settings.yaml> <dataset.yaml> <output-dir> [step ...]
+# Usage:
+#   run.sh --settings <settings.yaml> <dataset.yaml> <output-dir> [step ...]
 #
 #   trim     trim every sample with every arm (work/trim/<arm>/<sample>/);
 #            results/arms.tsv: each arm's program, its checksum, options
@@ -80,7 +81,8 @@ step_trim() {
   {
     echo -e "arm\tflucut\tflucut_sha256\toptions"
     while IFS=$'\t' read -r arm program options; do
-      echo -e "$arm\t$program\t$(sha256sum < "$program" | cut -d' ' -f1)\t$(nodash "$options")"
+      sha=$(sha256sum < "$program" | cut -d' ' -f1)
+      echo -e "$arm\t$program\t$sha\t$(nodash "$options")"
     done < "$OUT/work/arms.tsv"
   } > "$OUT/results/arms.tsv"
   cut -f1 "$OUT/work/arms.tsv" | while IFS=$'\t' read -r arm; do

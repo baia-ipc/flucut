@@ -5,7 +5,8 @@
 # processed dataset; nothing is mapped and flucut is not run (see
 # README.md).
 #
-# Usage: run.sh [--settings <settings.yaml>] <dataset.yaml> <output-dir> [step ...]
+# Usage:
+#   run.sh [--settings <settings.yaml>] <dataset.yaml> <output-dir> [step ...]
 #
 #   summaries   per-sample tables and figures from the mapping summaries:
 #               samples.tsv, counts, priming sites, segments, the reads of
