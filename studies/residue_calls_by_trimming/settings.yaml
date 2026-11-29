@@ -1,0 +1,51 @@
+# How the calls at the primed residue are judged and how the report
+# reads the dataset. The residue itself (gene, number, motif, codons,
+# the codon the primer writes) is `pipeline.site` of the dataset file.
+
+# the title of the report
+title: flucut and the residue primed inside its gene
+# the primer that anneals inside the gene (named in the methods)
+primer: Uni12
+
+thresholds:
+  # reads at the site with flucut below which a call is remarked as thin
+  min_depth_at_site: 20
+  # median depth of the gene (IRMA, without flucut) below which a sample
+  # with no call is "no call (low depth)"
+  low_depth: 50
+  # median read quality (flucut, reads in) below which reads are of low
+  # quality
+  low_read_quality: 13
+  # "artefact removed, no call": reads at the site with flucut, at least
+  # this many, of which at least min_fraction_true carry the template's
+  # residue and fewer than max_fraction_primed the primer's
+  min_reads_at_site: 10
+  min_fraction_true: 0.8
+  max_fraction_primed: 0.2
+  # remarks: the primer's share of reads at the site with flucut that
+  # counts as mixed (low, high), the share of reads starting at the
+  # primer site that is remarked, and the median depth of the gene with
+  # flucut below which its coverage is remarked as low
+  mixed_fraction: [0.2, 0.8]
+  primer_fraction: 0.2
+  low_median_depth: 50
+
+# a remark added to the samples whose reads come from the given source
+# (column reads_source of the dataset)
+remarks_by_reads_source:
+  porechop: reads from Porechop demultiplexing
+# a remark added to the samples whose notes in the sheet contain the
+# given text
+remarks_by_note:
+  MBTuni-12: MBTuni-12 primer noted in the sheet
+  typo: barcode typo in the sheet
+
+# the protein around the residue as a regular expression, to find the
+# residue on each sample's reference (the residue's place in it is
+# the residue number less the first residue of pipeline.site.motif)
+site_motif: G[LI]FGA[A-Z]A
+
+# the words of the `selection` column of the sample sheet's manifest
+selection_labels:
+  artefact: artefact sample
+  spare_control: control not selected
