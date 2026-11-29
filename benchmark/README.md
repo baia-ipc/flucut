@@ -12,6 +12,7 @@ script gives its usage in its first lines.
 | `trimmers/` | flucut and the other primer trimmers on the same simulated reads, tuned, over several seeds, genomes and kinds of reads, with IRMA and the timings: `run.sh <dataset> <output>` (`README.md`), every configuration (`trimmers.py`), the tools (`TOOLS.md`) |
 | `public_runs/` | flucut and the other trimmers on public sequencing runs: the codon of the internal priming site and the consensus |
 | `reference_choice/` | how flucut chooses the reference of each segment and names the subtype of a sample, on simulated genomes at graded distances from the built-in references |
+| `three_prime_class_cost/` | the time the classification of the 3' end of the reads costs, measured on real reads (a note: the setup, the commands and the result) |
 
 The results are not kept here: each script writes its tables where it
 is told to, and the numbers quoted in the manual and the methods name
