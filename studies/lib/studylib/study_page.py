@@ -149,12 +149,12 @@ def folded(group: list, name: str, what: str) -> str:
             f"</summary><ul style='columns:2 22em'>{each}</ul></details>")
 
 
-def tables_html(out: str) -> tuple:
+def tables_html(out: str, skip=()) -> tuple:
     """The summary tables, open (the first ones), each with bars in its
     numeric columns; a table repeated per sample as one folded line."""
-    tables = [p for p, _ in files_of(out, (".tsv",))]
+    tables = [p for p, _ in files_of(out, (".tsv",)) if p not in skip]
     if not tables:
-        return "<p class='sub'>no result tables yet</p>", 0
+        return "<p class='sub'>no other result tables</p>", 0
     shown, repeated = [], []
     for name, group in sorted(grouped(tables).items(),
                               key=lambda x: (min(g.count("/") for g in x[1]), x[0])):
@@ -197,48 +197,110 @@ def figures_html(out: str) -> tuple:
 
 
 def _about(readme: str) -> str:
-    """The README: its first paragraph, the rest folded."""
+    """The README, whole (the Methods section, closed)."""
     if not os.path.exists(readme):
         return "<p class='sub'>no README</p>"
-    text = open(readme).read()
-    paras = re.split(r"\n\s*\n", text.strip())
-    lead = [p for p in paras if not p.lstrip().startswith("#")][:1]
-    first = markdown(lead[0]) if lead else ""
-    return (first + "<details><summary>the whole README</summary>"
-            + markdown(text) + "</details>")
+    return markdown(open(readme).read())
+
+
+def _lead(readme: str) -> str:
+    """The first paragraph of the README: the line under the title."""
+    if not os.path.exists(readme):
+        return ""
+    paras = re.split(r"\n\s*\n", open(readme).read().strip())
+    lead = [p for p in paras if not p.lstrip().startswith(("#", "|", "-", "`"))][:1]
+    return html.unescape(re.sub(r"<.*?>", "", markdown(lead[0]))) if lead else ""
+
+
+def progress_bars(out: str, steps: list, running: str) -> str:
+    """One bar per step, as the progress of residue_calls_by_trimming's
+    report: done (full), running (half, amber), to do (empty)."""
+    done = finished_steps(out)
+    log = os.path.join(out, "logs", f"{running}.log")
+    since = os.path.getmtime(log) if running != "-" and os.path.exists(log) else 0
+    rows = []
+    for s in steps:
+        if s in done and s != running:
+            a, b = done[s]
+            w, colour, note = 100, "var(--ok)", f"{_duration(b - a)} · {_when(b)}"
+        elif s == running:
+            w, colour = 50, "var(--warn)"
+            note = f"running since {_when(since)}" if since else "running"
+        else:
+            w, colour, note = 0, "var(--grid)", "to do"
+        rows.append(f"<div class='pbar'><span class='pname'>{esc(s)}</span>"
+                    f"<span style='background:var(--nabg);border-radius:4px;height:12px'>"
+                    f"<span style='display:block;width:{w}%;height:12px;border-radius:4px;"
+                    f"background:{colour}'></span></span><span class='sub'>{esc(note)}</span></div>")
+    return "".join(rows)
+
+
+def figure_card(out: str, p: str) -> str:
+    path = os.path.join(out, p)
+    if not os.path.exists(path):
+        return ""
+    if p.endswith(".svg"):
+        with open(path, errors="replace") as handle:
+            img = handle.read()
+    else:
+        with open(path, "rb") as handle:
+            img = f"<img src='data:image/png;base64,{base64.b64encode(handle.read()).decode()}'>"
+    return f"<div class='card'><figure>{img}<figcaption>{esc(p)}</figcaption></figure></div>"
 
 
 def page(out: str, study_dir: str, study: str, dataset: str, running: str,
          steps: list, final: bool) -> str:
+    from studylib import report_spec
+    spec = report_spec.load(study_dir) or {}
+    readme = os.path.join(study_dir, "README.md")
     done = finished_steps(out)
     n_done = sum(s in done for s in steps)
-    reports = reports_html(out, final)
-    tables, n_tables = tables_html(out)
-    figures, n_figs = figures_html(out)
-    readme = os.path.join(study_dir, "README.md")
-    about = _about(readme)
-    state = "finished" if final else (f"running: {running}" if running != "-"
-                                      else "between steps")
-    head = ("<!doctype html><html><head><meta charset='utf-8'>"
+    claimed = set()
+    sections = []            # (title, body, open)
+
+    sections.append(("Progress", progress_bars(out, steps, running), False))
+    for sec in spec.get("sections", []):
+        figs = "".join(figure_card(out, f) for f in sec.get("figures", []))
+        tabs = "".join(table_html(os.path.join(out, t), t) for t in sec.get("tables", [])
+                       if os.path.exists(os.path.join(out, t)))
+        claimed.update(sec.get("figures", []) + sec.get("tables", []))
+        text = f"<p class='sub'>{esc(sec['text'])}</p>" if sec.get("text") else ""
+        body = text + (f"<div class='cols'>{figs}</div>" if figs else "") + tabs
+        sections.append((sec["title"], body or "<p class='sub'>not written yet</p>", False))
+    figs = [p for p, _ in files_of(out, (".png", ".svg")) if p not in claimed]
+    single = [p for name, g in grouped(figs).items() if len(g) <= 5 for p in g][:12]
+    repeated = [folded(g, name, "one") for name, g in grouped(figs).items() if len(g) > 5]
+    if single or repeated:
+        sections.append(("Plots", (f"<div class='cols'>{''.join(figure_card(out, p) for p in single)}</div>"
+                                   if single else "") + "".join(repeated), False))
+    tables, n_tables = tables_html(out, skip=claimed)
+    sections.append(("Results" if not spec else "Other results", tables, False))
+    sections.append(("Reports", reports_html(out, final), False))
+    sections.append(("Methods", _about(readme), False))
+
+    title = spec.get("title") or study.replace("_", " ")
+    tiles_ = [(t.get("label", ""), report_spec.tile_value(out, t))
+              for t in spec.get("tiles", [])] or [("result tables", n_tables),
+                                                 ("plots", len(figs))]
+    tiles_.append(("steps done", f"{n_done} / {len(steps)}"))
+    bar = report_spec.bar_html(out, spec["bar"], esc) if spec.get("bar") else ""
+    ids = [re.sub(r"\W+", "-", t.lower()).strip("-") for t, _, _ in sections]
+    toc = " · ".join(f"<a href='#{i}'>{esc(t)}</a>" for (t, _, _), i in zip(sections, ids))
+    state = "finished" if final else (f"running: {running}" if running != "-" else "between steps")
+    body = "".join(
+        f"<details class='sec' id='{i}'{' open' if o else ''}><summary><h2>{esc(t)}</h2>"
+        f"</summary>{b}</details>" for (t, b, o), i in zip(sections, ids))
+    return ("<!doctype html><html><head><meta charset='utf-8'>"
             + ("" if final else "<meta http-equiv='refresh' content='60'>")
             + "<meta name='viewport' content='width=device-width'>"
-            f"<title>{esc(study)}</title><style>{STYLE}</style></head><body><main>")
-    intro = (f"<h1>{esc(study)}</h1><p class='sub'>dataset {esc(dataset)} · {esc(state)} · "
-             f"written {_when(time.time())}"
-             + ("" if final else " · reloads every minute; the numbers are not final")
-             + "</p>")
-    body = (tiles([("steps done", f"{n_done} / {len(steps)}"),
-                   ("result tables", n_tables), ("figures", n_figs)])
-            + section("Progress", steps_html(out, steps, running), open_=not final)
-            + section("Reports", reports)
-            + section("What the study does", about)
-            + (section("Figures", figures) if figures else "")
-            + section("Results", tables, sub="numbers drawn as bars; long tables folded"))
-    if running != "-" and not final:
-        tail = log_tail(out, running, 25)
-        if tail:
-            body += section(f"Log of {running}", f"<pre>{esc(tail)}</pre>", open_=False)
-    return head + intro + body + "</main></body></html>\n"
+            f"<title>{esc(title)}</title><style>{STYLE}{report_spec.STYLE_EXTRA}</style>"
+            "</head><body><main>"
+            f"<h1>{esc(title)}</h1>"
+            f"<p class='sub'>{esc(study)} · {esc(dataset)} · {esc(state)} · written "
+            f"{_when(time.time())}{'' if final else ' · reloads every minute; the numbers are not final'}</p>"
+            + (f"<p class='sub'>{esc(_lead(readme))}</p>" if _lead(readme) else "")
+            + f"<p class='toc'>{toc}</p>"
+            + tiles(tiles_) + bar + body + "</main></body></html>\n")
 
 
 def write(out: str, name: str, text: str) -> None:

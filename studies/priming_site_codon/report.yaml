@@ -1,0 +1,32 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+title: The codon at the internal priming site
+tiles:
+  - label: runs
+    table: results/site_codon_by_run.tsv
+    value: count
+  - label: primed reads carrying the primer codon
+    table: results/site_codon_by_run.tsv
+    value: ratio:primed_primer_codon:primed_reads
+  - label: spanning reads carrying the template codon
+    table: results/site_codon_by_run.tsv
+    value: ratio:spanning_template_codon:spanning_reads
+  - label: primed reads left after trimming
+    table: results/site_codon_by_run.tsv
+    value: sum:primed_reads_trimmed
+bar:
+  table: results/site_codon_by_run.tsv
+  column: consensus_untrimmed
+  label: the codon the consensus reads at the site without flucut, by run
+sections:
+  - title: By run
+    text: primed reads with the primer codon and spanning reads with the template codon, run by run
+    figures: [results/site_codon_by_run.svg]
+    tables: [results/site_codon_by_run.tsv]
+  - title: By group
+    text: the same summed by protocol, platform and subtype
+    tables: [results/site_codon_summary.tsv]
+  - title: The consensus at the site
+    text: the codon of the IRMA consensus of each run, without and with flucut
+    tables: [results/consensus_codon.tsv]
+  - title: The reads at the site
+    tables: [results/site_reads.tsv, results/irma_subtype.tsv]
