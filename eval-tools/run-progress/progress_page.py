@@ -358,10 +358,20 @@ def report_index(rows: list[dict], folder: str, every: float = 600) -> None:
             prev = os.path.join(out, "previous_results")
             lo = _report_list(prev, _html_files(prev), here, "") or \
                 "<li class='m'>none</li>"
-            items.append(f"<div class='out'><b><a href='{os.path.relpath(out, here)}'>"
-                         f"{os.path.relpath(out, os.path.dirname(here) + '/../..')}</a></b>"
-                         f"<div class='cols'><div><h4>this rerun</h4><ul>{li}</ul></div>"
-                         f"<div><h4>previous</h4><ul>{lo}</ul></div></div></div>")
+            main = next((f for f in ("study_report.html", "live_report.html")
+                         if os.path.exists(os.path.join(out, f))), "")
+            lead = (f"<a class='lead' href='{os.path.relpath(os.path.join(out, main), here)}'>"
+                    f"{'report of the study' if main == 'study_report.html' else 'live report'}"
+                    f"</a>{mark if main != 'study_report.html' else ''}") if main else \
+                "<span class='m'>no study report yet</span>"
+            name_out = os.path.relpath(out, os.path.dirname(here) + '/../..')
+            items.append(f"<div class='out'><div>{lead} <span class='m'>· {name_out}</span></div>"
+                         f"<div class='cols'><div><h4>reports of this rerun</h4><ul>{li}</ul></div>"
+                         f"<div><h4>previous reports</h4><ul>{lo}</ul></div></div>"
+                         f"<div class='m small'>results: <a href='{os.path.relpath(out, here)}'>folder</a>"
+                         f" · <a href='{os.path.relpath(os.path.join(out, 'results'), here)}'>results/</a>"
+                         f" · <a href='{os.path.relpath(os.path.join(out, 'previous_results'), here)}'>previous_results/</a>"
+                         f"</div></div>")
         parts.append(f"<section><h2><span class='num'>{r.get('order', '')}</span> {unit}"
                      f" <span class='st {state}'>{state}</span></h2>{''.join(items)}</section>")
     page = ("<!doctype html><html><head><meta charset='utf-8'>"
@@ -376,6 +386,7 @@ def report_index(rows: list[dict], folder: str, every: float = 600) -> None:
             "h4{margin:4px 0;font-size:11px;color:var(--m);text-transform:uppercase}ul{margin:0;padding-left:18px}"
             ".m{color:var(--m)}.badge{font-size:11px;color:#7c3aed}a{color:var(--a)}.out{margin:6px 0}"
             "summary{cursor:pointer}ul.each{columns:2 22em;font-size:13px}"
+            "a.lead{font-weight:700;font-size:15px}.small{font-size:12px;margin-top:4px}"
             "</style></head><body><h1>Reports of the rerun</h1>"
             f"<p class='m'>Every output folder of a unit, found by its previous_results/ mark; "
             f"links to its folder in this directory ({unit_count(found)} units). Made {time.strftime('%Y-%m-%d %H:%M')}, "
