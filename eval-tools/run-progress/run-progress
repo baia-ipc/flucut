@@ -290,6 +290,16 @@ def cell(value) -> str:
 
 
 def render(state_dir: str) -> None:
+    """The page and state.tsv; a failure here (a broken page module, a
+    full disk) is reported, never fatal to a driver or a unit."""
+    try:
+        _render(state_dir)
+    except Exception as error:          # noqa: BLE001
+        print(f"run-progress: the page was not rendered: {error!r}",
+              file=sys.stderr)
+
+
+def _render(state_dir: str) -> None:
     import importlib
     import progress_page                  # next to this script; read
     page = importlib.reload(progress_page).page   # anew: a change to the
