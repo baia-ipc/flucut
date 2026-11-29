@@ -14,6 +14,7 @@ need a particular set of datasets are in [`../studies/`](../studies/README.md).)
 | [deletion-reads](deletion-reads/README.md) | which reads are deletion reads under which rule, where the junctions lie and what the search costs; microhomology and recurrence of junctions |
 | [irma-before-after](irma-before-after/README.md) | compares IRMA runs before and after flucut by the classes of the reads they assembled; corrects a consensus by read class |
 | [sample-runner](sample-runner/README.md) | runs flucut, IRMA before and after flucut and the packages above over the samples of a dataset file, resuming where it left off, and collects the per-sample outputs into tables |
+| [run-progress](run-progress/README.md) | keeps the progress of a long batch of units on disk, over several machines and interruptions, and shows it as a page that reloads itself |
 
 Each package is a directory with its command, its Python package, an
 `environment.yml`, `docs/` and `tests/`. They are used from where they

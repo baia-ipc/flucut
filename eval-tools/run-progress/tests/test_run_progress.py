@@ -1,0 +1,111 @@
+"""run-progress: the states a unit goes through, on disk, and an
+interruption that leaves the report saying where it was."""
+
+import csv
+import os
+import signal
+import subprocess
+import sys
+import time
+
+TOOL = os.path.join(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__))), "run-progress")
+PLAN = ("order\tgroup\tunit\tstudy\tarm\tmode\tmachine\tdepends\t"
+        "expected\tcost\n"
+        "1\ttimings\tquick\tbench\tall\trerun\thostA\t\tnothing\t1 s\n"
+        "2\ttimings\tbroken\tbench\tall\trerun\thostA\t\tnothing\t1 s\n"
+        "3\tchecks\tslow\tstudy\tuntrimmed\treused\thostB\t\tnothing\t1 h\n")
+ENV = dict(os.environ, RUN_PROGRESS_HEARTBEAT="0.5",
+           RUN_PROGRESS_BUILD="test-build")
+
+
+def tool(*args, **kw):
+    return subprocess.run([sys.executable, TOOL, *args], env=ENV,
+                          capture_output=True, text=True, **kw)
+
+
+def state(folder) -> dict:
+    with open(os.path.join(folder, "state.tsv")) as handle:
+        return {r["unit"]: r for r in csv.DictReader(handle,
+                                                     delimiter="\t")}
+
+
+def setup(tmp_path):
+    plan = tmp_path / "plan.tsv"
+    plan.write_text(PLAN)
+    folder = str(tmp_path / "state")
+    assert tool("init", folder, str(plan)).returncode == 0
+    return folder, plan
+
+
+def test_init_lists_every_unit_waiting(tmp_path):
+    folder, _ = setup(tmp_path)
+    rows = state(folder)
+    assert [rows[u]["state"] for u in ("quick", "broken", "slow")] == \
+        ["waiting"] * 3
+    assert rows["slow"]["mode"] == "reused"
+    page = open(os.path.join(folder, "progress.html")).read()
+    assert "http-equiv='refresh'" in page and "0 / 3" in page
+
+
+def test_done_and_failed_with_their_outcome(tmp_path):
+    folder, _ = setup(tmp_path)
+    ok = tool("run", folder, "quick", "--", "bash", "-c",
+              'echo "NA depth 26462 -> 25646" > "$RUN_PROGRESS_OUTCOME"')
+    assert ok.returncode == 0
+    bad = tool("run", folder, "broken", "--", "bash", "-c",
+               "echo working; echo 'no such file' >&2; exit 3")
+    assert bad.returncode == 3
+    rows = state(folder)
+    assert rows["quick"]["state"] == "done"
+    assert rows["quick"]["outcome"] == "NA depth 26462 -> 25646"
+    assert rows["quick"]["build"] == "test-build" and rows["quick"]["end"]
+    assert rows["broken"]["state"] == "failed"
+    assert rows["broken"]["outcome"] == "exit 3: no such file"
+
+
+def test_init_again_keeps_the_states(tmp_path):
+    folder, plan = setup(tmp_path)
+    tool("run", folder, "quick", "--", "true")
+    tool("init", folder, str(plan))
+    assert state(folder)["quick"]["state"] == "done"
+
+
+def test_killed_run_shows_as_interrupted(tmp_path):
+    folder, _ = setup(tmp_path)
+    runner = subprocess.Popen([sys.executable, TOOL, "run", folder, "slow",
+                               "--", "sleep", "60"], env=ENV)
+    time.sleep(1.5)
+    assert state(folder)["slow"]["state"] == "running"
+    os.kill(runner.pid, signal.SIGKILL)        # no chance to write an end
+    runner.wait()
+    time.sleep(2)                               # heartbeat goes stale
+    assert tool("render", folder).returncode == 0
+    row = state(folder)["slow"]
+    assert row["state"] == "interrupted"
+    assert "no heartbeat since" in row["outcome"] and row["start"]
+    assert "interrupted" in open(os.path.join(folder,
+                                              "progress.html")).read()
+    # started again, it runs as a second attempt
+    tool("run", folder, "slow", "--", "true")
+    row = state(folder)["slow"]
+    assert row["state"] == "done" and row["attempts"] == "2"
+
+
+def test_terminated_run_is_failed_and_its_command_stopped(tmp_path):
+    folder, _ = setup(tmp_path)
+    runner = subprocess.Popen([sys.executable, TOOL, "run", folder, "slow",
+                               "--", "sleep", "60"], env=ENV)
+    time.sleep(1.5)
+    runner.send_signal(signal.SIGTERM)
+    assert runner.wait(timeout=10) != 0
+    row = state(folder)["slow"]
+    assert row["state"] == "failed" and row["outcome"].startswith("signal")
+
+
+def test_mark(tmp_path):
+    folder, _ = setup(tmp_path)
+    assert tool("mark", folder, "slow", "skipped", "not needed").returncode \
+        == 0
+    assert state(folder)["slow"]["outcome"] == "not needed"
+    assert tool("mark", folder, "slow", "lost").returncode != 0
