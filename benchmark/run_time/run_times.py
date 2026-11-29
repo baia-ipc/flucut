@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """
 Wall-clock time and peak memory of flucut, of the mapping-based check
-and of IRMA for each sample, read from the logs of the processing of the
-dataset (GNU time, <log_dir>/<step>.log), and their sums over the
-samples.
+(classifier, IRMA comparison, predictions) and of IRMA for each sample,
+read from the logs of the processing of the dataset (sample-runner: GNU
+time, <log_dir>/<step>.log), and their sums over the samples.
 
 Usage:
     run_times.py <samples.tsv> <out_per_sample.tsv> <out_summary.tsv>
 
-<samples.tsv>: sample and log directory, tab-separated, without a header.
+<samples.tsv>: sample and log directory, tab-separated, without a header;
+an optional third column names the directory holding irma_no_flucut.log,
+for a sample whose IRMA on the raw reads was made elsewhere.
 """
 
 import os
@@ -18,7 +20,9 @@ import sys
 import pandas as pd
 
 
-STEPS = {"flucut": "flucut", "posthoc": "mapping-based check",
+STEPS = {"flucut": "flucut", "classifier": "classifier (mapping)",
+         "irma_comparison": "comparison of the IRMA runs",
+         "predictions": "comparison of flucut with the mapping",
          "irma_flucut": "IRMA on the reads written by flucut",
          "irma_no_flucut": "IRMA on the raw reads"}
 ELAPSED = re.compile(r"Elapsed \(wall clock\) time \(h:mm:ss or m:ss\): "
@@ -46,9 +50,10 @@ def main(samples: str, out: str, out_summary: str) -> None:
   rows = []
   with open(samples) as handle:
     logs = [line.rstrip("\n").split("\t") for line in handle]
-  for sample, log_dir in sorted(logs):
+  for sample, log_dir, *raw in sorted(logs):
     for step, label in STEPS.items():
-      entry = timed(os.path.join(log_dir, f"{step}.log"))
+      where = raw[0] if raw and step == "irma_no_flucut" else log_dir
+      entry = timed(os.path.join(where, f"{step}.log"))
       if entry:
         rows.append({"sample_id": sample, "step": label, **entry})
   table = pd.DataFrame(rows)

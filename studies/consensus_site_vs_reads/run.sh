@@ -19,16 +19,15 @@
 #
 # The dataset gives, per sample: sample, the IRMA directory of each arm
 # (the settings name the columns), flucut_classes_dir (the reads flucut
-# wrote by class, with its summary.tsv) and posthoc_dir; and the
-# resource posthoc_reference_panel (the references the mapping check
-# mapped the reads to, in which its junctions are given).
+# wrote by class, with its summary.tsv) and processed_dir (the sample
+# folder of sample-runner: its classifier/ gives the deletion junctions
+# and the references they are given on).
 
 source "$(dirname "$0")/../lib/study.sh"
 STEPS=(consensus reads tables summary figures)
 
 study_requirements() {
-  dataset_require sample,flucut_classes_dir,posthoc_dir \
-    posthoc_reference_panel
+  dataset_require sample,flucut_classes_dir,processed_dir
   local column
   for column in $(settings_list arms directory); do
     dataset_require "$column"

@@ -30,16 +30,16 @@ def build_of(command: str) -> str:
 
 def provenance(row: dict, s: dict) -> dict:
   """Builds, and whether the flucut summary on disk still holds the
-  numbers the mapping summary was compared with."""
+  numbers the classification was compared with."""
   with open(os.path.join(row["flucut_dir"], "flucut_summary.json")) \
           as handle:
     on_disk = json.load(handle)
   embedded = s["flucut"]["summary"]
   same = all(embedded.get(key) == on_disk["all"].get(key) for key in
              ("reads", "ends", "short_complete", "written_by_category"))
-  return {"posthoc_build": build_of(s["command"]),
-          "posthoc_version": s["version"],
-          "posthoc_written": s["updated"],
+  return {"classifier_build": build_of(s["command"]),
+          "classifier_version": s["version"],
+          "classifier_written": s["updated"],
           "flucut_build_on_disk":
               build_of(on_disk["command"]),
           "flucut_written": on_disk["updated"],

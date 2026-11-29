@@ -164,9 +164,10 @@ def mapping_end(row: list, kind: str, ref: tuple, bad: Counter) -> tuple:
 
 
 def sample_tables(job: tuple) -> tuple[str, Counter]:
-  sid, posthoc_dir, flucut_reads, flucut_refs, window, out = job
+  sid, classifier_dir, flucut_reads, flucut_refs, window, out = job
   s_refs = {}
-  with open(os.path.join(posthoc_dir, "posthoc_summary.json")) as handle:
+  with open(os.path.join(classifier_dir, "classifier_summary.json")) \
+          as handle:
     summary = json.load(handle)
   for r in summary["references"]:
     s_refs[r["name"]] = (r["length"], r["terminus_12_bases"],
@@ -175,7 +176,7 @@ def sample_tables(job: tuple) -> tuple[str, Counter]:
   flucut = load_flucut(flucut_reads, flucut_refs, window, bad)
   ends: Counter = Counter()
   sites: Counter = Counter()
-  for name, rows in mapping_rows(os.path.join(posthoc_dir,
+  for name, rows in mapping_rows(os.path.join(classifier_dir,
                                               "reads.tsv.gz")):
     parts = flucut.get(name)
     if parts is None:
@@ -224,15 +225,15 @@ def write(path: str, header: str, counts: Counter) -> None:
 def jobs(refs_path: str, out: str):
   flucut_refs = load_flucut_refs(refs_path)
   for row, s in load_summaries():
-    posthoc_dir = row["posthoc_dir"]
+    classifier_dir = os.path.join(row["processed_dir"], "classifier")
     inputs = s["inputs"]
-    # the files the mapping check read, in the sample's flucut directory
+    # the files predictions-eval read, in the sample's flucut directory
     flucut_reads = os.path.join(row["flucut_dir"],
                                 os.path.basename(inputs["flucut_reads"]))
     f_summary = os.path.join(row["flucut_dir"], "flucut_summary.json")
     with open(f_summary) as handle:
       window = json.load(handle)["settings"]["terminal_window"]
-    yield (row["sample_id"], posthoc_dir, flucut_reads,
+    yield (row["sample_id"], classifier_dir, flucut_reads,
            flucut_refs[inputs["references"]], window, out)
 
 

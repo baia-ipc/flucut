@@ -28,7 +28,7 @@ def adapted_sequence(record: str, consensus: str) -> tuple[str, float]:
   inside the record, and at every aligned column where the consensus has
   one of A, C, G, T that base replaces the record's. Insertions and
   deletions are not applied, so positions stay those of the record (as
-  the post-hoc tool does with the reads). Returns the sequence and the
+  the classifier does with the reads). Returns the sequence and the
   identity of the alignment (matching columns over the columns where
   both have a base; a long deletion of the consensus, as in the
   consensus of a deleted genome, does not lower it)."""

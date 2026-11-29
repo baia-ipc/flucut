@@ -19,7 +19,7 @@
 #   figures     results/figures/
 #   provenance  results/provenance.tsv: the builds and files behind the inputs
 #
-# The dataset gives, per sample: sample, posthoc_dir, irma_dir and,
+# The dataset gives, per sample: sample, processed_dir, irma_dir and,
 # optionally, run, barcode and mixed_with; the isolates of each sample
 # (isolates.tsv); and the resources internal_sites and recurrent_sites
 # (the internal priming sites of the mapping, per sample and merged over
@@ -29,7 +29,7 @@ source "$(dirname "$0")/../lib/study.sh"
 STEPS=(samples extract junctions summary figures provenance)
 
 study_requirements() {
-  dataset_require sample,posthoc_dir,irma_dir internal_sites,recurrent_sites
+  dataset_require sample,processed_dir,irma_dir internal_sites,recurrent_sites
 }
 
 scripts() { cd "$STUDY_DIR/scripts"; }
@@ -42,16 +42,16 @@ step_samples() {
 }
 
 step_extract() {
-  local sample posthoc out
+  local sample classifier out
   scripts
   "$PYTHON" -c '
 import sys
 from junction_files import read_samples
 for r in read_samples(sys.argv[1]).itertuples():
-  print(r.sample_id, r.posthoc_dir, sep="\t")' "$OUT/results/samples.tsv" |
-    while IFS=$'\t' read -r sample posthoc; do
+  print(r.sample_id, r.classifier_dir, sep="\t")' "$OUT/results/samples.tsv" |
+    while IFS=$'\t' read -r sample classifier; do
       out=$OUT/work/read_junctions/$sample.tsv.gz
-      [ -s "$out" ] || printf '%s\t%s\n' "$posthoc" "$out"
+      [ -s "$out" ] || printf '%s\t%s\n' "$classifier" "$out"
     done |
     xargs -r -P "$JOBS" -L 1 ./extract_read_junctions.sh
   echo "extracted: $(find "$OUT/work/read_junctions" -name '*.tsv.gz' |

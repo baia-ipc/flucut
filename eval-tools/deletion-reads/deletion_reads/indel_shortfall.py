@@ -28,8 +28,8 @@ Usage:
       [--floors LIST]
       [--jobs N]
 
-<samples.tsv>: the samples of a dataset, with a column posthoc_dir (the
-output of the mapping check)
+<samples.tsv>: the samples of a dataset, with a column processed_dir (the
+sample folder of sample-runner; its classifier/reads.tsv.gz is read)
 (datasets/<dataset>/samples.tsv). <references.fasta>: the records the
 classifier mapped to; the segment of each record is read from
 "segment N" in its description.
@@ -115,8 +115,8 @@ def main():
   segment_of = segments_of(a.references)
   with open(a.samples) as f:
     col = {c: i for i, c in enumerate(f.readline().rstrip("\n").split("\t"))}
-    paths = [line.rstrip("\n").split("\t")[col["posthoc_dir"]] +
-             "/reads.tsv.gz" for line in f if line.strip()]
+    paths = [line.rstrip("\n").split("\t")[col["processed_dir"]] +
+             "/classifier/reads.tsv.gz" for line in f if line.strip()]
   hist = defaultdict(Counter)
   gate = Counter()
   with multiprocessing.Pool(a.jobs) as pool:

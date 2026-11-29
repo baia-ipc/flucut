@@ -5,7 +5,7 @@ primers, with the nulls of both.
 For each sample: the deleted intervals of its amplicons (from `extract`)
 are grouped into junctions per reference (junction_measures.
 cluster_junctions). Each junction gets
-- its microhomology, on the record the post-hoc tool mapped to, given the
+- its microhomology, on the record the classifier mapped to, given the
   bases of the sample's consensus (IRMA on the trimmed reads, irma_dir;
   junction_sequences.adapted_sequence);
 - the distance of each breakpoint to the nearest internal priming site of
@@ -24,11 +24,11 @@ a breakpoint).
 Nulls, --null-draws per junction of at least --null-min-reads reads:
 - microhomology: the left breakpoint of the junction paired with the right
   breakpoint of another junction of the same sample and reference, drawn at
-  random (pairs deleting fewer than 100 bases, the post-hoc minimum, are
+  random (pairs deleting fewer than 100 bases, the classifier's minimum, are
   dropped);
 - distance to the primers: the same deletion length placed at random along
   the record, uniformly, with both flanks at least 30 bases long (the
-  shortest flank the post-hoc tool maps);
+  shortest flank the classifier maps);
 - distance to the internal priming sites: the breakpoints kept where they
   are, and the sites of another sample mapped to the same record, drawn at
   random (an artefact joining an internally primed product needs that
@@ -139,8 +139,8 @@ def process(row: dict) -> str:
   if all(os.path.exists(p) for p in paths.values()):
     return f"{sample}: done before"
   rng = np.random.default_rng([a.seed, zlib.crc32(sample.encode())])
-  summary = json.load(open(os.path.join(row["posthoc_dir"],
-                                        "posthoc_summary.json")))
+  summary = json.load(open(os.path.join(row["classifier_dir"],
+                                        "classifier_summary.json")))
   refs = {r["name"]: r for r in summary["references"]}
   adapted = adapt(list(refs.values()), row["irma_dir"])
   os.makedirs(os.path.join(a.work, "adapted", os.path.dirname(sample)),

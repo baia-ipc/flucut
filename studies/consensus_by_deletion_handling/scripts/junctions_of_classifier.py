@@ -1,14 +1,15 @@
 """Deletion junctions of a sample, on the plain consensus of an IRMA run.
 
-flucut-posthoc maps every read to the closest reference of its panel and
+The classifier maps every read to the closest reference of its panel and
 groups the internal deletions it finds by their two ends (rounded to 10
-bases):
-posthoc_summary.json, list "deletions" ({reference, from, to, reads}).
+bases): classifier_summary.json, list "deletions" ({reference, from, to,
+reads}); the references are in references.fasta of the same folder.
 Each reference is aligned to the consensus of its segment to place the
 two ends (junction sides) on the consensus.
 """
 
 import json
+import os
 
 from irma_before_after.align import columns
 from studylib.sequences import fasta_by_name
@@ -16,11 +17,12 @@ from studylib.sequences import fasta_by_name
 MIN_READS = 20  # clusters with fewer reads are left out
 
 
-def load(posthoc_json, references_fasta, run, min_reads=MIN_READS):
+def load(classifier_dir, run, min_reads=MIN_READS):
   """Segment -> list of (from, to, reads), positions on the plain
   consensus of run (an IrmaRun); a side outside the consensus is None."""
-  with open(posthoc_json) as f:
+  with open(os.path.join(classifier_dir, "classifier_summary.json")) as f:
     d = json.load(f)
+  references_fasta = os.path.join(classifier_dir, "references.fasta")
   segment_of = {r["name"]: r["segment"] for r in d["references"]}
   seqs = fasta_by_name(references_fasta)
   maps = {}

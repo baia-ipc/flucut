@@ -1,8 +1,8 @@
 """The deletion junctions of a sample, placed on the consensus.
 
-the mapping check maps every read to the closest reference of a panel and
+The classifier maps every read to the closest reference of a panel and
 groups the internal deletions it finds by their two ends (rounded to 10
-bases): `posthoc_summary.json`, list `deletions` ({reference, from, to,
+bases): `classifier_summary.json`, list `deletions` ({reference, from, to,
 reads}). Each reference is aligned to the consensus of its segment, which
 places the two sides of a junction on the consensus.
 """
@@ -13,11 +13,11 @@ from irma_before_after.align import columns
 from studylib.sequences import fasta_by_name
 
 
-def load(posthoc_json, references_fasta, consensus_of, min_reads):
+def load(summary_json, references_fasta, consensus_of, min_reads):
   """Segment -> list of (from, to, reads) on the consensus;
   `consensus_of(segment)` gives the consensus of a segment, and a side
   that falls outside it is None."""
-  with open(posthoc_json) as f:
+  with open(summary_json) as f:
     d = json.load(f)
   segment_of = {r["name"]: r["segment"] for r in d["references"]}
   seqs = fasta_by_name(references_fasta)

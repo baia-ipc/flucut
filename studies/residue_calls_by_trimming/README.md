@@ -65,7 +65,7 @@ log of the step.
 |---|---|
 | `resources.sample_sheet_manifest` | the sheet's rows, one per isolate: `sample_id`, `isolate`, `host`, `in_old_analysis`, `baseline_irma_path` (set where the raw-read assembly was made before), `notes`, `selected`, `selection`, `run_dir` |
 | `resources.sample_sheet_skipped` | the rows not analysed, with `reason` |
-| `resources.posthoc_reference_panel` | the references of the post-hoc mapping, to place the residue on each sample's reference |
+| `resources.classifier_reference_panel` | the references of the post-hoc mapping, to place the residue on each sample's reference |
 | `resources.flucut_subtypes` | optional: the subtype flucut names for each sample (`sample_id`, `subtype`, `flucut_version`, `reference_set`) |
 | `resources.run_reports` | optional: the folder with the combined flucut reports of the runs, `<run>/flucut_batch/flucut_report.html` and `flucut_dashboard.html` |
 | `pipeline.site` | the residue read (as sample-runner reads it): `gene`, `residue`, `motif`, `codons` and `primed_codon`, `record` |

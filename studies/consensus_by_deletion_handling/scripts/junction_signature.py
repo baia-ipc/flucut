@@ -10,7 +10,7 @@ After collect_tables.py and judge_a_c.py.
 <junctions.tsv.gz> is the junction table of the evaluation
 deletion_junction_features (results/junctions.tsv.gz): per sample, the
 junctions with at least 2 reads, as deleted stretches on the record of
-<references.fasta> flucut-posthoc mapped to. Without it, only the reads
+<references.fasta> the classifier mapped to. Without it, only the reads
 test is made. Each record is
 aligned to the plain consensus of A to put the stretches on A's columns;
 a stretch whose length on A differs by more than MAX_SHIFT from its

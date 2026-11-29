@@ -13,7 +13,7 @@ the study takes, besides the samples table:
                                    each sample
   resources.run_reports            optional: a directory with
                                    <run>/flucut_batch/flucut_report.html
-  resources.posthoc_reference_panel  the references the post-hoc mapping
+  resources.classifier_reference_panel  the references the post-hoc mapping
                                    chose from
   pipeline.site                    the residue read (gene, residue, motif,
                                    codons, primed_codon, record)

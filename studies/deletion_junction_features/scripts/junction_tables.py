@@ -16,7 +16,7 @@ junction, with the columns of junctions.tsv.gz) and
 recurrence_null.tsv.gz (the recurrence counts of the null draws).
 
 Coordinate frame. The breakpoints of each sample are positions of the
-record the post-hoc tool chose for that segment. To compare samples they
+record the classifier chose for that segment. To compare samples they
 are put on one record per segment, the one chosen most often, by a global
 alignment of the two records; a record which aligns with less than 80%
 identity (another subtype) keeps its own frame.

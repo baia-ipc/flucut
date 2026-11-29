@@ -197,7 +197,7 @@ study_main() {
   done
   [ -f "$DATASET" ] || die "no dataset file $DATASET"
   libs=$STUDIES/lib:$REPO/eval-tools/irma-before-after
-  libs=$libs:$REPO/eval-tools/predictions-eval:$REPO/eval-tools/deletion-reads
+  libs=$libs:$REPO/eval-tools/predictions-eval:$REPO/eval-tools/amplicon-classifier:$REPO/eval-tools/deletion-reads
   export PYTHONPATH=$libs${PYTHONPATH:+:$PYTHONPATH}
   PYTHON=${STUDIES_PYTHON:-$(dirname "$REPO")/.conda/studies/bin/python}
   "$PYTHON" -c 'import yaml, edlib' 2> /dev/null ||

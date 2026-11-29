@@ -32,8 +32,8 @@ def main(results: str, builtin: str) -> None:
   add("flucut build of the reads on disk",
       dict(sorted(Counter(samples.flucut_build_on_disk).items())),
       "samples.tsv")
-  add("flucut-posthoc build of the summaries",
-      dict(sorted(Counter(samples.posthoc_build).items())), "samples.tsv")
+  add("classifier build of the summaries",
+      dict(sorted(Counter(samples.classifier_build).items())), "samples.tsv")
   refs, settings, written = Counter(), Counter(), []
   for _, s in load_summaries():
     refs[s["inputs"]["references"]] += 1
@@ -42,13 +42,13 @@ def main(results: str, builtin: str) -> None:
     written.append(s["updated"])
   for path, n in sorted(refs.items()):
     add("reference set", f"{path} ({n} samples), sha256 "
-        f"{sha256(path)}", "posthoc_summary.json, inputs")
+        f"{sha256(path)}", "classifier_summary.json, inputs")
   add("flucut's current built-in references (missed sites only)",
       f"{builtin}, sha256 {sha256(builtin)}", "missed_sites.py")
   add("mapping terminal window and primer errors",
-      dict(sorted(settings.items())), "posthoc_summary.json, settings")
+      dict(sorted(settings.items())), "classifier_summary.json, settings")
   add("summaries written", f"{min(written)} to {max(written)}",
-      "posthoc_summary.json, updated")
+      "classifier_summary.json, updated")
   add("bootstrap", f"seed {SEED}, {REPLICATES} replicates, runs resampled",
       "scripts/end_call_tables.py")
   with open(f"{results}/provenance.tsv", "w") as handle:

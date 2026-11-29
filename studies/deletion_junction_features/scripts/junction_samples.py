@@ -6,9 +6,9 @@ Usage: junction_samples.py OUT
 Reads the dataset file of the environment variable DATASET and writes
 OUT, sorted by sample: sample_id, run, barcode, isolate (the isolates of
 the sample in the dataset's isolates table, sorted, comma-separated;
-empty without one), mixed_with, posthoc_dir, irma_dir and references
-(the reference set the mapping check mapped the sample to, from its
-posthoc_summary.json).
+empty without one), mixed_with, classifier_dir (the classifier folder of the sample's
+processed_dir), irma_dir and references (the reference set the
+classifier mapped the sample to, from its classifier_summary.json).
 """
 import json
 import os
@@ -19,8 +19,8 @@ import pandas as pd
 from studylib.dataset import Dataset
 
 
-def references(posthoc_dir: str) -> str:
-  with open(os.path.join(posthoc_dir, "posthoc_summary.json")) as f:
+def references(classifier_dir: str) -> str:
+  with open(os.path.join(classifier_dir, "classifier_summary.json")) as f:
     return json.load(f)["inputs"]["references"]
 
 
@@ -33,7 +33,8 @@ def main(out: str) -> None:
         row["isolate"].split("|")[0])
   rows = []
   for s in ds.samples:
-    for path in (os.path.join(s["posthoc_dir"], "reads.tsv.gz"),
+    classifier = os.path.join(s["processed_dir"], "classifier")
+    for path in (os.path.join(classifier, "reads.tsv.gz"),
                  s["irma_dir"]):
       if not os.path.exists(path):
         sys.exit(f"{s['sample']}: missing {path}")
@@ -41,8 +42,8 @@ def main(out: str) -> None:
                  "barcode": s.get("barcode", ""),
                  "isolate": ",".join(sorted(isolates.get(s["sample"], ()))),
                  "mixed_with": s.get("mixed_with", ""),
-                 "posthoc_dir": s["posthoc_dir"], "irma_dir": s["irma_dir"],
-                 "references": references(s["posthoc_dir"])})
+                 "classifier_dir": classifier, "irma_dir": s["irma_dir"],
+                 "references": references(classifier)})
   for r in rows:
     if not os.path.exists(r["references"]):
       sys.exit(f"{r['sample_id']}: no reference set {r['references']}")

@@ -27,6 +27,7 @@ code/studies/read_classification_vs_mapping/run.sh \
 | `precision` | precision, recall and F1 with intervals, the terminal-window sweep, the per-site distribution, the sites flucut misses and the internal calls the mapping cannot confirm, with their figures |
 | `manuscript` | the tables as LaTeX and the precision and recall as one data file, in `results/manuscript/` |
 | `provenance` | `results/provenance.tsv`: the builds and settings behind the stored outputs |
+| `previous` | with a `previous_results/` folder in the output folder: `results/comparison_with_previous.tsv` (agreement, precision, recall and F1, side by side) and `results/complete_amplicons_by_segment.tsv` (complete amplicons the mapping finds by segment, before and now; the gain is the reads whose split alignment the classifier now joins) |
 
 `settings.yaml` names flucut's current built-in reference set, with which
 the probes at the missed sites are compared beside the set of the stored
@@ -40,7 +41,7 @@ outputs. The bootstrap seed is fixed (`scripts/end_call_tables.py`).
 |---|---|
 | `sample` | required |
 | `flucut_dir` | required: flucut's output (the trimmed reads, whose titles carry flucut's calls, and `flucut_summary.json`) |
-| `posthoc_dir` | required: the output of the mapping check (`posthoc_summary.json`, `reads.tsv.gz`) |
+| `processed_dir` | required: the sample folder of sample-runner: `classifier/` (`classifier_summary.json`, `reads.tsv.gz`), `predictions/` (`predictions_summary.json`) and, for the IRMA tables, `irma_comparison/` (`irma_summary.json`); merged by `predictions_eval.summary.merge()` |
 | `run` | the sequencing run: the bootstrap resamples runs (a sample without one is a run of its own) |
 | `irma_untrimmed_dir` | IRMA on the raw reads: the consensus the probes at missed sites are read from |
 | `label` | the short name of the sample in tables and figures |
@@ -126,7 +127,7 @@ The measures follow those of the mapping check
 (`eval-tools/predictions-eval/docs/report.md`). One differs on purpose:
 `internal_5p_confirmed` counts only ends where the mapping also finds a
 primer; `internal_5p_confirmed_or_primer_seen` is the stricter measure
-of the post-hoc report, which counts an end without a primer in the
+of the report of predictions-eval, which counts an end without a primer in the
 mapping against flucut.
 
 **Recomputed ends.** The per-read tables do not record where a read

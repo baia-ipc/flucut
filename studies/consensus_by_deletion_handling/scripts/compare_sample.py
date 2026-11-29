@@ -4,12 +4,12 @@ layout.py) of one sample, position by position, and attribute each
 difference.
 
 Usage:
-  compare_sample.py <arm> <sample_id> [<references.fasta>]
+  compare_sample.py <arm> <sample_id>
 After the arm has run and after the left-out reads have been mapped
-(run.sh, steps assemble and left_out). <references.fasta> is the
-reference panel flucut-posthoc mapped the reads of arm A to, in whose
-coordinates the junctions of the sample's posthoc_summary.json are given
-(without it, or without a posthoc summary, no junction is known).
+(run.sh, steps assemble and left_out). The junctions of the sample's
+classifier folder (junction_classifier: classifier_summary.json and the
+references.fasta their coordinates refer to) place the differences
+(without it, no junction is known).
 
 The reads of the classes the arm leaves out, mapped to the consensus of
 A, tell which bases they carried: all three classes for B, the deletion
@@ -34,7 +34,7 @@ import os
 import sys
 
 
-import posthoc_junctions as junctions  # noqa: E402
+import junctions_of_classifier as junctions  # noqa: E402
 import layout as arms  # noqa: E402
 from irma_before_after.align import position_map  # noqa: E402
 from attribution import (attribute, classify_long_indels,
@@ -75,10 +75,9 @@ def write_tsv(path, rows, fields, arm):
 
 
 def main():
-  if len(sys.argv) not in (3, 4) or sys.argv[1].lower() not in arms.ARMS:
+  if len(sys.argv) != 3 or sys.argv[1].lower() not in arms.ARMS:
     sys.exit(__doc__)
   arm, sid = sys.argv[1].lower(), sys.argv[2]
-  references = sys.argv[3] if len(sys.argv) > 3 else ""
   base = arms.sample_dir(sid)
   out = arms.comparison_dir(arm, sid)
   s = arms.sample_row(sid)
@@ -89,8 +88,8 @@ def main():
   names_a = {n: run_a.segment_name(n) for n in GENES}
   removed = removed_counts(f"{base}/left_out_reads/base_counts.tsv.gz",
                            names_a, arms.ARMS[arm]["left_out"])
-  junc = (junctions.load(s["posthoc"], references, run_a)
-          if s["posthoc"] and references else {})
+  junc = (junctions.load(s["junction_classifier"], run_a)
+          if s["junction_classifier"] else {})
   os.makedirs(out, exist_ok=True)
   diffs, segs, depth = [], [], []
   reads_a, reads_b = run_a.read_counts(), run_b.read_counts()

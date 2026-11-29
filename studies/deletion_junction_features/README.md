@@ -48,7 +48,7 @@ sorted, so two runs give identical files.
 | column | |
 |---|---|
 | `sample` | required |
-| `posthoc_dir` | required: the output of the mapping check (`posthoc_summary.json`, whose `inputs.references` names the reference set the reads were mapped to, and `reads.tsv.gz`) |
+| `processed_dir` | required: the sample folder of sample-runner; its `classifier/` (`classifier_summary.json`, whose `inputs.references` names the reference set the reads were mapped to, and `reads.tsv.gz`) is read |
 | `irma_dir` | required: IRMA on the trimmed reads (its consensus gives the sample's bases for the microhomology) |
 | `run`, `barcode` | the sequencing run (a sample without one is a run of its own) and the barcode |
 | `mixed_with` | another virus the sample holds: such samples are also left out of a second summary of the recurrence |

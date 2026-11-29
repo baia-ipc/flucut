@@ -89,11 +89,13 @@ def site_rows(sid, arm, run, site, start, window):
   return rows
 
 
-def junction_rows(sid, sample, run, site, start, conf, panel):
-  """The deletion junctions of the mapping check, placed on the consensus of
+def junction_rows(sid, sample, run, site, start, conf):
+  """The deletion junctions of the classifier, placed on the consensus of
   the first arm. A junction whose two sides lie on either side of the
   site comes from a genome that has lost the site."""
-  summary = os.path.join(sample["posthoc_dir"], "posthoc_summary.json")
+  classifier = os.path.join(sample["processed_dir"], "classifier")
+  summary = os.path.join(classifier, "classifier_summary.json")
+  panel = os.path.join(classifier, "references.fasta")
   if start is None or not os.path.exists(summary) \
      or not os.path.exists(panel):
     return []
@@ -136,7 +138,7 @@ def main():
   write_tsv(run_files.by_sample(sid, "irma_site.tsv"), sites, SITE_COLUMNS)
   junc = [] if first_run is None else junction_rows(
       sid, sample, first_run, site, first_start, conf,
-      ds.get("resources.posthoc_reference_panel"))
+      ds.get("resources.classifier_reference_panel"))
   write_tsv(run_files.by_sample(sid, "deletion_junctions.tsv"), junc,
             JUNCTION_COLUMNS)
 

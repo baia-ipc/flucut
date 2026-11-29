@@ -11,7 +11,6 @@ SAMPLES is the sample table of junction_samples.py. Writes OUT
 import hashlib
 import json
 import os
-import re
 import sys
 from collections import Counter
 
@@ -28,22 +27,19 @@ def md5(path: str) -> str:
   return h.hexdigest()
 
 
-def posthoc_build(posthoc_dir: str) -> str:
-  """The version of the mapping check and the flucut commit of its
-  program path (as in .../flucut-<commit>/posthoc/flucut-posthoc, the
-  program named in the stored summaries), from the summary."""
-  with open(os.path.join(posthoc_dir, "posthoc_summary.json")) as f:
+def classifier_build(classifier_dir: str) -> str:
+  """The version of amplicon-classifier and the program path of its
+  command, from the summary."""
+  with open(os.path.join(classifier_dir, "classifier_summary.json")) as f:
     d = json.load(f)
-  m = re.search(r"flucut-([0-9a-f]{7,})/", d["command"])
-  commit = f"flucut commit {m.group(1)}" if m else d["command"].split()[0]
-  return f"flucut-posthoc {d['version']}, {commit}"
+  return f"amplicon-classifier {d['version']}, {d['command'].split()[0]}"
 
 
 def main(samples: str, sites: str, recurrent: str, out: str) -> None:
   s = read_frame(samples, dtype=str)
   rows = [("samples", str(len(s)))]
-  builds = Counter(posthoc_build(d) for d in s["posthoc_dir"])
-  rows += [("posthoc_build", f"{b} (samples: {n})")
+  builds = Counter(classifier_build(d) for d in s["classifier_dir"])
+  rows += [("classifier_build", f"{b} (samples: {n})")
            for b, n in sorted(builds.items())]
   for path in sorted(set(s["references"])):
     rows.append(("references", f"{path} md5 {md5(path)}"))

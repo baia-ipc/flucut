@@ -8,7 +8,7 @@
 # Usage:
 #   run.sh [--settings <settings.yaml>] <dataset.yaml> <output-dir> [step ...]
 #
-#   summaries   per-sample tables and figures from the mapping summaries:
+#   summaries   per-sample tables and figures from the sample summaries:
 #               samples.tsv, counts, priming sites, segments, the reads of
 #               each kind IRMA assembled, the measures and their summaries
 #   end_calls   every amplicon end with both calls and their distances
@@ -22,16 +22,20 @@
 #   manuscript  the tables as LaTeX and the precision and recall as one
 #               data file (results/manuscript/)
 #   provenance  the builds and settings behind the stored outputs
+#   previous    the main measures next to those of previous_results/ (the
+#               run this one replaced, if the output folder holds one), and
+#               the complete amplicons by segment
 #
-# The dataset gives, per sample: sample, flucut_dir, posthoc_dir and,
+# The dataset gives, per sample: sample, flucut_dir, processed_dir (sample-runner's sample folder:
+# classifier/, predictions/, irma_comparison/) and,
 # optionally, irma_untrimmed_dir (the probes at missed sites), label,
 # role, host, reads_source and subset.
 
 source "$(dirname "$0")/../lib/study.sh"
-STEPS=(summaries end_calls check precision manuscript provenance)
+STEPS=(summaries end_calls check precision manuscript provenance previous)
 
 study_requirements() {
-  dataset_require sample,flucut_dir,posthoc_dir
+  dataset_require sample,flucut_dir,processed_dir
 }
 
 scripts() { cd "$STUDY_DIR/scripts"; }
@@ -98,6 +102,16 @@ step_manuscript() {
 step_provenance() {
   scripts
   "$PYTHON" provenance.py "$OUT/results" "$(builtin_references)"
+}
+
+step_previous() {
+  scripts
+  if [ -d "$OUT/previous_results/results" ]; then
+    "$PYTHON" compare_with_previous.py "$OUT/results" \
+      "$OUT/previous_results/results"
+  else
+    echo "no previous_results/ in $OUT: nothing to compare"
+  fi
 }
 
 study_main "$@"

@@ -58,12 +58,8 @@ dataset columns copied into the per-sample table.
 | `sample` | required |
 | one column per arm (`settings.yaml`, `arms`) | an IRMA output directory; by default `irma_dir` (all reads) and `irma_full_templates_dir` (the full templates only) |
 | `flucut_classes_dir` | the reads flucut wrote by class (`--by-category`: `*.full.fastq.gz`, `*.internal_5p.*`, ...), with flucut's `summary.tsv` |
-| `posthoc_dir` | the output of the mapping check, with `posthoc_summary.json` |
+| `processed_dir` | the sample folder of sample-runner: its `classifier/` gives the deletion junctions (`classifier_summary.json`) and the references they are given on (`references.fasta`) |
 | `run`, `barcode`, `chemistry`, `subtype` | copied into the per-sample table (`settings.yaml`, `sample_columns`); chemistry colours the figures |
-
-| resource | |
-|---|---|
-| `posthoc_reference_panel` | the references the mapping check mapped the reads to: its junctions are given in their coordinates |
 
 ## Results
 

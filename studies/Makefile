@@ -14,6 +14,6 @@ env:
 	mamba env create -y -q -p $(STUDIES_ENV) -f envs/analysis.yml
 
 test:
-	PYTHONPATH=lib:../eval-tools/irma-before-after:../eval-tools/predictions-eval:../eval-tools/deletion-reads \
+	PYTHONPATH=lib:../eval-tools/irma-before-after:../eval-tools/predictions-eval:../eval-tools/amplicon-classifier:../eval-tools/deletion-reads \
 	  $(STUDIES_PYTHON) -m pytest -q -p no:cacheprovider lib/tests \
 	  */tests ../benchmark/trimmers/tests

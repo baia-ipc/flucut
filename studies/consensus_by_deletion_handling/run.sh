@@ -30,14 +30,14 @@
 #
 # The dataset gives, per sample: sample and reads_1; optionally
 # flucut_options, classifier_dir (amplicon-classifier's output on the
-# raw reads, for arm E), posthoc_dir (flucut-posthoc's output, for the
-# junctions), subtype and chemistry; for simulated samples genome,
+# raw reads, for arm E), processed_dir (sample-runner's sample
+# folder: its classifier/ gives the junctions), subtype and chemistry; for simulated samples genome,
 # mixture and variant. Where it gives the outputs of an arm made
 # elsewhere, they are read and not made again: flucut_classes_dir,
 # flucut_deletions_cut_dir, irma_dir (arm A, with irma_log_path, its log,
 # and flucut_dir, the reads it was assembled from), irma_full_templates_dir,
 # irma_deletions_cut_dir, irma_no_deletion_reads_dir. Resources
-# (optional): posthoc_reference_panel,
+# (optional): classifier_reference_panel,
 # deletion_junction_table, truth_genomes. Programs: irma.
 
 source "$(dirname "$0")/../lib/study.sh"
@@ -61,13 +61,13 @@ GIVEN=(flucut_classes_dir flucut_deletions_cut_dir irma_dir
 study_setup() {
   local optional
   optional=$(IFS=,; echo "${GIVEN[*]}"),irma_log_path,flucut_dir
-  optional+=,posthoc_dir,subtype,chemistry,genome,mixture,variant
+  optional+=,processed_dir,subtype,chemistry,genome,mixture,variant
   optional+=,flucut_options,classifier_dir
   dataset_samples sample,reads_1 "$optional" | awk -F'\t' -v OFS='\t' \
       -v out="$OUT/results/samples" '
     BEGIN { print "sample_id", "reads", "flucut_keep", "flucut_cut",
               "irma_a", "irma_b", "irma_c", "irma_d", "irma_a_log",
-              "flucut_a", "posthoc", "subtype", "chemistry", "genome",
+              "flucut_a", "junction_classifier", "subtype", "chemistry", "genome",
               "mixture", "variant", "flucut_options",
               "classifier" }
     function given(v, d) { return v != "" ? v : d }
@@ -75,7 +75,7 @@ study_setup() {
       print $1, $2, given($3, s "/flucut_keep"), given($4, s "/flucut_cut"),
         given($5, s "/irma_A"), given($6, s "/irma_B"), given($7, s "/irma_C"),
         given($8, s "/irma_D"), ($5 != "" ? $9 : ""), ($5 != "" ? $10 : ""),
-        ($11 != "" ? $11 "/posthoc_summary.json" : ""), $12, $13, $14,
+        ($11 != "" ? $11 "/classifier" : ""), $12, $13, $14,
         $15, $16, $17, given($18, s "/classifier") }' > "$OUT/work/samples.tsv"
   cd "$STUDY_DIR/scripts"
 }
@@ -272,11 +272,9 @@ step_left_out() {
 }
 
 compare_one() {
-  local sid=$1 arm references
-  references=$(dataset_get resources.posthoc_reference_panel 2> /dev/null ||
-                 true)
+  local sid=$1 arm
   for arm in b c d; do
-    "$PYTHON" compare_sample.py "$arm" "$sid" $references || return 1
+    "$PYTHON" compare_sample.py "$arm" "$sid" || return 1
   done
 }
 
@@ -292,7 +290,7 @@ step_tables() {
   "$PYTHON" judge_a_c.py
   if dataset_get resources.deletion_junction_table > /dev/null 2>&1; then
     junctions=("$(dataset_get resources.deletion_junction_table)"
-               "$(dataset_get resources.posthoc_reference_panel)")
+               "$(dataset_get resources.classifier_reference_panel)")
   fi
   "$PYTHON" junction_signature.py "${junctions[@]}" --jobs "$JOBS"
   "$PYTHON" check_orfs.py --jobs "$JOBS"

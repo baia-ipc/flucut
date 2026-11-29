@@ -1,7 +1,7 @@
 """Measures of one deletion junction.
 
 A junction is the deleted interval [s, e] of a reference (1-based,
-inclusive, as the post-hoc tool writes it). Its breakpoints are the last
+inclusive, as the classifier writes it). Its breakpoints are the last
 base kept before the deletion, L = s - 1, and the first base kept after
 it, R = e + 1.
 """

@@ -1,6 +1,6 @@
-"""The samples of the dataset and their mapping summaries
-(posthoc_summary.json of the mapping check), with the helpers shared by the
-table scripts.
+"""The samples of the dataset and their mapping summaries (the
+classifier's summary with the comparison of flucut and the IRMA runs laid
+over it), with the helpers shared by the table scripts.
 
 The dataset file is the one in the environment variable DATASET (set by
 run.sh). Each sample row has the keys of the dataset's samples.tsv, and
@@ -10,6 +10,7 @@ sample_id (the sample).
 import json
 import os
 
+from predictions_eval import summary as predictions_summary
 from studylib.dataset import Dataset
 
 ENDS = {"left": "5'", "right": "3'"}
@@ -42,20 +43,43 @@ def sample_rows() -> list[dict]:
   return rows
 
 
-def summary_path(row: dict) -> str:
-  return os.path.join(row["posthoc_dir"], "posthoc_summary.json")
+def classifier_dir(row: dict) -> str:
+  """The output of amplicon-classifier in the sample folder
+  (classifier_summary.json, reads.tsv.gz)."""
+  return os.path.join(row["processed_dir"], "classifier")
+
+
+def _json(path: str) -> dict:
+  with open(path) as handle:
+    return json.load(handle)
+
+
+def merged_summary(processed_dir: str) -> dict:
+  """The summary of a sample: the classifier's, with the comparison of
+  flucut (predictions_summary.json, merged by predictions_eval) and
+  flucut's subtype and the IRMA runs (irma_summary.json, as the list
+  `irma`) laid over it."""
+  classified = _json(os.path.join(processed_dir, "classifier",
+                                  "classifier_summary.json"))
+  predictions = _json(os.path.join(processed_dir, "predictions",
+                                   "predictions_summary.json"))
+  s = predictions_summary.merge(classified, predictions)
+  s["subtype"] = {**classified["subtype"], **predictions["subtype"]}
+  s["inputs"] = {**classified["inputs"],
+                 "flucut_reads": predictions["inputs"]["flucut_reads"]}
+  path = os.path.join(processed_dir, "irma_comparison", "irma_summary.json")
+  s["irma"] = _json(path)["runs"] if os.path.exists(path) else []
+  return s
 
 
 def load_summaries():
-  """Yield (sample row, mapping summary) for each sample that has a
-  summary; a missing summary is reported and skipped."""
+  """Yield (sample row, summary) for each sample that has one; a missing
+  summary is reported and skipped."""
   for row in sample_rows():
-    path = summary_path(row)
-    if not os.path.exists(path):
+    try:
+      yield row, merged_summary(row["processed_dir"])
+    except FileNotFoundError:
       print(f"no mapping summary: {row['sample_id']}")
-      continue
-    with open(path) as handle:
-      yield row, json.load(handle)
 
 
 def ratio(part: float, total: float) -> float | None:

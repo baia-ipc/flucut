@@ -20,7 +20,7 @@
 # The dataset gives, per sample: sample, run, barcode, role, host,
 # selection, reads_source, reads_1, flucut_dir, posthoc_dir, irma_dir,
 # irma_untrimmed_dir, log_dir; the resources sample_sheet_manifest,
-# sample_sheet_skipped, posthoc_reference_panel (and, optional,
+# sample_sheet_skipped, classifier_reference_panel (and, optional,
 # flucut_subtypes, run_reports); pipeline.site and processed_with.
 
 source "$(dirname "$0")/../lib/study.sh"
@@ -30,7 +30,7 @@ study_requirements() {
   local columns=sample,run,barcode,role,host,selection,reads_source,reads_1
   columns+=,flucut_dir,posthoc_dir,irma_dir,irma_untrimmed_dir,log_dir
   dataset_require "$columns" \
-    sample_sheet_manifest,sample_sheet_skipped,posthoc_reference_panel
+    sample_sheet_manifest,sample_sheet_skipped,classifier_reference_panel
 }
 
 # the scripts' directory, with the packages of sample-runner importable

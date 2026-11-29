@@ -29,10 +29,10 @@ LINES = [("predicted_total", INK, ":", "flucut prediction"),
 def site_positions(coverage: pd.DataFrame) -> dict:
   """Position of the residue of the site on the reference of each
   sample: the references are those of the resource
-  posthoc_reference_panel, the residue is found by the setting
+  classifier_reference_panel, the residue is found by the setting
   `site_motif` (a pattern of the protein) and the residue's place in
   it."""
-  references = ctx.resource("posthoc_reference_panel", True)
+  references = ctx.resource("classifier_reference_panel", True)
   spec = ctx.site_spec()
   pattern = ctx.settings()["site_motif"]
   index = spec["residue"] - spec["motif"][0]

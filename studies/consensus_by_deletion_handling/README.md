@@ -71,15 +71,15 @@ subset of `simulated_nanopore_di_mixtures` and runs these steps.
 | `sample`, `reads_1` | required: the raw reads (a FASTQ file or a directory of them) |
 | `flucut_options` | options of flucut for the sample |
 | `classifier_dir` | amplicon-classifier's output on the raw reads of the sample (arm E takes the classes of the reads from it); without it, `correct` runs amplicon-classifier on `reads_1` |
-| `posthoc_dir` | flucut-posthoc's output of arm A: its deletion junctions place the differences relative to a junction |
+| `processed_dir` | the sample folder of sample-runner: the deletion junctions of its `classifier/` place the differences relative to a junction |
 | `subtype`, `chemistry` | written into the tables; the full-template depth is also given for each chemistry |
 | `genome`, `mixture`, `variant` | simulated samples: the genome, the % of reads from the DI genome, and `none`, `di` or `di2` |
 | `flucut_classes_dir`, `flucut_deletions_cut_dir` | flucut's outputs made elsewhere (reads by class; reads with the deletion reads cut): read, not made |
 | `irma_dir`, `irma_full_templates_dir`, `irma_deletions_cut_dir`, `irma_no_deletion_reads_dir` | the IRMA runs of arms A, B, C, D made elsewhere: read, not made |
 | `irma_log_path`, `flucut_dir` | with `irma_dir`: its log (with the measures of GNU time), and the trimmed reads it was assembled from; the reads by class made here are checked to be the same reads |
 
-Resources (all optional): `posthoc_reference_panel` (the references
-flucut-posthoc mapped to; needed with `posthoc_dir`),
+Resources (all optional): `classifier_reference_panel` (the references
+the classifier mapped to; for the junction test of the signature),
 `deletion_junction_table` (the `junctions.tsv.gz` of
 `deletion_junction_features`, for the junction test of the signature),
 `truth_genomes` (simulated samples: `genomes.tsv` with
@@ -103,7 +103,7 @@ changing, or a length difference at an end (`scripts/compare.py`).
 (`scripts/attribution.py`): other subtype assembled, low depth (fewer
 than 50 reads agree on one side), DI genome assembled (a long indel with
 depth), junction misalignment in A (within 20 bases of a junction of
-flucut-posthoc, with signs that the bases come from reads aligned across
+the classifier, with signs that the bases come from reads aligned across
 it), mixed-base call changed, base changed, segment end extended.
 
 **Minority-allele shift.** At each differing column a Fisher's exact
@@ -162,7 +162,7 @@ a mixed-base code or the DI genome's base (`scoring.py`).
 ## Scripts
 
 `scripts/layout.py` says where every file is; `irma-before-after`’s `irma_output.py` reads an
-IRMA run; `compare.py`, `attribution.py`, `posthoc_junctions.py` compare
+IRMA run; `compare.py`, `attribution.py`, `junctions_of_classifier.py` compare
 two consensus sequences; `across_reads.py`, `signature.py` test the
 junction signature; `scoring.py` scores a consensus against the truth. Tests: `make test` in
 `code/studies`.

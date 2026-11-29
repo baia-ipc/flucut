@@ -27,3 +27,16 @@ def test_missing_or_untimed(tmp_path):
   assert run_times.timed(str(tmp_path / "none.log")) is None
   (tmp_path / "x.log").write_text("no timing here\n")
   assert run_times.timed(str(tmp_path / "x.log")) is None
+
+
+def test_raw_irma_log_elsewhere(tmp_path):
+  here, there = tmp_path / "here", tmp_path / "there"
+  here.mkdir()
+  there.mkdir()
+  (here / "flucut.log").write_text(LOG)
+  (there / "irma_no_flucut.log").write_text(LOG)
+  samples = tmp_path / "samples.tsv"
+  samples.write_text(f"s1\t{here}\t{there}\n")
+  run_times.main(str(samples), str(tmp_path / "a.tsv"), str(tmp_path / "b.tsv"))
+  steps = (tmp_path / "a.tsv").read_text()
+  assert "IRMA on the raw reads" in steps and "flucut" in steps
