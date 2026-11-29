@@ -60,7 +60,7 @@ tag      meaning
 ``mr``   the same for the right end
 ``mf``   the same for the primer of ``ff``
 ``ct``   with ``-r``: the category of the read: ``full``,
-         ``internal``, ``internal_3p``, ``deletion``, ``fragment``,
+         ``internal_5p``, ``internal_3p``, ``deletion``, ``fragment``,
          ``unplaced_amplicon`` or ``unplaced_fragment`` (see
          :ref:`reads-by-category`)
 ``sp``   ``<k>/<n>``: the record is part ``k`` of the ``n`` parts of a
@@ -99,7 +99,7 @@ are told apart:
 ``full``              full templates: the amplicon started  full template
                       at a segment end (its 5' end), and    (blue)
                       its 3' end was not internally primed
-``internal``          internally primed at the 5' end: the  internally
+``internal_5p``       internally primed at the 5' end: the  internally
                       amplicon started inside the segment   primed
                                                             (magenta)
 ``internal_3p``       internally primed at the 3' end, the  at the 3' end
@@ -126,8 +126,8 @@ A read has one category, the first of this list that applies:
    references places the read;
 2. ``deletion``: its two ends lie on one segment much farther apart than
    the read is long, whatever their origin;
-3. ``internal``: its 5' end was internally primed, whatever its 3' end,
-   so a read internally primed at both ends is ``internal``;
+3. ``internal_5p``: its 5' end was internally primed, whatever its 3'
+   end, so a read internally primed at both ends is ``internal_5p``;
 4. ``internal_3p``: its 3' end was internally primed, its 5' end not;
 5. ``full``: its 5' end is at a segment terminus; otherwise
    ``fragment``.
@@ -174,7 +174,7 @@ each category, instead of ``<name>.fastq.gz``::
    flucut --by-category -o trimmed barcode01/
 
    trimmed/barcode01.full.fastq.gz
-   trimmed/barcode01.internal.fastq.gz
+   trimmed/barcode01.internal_5p.fastq.gz
    trimmed/barcode01.internal_3p.fastq.gz
    trimmed/barcode01.deletion.fastq.gz
    trimmed/barcode01.fragment.fastq.gz
@@ -319,7 +319,7 @@ One line for each input, tab-separated, with a header:
      - with ``-r``: the left and right ends with a primer of that end, by origin (the right ends primed by a Uni12-side primer, tag ``ff``, are counted in the JSON summary); ``NA`` without references
    * - ``short_complete``
      - with ``-r``: complete amplicons shorter than 90% of their reference; ``NA`` without references
-   * - ``out_full``, ``out_internal``, ``out_internal_3p``, ``out_deletion``, ``out_fragment``, ``out_unplaced_amplicon``, ``out_unplaced_fragment``
+   * - ``out_full``, ``out_internal_5p``, ``out_internal_3p``, ``out_deletion``, ``out_fragment``, ``out_unplaced_amplicon``, ``out_unplaced_fragment``
      - with ``-r``: the reads written, by category (:ref:`reads-by-category`); their sum is ``reads_out``; ``NA`` without references
    * - ``cleavage_site``, ``cleavage_reads``, ``cleavage_support``, ``cleavage_control``, ``cleavage_multibasic``, ``cleavage_verdict``
      - the cleavage site of the haemagglutinin as the reads carry it

@@ -57,7 +57,7 @@ dataset columns copied into the per-sample table.
 |---|---|
 | `sample` | required |
 | one column per arm (`settings.yaml`, `arms`) | an IRMA output directory; by default `irma_dir` (all reads) and `irma_full_templates_dir` (the full templates only) |
-| `flucut_classes_dir` | the reads flucut wrote by class (`--by-category`: `*.full.fastq.gz`, `*.internal.*`, ...), with flucut's `summary.tsv` |
+| `flucut_classes_dir` | the reads flucut wrote by class (`--by-category`: `*.full.fastq.gz`, `*.internal_5p.*`, ...), with flucut's `summary.tsv` |
 | `posthoc_dir` | the output of the mapping check, with `posthoc_summary.json` |
 | `run`, `barcode`, `chemistry`, `subtype` | copied into the per-sample table (`settings.yaml`, `sample_columns`); chemistry colours the figures |
 

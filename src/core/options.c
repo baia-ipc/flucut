@@ -129,8 +129,9 @@ enum {
   "   --by-category          write the reads of each input to seven files,\n" \
   "                          by category (the tag ct), instead of one:\n" \
   "                          <name>.full.fastq.gz (full templates),\n" \
-  "                          <name>.internal.fastq.gz (internally primed\n" \
-  "                          at the 5' end), <name>.internal_3p.fastq.gz\n" \
+  "                          <name>.internal_5p.fastq.gz (internally\n" \
+  "                          primed at the 5' end),\n" \
+  "                          <name>.internal_3p.fastq.gz\n" \
   "                          (at the 3' end only), <name>.deletion.fastq.gz\n" \
   "                          (internal deletions), <name>.fragment.fastq.gz\n" \
   "                          (placed on a segment, no 5' primer),\n" \

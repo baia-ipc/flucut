@@ -69,13 +69,13 @@ void qc_reference(const fasta_t *refs, const counter_t *c, size_t ref,
       cat_sum += (double)depth[p];
     }
     sum += cat_sum;
-    if (cat == COVER_INTERNAL_PLUS || cat == COVER_INTERNAL_MINUS)
+    if (cat == COVER_INTERNAL_5P_PLUS || cat == COVER_INTERNAL_5P_MINUS)
       internal += cat_sum;
     else if (cat == COVER_INTERNAL_3P_PLUS || cat == COVER_INTERNAL_3P_MINUS)
       internal_3p += cat_sum;
     else if (cat == COVER_DELETION)
       deletion += cat_sum;
-    if (cat == COVER_TERMINAL_MINUS || cat == COVER_INTERNAL_MINUS ||
+    if (cat == COVER_TERMINAL_MINUS || cat == COVER_INTERNAL_5P_MINUS ||
         cat == COVER_INTERNAL_3P_MINUS)
       minus += cat_sum;
     if (cat <= COVER_INTERNAL_3P_MINUS)
@@ -108,7 +108,7 @@ void qc_reference(const fasta_t *refs, const counter_t *c, size_t ref,
               QC_SEGMENT_COMPLETE : q->well_covered < QC_LOW_FRACTION ?
               QC_SEGMENT_LOW : QC_SEGMENT_PARTIAL;
   if (sum > 0) {
-    q->internal = internal / sum;
+    q->internal_5p = internal / sum;
     q->internal_3p = internal_3p / sum;
     q->deletion = deletion / sum;
   }

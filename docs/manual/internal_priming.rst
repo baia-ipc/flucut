@@ -136,7 +136,7 @@ is the Uni13-side primer (tags ``fr``, ``or``, ``mr``) or, where there
 is none, a Uni12-side primer facing the layout (tags ``ff``, ``of``,
 ``mf``). A read whose 3' end was internally primed, and whose 5' end was
 not, has the category ``internal_3p``; one internally primed at both
-ends is ``internal`` (:ref:`reads-by-category`).
+ends is ``internal_5p`` (:ref:`reads-by-category`).
 
 The evidence is the primer, not where the read ends: a read that ends
 inside a segment without a primer there is a broken molecule, not an

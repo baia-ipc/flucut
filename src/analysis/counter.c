@@ -770,7 +770,7 @@ static void test_placed_coverage(const scheme_t *sc) {
   test_eq_size(cov[500], 1);
   test_eq_size(cov[799], 1);
   test_eq_size(cov[800], 0);
-  test_eq_size(counter_coverage(c, 0, COVER_INTERNAL_PLUS, cov), 1);
+  test_eq_size(counter_coverage(c, 0, COVER_INTERNAL_5P_PLUS, cov), 1);
   test_eq_size(cov[500], 1);
   test_eq_size(counter_coverage(c, 0, COVER_TERMINAL_PLUS, cov), 1);
   test_eq_size(cov[1689], 0);
@@ -796,7 +796,7 @@ static void test_one_end_coverage(const scheme_t *sc) {
   a.left.ref.ref_index = 0;
   a.left.ref.ref_len = 2000;
   counter_add_read(c, &a, 400);
-  test_eq_size(counter_coverage(c, 0, COVER_INTERNAL_PLUS, cov), 1);
+  test_eq_size(counter_coverage(c, 0, COVER_INTERNAL_5P_PLUS, cov), 1);
   test_eq_size(cov[999], 0);
   test_eq_size(cov[1000], 1);
   test_eq_size(cov[1299], 1);
@@ -804,7 +804,7 @@ static void test_one_end_coverage(const scheme_t *sc) {
   counter_clear(c);
   a.left.ref.reverse = true;
   counter_add_read(c, &a, 400);
-  test_eq_size(counter_coverage(c, 0, COVER_INTERNAL_PLUS, cov), 1);
+  test_eq_size(counter_coverage(c, 0, COVER_INTERNAL_5P_PLUS, cov), 1);
   test_eq_size(cov[700], 0);
   test_eq_size(cov[701], 1);
   test_eq_size(cov[1000], 1);
@@ -819,7 +819,7 @@ static void test_one_end_coverage(const scheme_t *sc) {
   a.right.ref.ref_len = 2000;
   a.right.ref.ref_start = 100;
   counter_add_read(c, &a, 400);
-  test_eq_size(counter_coverage(c, 0, COVER_INTERNAL_PLUS, cov), 1);
+  test_eq_size(counter_coverage(c, 0, COVER_INTERNAL_5P_PLUS, cov), 1);
   test_eq_size(cov[99], 0);
   test_eq_size(cov[100], 1);
   test_eq_size(cov[399], 1);
@@ -842,7 +842,7 @@ void counter_test(void) {
   test_assert(counter_sites(c, 1, COUNTER_LEFT) == NULL);
   amplicon_t a = test_amplicon(30, 129, 7);
   counter_add_read(c, &a, 200);
-  counter_add_written(c, 100, READ_CATEGORY_INTERNAL, NULL);
+  counter_add_written(c, 100, READ_CATEGORY_INTERNAL_5P, NULL);
   a = test_amplicon(30, 29, 7);
   counter_add_read(c, &a, 60);
   counter_add_too_short(c);
@@ -851,7 +851,7 @@ void counter_test(void) {
   test_eq_size(r->reads_in, 2);
   test_eq_size(r->bases_in, 260);
   test_eq_size(r->reads_out, 1);
-  test_eq_size(r->written[READ_CATEGORY_INTERNAL], 1);
+  test_eq_size(r->written[READ_CATEGORY_INTERNAL_5P], 1);
   test_eq_size(r->written[READ_CATEGORY_FULL], 0);
   test_eq_size(r->n_ends[2], 2);
   test_eq_size(r->dimers, 1);
@@ -874,12 +874,12 @@ void counter_test(void) {
   /* coverage: the read is internal on the plus strand of reference 1,
      its span [7, 7 + 100) clamped to the reference length (20) */
   size_t cov[32];
-  test_eq_size(counter_coverage(c, 1, COVER_INTERNAL_PLUS, cov), 1);
+  test_eq_size(counter_coverage(c, 1, COVER_INTERNAL_5P_PLUS, cov), 1);
   test_eq_size(cov[7], 1);
   test_eq_size(cov[19], 1);
   test_eq_size(cov[6], 0);
   test_eq_size(counter_coverage(c, 1, COVER_TERMINAL_PLUS, cov), 0);
-  test_eq_size(counter_coverage(c, 0, COVER_INTERNAL_PLUS, cov), 0);
+  test_eq_size(counter_coverage(c, 0, COVER_INTERNAL_5P_PLUS, cov), 0);
   /* the length of the template (100), in the group of reference 1; the
      dimer has none */
   test_eq_size(lengths_count(counter_lengths(c), 1, 10), 1);
@@ -901,7 +901,7 @@ void counter_test(void) {
   rewind(f);
   test_assert(counter_load(loaded, f));
   test_eq_size(counter_reads(loaded)->reads_in, 8);
-  test_eq_size(counter_reads(loaded)->written[READ_CATEGORY_INTERNAL], 4);
+  test_eq_size(counter_reads(loaded)->written[READ_CATEGORY_INTERNAL_5P], 4);
   test_eq_size(counter_reads(loaded)->filtered[READ_CATEGORY_DELETION], 4);
   test_eq_size(counter_reads(loaded)->placed, 8);
   test_eq_size(counter_reads(loaded)->origin[COUNTER_LEFT][ORIGIN_INTERNAL],
@@ -909,7 +909,7 @@ void counter_test(void) {
   test_eq_size(counter_primer(loaded, COUNTER_LEFT, 1), 8);
   test_eq_size(counter_sites(loaded, 1, COUNTER_LEFT)[7], 8);
   test_eq_size(lengths_count(counter_lengths(loaded), 1, 10), 4);
-  test_eq_size(counter_coverage(loaded, 1, COVER_INTERNAL_PLUS, cov), 4);
+  test_eq_size(counter_coverage(loaded, 1, COVER_INTERNAL_5P_PLUS, cov), 4);
   test_eq_size(cov[7], 4);
   /* not a file of counts, or incomplete */
   rewind(f);

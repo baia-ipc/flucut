@@ -187,15 +187,15 @@ of `FLU-minion`.
   | file | reads |
   |---|---|
   | `<name>.full.fastq.gz` | full templates: the amplicon started at a segment end, and its 3' end was not internally primed |
-  | `<name>.internal.fastq.gz` | internally primed at the 5' end: the amplicon started inside the segment |
+  | `<name>.internal_5p.fastq.gz` | internally primed at the 5' end: the amplicon started inside the segment |
   | `<name>.internal_3p.fastq.gz` | internally primed at the 3' end only: a primer annealed inside the segment at the far end of the amplicon |
   | `<name>.deletion.fastq.gz` | internal deletions: the two ends of a segment joined |
   | `<name>.fragment.fastq.gz` | fragments: placed on a segment, but no primer at the 5' end (broken molecules, truncated reads), however long |
   | `<name>.unplaced_amplicon.fastq.gz` | complete amplicons of the length of a segment, which the references place on no segment |
   | `<name>.unplaced_fragment.fastq.gz` | the other reads the references place on no segment: reads that are not influenza, and influenza too far from the references (flucut does not tell these apart) |
 - a read has one category, the first that applies in the order
-  unplaced, `deletion`, `internal`, `internal_3p`, then `full` or
-  `fragment`: a read internally primed at both ends is `internal`. The
+  unplaced, `deletion`, `internal_5p`, `internal_3p`, then `full` or
+  `fragment`: a read internally primed at both ends is `internal_5p`. The
   `ol`/`or` tags still give the origin of each end
 - the first five are the colours of the coverage plot of the report: a
   read is written there only if the references say which segment it is.
@@ -366,7 +366,7 @@ right end, where it primed the 3' end of the amplicon); with references
 also `ol`/`or`/`of` (origin of the end: terminal, internal or unknown),
 `ml`/`mr`/`mf` (where the bases after the primer mapped:
 reference:position:strand) and `ct` (the category of the read: `full`,
-`internal`, `internal_3p`, `deletion`, `fragment`, `unplaced_amplicon`
+`internal_5p`, `internal_3p`, `deletion`, `fragment`, `unplaced_amplicon`
 or `unplaced_fragment`, see below).
 
 ## Advanced user and developer options

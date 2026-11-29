@@ -65,7 +65,7 @@ static long placed_start_distance(const placement_t *p, bool minus) {
    strand */
 static size_t primed_cover(bool internal, bool minus) {
   if (internal)
-    return minus ? COVER_INTERNAL_MINUS : COVER_INTERNAL_PLUS;
+    return minus ? COVER_INTERNAL_5P_MINUS : COVER_INTERNAL_5P_PLUS;
   return minus ? COVER_TERMINAL_MINUS : COVER_TERMINAL_PLUS;
 }
 
@@ -249,9 +249,9 @@ size_t read_cover_category(const read_cover_t *cover) {
     case COVER_TERMINAL_PLUS:
     case COVER_TERMINAL_MINUS:
       return READ_CATEGORY_FULL;
-    case COVER_INTERNAL_PLUS:
-    case COVER_INTERNAL_MINUS:
-      return READ_CATEGORY_INTERNAL;
+    case COVER_INTERNAL_5P_PLUS:
+    case COVER_INTERNAL_5P_MINUS:
+      return READ_CATEGORY_INTERNAL_5P;
     case COVER_INTERNAL_3P_PLUS:
     case COVER_INTERNAL_3P_MINUS:
       return READ_CATEGORY_INTERNAL_3P;
@@ -264,7 +264,7 @@ size_t read_cover_category(const read_cover_t *cover) {
 
 const char* read_category_name(size_t category) {
   static const char *const names[READ_N_CATEGORIES] = {
-      "full", "internal", "internal_3p", "deletion", "fragment",
+      "full", "internal_5p", "internal_3p", "deletion", "fragment",
       "unplaced_amplicon", "unplaced_fragment"};
   assert(category < READ_N_CATEGORIES);
   return names[category];

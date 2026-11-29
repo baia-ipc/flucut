@@ -204,7 +204,7 @@ static void write_reads(html_writer_t *w, const report_t *r,
          the sample) */
       {"c-full", "full template", origin_reads(s, READ_CATEGORY_FULL)},
       {"c-int", "internally primed",
-       origin_reads(s, READ_CATEGORY_INTERNAL)},
+       origin_reads(s, READ_CATEGORY_INTERNAL_5P)},
       {"c-int3", "internally primed at the 3' end",
        origin_reads(s, READ_CATEGORY_INTERNAL_3P)},
       {"c-del", "internal deletion",

@@ -49,13 +49,13 @@
                   nothing in the references places the read
      deletion     both ends on one segment, much farther apart than the
                   template between them is long
-     internal     the 5' end internally primed (whatever its 3' end)
+     internal_5p  the 5' end internally primed (whatever its 3' end)
      internal_3p  the 3' end internally primed, the 5' end not: at a
                   terminus, or without a primer
      full         the 5' primer at a segment terminus
      fragment     placed on a segment, without a 5' primer
 
-   so a read internally primed at both ends is internal, and one with an
+   so a read internally primed at both ends is internal_5p, and one with an
    internal deletion is deletion whatever its ends. The origin of each
    end is still counted apart (counter.h: the ends by origin, and the
    internal priming sites by end), whatever the category says.
@@ -82,8 +82,8 @@
    started, and on which strand */
 enum { COVER_TERMINAL_PLUS,   /* started at a segment end, plus strand */
        COVER_TERMINAL_MINUS,  /* started at a segment end, minus strand */
-       COVER_INTERNAL_PLUS,   /* internally primed, plus strand */
-       COVER_INTERNAL_MINUS,  /* internally primed, minus strand */
+       COVER_INTERNAL_5P_PLUS,   /* internally primed, plus strand */
+       COVER_INTERNAL_5P_MINUS,  /* internally primed, minus strand */
        COVER_INTERNAL_3P_PLUS,  /* the 3' end internally primed (the 5'
                                    end not), plus strand */
        COVER_INTERNAL_3P_MINUS, /* the same, minus strand */
@@ -99,7 +99,7 @@ enum { COVER_TERMINAL_PLUS,   /* started at a segment end, plus strand */
 /* the categories of a read in the output (see above for which one a
    read gets) */
 enum { READ_CATEGORY_FULL,      /* a full template (terminal, any strand) */
-       READ_CATEGORY_INTERNAL,  /* the 5' end internally primed (any
+       READ_CATEGORY_INTERNAL_5P,  /* the 5' end internally primed (any
                                    strand) */
        READ_CATEGORY_INTERNAL_3P,  /* the 3' end internally primed, the
                                       5' end not */
@@ -142,7 +142,7 @@ bool read_cover_locate(const fasta_t *refs, const reference_set_t *set,
 /* The category (READ_CATEGORY_*) of a read */
 size_t read_cover_category(const read_cover_t *cover);
 
-/* The name of a category: full, internal, internal_3p, deletion,
+/* The name of a category: full, internal_5p, internal_3p, deletion,
    fragment, unplaced_amplicon, unplaced_fragment */
 const char* read_category_name(size_t category);
 

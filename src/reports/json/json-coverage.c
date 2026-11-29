@@ -8,7 +8,7 @@
 
 /* the names of the classes of reads (COVER_*) */
 static const char *const names[COVER_N_CATEGORIES] = {
-  "terminal_plus", "terminal_minus", "internal_plus", "internal_minus",
+  "terminal_plus", "terminal_minus", "internal_5p_plus", "internal_5p_minus",
   "internal_3p_plus", "internal_3p_minus", "no_primer", "not_located",
   "deletion"};
 

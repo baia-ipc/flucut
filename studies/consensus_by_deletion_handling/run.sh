@@ -207,7 +207,7 @@ left_out_one() {
       case $f in
         *.full.fastq.gz) ;;
         *.deletion.fastq.gz) [ "$cls" = deletion ] && cat "$f" ;;
-        *.internal.fastq.gz) [ "$cls" = internal ] && cat "$f" ;;
+        *.internal_5p.fastq.gz) [ "$cls" = internal ] && cat "$f" ;;
         *) [ "$cls" = other ] && cat "$f" ;;
       esac
     done | minimap2 -t "$THREADS" -ax map-ont "$out/arm_a_consensus.fasta" \

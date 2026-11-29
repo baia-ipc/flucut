@@ -71,7 +71,7 @@ void unplaced_action_apply(unplaced_action_t action, bool *filtered) {
     filtered[READ_CATEGORY_UNPLACED_FRAGMENT] = true;
 }
 
-/* the names of the categories with a file as {full,internal,...} */
+/* the names of the categories with a file as {full,internal_5p,...} */
 static char* category_names(const char *const *paths) {
   strbuf_t names;
   strbuf_init(&names);
@@ -215,22 +215,22 @@ void read_outputs_test(const char *tmpdir) {
   test_assert(strstr(o->paths[READ_CATEGORY_UNPLACED_FRAGMENT],
                      "/bc01.unplaced_fragment.fastq.gz") != NULL);
   test_assert(strstr(o->label,
-      "/bc01.{full,internal,internal_3p,deletion,fragment,"
+      "/bc01.{full,internal_5p,internal_3p,deletion,fragment,"
       "unplaced_amplicon,unplaced_fragment}.fastq.gz") != NULL);
   test_assert(read_outputs_has_path(o, o->paths[READ_CATEGORY_DELETION]));
   read_outputs_open(o, false, logger);
-  read_outputs_write(o, READ_CATEGORY_INTERNAL, "abc", 3, logger);
+  read_outputs_write(o, READ_CATEGORY_INTERNAL_5P, "abc", 3, logger);
   read_outputs_close(o, logger);
-  test_eq_long(test_size(o->paths[READ_CATEGORY_INTERNAL]), 3);
+  test_eq_long(test_size(o->paths[READ_CATEGORY_INTERNAL_5P]), 3);
   /* (a file without reads: an empty gzip member, written once) */
   test_eq_long(test_size(o->paths[READ_CATEGORY_FULL]), 20);
   read_outputs_open(o, true, logger);
-  read_outputs_write(o, READ_CATEGORY_INTERNAL, "de", 2, logger);
+  read_outputs_write(o, READ_CATEGORY_INTERNAL_5P, "de", 2, logger);
   read_outputs_close(o, logger);
-  test_eq_long(test_size(o->paths[READ_CATEGORY_INTERNAL]), 5);
+  test_eq_long(test_size(o->paths[READ_CATEGORY_INTERNAL_5P]), 5);
   test_eq_long(test_size(o->paths[READ_CATEGORY_FULL]), 20);
   read_outputs_remove(o, logger);
-  test_eq_long(test_size(o->paths[READ_CATEGORY_INTERNAL]), -1);
+  test_eq_long(test_size(o->paths[READ_CATEGORY_INTERNAL_5P]), -1);
   read_outputs_remove(o, logger);   /* (already removed) */
   read_outputs_delete(o);
   /* a category filtered out: no file */
@@ -239,7 +239,7 @@ void read_outputs_test(const char *tmpdir) {
   o = read_outputs_new(tmpdir, "bc01", true, filtered);
   test_assert(o->paths[READ_CATEGORY_DELETION] == NULL);
   test_assert(strstr(o->label,
-      "/bc01.{full,internal,internal_3p,fragment,unplaced_amplicon,"
+      "/bc01.{full,internal_5p,internal_3p,fragment,unplaced_amplicon,"
       "unplaced_fragment}.fastq.gz") != NULL);
   read_outputs_open(o, false, logger);
   read_outputs_write(o, READ_CATEGORY_DELETION, "", 0, logger);

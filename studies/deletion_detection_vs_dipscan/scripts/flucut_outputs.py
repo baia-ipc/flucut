@@ -16,7 +16,7 @@ from studylib.sequences import fastq_pairs
 # primer at their start (fragment) and the reads on no segment
 # (unplaced_amplicon, unplaced_fragment)
 CLASSES = ("full", "internal", "deletion", "other")
-CATEGORIES = {"full": ("full",), "internal": ("internal", "internal_3p"),
+CATEGORIES = {"full": ("full",), "internal": ("internal_5p", "internal_3p"),
        "deletion": ("deletion",),
        "other": ("fragment", "unplaced_amplicon", "unplaced_fragment")}
 
@@ -34,8 +34,9 @@ def segments(summary: dict) -> pd.DataFrame:
   """Per segment, all read files together: depth and the shares of the
     depth from internally primed reads and from deletion reads."""
   rows = summary["all"]["sample"]["segments"]
-  keys = ("reference", "length", "mean_depth", "internal", "deletion")
-  return pd.DataFrame([{k: row[k] for k in keys} for row in rows])
+  keys = ("reference", "length", "mean_depth", "internal_5p", "deletion")
+  return pd.DataFrame([{k: row[k] for k in keys} for row in rows]).rename(
+      columns={"internal_5p": "internal"})
 
 
 def deletion_gap(summary: dict, reference: str) -> str:

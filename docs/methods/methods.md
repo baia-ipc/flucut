@@ -3785,7 +3785,7 @@ the start and at the end; `ni` primer-like matches inside; `a5`, `a3`
 adapter kit removed; `ff` a primer of the left end at the right end;
 `ol`, `or`, `of` origin of each end; `ml`, `mr`, `mf` where its probe
 mapped (reference:position:strand); `ct` the category of the read (full,
-internal, internal_3p, deletion, fragment, unplaced_amplicon,
+internal_5p, internal_3p, deletion, fragment, unplaced_amplicon,
 unplaced_fragment);
 `sp` part k/n of a split read. The sequence and its orientation are not changed.
 

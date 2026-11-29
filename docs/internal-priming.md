@@ -100,7 +100,7 @@ Among equally good locations, the one at a terminus wins: an ambiguous
 read is kept intact rather than trimmed.
 
 Both ends of a read are classified this way, and each gives the read's
-category when it was internally primed: `internal` for the 5' end,
+category when it was internally primed: `internal_5p` for the 5' end,
 `internal_3p` for the 3' end when the 5' end was not
 (`src/analysis/read-cover.h`). At the 3' end the primer can be the Uni13
 primer or a Uni12 primer facing the layout (`amplicon_t.facing`). The

@@ -39,7 +39,7 @@ static size_t test_category(const fasta_t *refs, const amplicon_t *a,
 
 static void test_names(void) {
   test_eq_str(read_category_name(READ_CATEGORY_FULL), "full");
-  test_eq_str(read_category_name(READ_CATEGORY_INTERNAL), "internal");
+  test_eq_str(read_category_name(READ_CATEGORY_INTERNAL_5P), "internal_5p");
   test_eq_str(read_category_name(READ_CATEGORY_INTERNAL_3P), "internal_3p");
   test_eq_str(read_category_name(READ_CATEGORY_DELETION), "deletion");
   test_eq_str(read_category_name(READ_CATEGORY_FRAGMENT), "fragment");
@@ -128,12 +128,12 @@ static void test_five_prime(const fasta_t *refs) {
   /* the left end internal: internal priming, forward and reverse */
   a = test_amplicon(300);
   test_map(&a.left, 1000, ORIGIN_INTERNAL);
-  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_INTERNAL);
-  test_eq_size(c.cover, COVER_INTERNAL_PLUS);
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_INTERNAL_5P);
+  test_eq_size(c.cover, COVER_INTERNAL_5P_PLUS);
   test_eq_long(c.from, 1000);
   test_eq_long(c.to, 1300);
   a.left.ref.reverse = true;
-  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_INTERNAL);
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_INTERNAL_5P);
   test_eq_long(c.from, 701);
   test_eq_long(c.to, 1001);
   /* located by an end, but without a 5' primer: a fragment */
@@ -147,7 +147,7 @@ static void test_five_prime(const fasta_t *refs) {
      it (full) */
   a = test_amplicon(300);
   test_map(&a.right, 100, ORIGIN_TERMINAL);
-  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_INTERNAL);
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_INTERNAL_5P);
   test_eq_long(c.from, 100);
   test_eq_long(c.to, 400);
   a.right.ref.ref_start = 1690;
@@ -158,7 +158,7 @@ static void test_five_prime(const fasta_t *refs) {
   a = test_amplicon(300);
   a.placement = (placement_t){.found = true, .ref_index = 0,
                               .ref_len = 2000, .from = 500, .to = 800};
-  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_INTERNAL);
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_INTERNAL_5P);
   a.placement.from = 10;
   a.placement.to = 310;
   test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_FULL);
@@ -227,13 +227,13 @@ static void test_internal_3p(const fasta_t *refs) {
   a = test_three_prime(ORIGIN_INTERNAL);
   test_map(&a.left, 300, ORIGIN_INTERNAL);
   a.keep_to = a.keep_from + 899;
-  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_INTERNAL);
-  test_eq_size(c.cover, COVER_INTERNAL_PLUS);
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_INTERNAL_5P);
+  test_eq_size(c.cover, COVER_INTERNAL_5P_PLUS);
   /* ... also where the 5' origin is inferred from its position (its
      probe not mapped, the read placed by its 3' end and its length) */
   a.left.ref.mapped = false;
   a.left.origin = ORIGIN_UNKNOWN;
-  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_INTERNAL);
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_INTERNAL_5P);
   test_eq_long(c.from, 300);
   /* ... and the 5' end at a terminus by its position: internal_3p */
   a.keep_to = a.keep_from + 1199;

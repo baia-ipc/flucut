@@ -6,7 +6,7 @@ from studylib import flucut_tables
 def summary():
   segment = {"segment": 4, "gene": "HA", "reference": "R4",
              "state": "complete", "mean_depth": 100, "covered": 1.0,
-             "internal": 0.01, "deletion": 0.0}
+             "internal_5p": 0.01, "deletion": 0.0}
   group = {
     "name": "a_1", "markers": [],
     "sample": {"segments": [segment], "virus": "B", "subtype": "",
@@ -15,7 +15,7 @@ def summary():
     "reads": {"in": 10, "bases_in": 1000, "bases_written": 990},
     "ends": {"left": {"terminal": 1, "internal": 1, "unknown": 8},
              "right": {"terminal": 0, "internal": 0, "unknown": 10}},
-    "written_by_category": {"full": 1, "internal": 1, "internal_3p": 0,
+    "written_by_category": {"full": 1, "internal_5p": 1, "internal_3p": 0,
                             "deletion": 0, "fragment": 8,
                             "unplaced_amplicon": 0, "unplaced_fragment": 0},
     "internal_sites": [{"reference": "R4", "end": "left",

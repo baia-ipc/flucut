@@ -93,7 +93,7 @@ typedef struct {
                               primed reads) */
   double covered;          /* share of the positions with a read */
   double well_covered;     /* ... with at least QC_MIN_DEPTH reads */
-  double internal;         /* share of the depth from reads internally
+  double internal_5p;      /* share of the depth from reads internally
                               primed at the 5' end */
   double internal_3p;      /* ... at the 3' end, the 5' end not (see
                               read-cover.h) */
@@ -106,7 +106,7 @@ typedef struct {
 /* The share of the depth of <q> from reads internally primed at either
    end */
 static inline double qc_internal_share(const qc_segment_t *q) {
-  return q->internal + q->internal_3p;
+  return q->internal_5p + q->internal_3p;
 }
 
 typedef struct {

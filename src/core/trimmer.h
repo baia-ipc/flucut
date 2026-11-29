@@ -47,7 +47,7 @@
    and for each read:
 
      ct:Z:<name>    its category (see read-cover.h): full (a full
-                    template), internal (internally primed at the 5'
+                    template), internal_5p (internally primed at the 5'
                     end), internal_3p (internally primed at the 3' end,
                     the 5' end not), deletion (an internal deletion),
                     fragment (placed, no 5' primer), unplaced_amplicon (a

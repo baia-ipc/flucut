@@ -238,9 +238,9 @@ void qc_flags_test(void) {
   qc.segments[1].found = true;
   qc.segments[1].mean_depth = qc.segments[4].mean_depth = 100;
   qc.segments[6].mean_depth = 100;
-  qc.segments[4].internal = 0.248;
-  qc.segments[6].internal = 0.12;
-  qc.segments[1].internal = 0.05;
+  qc.segments[4].internal_5p = 0.248;
+  qc.segments[6].internal_5p = 0.12;
+  qc.segments[1].internal_5p = 0.05;
   qc.segments[1].deletion = 0.9;
   qc_flags(&s, &qc, true, NULL, NULL, NULL, &flags);
   test_eq_size(flags.n, 2);

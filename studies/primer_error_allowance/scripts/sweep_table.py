@@ -59,7 +59,7 @@ def main(sweep_dir, values):
       r = g["reads"]
       print("%s\t%s\t%d\t%d\t%.4f\t%.4f\t%.4f\t%d\t%d\t%s\t%.4f" % (
         run, v, n, found, found / n,
-        g["written_by_category"]["internal"] / n,
+        g["written_by_category"]["internal_5p"] / n,
         1 - r["bases_written"] / r["bases_in"], len(terminus),
         found_terminus,
         "%.4f" % (found_terminus / len(terminus)) if terminus

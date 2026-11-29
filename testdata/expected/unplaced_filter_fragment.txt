@@ -2,8 +2,8 @@ exit status: 0
 == messages ==
 WARNING | Primer scheme uni12-mbt13+ibv-ga2 (-s auto): too few read ends with a conserved terminus: the default is used, in the first 12 reads of testdata/reads.fastq; left end: 10 read ends with the terminus, too few; right end: 9 read ends with the terminus, too few
 SUCCESS | Trimming testdata/reads.fastq...
-SUCCESS | OUTDIR/reads.{full,internal,internal_3p,deletion,fragment,unplaced_amplicon}.fastq.gz: 0 of 12 reads written (10 with both primers, 1 with one, 1 with none; 1 too short, of which 1 dimers)
-WARNING | OUTDIR/reads.{full,internal,internal_3p,deletion,fragment,unplaced_amplicon}.fastq.gz: PA segment: 1 of 1 complete amplicons shorter than the closest reference (QB023392.1, 2224 bases), most at 20-29 bases: internal priming or deletions
+SUCCESS | OUTDIR/reads.{full,internal_5p,internal_3p,deletion,fragment,unplaced_amplicon}.fastq.gz: 0 of 12 reads written (10 with both primers, 1 with one, 1 with none; 1 too short, of which 1 dimers)
+WARNING | OUTDIR/reads.{full,internal_5p,internal_3p,deletion,fragment,unplaced_amplicon}.fastq.gz: PA segment: 1 of 1 complete amplicons shorter than the closest reference (QB023392.1, 2224 bases), most at 20-29 bases: internal priming or deletions
 SUCCESS | Reports written: OUTDIR/flucut_report.html, OUTDIR/flucut_dashboard.html, OUTDIR/flucut_summary.json
 == reads.deletion.fastq.gz ==
 md5: d41d8cd98f00b204e9800998ecf8427e
@@ -11,14 +11,14 @@ md5: d41d8cd98f00b204e9800998ecf8427e
 md5: d41d8cd98f00b204e9800998ecf8427e
 == reads.full.fastq.gz ==
 md5: d41d8cd98f00b204e9800998ecf8427e
-== reads.internal.fastq.gz ==
-md5: d41d8cd98f00b204e9800998ecf8427e
 == reads.internal_3p.fastq.gz ==
+md5: d41d8cd98f00b204e9800998ecf8427e
+== reads.internal_5p.fastq.gz ==
 md5: d41d8cd98f00b204e9800998ecf8427e
 == reads.unplaced_amplicon.fastq.gz ==
 md5: d41d8cd98f00b204e9800998ecf8427e
 == summary.tsv ==
-output	reads_in	bases_in	reads_out	bases_out	both_ends	one_end	no_end	minus_strand	dimers	too_short	filtered	with_internal_match	split	cut_at_junction	cut_again	left_terminal	left_internal	left_unknown	right_terminal	right_internal	right_unknown	short_complete	out_full	out_internal	out_internal_3p	out_deletion	out_fragment	out_unplaced_amplicon	out_unplaced_fragment	cleavage_site	cleavage_reads	cleavage_support	cleavage_control	cleavage_multibasic	cleavage_verdict	pb2_627	pb2_701	pa_38	na_275	ha_226_228	m2_31	na_stalk	ns1_tail	pb1_f2	markers_attention
+output	reads_in	bases_in	reads_out	bases_out	both_ends	one_end	no_end	minus_strand	dimers	too_short	filtered	with_internal_match	split	cut_at_junction	cut_again	left_terminal	left_internal	left_unknown	right_terminal	right_internal	right_unknown	short_complete	out_full	out_internal_5p	out_internal_3p	out_deletion	out_fragment	out_unplaced_amplicon	out_unplaced_fragment	cleavage_site	cleavage_reads	cleavage_support	cleavage_control	cleavage_multibasic	cleavage_verdict	pb2_627	pb2_701	pa_38	na_275	ha_226_228	m2_31	na_stalk	ns1_tail	pb1_f2	markers_attention
 reads	12	12635	0	0	10	1	1	2	1	1	11	0	0	0	0	0	1	10	0	1	9	1	0	0	0	0	0	0	0	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA
 == lengths.tsv ==
 output	group	length	reads
@@ -113,8 +113,8 @@ reads	not_located	1700	5
       "adapter_start": 0,
       "adapter_end": 0
     },
-    "written_by_category": {"full": 0, "internal": 0, "internal_3p": 0, "deletion": 0, "fragment": 0, "unplaced_amplicon": 0, "unplaced_fragment": 0},
-    "filtered_by_category": {"full": 0, "internal": 0, "internal_3p": 0, "deletion": 0, "fragment": 0, "unplaced_amplicon": 0, "unplaced_fragment": 11},
+    "written_by_category": {"full": 0, "internal_5p": 0, "internal_3p": 0, "deletion": 0, "fragment": 0, "unplaced_amplicon": 0, "unplaced_fragment": 0},
+    "filtered_by_category": {"full": 0, "internal_5p": 0, "internal_3p": 0, "deletion": 0, "fragment": 0, "unplaced_amplicon": 0, "unplaced_fragment": 11},
     "read_lengths": {"input": {"reads": 12, "bases": 12635, "min": 35, "max": 1763, "mean": 1052, "median": 1038, "n50": 1736}, "written": {"reads": 0, "bases": 0, "min": 0, "max": 0, "mean": 0, "median": 0, "n50": 0}},
     "read_quality": {"input": {"reads": 12, "median": 11.5, "q10": 1.0000, "q20": 0.0000}, "written": null},
     "sequencing": {"flow_cell": null, "run": null, "basecall_model": null, "sample": null, "experiment": null, "instrument": null, "start_time": null},
@@ -130,7 +130,7 @@ reads	not_located	1700	5
       "subtype_reads": null,
       "flags": ["few_reads", "not_located", "few_reads_placed"],
       "segments": [
-        {"segment": 3, "gene": "PA", "state": "low", "reference": "QB023392.1", "length": 2224, "mean_depth": 0.0, "median_depth": 0, "median_full_depth": 0, "covered": 0.0090, "well_covered": 0.0000, "internal": 1.0000, "internal_3p": 0.0000, "deletion": 0.0000, "minus_strand": 0.0000, "complete_amplicons": 1, "short_complete": 1}
+        {"segment": 3, "gene": "PA", "state": "low", "reference": "QB023392.1", "length": 2224, "mean_depth": 0.0, "median_depth": 0, "median_full_depth": 0, "covered": 0.0090, "well_covered": 0.0000, "internal_5p": 1.0000, "internal_3p": 0.0000, "deletion": 0.0000, "minus_strand": 0.0000, "complete_amplicons": 1, "short_complete": 1}
       ]
     },
     "cleavage_site": null,
@@ -182,7 +182,7 @@ reads	not_located	1700	5
       {"group": "not_located", "reference_length": null, "amplicons": 8, "main_length": 1700, "short": null, "short_main_length": null, "histogram": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5]}
     ],
     "coverage": [
-      {"reference": "QB023392.1", "length": 2224, "positions": [0, 11, 22, 33, 44, 55, 67, 78, 89, 100, 111, 122, 134, 145, 156, 167, 178, 189, 201, 212, 223, 234, 245, 256, 268, 279, 290, 301, 312, 323, 335, 346, 357, 368, 379, 390, 402, 413, 424, 435, 446, 458, 469, 480, 491, 502, 513, 525, 536, 547, 558, 569, 580, 592, 603, 614, 625, 636, 647, 659, 670, 681, 692, 703, 714, 726, 737, 748, 759, 770, 781, 793, 804, 815, 826, 837, 848, 860, 871, 882, 893, 904, 916, 927, 938, 949, 960, 971, 983, 994, 1005, 1016, 1027, 1038, 1050, 1061, 1072, 1083, 1094, 1105, 1117, 1128, 1139, 1150, 1161, 1172, 1184, 1195, 1206, 1217, 1228, 1239, 1251, 1262, 1273, 1284, 1295, 1306, 1318, 1329, 1340, 1351, 1362, 1374, 1385, 1396, 1407, 1418, 1429, 1441, 1452, 1463, 1474, 1485, 1496, 1508, 1519, 1530, 1541, 1552, 1563, 1575, 1586, 1597, 1608, 1619, 1630, 1642, 1653, 1664, 1675, 1686, 1697, 1709, 1720, 1731, 1742, 1753, 1764, 1776, 1787, 1798, 1809, 1820, 1832, 1843, 1854, 1865, 1876, 1887, 1899, 1910, 1921, 1932, 1943, 1954, 1966, 1977, 1988, 1999, 2010, 2021, 2033, 2044, 2055, 2066, 2077, 2088, 2100, 2111, 2122, 2133, 2144, 2155, 2167, 2178, 2189, 2200, 2211, 2223], "depth": {"internal_plus": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}}
+      {"reference": "QB023392.1", "length": 2224, "positions": [0, 11, 22, 33, 44, 55, 67, 78, 89, 100, 111, 122, 134, 145, 156, 167, 178, 189, 201, 212, 223, 234, 245, 256, 268, 279, 290, 301, 312, 323, 335, 346, 357, 368, 379, 390, 402, 413, 424, 435, 446, 458, 469, 480, 491, 502, 513, 525, 536, 547, 558, 569, 580, 592, 603, 614, 625, 636, 647, 659, 670, 681, 692, 703, 714, 726, 737, 748, 759, 770, 781, 793, 804, 815, 826, 837, 848, 860, 871, 882, 893, 904, 916, 927, 938, 949, 960, 971, 983, 994, 1005, 1016, 1027, 1038, 1050, 1061, 1072, 1083, 1094, 1105, 1117, 1128, 1139, 1150, 1161, 1172, 1184, 1195, 1206, 1217, 1228, 1239, 1251, 1262, 1273, 1284, 1295, 1306, 1318, 1329, 1340, 1351, 1362, 1374, 1385, 1396, 1407, 1418, 1429, 1441, 1452, 1463, 1474, 1485, 1496, 1508, 1519, 1530, 1541, 1552, 1563, 1575, 1586, 1597, 1608, 1619, 1630, 1642, 1653, 1664, 1675, 1686, 1697, 1709, 1720, 1731, 1742, 1753, 1764, 1776, 1787, 1798, 1809, 1820, 1832, 1843, 1854, 1865, 1876, 1887, 1899, 1910, 1921, 1932, 1943, 1954, 1966, 1977, 1988, 1999, 2010, 2021, 2033, 2044, 2055, 2066, 2077, 2088, 2100, 2111, 2122, 2133, 2144, 2155, 2167, 2178, 2189, 2200, 2211, 2223], "depth": {"internal_5p_plus": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}}
     ]
   },
   "groups": [
@@ -209,8 +209,8 @@ reads	not_located	1700	5
         "adapter_start": 0,
         "adapter_end": 0
       },
-      "written_by_category": {"full": 0, "internal": 0, "internal_3p": 0, "deletion": 0, "fragment": 0, "unplaced_amplicon": 0, "unplaced_fragment": 0},
-      "filtered_by_category": {"full": 0, "internal": 0, "internal_3p": 0, "deletion": 0, "fragment": 0, "unplaced_amplicon": 0, "unplaced_fragment": 11},
+      "written_by_category": {"full": 0, "internal_5p": 0, "internal_3p": 0, "deletion": 0, "fragment": 0, "unplaced_amplicon": 0, "unplaced_fragment": 0},
+      "filtered_by_category": {"full": 0, "internal_5p": 0, "internal_3p": 0, "deletion": 0, "fragment": 0, "unplaced_amplicon": 0, "unplaced_fragment": 11},
       "read_lengths": {"input": {"reads": 12, "bases": 12635, "min": 35, "max": 1763, "mean": 1052, "median": 1038, "n50": 1736}, "written": {"reads": 0, "bases": 0, "min": 0, "max": 0, "mean": 0, "median": 0, "n50": 0}},
       "read_quality": {"input": {"reads": 12, "median": 11.5, "q10": 1.0000, "q20": 0.0000}, "written": null},
       "sequencing": {"flow_cell": null, "run": null, "basecall_model": null, "sample": null, "experiment": null, "instrument": null, "start_time": null},
@@ -226,7 +226,7 @@ reads	not_located	1700	5
         "subtype_reads": null,
         "flags": ["few_reads", "not_located", "few_reads_placed"],
         "segments": [
-          {"segment": 3, "gene": "PA", "state": "low", "reference": "QB023392.1", "length": 2224, "mean_depth": 0.0, "median_depth": 0, "median_full_depth": 0, "covered": 0.0090, "well_covered": 0.0000, "internal": 1.0000, "internal_3p": 0.0000, "deletion": 0.0000, "minus_strand": 0.0000, "complete_amplicons": 1, "short_complete": 1}
+          {"segment": 3, "gene": "PA", "state": "low", "reference": "QB023392.1", "length": 2224, "mean_depth": 0.0, "median_depth": 0, "median_full_depth": 0, "covered": 0.0090, "well_covered": 0.0000, "internal_5p": 1.0000, "internal_3p": 0.0000, "deletion": 0.0000, "minus_strand": 0.0000, "complete_amplicons": 1, "short_complete": 1}
         ]
       },
       "cleavage_site": null,
@@ -278,7 +278,7 @@ reads	not_located	1700	5
         {"group": "not_located", "reference_length": null, "amplicons": 8, "main_length": 1700, "short": null, "short_main_length": null, "histogram": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5]}
       ],
       "coverage": [
-        {"reference": "QB023392.1", "length": 2224, "positions": [0, 11, 22, 33, 44, 55, 67, 78, 89, 100, 111, 122, 134, 145, 156, 167, 178, 189, 201, 212, 223, 234, 245, 256, 268, 279, 290, 301, 312, 323, 335, 346, 357, 368, 379, 390, 402, 413, 424, 435, 446, 458, 469, 480, 491, 502, 513, 525, 536, 547, 558, 569, 580, 592, 603, 614, 625, 636, 647, 659, 670, 681, 692, 703, 714, 726, 737, 748, 759, 770, 781, 793, 804, 815, 826, 837, 848, 860, 871, 882, 893, 904, 916, 927, 938, 949, 960, 971, 983, 994, 1005, 1016, 1027, 1038, 1050, 1061, 1072, 1083, 1094, 1105, 1117, 1128, 1139, 1150, 1161, 1172, 1184, 1195, 1206, 1217, 1228, 1239, 1251, 1262, 1273, 1284, 1295, 1306, 1318, 1329, 1340, 1351, 1362, 1374, 1385, 1396, 1407, 1418, 1429, 1441, 1452, 1463, 1474, 1485, 1496, 1508, 1519, 1530, 1541, 1552, 1563, 1575, 1586, 1597, 1608, 1619, 1630, 1642, 1653, 1664, 1675, 1686, 1697, 1709, 1720, 1731, 1742, 1753, 1764, 1776, 1787, 1798, 1809, 1820, 1832, 1843, 1854, 1865, 1876, 1887, 1899, 1910, 1921, 1932, 1943, 1954, 1966, 1977, 1988, 1999, 2010, 2021, 2033, 2044, 2055, 2066, 2077, 2088, 2100, 2111, 2122, 2133, 2144, 2155, 2167, 2178, 2189, 2200, 2211, 2223], "depth": {"internal_plus": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}}
+        {"reference": "QB023392.1", "length": 2224, "positions": [0, 11, 22, 33, 44, 55, 67, 78, 89, 100, 111, 122, 134, 145, 156, 167, 178, 189, 201, 212, 223, 234, 245, 256, 268, 279, 290, 301, 312, 323, 335, 346, 357, 368, 379, 390, 402, 413, 424, 435, 446, 458, 469, 480, 491, 502, 513, 525, 536, 547, 558, 569, 580, 592, 603, 614, 625, 636, 647, 659, 670, 681, 692, 703, 714, 726, 737, 748, 759, 770, 781, 793, 804, 815, 826, 837, 848, 860, 871, 882, 893, 904, 916, 927, 938, 949, 960, 971, 983, 994, 1005, 1016, 1027, 1038, 1050, 1061, 1072, 1083, 1094, 1105, 1117, 1128, 1139, 1150, 1161, 1172, 1184, 1195, 1206, 1217, 1228, 1239, 1251, 1262, 1273, 1284, 1295, 1306, 1318, 1329, 1340, 1351, 1362, 1374, 1385, 1396, 1407, 1418, 1429, 1441, 1452, 1463, 1474, 1485, 1496, 1508, 1519, 1530, 1541, 1552, 1563, 1575, 1586, 1597, 1608, 1619, 1630, 1642, 1653, 1664, 1675, 1686, 1697, 1709, 1720, 1731, 1742, 1753, 1764, 1776, 1787, 1798, 1809, 1820, 1832, 1843, 1854, 1865, 1876, 1887, 1899, 1910, 1921, 1932, 1943, 1954, 1966, 1977, 1988, 1999, 2010, 2021, 2033, 2044, 2055, 2066, 2077, 2088, 2100, 2111, 2122, 2133, 2144, 2155, 2167, 2178, 2189, 2200, 2211, 2223], "depth": {"internal_5p_plus": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}}
       ]
     }
   ]

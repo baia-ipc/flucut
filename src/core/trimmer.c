@@ -562,7 +562,7 @@ static void test_categories(const scheme_t *sc) {
   trimmer_run(tr, &batch, 0, 1, out, counts);
   strbuf_append_char(out, '\0');
   test_assert(strstr(out[0].s, "\tct:Z:full\ttl:i:") != NULL);
-  test_assert(strstr(out[0].s, "\tct:Z:internal\ttl:i:") != NULL);
+  test_assert(strstr(out[0].s, "\tct:Z:internal_5p\ttl:i:") != NULL);
   test_eq_size(out[1].len, 0);
   trimmer_delete(tr);
   /* written apart: each read in the output of its category */
@@ -575,7 +575,7 @@ static void test_categories(const scheme_t *sc) {
   one_record(&batch, "whole", read);
   trimmer_run(tr, &batch, 0, 1, out, counts);
   test_eq_mem(out[READ_CATEGORY_FULL].s, 7, "@whole\t");
-  test_eq_mem(out[READ_CATEGORY_INTERNAL].s, 8, "@inside\t");
+  test_eq_mem(out[READ_CATEGORY_INTERNAL_5P].s, 8, "@inside\t");
   test_eq_size(out[READ_CATEGORY_DELETION].len, 0);
   test_eq_size(out[READ_CATEGORY_FRAGMENT].len, 0);
   test_eq_size(out[READ_CATEGORY_UNPLACED_FRAGMENT].len, 0);

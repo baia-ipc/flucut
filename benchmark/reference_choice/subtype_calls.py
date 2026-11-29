@@ -97,10 +97,10 @@ def false_internal(summary):
   """The share of the reads of the segments other than the HA which
   flucut reports as internally primed: the simulation primes inside the
   HA only, so these are read ends the references place wrongly. A
-  segment flucut did not find has no "internal" share and is left out,
+  segment flucut did not find has no "internal_5p" share and is left out,
   rather than counted as 0."""
-  shares = [s["internal"] for s in summary.get("segments", [])
-            if not s.get("gene", "").startswith("HA") and "internal" in s]
+  shares = [s["internal_5p"] for s in summary.get("segments", [])
+            if not s.get("gene", "").startswith("HA") and "internal_5p" in s]
   return round(sum(shares) / len(shares), 4) if shares else ""
 
 

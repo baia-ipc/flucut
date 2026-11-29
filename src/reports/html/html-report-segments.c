@@ -38,7 +38,7 @@ static void write_numbers(html_writer_t *w, const qc_segment_t *q) {
   number(w, name, fraction_percent_text(q->well_covered).s);
   number(w, "covered", fraction_percent_text(q->covered).s);
   markup_textf(w, "div", "kh", "share of the depth");
-  number(w, "internally primed", fraction_percent_text(q->internal).s);
+  number(w, "internally primed", fraction_percent_text(q->internal_5p).s);
   number(w, "at the 3' end", fraction_percent_text(q->internal_3p).s);
   number(w, "internal deletion", fraction_percent_text(q->deletion).s);
   number(w, "minus strand", fraction_percent_text(q->minus).s);

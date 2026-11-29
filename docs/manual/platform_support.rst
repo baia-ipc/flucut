@@ -6,7 +6,7 @@ not fully supported**: paired fragments can be trimmed, but without
 placement most read categories, segment-specific marker interpretation,
 and deletion-junction analysis are unavailable or behave differently.
 The read
-categories are ``full``, ``internal``, ``internal_3p``, ``deletion``,
+categories are ``full``, ``internal_5p``, ``internal_3p``, ``deletion``,
 ``fragment``, ``unplaced_amplicon`` and ``unplaced_fragment``; the last
 two are the complete amplicons of the length of a segment which the
 references place on no segment, and all other reads placed on no
@@ -36,7 +36,7 @@ next to the repository.
      - supported and measured: -s auto observes sparse terminal reads
      - supported and measured: B-only uses IBV-GA2; both adds B to chosen A scheme
    * - Read handling and categories
-     - supported and measured: placed reads; full/internal/internal_3p/deletion/fragment plus unplaced_amplicon/unplaced_fragment
+     - supported and measured: placed reads; full/internal_5p/internal_3p/deletion/fragment plus unplaced_amplicon/unplaced_fragment
      - supported and measured: placed B amplicons; B segment numbering
      - supported and measured: fragments; seed search; 56.8% placed (12 runs)
      - supported and measured: fragments; 4 B/Victoria runs
