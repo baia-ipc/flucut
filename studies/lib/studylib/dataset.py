@@ -18,6 +18,8 @@ dataset.yaml:
     sites: sites.tsv
   tools:                   # optional: the programs and databases of this
     irma: /opt/irma/IRMA   # machine an evaluation runs, by name
+  pipeline:                # optional: the settings of
+    irma_module: ...       # eval-tools/sample-runner (its docs/dataset.md)
 
 Paths in dataset.yaml, and in the path columns of the tables (PATH_COLUMNS,
 and any column ending in _path or _dir), are absolute or relative to the
