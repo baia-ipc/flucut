@@ -315,14 +315,15 @@ step_reuse() {
     for config in $others; do
       (cd "$fw" && find trim irma irma_modes coverage -mindepth 1 -maxdepth 3 \
          \( -name "$config" -o -name "$config.*" -o -name "irma_$config" \
-            -o -name "irma_$config.*" \) -prune -print 2>/dev/null)
+            -o -name "irma_$config.*" \) -prune -print 2>/dev/null || true)
     done | sort | while read -r path; do
       mkdir -p "$W/$(dirname "$path")"
       cp -a "$fw/$path" "$W/$path"
       printf '%s\t%s\n' "$(cut -d/ -f1 <<< "$path")" "$path"
     done
     # the simulations of the coverage series
-    (cd "$fw" && find coverage -mindepth 3 -maxdepth 3 -name sim 2>/dev/null) |
+    (cd "$fw" && find coverage -mindepth 3 -maxdepth 3 -name sim 2>/dev/null ||
+       true) |
       sort | while read -r path; do
         mkdir -p "$W/$(dirname "$path")"
         cp -a "$fw/$path" "$W/$path"
