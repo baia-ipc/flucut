@@ -327,7 +327,14 @@ def page(out: str, study_dir: str, study: str, dataset: str, running: str,
     bar = report_spec.bar_html(out, spec["bar"], esc) if spec.get("bar") else ""
     ids = [re.sub(r"\W+", "-", t.lower()).strip("-") for t, _, _ in sections]
     toc = " · ".join(f"<a href='#{i}'>{esc(t)}</a>" for (t, _, _), i in zip(sections, ids))
-    state = "finished" if final else (f"running: {running}" if running != "-" else "between steps")
+    if final:
+        state = "finished"
+    elif running != "-":
+        state = f"running: {running}"
+    elif n_done < len(steps):
+        state = f"stopped, not finished ({n_done} of {len(steps)} steps done)"
+    else:
+        state = "between steps"
     body = "".join(
         f"<details class='sec' id='{i}'{' open' if o else ''}><summary><h2>{esc(t)}</h2>"
         f"</summary>{b}</details>" for (t, b, o), i in zip(sections, ids))
