@@ -212,7 +212,28 @@ def _lead(readme: str) -> str:
     return html.unescape(re.sub(r"<.*?>", "", markdown(lead[0]))) if lead else ""
 
 
-def progress_bars(out: str, steps: list, running: str) -> str:
+def step_count(out: str, spec: dict) -> tuple | None:
+    """(done, total) of a step from report.yaml's progress: done is a glob
+    of the files the step leaves (or lines: a table, its rows counted),
+    total a number or a glob counted."""
+    import glob as globmod
+
+    def count(pattern):
+        if isinstance(pattern, (int, float)):
+            return float(pattern)
+        return float(len(globmod.glob(os.path.join(out, pattern))))
+    if not spec:
+        return None
+    if "lines" in spec:
+        path = os.path.join(out, spec["lines"])
+        done = float(rows_of(path) or 0) if os.path.exists(path) else 0.0
+    else:
+        done = count(spec.get("done", ""))
+    total = count(spec.get("total", 0))
+    return (done, total) if total else None
+
+
+def progress_bars(out: str, steps: list, running: str, spec: dict | None = None) -> str:
     """One bar per step, as the progress of residue_calls_by_trimming's
     report: done (full), running (half, amber), to do (empty)."""
     done = finished_steps(out)
@@ -220,12 +241,16 @@ def progress_bars(out: str, steps: list, running: str) -> str:
     since = os.path.getmtime(log) if running != "-" and os.path.exists(log) else 0
     rows = []
     for s in steps:
+        counted = step_count(out, (spec or {}).get(s))
         if s in done and s != running:
             a, b = done[s]
             w, colour, note = 100, "var(--ok)", f"{_duration(b - a)} · {_when(b)}"
         elif s == running:
             w, colour = 50, "var(--warn)"
             note = f"running since {_when(since)}" if since else "running"
+            if counted:
+                w = min(100, int(100 * counted[0] / counted[1]))
+                note = f"{counted[0]:,.0f} of {counted[1]:,.0f} · " + note
         else:
             w, colour, note = 0, "var(--grid)", "to do"
         rows.append(f"<div class='pbar'><span class='pname'>{esc(s)}</span>"
@@ -258,7 +283,8 @@ def page(out: str, study_dir: str, study: str, dataset: str, running: str,
     claimed = set()
     sections = []            # (title, body, open)
 
-    sections.append(("Progress", progress_bars(out, steps, running), False))
+    sections.append(("Progress", progress_bars(out, steps, running,
+                                               spec.get("progress")), not final))
     for sec in spec.get("sections", []):
         figs = "".join(figure_card(out, f) for f in sec.get("figures", []))
         figs += "".join(report_spec.plot_html(out, pl, esc) for pl in sec.get("plots", []))

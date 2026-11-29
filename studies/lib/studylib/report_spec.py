@@ -30,6 +30,9 @@ report.yaml (in the study's folder; paths relative to the output folder):
             y: [primed_reads, spanning_reads]
             where: platform=nanopore           # optional
             title: reads at the site, by run
+    progress:                   # optional: progress inside each step
+      trim: {done: "work/trim/*/seed*/*/trimmed.fastq.gz", total: "work/trim/*/seed*/*.sh"}
+      timings: {lines: results/timings/measurements.tsv, total: 265}
     A section without figures or plots gets a chart of its first table's
     numbers; every report has plots.
 

@@ -64,3 +64,12 @@ sections:
     tables: [results/flucut_choices.tsv, results/platform_check.tsv, results/error_rates.tsv]
   - title: Genomes and coverage
     tables: [results/genome_identity.tsv, results/coverage.tsv, results/irma_modes.tsv, results/versions.tsv]
+progress:                     # progress inside each step (report_spec.py)
+  simulate: {done: "work/sim/*/seed*/truth.tsv.gz", total: 36}
+  trim: {done: "work/trim/*/seed*/*/trimmed.fastq.gz", total: "work/trim/*/seed*/*.sh"}
+  score: {done: "work/trim/*/seed*/*.score", total: "work/trim/*/seed*/*.sh"}
+  consensus: {done: "work/irma/*/seed*/*.consensus", total: "work/trim/*/seed*/*.sh"}
+  errors: {done: "work/errors/*/*/*.score", total: 125}
+  irma_modes: {done: "work/irma_modes/*/*.consensus", total: 10}
+  coverage: {done: "work/coverage/n*/seed*/irma_*.consensus", total: 45}
+  timings: {lines: results/timings/measurements.tsv, total: 265}
