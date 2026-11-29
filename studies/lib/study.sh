@@ -206,7 +206,7 @@ study_main() {
   FLUCUT=${FLUCUT:-$REPO/bin/flucut}
   THREADS=${THREADS:-8}
   JOBS=${JOBS:-4}
-  export PYTHON FLUCUT THREADS JOBS OUT DATASET SETTINGS STUDY_DIR
+  export PYTHON FLUCUT THREADS JOBS OUT DATASET SETTINGS STUDY_DIR REPO
   if declare -F study_requirements > /dev/null; then study_requirements; fi
   study_output
   mkdir -p "$OUT/results" "$OUT/work" "$OUT/logs"
