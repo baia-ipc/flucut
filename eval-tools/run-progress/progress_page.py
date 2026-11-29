@@ -284,9 +284,12 @@ def _report_list(base: str, files: list[str], here: str, mark: str) -> str:
     for name, group in sorted(by_name.items(),
                               key=lambda x: (min(g.count("/") for g in x[1]), x[0])):
         if len(group) > 5:
-            lines.append(f"<li>{len(group)} × <a href='{os.path.relpath(os.path.join(base, group[0]), here)}'>"
-                         f"{name}</a> <span class='m'>(one per sample, in "
-                         f"<a href='{os.path.relpath(base, here)}'>the folder</a>)</span>{mark}</li>")
+            each = "".join(f"<li><a href='{os.path.relpath(os.path.join(base, g), here)}'>"
+                           f"{os.path.dirname(os.path.dirname(g)) or g}</a></li>"
+                           for g in group)
+            lines.append(f"<li><details><summary>{len(group)} × {name} "
+                         f"<span class='m'>(one per sample)</span>{mark}</summary>"
+                         f"<ul class='each'>{each}</ul></details></li>")
         else:
             lines += [f"<li><a href='{os.path.relpath(os.path.join(base, g), here)}'>{g}</a>{mark}</li>"
                       for g in group]
@@ -372,6 +375,7 @@ def report_index(rows: list[dict], folder: str, every: float = 600) -> None:
             ".st.failed{color:#b91c1c}.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}"
             "h4{margin:4px 0;font-size:11px;color:var(--m);text-transform:uppercase}ul{margin:0;padding-left:18px}"
             ".m{color:var(--m)}.badge{font-size:11px;color:#7c3aed}a{color:var(--a)}.out{margin:6px 0}"
+            "summary{cursor:pointer}ul.each{columns:2 22em;font-size:13px}"
             "</style></head><body><h1>Reports of the rerun</h1>"
             f"<p class='m'>Every output folder of a unit, found by its previous_results/ mark; "
             f"links to its folder in this directory ({unit_count(found)} units). Made {time.strftime('%Y-%m-%d %H:%M')}, "
