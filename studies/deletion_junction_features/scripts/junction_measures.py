@@ -78,3 +78,19 @@ def terminal_distances(L: int, R: int, length: int, t12: int, t13: int
   record begins after it) to L, and from R to the start of the Uni13
   terminus (record position length - t13 + 1)."""
   return L - t12, (length - t13 + 1) - R
+
+
+def internal_intervals(field: str) -> list[tuple[int, int]]:
+  """Deleted intervals (start, end) of a comma-separated deletions field.
+
+  An interval that starts before the first reference base ("-1-893": the
+  read lacks the start of the reference, so nothing is flanked on the left)
+  has no junction and is left out; so is an empty field.
+  """
+  out = []
+  for item in field.split(","):
+    parts = item.split("-")
+    if len(parts) != 2 or not parts[0] or not parts[1]:
+      continue
+    out.append((int(parts[0]), int(parts[1])))
+  return out

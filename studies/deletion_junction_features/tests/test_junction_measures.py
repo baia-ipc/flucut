@@ -8,11 +8,25 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 from junction_measures import (breakpoints, cluster_junctions,  # noqa: E402
+                               internal_intervals,
                                microhomology, nearest_distance,
                                terminal_distances)
 from deletion_reads.junctions import (matched_samples,  # noqa: E402
                                       random_junctions)
 from junction_sequences import adapted_sequence, position_map  # noqa: E402
+
+
+class InternalIntervals(unittest.TestCase):
+  def test_plain_and_several(self):
+    self.assertEqual(internal_intervals("100-200,300-400"),
+                     [(100, 200), (300, 400)])
+
+  def test_interval_before_reference_start_is_dropped(self):
+    self.assertEqual(internal_intervals("-1-893"), [])
+    self.assertEqual(internal_intervals("-1-9,50-60"), [(50, 60)])
+
+  def test_empty(self):
+    self.assertEqual(internal_intervals(""), [])
 
 
 class Microhomology(unittest.TestCase):

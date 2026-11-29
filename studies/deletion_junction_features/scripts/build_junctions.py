@@ -60,6 +60,7 @@ import numpy as np
 import pandas as pd
 
 from junction_measures import (breakpoints, cluster_junctions,  # noqa: E402
+                               internal_intervals,
                                microhomology, nearest_distance,
                                terminal_distances)
 from junction_sequences import adapted_sequence  # noqa: E402
@@ -154,11 +155,11 @@ def process(row: dict) -> str:
   reads = read_frame(os.path.join(a.reads, sample_file(sample)),
                      dtype={"read": str, "unit": int, "reference": str,
                             "strand": str, "deletions": str})
-  # one row per deleted interval
-  reads = reads.assign(deletion=reads["deletions"].str.split(",")) \
-      .explode("deletion")
-  se = reads["deletion"].str.split("-", expand=True).astype(int)
-  reads["s"], reads["e"] = se[0].values, se[1].values
+  # one row per deleted interval; intervals without a left flank are dropped
+  pairs = [internal_intervals(d) for d in reads["deletions"]]
+  reads = reads.loc[reads.index.repeat([len(x) for x in pairs])].copy()
+  se = np.array([iv for x in pairs for iv in x], dtype=int).reshape(-1, 2)
+  reads["s"], reads["e"] = se[:, 0], se[:, 1]
 
   jrows, mh_null, prox_null, other_null, read_map = [], [], [], [], []
   next_id = 0
