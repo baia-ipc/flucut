@@ -8,6 +8,7 @@ script gives its usage in its first lines.
 | directory | what it holds |
 |---|---|
 | `scoring/` | time and memory of a command (`measure.py`) |
+| `run_time/` | time and peak memory of each processing step of a set of samples, from the GNU time logs the processing wrote (`run_times.py`) |
 | `trimmers/` | flucut and the other primer trimmers on the same simulated reads, tuned, over several seeds, genomes and kinds of reads, with IRMA and the timings: `run.sh <dataset> <output>` (`README.md`), every configuration (`trimmers.py`), the tools (`TOOLS.md`) |
 | `public_runs/` | flucut and the other trimmers on public sequencing runs: the codon of the internal priming site and the consensus |
 | `reference_choice/` | how flucut chooses the reference of each segment and names the subtype of a sample, on simulated genomes at graded distances from the built-in references |
