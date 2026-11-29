@@ -273,6 +273,41 @@ def _html_files(folder: str, depth: int = 4) -> list[str]:
     return out
 
 
+def _report_list(base: str, files: list[str], here: str, mark: str) -> str:
+    """The reports of a folder, the shallowest (summaries) first; a report
+    repeated per sample (the same name in many folders) on one line."""
+    by_name = {}
+    for f in files:
+        by_name.setdefault(re.sub(r"^.*?/(?=[^/]+/[^/]+$)", "", f)
+                           if f.count("/") >= 2 else f, []).append(f)
+    lines = []
+    for name, group in sorted(by_name.items(),
+                              key=lambda x: (min(g.count("/") for g in x[1]), x[0])):
+        if len(group) > 5:
+            lines.append(f"<li>{len(group)} × <a href='{os.path.relpath(os.path.join(base, group[0]), here)}'>"
+                         f"{name}</a> <span class='m'>(one per sample, in "
+                         f"<a href='{os.path.relpath(base, here)}'>the folder</a>)</span>{mark}</li>")
+        else:
+            lines += [f"<li><a href='{os.path.relpath(os.path.join(base, g), here)}'>{g}</a>{mark}</li>"
+                      for g in group]
+    return "".join(lines)
+
+
+def _summaries(folder: str) -> str:
+    """The pages kept in the reports folder itself (an index of reports,
+    a preview of a study's report): listed first."""
+    items = []
+    for name in sorted(os.listdir(folder)):
+        path = os.path.join(folder, name)
+        if name.endswith(".html") and name != "index.html":
+            items.append(f"<li><a href='{name}'>{name}</a></li>")
+        elif os.path.isdir(path) and not os.path.islink(path):
+            for f in _html_files(path):
+                if "/" in f or os.path.isdir(os.path.join(path, "results")):
+                    items.append(f"<li><a href='{name}/{f}'>{name}/{f}</a></li>")
+    return "".join(items)
+
+
 def report_index(rows: list[dict], folder: str, every: float = 600) -> None:
     """<folder>/index.html and a link per output folder in
     <folder>/<unit>/: the output folders are found by the mark move_aside
@@ -313,14 +348,13 @@ def report_index(rows: list[dict], folder: str, every: float = 600) -> None:
                 os.remove(link)
             if not os.path.lexists(link):
                 os.symlink(out, link)
-            new = _html_files(out)
-            old = _html_files(os.path.join(out, "previous_results"))
             mark = "" if state == "done" else \
                 f" <span class='badge'>{state}, not final</span>"
-            li = "".join(f"<li><a href='{os.path.relpath(os.path.join(out, f), here)}'>{f}</a>{mark}</li>"
-                         for f in new[:40]) or "<li class='m'>no HTML report yet</li>"
-            lo = "".join(f"<li><a href='{os.path.relpath(os.path.join(out, 'previous_results', f), here)}'>{f}</a></li>"
-                         for f in old[:40]) or "<li class='m'>none</li>"
+            li = _report_list(out, _html_files(out), here, mark) or \
+                "<li class='m'>no HTML report yet</li>"
+            prev = os.path.join(out, "previous_results")
+            lo = _report_list(prev, _html_files(prev), here, "") or \
+                "<li class='m'>none</li>"
             items.append(f"<div class='out'><b><a href='{os.path.relpath(out, here)}'>"
                          f"{os.path.relpath(out, os.path.dirname(here) + '/../..')}</a></b>"
                          f"<div class='cols'><div><h4>this rerun</h4><ul>{li}</ul></div>"
@@ -342,6 +376,8 @@ def report_index(rows: list[dict], folder: str, every: float = 600) -> None:
             f"<p class='m'>Every output folder of a unit, found by its previous_results/ mark; "
             f"links to its folder in this directory ({unit_count(found)} units). Made {time.strftime('%Y-%m-%d %H:%M')}, "
             "again every 10 minutes. Reports of a unit not done are not final.</p>"
+            + (f"<section><h2>Summary reports</h2><ul>{_summaries(folder)}</ul></section>"
+               if _summaries(folder) else "")
             + "".join(parts) + "</body></html>")
     tmp = f"{index}.{os.getpid()}.tmp"
     with open(tmp, "w") as handle:
