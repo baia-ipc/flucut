@@ -4,7 +4,8 @@
 #   source minknow_fastq_pass: <path> is a fastq_pass/barcodeNN folder;
 #          its files are joined in the order of their batch number
 #          (the same reads, byte for byte, as a plain concatenation).
-#   source porechop: <path> is one per-barcode file written by Porechop.
+#   source porechop, fastq: <path> is one FASTQ file (a per-barcode file
+#          written by Porechop; one file of a read pair).
 # Gzipped inputs are concatenated as they are; plain FASTQ is compressed.
 set -euo pipefail
 source=$1 path=$2 out=$3
@@ -26,7 +27,7 @@ case "$source" in
       sort -V)
     echo "joined $n files of $path"
     ;;
-  porechop)
+  porechop|fastq)
     add "$path"
     echo "copied $path"
     ;;

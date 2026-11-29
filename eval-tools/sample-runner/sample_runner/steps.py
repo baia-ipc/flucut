@@ -87,13 +87,21 @@ class Sample:
         self.name = self.sid.replace("/", "_")
         self.base = os.path.join(outdir, self.sid)
         self.logs = os.path.join(outdir, "logs", self.sid)
-        self.raw = f"{self.base}/reads/{self.name}.fastq.gz"
+        # paired reads (column reads_2): two files, _1 and _2, kept in
+        # step through flucut and IRMA; only these steps run for them
+        self.paired = bool(row.get("reads_2"))
+        end1, end2 = ("_1", "_2") if self.paired else ("", "")
+        self.raw = f"{self.base}/reads/{self.name}{end1}.fastq.gz"
+        self.raw2 = f"{self.base}/reads/{self.name}{end2}.fastq.gz" \
+            if self.paired else ""
         # IRMA on the raw reads does not depend on flucut: a run made
         # elsewhere (column irma_untrimmed_dir) is used, not repeated
         self.irma_raw = row.get("irma_untrimmed_dir") or \
             f"{self.base}/irma/{self.name}_IRMA"
         self.flucut_dir = f"{self.base}/flucut"
-        self.flucut_reads = f"{self.flucut_dir}/{self.name}.fastq.gz"
+        self.flucut_reads = f"{self.flucut_dir}/{self.name}{end1}.fastq.gz"
+        self.flucut_reads2 = f"{self.flucut_dir}/{self.name}{end2}.fastq.gz" \
+            if self.paired else ""
         self.flucut_summary = f"{self.flucut_dir}/flucut_summary.json"
         self.irma_flucut = f"{self.base}/irma/{self.name}_flucut_IRMA"
         self.classifier = f"{self.base}/classifier"
@@ -106,13 +114,16 @@ class Sample:
     def _log(self, step: str) -> str:
         return os.path.join(self.logs, f"{step}.log")
 
-    def _irma(self, reads: str, out: str) -> str:
+    def _irma(self, reads: str, out: str, reads2: str = "") -> str:
         s = self.settings
         where = os.path.dirname(out)
+        reads = os.path.relpath(reads, where)
+        if reads2:
+            reads += " " + os.path.relpath(reads2, where)
         return (f"mkdir -p {where} && cd {where} && "
                 f"NSLOTS={s.threads['irma']} TMPDIR={s.irma_tmpdir} "
                 f"{TIME} {s.irma} {s.irma_module} "
-                f"{os.path.relpath(reads, where)} {os.path.basename(out)} "
+                f"{reads} {os.path.basename(out)} "
                 f"--external-config "
                 f"{os.path.abspath(irma_config_path(self.outdir))}")
 
@@ -131,22 +142,28 @@ class Sample:
 
     def _first_steps(self) -> list[Step]:
         s, r = self.settings, self.row
+        join = f"{PACKAGE}/join_reads.sh {r['reads_source']} "
+        join_cmd = f"{join}'{r['reads_1']}' {self.raw}"
+        if self.paired:
+            join_cmd += f" && {join}'{r['reads_2']}' {self.raw2}"
+        options = r.get("flucut_options", "")
+        options = f"{options} " if options else ""
         return [
             # flucut first: it is fast and gives the number of reads
-            Step("raw_reads",
-                 f"{PACKAGE}/join_reads.sh {r['reads_source']} "
-                 f"'{r['reads_1']}' {self.raw}",
-                 self._log("raw_reads"), self.raw, _exists),
+            Step("raw_reads", join_cmd, self._log("raw_reads"),
+                 self.raw2 or self.raw, _exists),
             Step("flucut",
                  f"mkdir -p {self.flucut_dir} && {TIME} {s.flucut} "
-                 f"-j {s.threads['flucut']} -o {self.flucut_dir} "
-                 f"-L {self.flucut_dir}/flucut.log {self.raw}",
+                 f"{options}-j {s.threads['flucut']} -o {self.flucut_dir} "
+                 f"-L {self.flucut_dir}/flucut.log {self.raw} {self.raw2}",
                  self._log("flucut"), self.flucut_summary, _flucut_finished),
-            Step("irma_no_flucut", self._irma(self.raw, self.irma_raw),
+            Step("irma_no_flucut",
+                 self._irma(self.raw, self.irma_raw, self.raw2),
                  self._log("irma_no_flucut"), self.irma_raw, _exists,
                  lambda out: recover_irma(out, s.irma_tmpdir)),
             Step("irma_flucut", self._irma(self.flucut_reads,
-                                           self.irma_flucut),
+                                           self.irma_flucut,
+                                           self.flucut_reads2),
                  self._log("irma_flucut"), self.irma_flucut, _exists,
                  lambda out: recover_irma(out, s.irma_tmpdir))]
 
@@ -203,13 +220,16 @@ class Sample:
         return steps
 
     def steps(self) -> list[Step]:
+        if self.paired:     # the classifier does not handle paired reads
+            return self._first_steps()
         return self._first_steps() + self._mapping_check() \
             + self._consensus_steps()
 
     def remove_raw_reads(self) -> None:
         """The joined raw reads, once every step using them is done."""
-        if os.path.exists(self.raw):
-            os.remove(self.raw)
+        for path in (self.raw, self.raw2):
+            if path and os.path.exists(path):
+                os.remove(path)
 
 
 NEEDS_RAW = {"flucut", "irma_no_flucut", "classifier"}

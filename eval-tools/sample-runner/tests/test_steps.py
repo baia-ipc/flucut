@@ -71,3 +71,26 @@ def test_only_the_steps_asked_for_and_the_raw_reads_kept(tmp_path, dataset,
     assert ran == ["raw_reads", "flucut"]
     assert os.path.exists(first.raw)          # kept for the other steps
     assert steps_to_do(first, only) == []
+
+
+def test_paired_reads_go_to_flucut_and_irma_only(tmp_path, dataset):
+    rows = (tmp_path / "samples.tsv").read_text().splitlines()
+    head = rows[0].split("\t")
+    cols = head + ["reads_2", "flucut_options"]
+    row = ["SRR1", "fastq", "reads/SRR1_1.fastq.gz", "", "",
+           "reads/SRR1_2.fastq.gz", "-p illumina"]
+    (tmp_path / "samples.tsv").write_text(
+        "\t".join(cols) + "\n" + "\t".join(row) + "\n")
+    sample = samples(dataset)[0]
+    names = [s.name for s in sample.steps()]
+    assert names == ["raw_reads", "flucut", "irma_no_flucut", "irma_flucut"]
+    steps = {s.name: s.command for s in sample.steps()}
+    assert "SRR1_1.fastq.gz && " in steps["raw_reads"]
+    assert "flucut -p illumina -j" in steps["flucut"] or \
+        "bin/flucut -p illumina -j" in steps["flucut"]
+    assert steps["flucut"].endswith(
+        "out/SRR1/reads/SRR1_1.fastq.gz out/SRR1/reads/SRR1_2.fastq.gz")
+    assert "FLU-minion ../reads/SRR1_1.fastq.gz ../reads/SRR1_2.fastq.gz SRR1_IRMA" \
+        in steps["irma_no_flucut"]
+    assert "../flucut/SRR1_1.fastq.gz ../flucut/SRR1_2.fastq.gz " \
+        "SRR1_flucut_IRMA" in steps["irma_flucut"]

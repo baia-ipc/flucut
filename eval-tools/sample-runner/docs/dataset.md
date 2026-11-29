@@ -12,8 +12,10 @@ A tab-separated table, one row per sample:
 | column | meaning |
 |---|---|
 | `sample` | the sample's name; its outputs go to `<out>/<sample>/`, and a `/` in it makes subdirectories (`run1/barcode05`). Files are named after it with `_` for `/` (`run1_barcode05.fastq.gz`) |
-| `reads_source` | `minknow_fastq_pass`: `reads_1` is a `fastq_pass/barcodeNN` folder, whose files are joined in the order of their batch number; `porechop`: `reads_1` is one FASTQ file |
-| `reads_1` | the raw reads |
+| `reads_source` | `minknow_fastq_pass`: `reads_1` is a `fastq_pass/barcodeNN` folder, whose files are joined in the order of their batch number; `porechop`: `reads_1` is one FASTQ file; `fastq`: the same, for any FASTQ file (use it for paired reads) |
+| `reads_1` | the raw reads (the first file of a pair) |
+| `reads_2` | optional: the second file of a read pair. A paired sample goes through `raw_reads`, `flucut`, `irma_no_flucut` and `irma_flucut` only (flucut and IRMA get both files; the classifier does not handle paired reads, so the steps after it are not run) |
+| `flucut_options` | optional: options added to the flucut command (`-p illumina`) |
 | `irma_untrimmed_dir` | optional: IRMA on the raw reads, made elsewhere; used instead of running step `irma_no_flucut` (it does not depend on flucut) |
 | `irma_full_templates_dir` | optional: IRMA on flucut's full templates only, made elsewhere |
 | `full_templates_differences_path` | optional: the positions where that run and IRMA on all of flucut's reads differ, classified elsewhere (`differences.tsv` of `studies/consensus_by_deletion_handling`) |
