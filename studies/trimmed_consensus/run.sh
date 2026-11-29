@@ -13,7 +13,13 @@
 #            results/flucut/<sample>/ and its tables in results/
 #   irma     IRMA (module FLU) on the raw, the trimmed and the
 #            deletion-free reads of each sample, one run at a time;
-#            the consensus in results/consensus/<sample>/<set>/
+#            the consensus in results/consensus/<sample>/<set>/. IRMA on
+#            the raw reads does not depend on flucut: with
+#            REUSE_IRMA_RAW=<earlier output directory>, its run of a
+#            sample is copied instead of made again, if it is IRMA 1.4.0,
+#            module FLU, and saw as many reads as the sample's files hold
+#            (results/irma_raw_reused.tsv says, per sample, what was
+#            checked and whether it was reused)
 #   compare  the consensus of the trimmed reads against that of the raw
 #            reads, and of the deletion-free reads against the trimmed
 #            (results/consensus_segments.tsv, consensus_differences.tsv)
@@ -68,8 +74,38 @@ step_trim() {
   "$PYTHON" -m studylib.flucut_tables "$OUT/results" "${args[@]}"
 }
 
+# reuse_raw <sample>: the earlier IRMA run on the raw reads of a sample
+# copied into place, if it was made as this one would be; else false
+reuse_raw() {
+  local sample=$1 prev=$REUSE_IRMA_RAW/work/irma/$1/raw v m o1 o2 n1 n2 ok=no
+  local out=$OUT/work/irma/$sample/raw res=$OUT/results/consensus/$sample/raw
+  v=$(awk -F'\t' '$2 == "VERSION" { print $3 }' "$prev/logs/run_info.txt" 2>/dev/null)
+  m=$(awk -F'\t' '$2 == "MODULE_CONFIG" { print $3 }' "$prev/logs/run_info.txt" 2>/dev/null)
+  o1=$(awk -F'\t' '$1 == "OBSERVED_RAW_READS_OR_R1" { print $2 }' "$prev/logs/QC_log.txt" 2>/dev/null)
+  o2=$(awk -F'\t' '$1 == "OBSERVED_R2_READS" { print $2 }' "$prev/logs/QC_log.txt" 2>/dev/null)
+  n1=$(gzip -dc "$OUT/work/reads/$sample/raw_1.fastq.gz" | awk 'END { print NR / 4 }')
+  n2=$(gzip -dc "$OUT/work/reads/$sample/raw_2.fastq.gz" | awk 'END { print NR / 4 }')
+  [ "$v" = 1.4.0 ] && [ "$m" = FLU ] && [ "$o1" = "$n1" ] && [ "$o2" = "$n2" ] &&
+    ls "$prev"/*.fasta > /dev/null 2>&1 && ok=yes
+  [ -s "$OUT/results/irma_raw_reused.tsv" ] ||
+    printf 'sample\tearlier_run\tversion\tmodule\tobserved_r1\treads_r1\tobserved_r2\treads_r2\treused\n' \
+      > "$OUT/results/irma_raw_reused.tsv"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$sample" "$prev" "$v" "$m" \
+    "$o1" "$n1" "$o2" "$n2" "$ok" >> "$OUT/results/irma_raw_reused.tsv"
+  [ "$ok" = yes ] || return 1
+  rm -rf "$out" "$res"
+  mkdir -p "$(dirname "$out")" "$res"
+  cp -a "$prev" "$out"
+  cp "$out"/*.fasta "$res/"
+  cp "$out"/tables/READ_COUNTS.txt "$res/" 2> /dev/null || true
+}
+
 irma_one() {  # <sample> <set>
   local sample=$1 set=$2 irma out res config
+  if [ "$set" = raw ] && [ -n "${REUSE_IRMA_RAW:-}" ] && reuse_raw "$sample"; then
+    echo "IRMA on the raw reads of $sample reused from $REUSE_IRMA_RAW"
+    return
+  fi
   irma=$(dataset_tool irma)
   out=$OUT/work/irma/$sample/$set
   res=$OUT/results/consensus/$sample/$set
@@ -88,6 +124,7 @@ irma_one() {  # <sample> <set>
 
 step_irma() {
   local sample set
+  rm -f "$OUT/results/irma_raw_reused.tsv"
   for sample in $(samples); do
     for set in "${SETS[@]}"; do
       echo "IRMA: $sample $set"

@@ -21,7 +21,7 @@ code/studies/trimmed_consensus/run.sh \
 | step | what it does |
 |---|---|
 | `trim` | flucut with the sample's `flucut_options`, the two read files as two inputs (`JOBS` samples at a time, `THREADS` threads each); then the trimmed reads without the pairs with a deletion read (`scripts/drop_deletion_pairs.py`) |
-| `irma` | IRMA, module FLU, on the three sets of reads of each sample, one run at a time with `THREADS` processors (about 10 minutes per run of 2 million read pairs) |
+| `irma` | IRMA, module FLU, on the three sets of reads of each sample, one run at a time with `THREADS` processors (about 10 minutes per run of 2 million read pairs). IRMA on the raw reads does not depend on flucut: with `REUSE_IRMA_RAW=<earlier output>` the earlier run of each sample is copied if it is IRMA 1.4.0, module FLU, and saw as many reads as the sample's files hold (`results/irma_raw_reused.tsv`); otherwise it is made again |
 | `compare` | the consensus sequences of two sets aligned end to end (edlib, global); bases present at one end only are counted, every other difference is listed with its codon and residue in the main reading frame (the longest open reading frame of the first sequence) |
 
 ## What the dataset must give
