@@ -3563,7 +3563,7 @@ before them (line 6) and classes the read by whether the site is at its
 start, where internal priming is possible, or well inside it, where the
 read spans the site (lines 7–9).
 
-> **Source:** `notes/real_data_scans/`
+> **Source:** `deposited_consensus_scan/`, next to the repository
 
 ```
 SCAN_RECORDS(records)
