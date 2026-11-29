@@ -36,7 +36,7 @@ built with a rule gives the classes the scoring predicts, read for read.
 | `indel_shortfall.py` | how much shorter than their distance real reads without a deletion are, by segment and identity (per-read tables of flucut-posthoc) |
 | `search_work.py` | reads sent to the junction search and alignment cells, counted (independent of the machine's load) |
 | `time-builds.sh` | flucut builds timed against each other, as the timings of the comparison of trimmers |
-| `run-dip-simulation-arms.sh` | the arms of the DI simulation for some of its samples with another flucut |
+| `run-dip-simulation-arms.sh` | the arms of the DI simulation (`studies/consensus_by_deletion_handling` on `datasets/simulated_nanopore_di_mixtures`) for some of its samples with another flucut |
 
 Each script states its usage and output columns at its top.
 

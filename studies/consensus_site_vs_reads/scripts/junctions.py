@@ -9,7 +9,7 @@ places the two sides of a junction on the consensus.
 
 import json
 
-from align import columns
+from studylib.align import columns
 from irma_run import read_fasta
 
 

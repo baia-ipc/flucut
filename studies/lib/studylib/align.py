@@ -53,3 +53,9 @@ def columns(a, b):
   out += [(p, None, a[p - 1], "-") for p in range(sa[-1] + 1, len(a) + 1)]
   out += [(None, q, "-", b[q - 1]) for q in range(sb[-1] + 1, len(b) + 1)]
   return out
+
+
+def position_map(a, b):
+  """Position in a -> position in b (None where a base of a faces a
+  gap)."""
+  return {i: j for i, j, _, _ in columns(a, b) if i is not None}

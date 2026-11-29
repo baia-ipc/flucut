@@ -1,0 +1,17 @@
+# What is measured: the assembler, a codon read in every arm, the seed.
+
+# IRMA's module for whole Nanopore amplicons
+irma_module: FLU-minion
+# keep IRMA's intermediate files (large; nothing here reads them)
+keep_irma_intermediate: false
+
+# The codon read in arm A and in each other arm, found after a conserved
+# peptide (the anchor) in the given segment: here the codon after the
+# fusion peptide motif GLFGA of the haemagglutinin (HA2 residue 6).
+# Remove the block to read no codon.
+site_codon:
+  segment: 4
+  anchor: GLFGA
+
+# the seed of the draws of full templates (step full_depth)
+full_depth_seed: 20261128
