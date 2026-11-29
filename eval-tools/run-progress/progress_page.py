@@ -296,6 +296,15 @@ def _report_list(base: str, files: list[str], here: str, mark: str) -> str:
     return "".join(lines)
 
 
+def _fold_long(items: str, what: str, keep: int = 5) -> str:
+    """A list of more than <keep> entries folded under its count."""
+    n = items.count("<li")
+    if n <= keep:
+        return items
+    return (f"<li><details><summary>{n} {what}</summary><ul>{items}</ul>"
+            "</details></li>")
+
+
 def _summaries(folder: str) -> str:
     """The pages kept in the reports folder itself (an index of reports,
     a preview of a study's report): listed first."""
@@ -390,6 +399,7 @@ def report_index(rows: list[dict], folder: str, every: float = 600) -> None:
             prev = os.path.join(out, "previous_results")
             lo = _report_list(prev, _html_files(prev), here, "") or \
                 "<li class='m'>none</li>"
+            li, lo = _fold_long(li, "reports"), _fold_long(lo, "previous reports")
             main = next((f for f in ("study_report.html", "live_report.html")
                          if os.path.exists(os.path.join(out, f))), "")
             lead = (f"<a class='lead' href='{os.path.relpath(os.path.join(out, main), here)}'>"
