@@ -4,39 +4,57 @@ itself every minute (no server: a <meta http-equiv="refresh">)."""
 import time
 
 STYLE = """
-:root { --bg:#fff; --fg:#1d1d1f; --muted:#6e6e73; --line:#e3e3e8;
+:root { --bg:#f6f7f9; --card:#fff; --stripe:#f1f4f8; --fg:#1d1d1f;
+  --muted:#6b7280; --line:#e5e7eb; --band:#e8edf5;
   --rerun:#b45309; --reused:#1d4ed8; --done:#15803d; --running:#7c3aed;
-  --failed:#b91c1c; --waiting:#6e6e73; }
-@media (prefers-color-scheme: dark) { :root { --bg:#16161a; --fg:#ececf1;
-  --muted:#9a9aa3; --line:#2c2c33; --rerun:#f59e0b; --reused:#60a5fa;
-  --done:#4ade80; --running:#c4b5fd; --failed:#f87171; --waiting:#9a9aa3; } }
+  --failed:#b91c1c; --waiting:#6b7280; }
+@media (prefers-color-scheme: dark) { :root { --bg:#111317; --card:#181b20;
+  --stripe:#1f232a; --fg:#e8e9ed; --muted:#9aa0aa; --line:#2b3038;
+  --band:#252b35; --rerun:#f59e0b; --reused:#60a5fa; --done:#4ade80;
+  --running:#c4b5fd; --failed:#f87171; --waiting:#9aa0aa; } }
 body { background:var(--bg); color:var(--fg); margin:16px;
-  font:14px/1.4 system-ui, sans-serif; }
-h1 { font-size:20px; margin:0 0 4px; }
-.summary { display:flex; flex-wrap:wrap; gap:24px; margin:12px 0 16px; }
+  font:14px/1.45 system-ui, sans-serif; }
+h1 { font-size:22px; margin:0 0 2px; }
+.summary { display:flex; flex-wrap:wrap; gap:12px; margin:14px 0 18px; }
+.summary > div { background:var(--card); border:1px solid var(--line);
+  border-radius:8px; padding:8px 14px; min-width:9em; }
 .summary div b { display:block; font-size:22px; }
 .muted { color:var(--muted); }
+.wrap { overflow-x:auto; background:var(--card); border:1px solid var(--line);
+  border-radius:8px; }
 table { border-collapse:collapse; width:100%; }
-th, td { text-align:left; padding:4px 8px; border-bottom:1px solid var(--line);
-  vertical-align:top; }
-th { font-weight:600; color:var(--muted); position:sticky; top:0;
-  background:var(--bg); }
-tr.group td { font-weight:600; padding-top:14px; }
-.badge { font-weight:600; font-size:12px; text-transform:uppercase; }
+th, td { text-align:left; padding:5px 10px; vertical-align:top; }
+th { font-weight:600; font-size:12px; color:var(--muted);
+  text-transform:uppercase; position:sticky; top:0; background:var(--card);
+  border-bottom:2px solid var(--line); }
+td { white-space:nowrap; }
+tr.group td { font-weight:700; padding:10px; background:var(--band);
+  border-top:1px solid var(--line); }
+tbody.unit { border-top:1px solid var(--line); }
+tbody.unit.odd td { background:var(--stripe); }
+tbody.unit:hover td { background:var(--band); }
+tbody.unit td:first-child { border-left:4px solid var(--waiting); }
+tbody.unit.s-done td:first-child { border-left-color:var(--done); }
+tbody.unit.s-running td:first-child { border-left-color:var(--running); }
+tbody.unit.s-failed td:first-child,
+tbody.unit.s-interrupted td:first-child { border-left-color:var(--failed); }
+td.unit { white-space:normal; min-width:16em; max-width:28em; }
+td.unit small, td.build small { display:block; color:var(--muted); }
+tr.main td { padding-bottom:0; }
+tr.detail td { white-space:normal; padding-top:4px; padding-bottom:8px;
+  font-size:13px; }
+.detail-grid { display:grid; gap:6px 28px;
+  grid-template-columns:repeat(auto-fit, minmax(18em, 1fr)); }
+.detail-grid h4 { margin:0; font-size:11px; color:var(--muted);
+  text-transform:uppercase; font-weight:600; letter-spacing:.03em; }
+.badge { display:inline-block; font-weight:600; font-size:11px;
+  text-transform:uppercase; padding:1px 7px; border-radius:999px;
+  border:1px solid currentColor; }
 .rerun { color:var(--rerun); } .reused { color:var(--reused); }
 .done { color:var(--done); } .running { color:var(--running); }
 .failed, .interrupted { color:var(--failed); }
 .waiting, .skipped { color:var(--waiting); }
-.wrap { overflow-x:auto; }
-td { white-space:nowrap; }
-td.unit { white-space:normal; min-width:16em; max-width:28em; }
-td.unit small, td.build small { display:block; color:var(--muted); }
-tr.main td { border-bottom:none; padding-bottom:0; }
-tr.detail td { white-space:normal; padding-top:2px; font-size:13px; }
-.detail-grid { display:grid; gap:4px 24px;
-  grid-template-columns:repeat(auto-fit, minmax(18em, 1fr)); }
-.detail-grid h4 { margin:0; font-size:11px; color:var(--muted);
-  text-transform:uppercase; font-weight:600; }
+a { color:var(--reused); }
 """
 
 # the short fields of a unit, one line each; the long ones (outcome,
@@ -156,12 +174,13 @@ def page(rows: list[dict], rendered: str, esc, drivers=()) -> str:
            "<div class='wrap'><table><tr>"]
     out += [f"<th>{esc(title)}</th>" for _, title in COLUMNS]
     out.append("</tr>")
-    group = None
+    group, n_unit = None, 0
     for r in rows:
         if r.get("group") != group:
             group = r.get("group")
-            out.append(f"<tr class='group'><td colspan='{len(COLUMNS)}'>"
-                       f"{esc(group or '')}</td></tr>")
+            out.append(f"<tbody><tr class='group'><td colspan='{len(COLUMNS)}'>"
+                       f"{esc(group or '')}</td></tr></tbody>")
+        n_unit += 1
         cells = []
         for key, _ in COLUMNS:
             value = esc(str(r.get(key, "")))
@@ -186,7 +205,9 @@ def page(rows: list[dict], rendered: str, esc, drivers=()) -> str:
                 value += (f" <span class='muted'>"
                           f"{_hours_since(r['start']):.1f} h</span>")
             cells.append(f"<td>{value}</td>")
-        out.append("<tr class='main'>" + "".join(cells) + "</tr>")
+        out.append(f"<tbody class='unit {'odd' if n_unit % 2 else 'even'} "
+                   f"s-{esc(r.get('state', ''))}'>"
+                   "<tr class='main'>" + "".join(cells) + "</tr>")
         parts = []
         for title, body in (("what came of it", esc(str(r.get("outcome", "")))),
                             ("expected", esc(str(r.get("expected", "")))),
@@ -195,6 +216,7 @@ def page(rows: list[dict], rendered: str, esc, drivers=()) -> str:
             if body:
                 parts.append(f"<div><h4>{title}</h4>{body}</div>")
         out.append(f"<tr class='detail'><td colspan='{len(COLUMNS)}'>"
-                   f"<div class='detail-grid'>{''.join(parts)}</div></td></tr>")
+                   f"<div class='detail-grid'>{''.join(parts)}</div></td></tr>"
+                   "</tbody>")
     out.append("</table></div></body></html>\n")
     return "\n".join(out)
