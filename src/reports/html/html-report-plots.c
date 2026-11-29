@@ -19,16 +19,19 @@
    which they are stacked, from the bottom: the reads which cover the
    whole segment evenly first (fragments, full templates), so that
    their bands are flat and the step of the internally primed reads above
-   them is seen at its site; the reads with an internal deletion, which
-   cover the two ends only, on top */
-enum { BAND_FRAGMENT, BAND_FULL, BAND_INTERNAL, BAND_DELETION, N_BANDS };
+   them is seen at its site (at the 5' end, then at the 3' end); the
+   reads with an internal deletion, which cover the two ends only, on
+   top */
+enum { BAND_FRAGMENT, BAND_FULL, BAND_INTERNAL, BAND_INTERNAL_3P,
+       BAND_DELETION, N_BANDS };
 static const int band_of_cover[COVER_N_CATEGORIES] = {
-  BAND_FULL, BAND_FULL, BAND_INTERNAL, BAND_INTERNAL, BAND_FRAGMENT,
-  BAND_FRAGMENT, BAND_DELETION};
+  BAND_FULL, BAND_FULL, BAND_INTERNAL, BAND_INTERNAL, BAND_INTERNAL_3P,
+  BAND_INTERNAL_3P, BAND_FRAGMENT, BAND_FRAGMENT, BAND_DELETION};
 static const char *const band_class[N_BANDS] = {
-  "c-frag", "c-full", "c-int", "c-del"};
+  "c-frag", "c-full", "c-int", "c-int3", "c-del"};
 static const char *const band_label[N_BANDS] = {
-  "fragment", "full template", "internally primed", "internal deletion"};
+  "fragment", "full template", "internally primed",
+  "internally primed at the 3' end", "internal deletion"};
 
 void plots_coverage_legend(html_writer_t *w, size_t min_depth) {
   char low[40];

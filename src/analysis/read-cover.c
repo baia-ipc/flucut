@@ -6,7 +6,6 @@
 #include "read-cover.h"
 #include "reference.h"
 #include "segments.h"
-#include "test.h"
 
 /* the segment (1 to 8, 0: unknown) of the reference <i> */
 static int ref_segment(const fasta_t *refs, size_t i) {
@@ -157,6 +156,37 @@ static void locate_by_placement(const amplicon_t *a, long span,
                    minus);
 }
 
+/* the probe of the 3' (right) end of <a> if that end was internally
+   primed, else NULL: a primer found there, its probe mapped, and not at
+   a terminus (the origin of the end, see amplicon.h). The primer is that
+   of the right end or, where there is none, a primer of the left end
+   facing the layout (amplicon_t.facing); that one decides the class of
+   a read placed by its other ends, but does not place it, so that where
+   a read lies does not depend on it. Where the read ends is not
+   evidence, nor is an end located from inside the read: without its own
+   primer and probe, the end is that of a broken molecule, or of unknown
+   origin */
+static const reference_hit_t* right_end_internal(const amplicon_t *a) {
+  if (a->right.found)
+    return a->right.ref.mapped && a->right.origin == ORIGIN_INTERNAL ?
+           &a->right.ref : NULL;
+  return a->facing.found && a->facing.ref.mapped &&
+         a->facing.origin == ORIGIN_INTERNAL ? &a->facing.ref : NULL;
+}
+
+/* the class of a read internally primed at its 3' end, if that end
+   decides it: the 5' end decides first if it was internally primed
+   too, and a read with an internal deletion is one whatever its ends
+   (set_deletion() after this) */
+static void apply_right_end(const amplicon_t *a, read_cover_t *c) {
+  if (right_end_internal(a) == NULL)
+    return;
+  if (c->cover == COVER_TERMINAL_PLUS || c->cover == COVER_TERMINAL_MINUS ||
+      c->cover == COVER_NO_PRIMER)
+    c->cover = a->strand == STRAND_MINUS ? COVER_INTERNAL_3P_MINUS :
+               COVER_INTERNAL_3P_PLUS;
+}
+
 /* a read with both ends mapped much farther apart than its template:
    its two flanks, up to its junction if located, or else half of the
    template on each side */
@@ -202,6 +232,7 @@ bool read_cover_locate(const fasta_t *refs, const reference_set_t *set,
                        length_of_one_segment(refs, set, span);
     return false;
   }
+  apply_right_end(a, cover);
   if (both && (a->junction.found ||
                junction_certain(span, cover->to - cover->from)))
     set_deletion(a, span, cover);
@@ -212,7 +243,8 @@ bool read_cover_locate(const fasta_t *refs, const reference_set_t *set,
 size_t read_cover_category(const read_cover_t *cover) {
   assert(cover != NULL);
   if (!cover->located)
-    return cover->by_length ? READ_CATEGORY_UNPLACED : READ_CATEGORY_UNKNOWN;
+    return cover->by_length ? READ_CATEGORY_UNPLACED_AMPLICON :
+                              READ_CATEGORY_UNPLACED_FRAGMENT;
   switch (cover->cover) {
     case COVER_TERMINAL_PLUS:
     case COVER_TERMINAL_MINUS:
@@ -220,6 +252,9 @@ size_t read_cover_category(const read_cover_t *cover) {
     case COVER_INTERNAL_PLUS:
     case COVER_INTERNAL_MINUS:
       return READ_CATEGORY_INTERNAL;
+    case COVER_INTERNAL_3P_PLUS:
+    case COVER_INTERNAL_3P_MINUS:
+      return READ_CATEGORY_INTERNAL_3P;
     case COVER_DELETION:
       return READ_CATEGORY_DELETION;
     default:  /* placed, without a 5' primer */
@@ -229,146 +264,8 @@ size_t read_cover_category(const read_cover_t *cover) {
 
 const char* read_category_name(size_t category) {
   static const char *const names[READ_N_CATEGORIES] = {
-      "full", "internal", "deletion", "fragment", "unplaced", "unknown"};
+      "full", "internal", "internal_3p", "deletion", "fragment",
+      "unplaced_amplicon", "unplaced_fragment"};
   assert(category < READ_N_CATEGORIES);
   return names[category];
-}
-
-/* --- unit tests --- */
-
-/* an amplicon of <span> bases with both primers found, no end located */
-static amplicon_t test_amplicon(long span) {
-  amplicon_t a;
-  memset(&a, 0, sizeof(a));
-  a.strand = STRAND_PLUS;
-  a.left.found = a.right.found = true;
-  a.keep_from = 30;
-  a.keep_to = 30 + span - 1;
-  return a;
-}
-
-/* the end <end> mapped at <pos> of the reference 0 (of 2000 bases) */
-static void test_map(amplicon_end_t *end, long pos, end_origin_t origin) {
-  end->origin = origin;
-  end->ref.mapped = true;
-  end->ref.ref_index = 0;
-  end->ref.ref_len = 2000;
-  end->ref.ref_start = pos;
-}
-
-/* the category of <a> on <refs> */
-static size_t test_category(const fasta_t *refs, const amplicon_t *a,
-    read_cover_t *c) {
-  read_cover_locate(refs, NULL, a, c);
-  return read_cover_category(c);
-}
-
-void read_cover_test(void) {
-  static char seq[2001], seq2[1001];
-  memset(seq, 'A', 2000);
-  memset(seq2, 'A', 1000);
-  fasta_record_t recs[2] = {{"r0", "", seq, 2000}, {"r1", "", seq2, 1000}};
-  fasta_t refs = {recs, 2};
-  read_cover_t c;
-  test_eq_str(read_category_name(READ_CATEGORY_FULL), "full");
-  test_eq_str(read_category_name(READ_CATEGORY_INTERNAL), "internal");
-  test_eq_str(read_category_name(READ_CATEGORY_DELETION), "deletion");
-  test_eq_str(read_category_name(READ_CATEGORY_FRAGMENT), "fragment");
-  test_eq_str(read_category_name(READ_CATEGORY_UNPLACED), "unplaced");
-  test_eq_str(read_category_name(READ_CATEGORY_UNKNOWN), "unknown");
-  test_eq_size(READ_N_CATEGORIES, 6);
-  /* no references, or nothing located: unknown */
-  amplicon_t a = test_amplicon(300);
-  test_assert(!read_cover_locate(NULL, NULL, &a, &c));
-  test_eq_size(read_cover_category(&c), READ_CATEGORY_UNKNOWN);
-  test_assert(!read_cover_locate(&refs, NULL, &a, &c));
-  test_eq_size(read_cover_category(&c), READ_CATEGORY_UNKNOWN);
-  /* a complete amplicon of the length of a segment, on no segment of
-     the references: unplaced, and it covers nothing */
-  a = test_amplicon(1050);
-  test_assert(!read_cover_locate(&refs, NULL, &a, &c));
-  test_eq_size(read_cover_category(&c), READ_CATEGORY_UNPLACED);
-  test_assert(!c.located);
-  test_eq_long(c.from, 0);
-  test_eq_long(c.to, 0);
-  /* not if its length is too far from that of any segment, or as near
-     to that of two */
-  a = test_amplicon(1100);
-  test_eq_size(test_category(&refs, &a, &c), READ_CATEGORY_UNKNOWN);
-  fasta_record_t close[2] = {{"r0", "", seq, 1040}, {"r1", "", seq2, 1000}};
-  fasta_t close_refs = {close, 2};
-  a = test_amplicon(1010);
-  test_eq_size(test_category(&close_refs, &a, &c), READ_CATEGORY_UNKNOWN);
-  /* unless they are of the same segment: the nearest */
-  close[0].description = "A/x/1/2000(H1N1) segment 4";
-  close[1].description = "A/y/2/2001(H3N2) segment 4";
-  test_eq_size(test_category(&close_refs, &a, &c), READ_CATEGORY_UNPLACED);
-  close[1].description = "A/y/2/2001(H3N2) segment 6";
-  test_eq_size(test_category(&close_refs, &a, &c), READ_CATEGORY_UNKNOWN);
-  /* one primer only, whatever its length: unknown */
-  a = test_amplicon(1050);
-  a.right.found = false;
-  test_eq_size(test_category(&refs, &a, &c), READ_CATEGORY_UNKNOWN);
-  /* both ends mapped, as far apart as the template: full, by strand */
-  a = test_amplicon(2000);
-  test_map(&a.left, 0, ORIGIN_TERMINAL);
-  test_map(&a.right, 1999, ORIGIN_TERMINAL);
-  test_eq_size(test_category(&refs, &a, &c), READ_CATEGORY_FULL);
-  test_eq_size(c.cover, COVER_TERMINAL_PLUS);
-  a.strand = STRAND_MINUS;
-  test_eq_size(test_category(&refs, &a, &c), READ_CATEGORY_FULL);
-  test_eq_size(c.cover, COVER_TERMINAL_MINUS);
-  /* much farther apart than the template: a deletion, half of the
-     template on each side, or the flanks up to the junction */
-  a = test_amplicon(400);
-  test_map(&a.left, 0, ORIGIN_TERMINAL);
-  test_map(&a.right, 1999, ORIGIN_TERMINAL);
-  test_eq_size(test_category(&refs, &a, &c), READ_CATEGORY_DELETION);
-  test_eq_long(c.from, 0);
-  test_eq_long(c.left_to, 200);
-  test_eq_long(c.right_from, 1800);
-  test_eq_long(c.to, 2000);
-  a.junction = (junction_t){.found = true, .left_to = 100,
-                            .right_from = 1700};
-  test_eq_size(test_category(&refs, &a, &c), READ_CATEGORY_DELETION);
-  test_eq_long(c.left_to, 100);
-  test_eq_long(c.right_from, 1700);
-  /* the left end internal: internal priming, forward and reverse */
-  a = test_amplicon(300);
-  test_map(&a.left, 1000, ORIGIN_INTERNAL);
-  test_eq_size(test_category(&refs, &a, &c), READ_CATEGORY_INTERNAL);
-  test_eq_size(c.cover, COVER_INTERNAL_PLUS);
-  test_eq_long(c.from, 1000);
-  test_eq_long(c.to, 1300);
-  a.left.ref.reverse = true;
-  test_eq_size(test_category(&refs, &a, &c), READ_CATEGORY_INTERNAL);
-  test_eq_long(c.from, 701);
-  test_eq_long(c.to, 1001);
-  /* located by an end, but without a 5' primer: a fragment */
-  a.left.found = false;
-  a.left.inner = a.left.ref;
-  test_eq_size(test_category(&refs, &a, &c), READ_CATEGORY_FRAGMENT);
-  test_assert(c.located);
-  test_eq_size(c.cover, COVER_NO_PRIMER);
-  /* the right end only: the 5' end is where the length puts it, here
-     far from the end of the reference (internal), then at it (full) */
-  a = test_amplicon(300);
-  test_map(&a.right, 100, ORIGIN_TERMINAL);
-  test_eq_size(test_category(&refs, &a, &c), READ_CATEGORY_INTERNAL);
-  test_eq_long(c.from, 100);
-  test_eq_long(c.to, 400);
-  a.right.ref.ref_start = 1690;
-  test_eq_size(test_category(&refs, &a, &c), READ_CATEGORY_FULL);
-  a.left.found = false;
-  test_eq_size(test_category(&refs, &a, &c), READ_CATEGORY_FRAGMENT);
-  /* placed by a probe from inside the read */
-  a = test_amplicon(300);
-  a.placement = (placement_t){.found = true, .ref_index = 0,
-                              .ref_len = 2000, .from = 500, .to = 800};
-  test_eq_size(test_category(&refs, &a, &c), READ_CATEGORY_INTERNAL);
-  a.placement.from = 10;
-  a.placement.to = 310;
-  test_eq_size(test_category(&refs, &a, &c), READ_CATEGORY_FULL);
-  a.left.found = false;
-  test_eq_size(test_category(&refs, &a, &c), READ_CATEGORY_FRAGMENT);
 }

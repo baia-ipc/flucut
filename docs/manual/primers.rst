@@ -156,8 +156,9 @@ The trimming and everything built on it work the same for both types:
 the primers are found at both read ends, the bases which are not the
 sequence of the segment are removed (with the rule above at the ends of
 influenza B), the read ends are located on the references and the reads
-are put in their categories (full template, internal priming, internal
-deletion, fragment, unplaced, unknown), written by category with
+are put in their categories (full template, internal priming at the 5'
+and at the 3' end, internal deletion, fragment, unplaced amplicon,
+unplaced fragment), written by category with
 ``--by-category``, and counted in the reports, with the segments, their
 coverage and the internal priming sites. The HA cleavage site and the
 fusion peptide are read as for influenza A: the anchor ``G..GAIAG``

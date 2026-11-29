@@ -100,31 +100,39 @@ void trimmer_delete(trimmer_t *self) {
 
 static const char *origin_names[] = {"unknown", "terminal", "internal"};
 
-/* append the tags of an end (<l>: 'l' or 'r'; <primers>: the primers of
-   that end of the scheme) */
-static void append_end_tags(trimmer_t *self, const amplicon_end_t *end,
-    char l, const primer_t *primers) {
-  if (!end->found)
-    return;
+/* append the tags of a primer found at an end (<l>: 'l', 'r', or 'f'
+   for a primer of the left end facing the layout at its right end): the
+   primer <name>, the origin <origin> and the location <ref> of its probe
+   */
+static void append_primer_tags(trimmer_t *self, char l, const char *name,
+    end_origin_t origin, const reference_hit_t *ref) {
   strbuf_t *t = &self->title;
   char tag[3] = {'f', l, '\0'};
-  const char *name = primers[end->variant].name;
   sam_tag_append_string(t, tag, name, strlen(name));
   if (self->refs == NULL)
     return;
   tag[0] = 'o';
-  const char *origin = origin_names[end->origin];
-  sam_tag_append_string(t, tag, origin, strlen(origin));
-  if (!end->ref.mapped)
+  const char *origin_name = origin_names[origin];
+  sam_tag_append_string(t, tag, origin_name, strlen(origin_name));
+  if (!ref->mapped)
     return;
   tag[0] = 'm';
   sam_tag_start(t, tag, 'Z');
   strbuf_append_str(t,
-      self->config->references->records[end->ref.ref_index].name);
+      self->config->references->records[ref->ref_index].name);
   strbuf_append_char(t, ':');
-  strbuf_append_long(t, end->ref.ref_start + 1);
+  strbuf_append_long(t, ref->ref_start + 1);
   strbuf_append_char(t, ':');
-  strbuf_append_char(t, end->ref.reverse ? '-' : '+');
+  strbuf_append_char(t, ref->reverse ? '-' : '+');
+}
+
+/* append the tags of an end (<l>: 'l' or 'r'; <primers>: the primers of
+   that end of the scheme) */
+static void append_end_tags(trimmer_t *self, const amplicon_end_t *end,
+    char l, const primer_t *primers) {
+  if (end->found)
+    append_primer_tags(self, l, primers[end->variant].name, end->origin,
+                       &end->ref);
 }
 
 /* append the title of a read to <t>, its name (the first word)
@@ -166,6 +174,10 @@ static void make_title(trimmer_t *self, const char *title, size_t title_len,
   sam_tag_append_string(t, "fs", strand, 1);
   append_end_tags(self, &a->left, 'l', self->config->scheme->left);
   append_end_tags(self, &a->right, 'r', self->config->scheme->right);
+  if (a->facing.found)
+    append_primer_tags(self, 'f',
+                       self->config->scheme->left[a->facing.variant].name,
+                       a->facing.origin, &a->facing.ref);
   if (self->refs != NULL) {
     const char *name = read_category_name(category);
     sam_tag_append_string(t, "ct", name, strlen(name));
@@ -444,6 +456,67 @@ static void one_record(fastq_batch_t *batch, const char *title,
   batch->n_records = 1;
 }
 
+/* the reverse complement of <seq> into <out> (A, C, G, T only) */
+static void test_reverse(const char *seq, char *out) {
+  size_t len = strlen(seq);
+  for (size_t i = 0; i < len; i++) {
+    char b = seq[len - 1 - i];
+    out[i] = b == 'A' ? 'T' : b == 'C' ? 'G' : b == 'G' ? 'C' : 'A';
+  }
+  out[len] = '\0';
+}
+
+/* a read whose 3' primer annealed inside the segment of test_categories
+   (<interior>), 150 bases from its end, on each strand: written to the
+   output of internal_3p (<out>, by category), its whole 3' primer
+   removed and nothing else, as a read whose 3' end is internally primed
+   was trimmed before it had a category */
+static void test_three_prime(trimmer_t *tr, fastq_batch_t *batch,
+    strbuf_t *out, counter_t *counts, const char *interior) {
+  const char *uni12 = "AGCAAAAGCAGG";
+  const char *rc13 = "CCTTGTTTCTACTGATCACGCGT";
+  char read[512], minus[512], expected[512];
+  snprintf(read, sizeof(read), "%s%.150s%s", uni12, interior, rc13);
+  test_reverse(read, minus);
+  strbuf_t *o = out + READ_CATEGORY_INTERNAL_3P;
+  size_t before = counter_reads(counts)->written[READ_CATEGORY_INTERNAL_3P];
+  one_record(batch, "end", read);
+  trimmer_run(tr, batch, 0, 1, out, counts);
+  strbuf_append_char(o, '\0');
+  snprintf(expected, sizeof(expected), "@end\tfs:Z:+\tfl:Z:uni12r\t"
+           "ol:Z:terminal\tml:Z:seg:13:+\tfr:Z:mbtuni-13\t"
+           "or:Z:internal\tmr:Z:seg:162:-\tct:Z:internal_3p\ttl:i:0\t"
+           "tr:i:23\n%s%.150s\n", uni12, interior);
+  test_eq_mem(o->s, strlen(expected), expected);
+  strbuf_clear(o);
+  one_record(batch, "end", minus);
+  trimmer_run(tr, batch, 0, 1, out, counts);
+  strbuf_append_char(o, '\0');
+  snprintf(read, sizeof(read), "%s%.150s", uni12, interior);
+  test_reverse(read, minus);
+  snprintf(expected, sizeof(expected), "@end\tfs:Z:-\tfl:Z:uni12r\t"
+           "ol:Z:terminal\tml:Z:seg:13:+\tfr:Z:mbtuni-13\t"
+           "or:Z:internal\tmr:Z:seg:162:-\tct:Z:internal_3p\ttl:i:23\t"
+           "tr:i:0\n%s\n", minus);
+  test_eq_mem(o->s, strlen(expected), expected);
+  strbuf_clear(o);
+  /* the 3' end primed by the Uni12 primer, facing the layout (one error
+     in its 5' half): the tags of that primer, ff, of and mf */
+  snprintf(read, sizeof(read), "%s%.150sCCTGCTATTGCT", uni12, interior);
+  one_record(batch, "facing", read);
+  trimmer_run(tr, batch, 0, 1, out, counts);
+  strbuf_append_char(o, '\0');
+  snprintf(expected, sizeof(expected), "@facing\tfs:Z:+\tfl:Z:uni12r\t"
+           "ol:Z:terminal\tml:Z:seg:13:+\tff:Z:uni12r\tof:Z:internal\t"
+           "mf:Z:seg:162:-\tct:Z:internal_3p\ttl:i:0\ttr:i:12\n%s%.150s\n",
+           uni12, interior);
+  test_eq_mem(o->s, strlen(expected), expected);
+  strbuf_clear(o);
+  test_eq_size(counter_reads(counts)->written[READ_CATEGORY_INTERNAL_3P],
+               before + 3);
+  test_eq_size(counter_reads(counts)->facing[ORIGIN_INTERNAL], 1);
+}
+
 /* the category of the reads: the tag, and the records written apart by
    category */
 static void test_categories(const scheme_t *sc) {
@@ -505,7 +578,9 @@ static void test_categories(const scheme_t *sc) {
   test_eq_mem(out[READ_CATEGORY_INTERNAL].s, 8, "@inside\t");
   test_eq_size(out[READ_CATEGORY_DELETION].len, 0);
   test_eq_size(out[READ_CATEGORY_FRAGMENT].len, 0);
-  test_eq_size(out[READ_CATEGORY_UNKNOWN].len, 0);
+  test_eq_size(out[READ_CATEGORY_UNPLACED_FRAGMENT].len, 0);
+  test_eq_size(out[READ_CATEGORY_INTERNAL_3P].len, 0);
+  test_three_prime(tr, &batch, out, counts, interior);
   /* a read with an internal deletion (the bases 90 to 209 of the
      interior are missing): written whole */
   char flanks[512];
@@ -709,8 +784,8 @@ void trimmer_test(void) {
   trimmer_run(split, &batch, 0, 1, &out, filter_counts);
   test_eq_size(out.len, 0);
   test_eq_size(counter_reads(filter_counts)->split, 1);
-  test_eq_size(counter_reads(filter_counts)->filtered[READ_CATEGORY_UNKNOWN],
-               2);
+  test_eq_size(counter_reads(filter_counts)->filtered[
+                   READ_CATEGORY_UNPLACED_FRAGMENT], 2);
   test_eq_size(counter_reads(filter_counts)->reads_out, 0);
   counter_delete(filter_counts);
   trimmer_delete(split);

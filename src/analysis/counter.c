@@ -148,6 +148,8 @@ void counter_merge(counter_t *self, const counter_t *other) {
   s->adapter_start += o->adapter_start;
   s->adapter_end += o->adapter_end;
   s->placed += o->placed;
+  for (size_t i = 0; i < 3; i++)
+    s->facing[i] += o->facing[i];
   for (size_t e = 0; e < COUNTER_N_ENDS; e++) {
     for (size_t i = 0; i < 3; i++)
       s->origin[e][i] += o->origin[e][i];
@@ -181,6 +183,19 @@ void counter_merge(counter_t *self, const counter_t *other) {
   read_metadata_merge(&self->metadata, &other->metadata);
 }
 
+/* count the internal site of an end at <hit> (<e>: COUNTER_LEFT or
+   COUNTER_RIGHT) */
+static void count_site(counter_t *self, const reference_hit_t *hit,
+    size_t e) {
+  size_t r = hit->ref_index;
+  assert(r < self->refs->n_records);
+  size_t len = self->refs->records[r].seq_len;
+  long pos = hit->ref_start;
+  if (pos < 0 || (size_t)pos >= len)
+    return;
+  ref_sites(self, r)[e * len + (size_t)pos]++;
+}
+
 /* count an end found (<e>: COUNTER_LEFT or COUNTER_RIGHT) */
 static void count_end(counter_t *self, const amplicon_end_t *end,
     size_t e) {
@@ -189,22 +204,25 @@ static void count_end(counter_t *self, const amplicon_end_t *end,
   self->reads.origin[e][end->origin]++;
   assert(end->variant < self->n_variants[e]);
   self->variants[e][end->variant]++;
-  if (end->origin != ORIGIN_INTERNAL || !end->ref.mapped ||
-      self->refs == NULL)
+  if (end->origin == ORIGIN_INTERNAL && end->ref.mapped &&
+      self->refs != NULL)
+    count_site(self, &end->ref, e);
+}
+
+/* count a primer of the left end facing the layout at its right end: its
+   internal site is one of the 3' end (COUNTER_RIGHT) */
+static void count_facing(counter_t *self, const amplicon_facing_t *f) {
+  if (!f->found)
     return;
-  size_t r = end->ref.ref_index;
-  assert(r < self->refs->n_records);
-  size_t len = self->refs->records[r].seq_len;
-  long pos = end->ref.ref_start;
-  if (pos < 0 || (size_t)pos >= len)
-    return;
-  ref_sites(self, r)[e * len + (size_t)pos]++;
+  self->reads.facing[f->origin]++;
+  if (f->origin == ORIGIN_INTERNAL && f->ref.mapped && self->refs != NULL)
+    count_site(self, &f->ref, COUNTER_RIGHT);
 }
 
 /* the counts of counter_reads_t, in the order of the files of counts:
-   14 single counts, n_ends, origin, written, filtered */
+   14 single counts, n_ends, origin, facing, written, filtered */
 #define N_SINGLE_COUNTS 14
-#define N_READ_COUNTS (N_SINGLE_COUNTS + 3 + COUNTER_N_ENDS * 3 + \
+#define N_READ_COUNTS (N_SINGLE_COUNTS + 3 + COUNTER_N_ENDS * 3 + 3 + \
                        2 * READ_N_CATEGORIES)
 
 static void read_counts(counter_reads_t *r, size_t *out[N_READ_COUNTS]) {
@@ -220,6 +238,8 @@ static void read_counts(counter_reads_t *r, size_t *out[N_READ_COUNTS]) {
   for (size_t e = 0; e < COUNTER_N_ENDS; e++)
     for (size_t i = 0; i < 3; i++)
       out[n++] = r->origin[e] + i;
+  for (size_t i = 0; i < 3; i++)
+    out[n++] = r->facing + i;
   for (size_t k = 0; k < READ_N_CATEGORIES; k++)
     out[n++] = r->written + k;
   for (size_t k = 0; k < READ_N_CATEGORIES; k++)
@@ -227,7 +247,7 @@ static void read_counts(counter_reads_t *r, size_t *out[N_READ_COUNTS]) {
   assert(n == N_READ_COUNTS);
 }
 
-#define COUNTS_HEADER "flucut-counts 8"
+#define COUNTS_HEADER "flucut-counts 9"
 
 void counter_save(const counter_t *self, FILE *file) {
   assert(self != NULL);
@@ -456,6 +476,7 @@ void counter_add_located_read(counter_t *self, const amplicon_t *a,
     s->adapter_end++;
   count_end(self, &a->left, COUNTER_LEFT);
   count_end(self, &a->right, COUNTER_RIGHT);
+  count_facing(self, &a->facing);
   if (cover->located)
     s->placed++;
   count_cover(self, cover);

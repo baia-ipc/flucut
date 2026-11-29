@@ -21,8 +21,9 @@ RUNS = ["run", "file", "reads_in", "bases_in", "bases_out",
         "subtype", "state", "segments_complete", "flags",
         "left_terminal", "left_internal", "left_unknown",
         "right_terminal", "right_internal", "right_unknown",
-        "left_primer_share", "full", "internal", "deletion", "fragment",
-        "unplaced", "unknown", "internal_sites", "cleavage_site",
+        "left_primer_share", "full", "internal", "internal_3p",
+        "deletion", "fragment", "unplaced_amplicon", "unplaced_fragment",
+        "internal_sites", "cleavage_site",
         "cleavage_support", "cleavage_verdict", "markers"]
 SEGMENTS = ["run", "file", "segment", "gene", "reference", "state",
             "mean_depth", "covered", "internal_share", "deletion_share"]
@@ -52,8 +53,9 @@ def rows(sample, summary):
       e["left"]["terminal"], e["left"]["internal"], e["left"]["unknown"],
       e["right"]["terminal"], e["right"]["internal"],
       e["right"]["unknown"], share(left, r["in"]), c["full"],
-      c["internal"], c["deletion"], c["fragment"], c["unplaced"],
-      c["unknown"], len(g["internal_sites"]), cs.get("protein", "NA"),
+      c["internal"], c["internal_3p"], c["deletion"], c["fragment"],
+      c["unplaced_amplicon"], c["unplaced_fragment"],
+      len(g["internal_sites"]), cs.get("protein", "NA"),
       cs.get("support", "NA"), cs.get("verdict", "NA"), len(g["markers"])])
     for x in s["segments"]:
       segments.append([sample, g["name"], x["segment"], x["gene"],

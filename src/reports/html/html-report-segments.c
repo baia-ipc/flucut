@@ -12,7 +12,8 @@
 #include "segments.h"
 
 /* the main internal priming site of a segment is marked on its coverage
-   from this share of the depth from internally primed reads */
+   from this share of the depth from reads internally primed at either
+   end */
 #define SITE_MARK_SHARE 0.05
 
 /* a number of the strip of a segment, with its name */
@@ -38,6 +39,7 @@ static void write_numbers(html_writer_t *w, const qc_segment_t *q) {
   number(w, "covered", fraction_percent_text(q->covered).s);
   markup_textf(w, "div", "kh", "share of the depth");
   number(w, "internally primed", fraction_percent_text(q->internal).s);
+  number(w, "at the 3' end", fraction_percent_text(q->internal_3p).s);
   number(w, "internal deletion", fraction_percent_text(q->deletion).s);
   number(w, "minus strand", fraction_percent_text(q->minus).s);
   html_close(w);
@@ -99,7 +101,7 @@ static void write_strip(html_writer_t *w, const report_t *r,
                  "\xc2\xb7 internally primed %s", html_num(q->median_depth).s,
                  html_num(q->median_full_depth).s,
                  fraction_percent_text(q->well_covered).s, QC_MIN_DEPTH,
-                 fraction_percent_text(q->internal).s);
+                 fraction_percent_text(qc_internal_share(q)).s);
     html_close(w);
   }
   markup_open(w, "div", "seg");
@@ -119,7 +121,7 @@ static void write_strip(html_writer_t *w, const report_t *r,
   html_close(w);
   markup_open(w, "div", "scov");
   plots_coverage(w, c, q->ref, q->ref_len, QC_MIN_DEPTH,
-                 q->internal >= SITE_MARK_SHARE);
+                 qc_internal_share(q) >= SITE_MARK_SHARE);
   html_close(w);
   markup_open(w, "div", "slen");
   if (q->complete > 0) {
@@ -264,7 +266,7 @@ static void across_row(html_writer_t *w, const report_t *r, size_t i,
   markup_td(w, "%s\xc3\x97", html_num(q->median_full_depth).s);
   markup_td(w, "%s", fraction_percent_text(q->well_covered).s);
   markup_td(w, "%s", fraction_percent_text(q->covered).s);
-  markup_td(w, "%s", fraction_percent_text(q->internal).s);
+  markup_td(w, "%s", fraction_percent_text(qc_internal_share(q)).s);
   markup_td(w, "%s", fraction_percent_text(q->deletion).s);
   markup_td(w, "%s", html_num(q->complete).s);
   markup_td(w, "%s", q->complete > 0 ?
@@ -294,11 +296,13 @@ static void write_across_table(html_writer_t *w, const report_t *r,
   html_close(w);
   html_close(w);
   markup_note(w, "of full templates: the median depth counting only the "
-              "reads whose amplicon started at a segment end. "
+              "reads whose amplicon started at a segment end and was not "
+              "internally primed at its 3' end. "
               "%s: share of the %s positions at a depth of %d or more; "
               "covered: at a depth of 1 or more; int. primed, int. "
-              "deletions: shares of the depth from internally primed reads "
-              "and from reads with an internal deletion.", well,
+              "deletions: shares of the depth from reads internally primed "
+              "at either end and from reads with an internal deletion.",
+              well,
               segments_gene(segment), QC_MIN_DEPTH);
   if (markers_on_segment(segment))
     markup_note(w, "markers: the residues the reads carry at the marked "

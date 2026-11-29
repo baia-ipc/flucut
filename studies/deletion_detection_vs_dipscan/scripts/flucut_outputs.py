@@ -11,13 +11,14 @@ import pandas as pd
 from reads import read_fastq
 
 # the classes of the comparison, and the categories of flucut's
-# --by-category files in each: "other" holds the reads placed on a segment
-# without a primer at their start (fragment), the complete amplicons on no
-# segment (unplaced) and the other reads on no segment (unknown)
+# --by-category files in each: "internal" holds the reads internally
+# primed at either end, "other" the reads placed on a segment without a
+# primer at their start (fragment) and the reads on no segment
+# (unplaced_amplicon, unplaced_fragment)
 CLASSES = ("full", "internal", "deletion", "other")
-CATEGORIES = {"full": ("full",), "internal": ("internal",),
+CATEGORIES = {"full": ("full",), "internal": ("internal", "internal_3p"),
        "deletion": ("deletion",),
-       "other": ("fragment", "unplaced", "unknown")}
+       "other": ("fragment", "unplaced_amplicon", "unplaced_fragment")}
 
 
 def summary_table(outdir: str) -> pd.DataFrame:

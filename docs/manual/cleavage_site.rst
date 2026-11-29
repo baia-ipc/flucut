@@ -82,7 +82,8 @@ What reaches the site differs between the platforms:
   the Uni12-like site lies a few bases after it, and the genomes with an
   internal deletion have removed that part of the segment. flucut
   therefore reads the site from the **full templates** located on the HA
-  reference of the sample.
+  reference of the sample (not from the reads internally primed at
+  their 3' end, which end with the primer's bases).
 * with ``-p illumina``, a read is a fragment of an amplicon. A fragment
   which covers the site carries no primer, so it has no category and is
   not located at all. flucut therefore searches **every read**, and the

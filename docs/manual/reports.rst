@@ -82,17 +82,20 @@ A few conventions hold everywhere:
   more of the read ends not matched to the references (e.g. a sample
   which is not influenza A). In the live mode it is grey as long as
   reads are still being added.
-* **Reads have one of six origins**, always in the same colours: *full
-  template* (blue: the amplicon started at an end of the segment),
-  *internally primed* (magenta: it started inside the segment), *internal
-  deletion* (violet: the two ends of the read lie much farther apart on
-  the segment than the read is long, as in defective interfering
-  genomes), *fragment* (grey: placed on a segment, but no 5' primer),
-  *not placed* (brown: a complete amplicon which the references place
-  on no segment) and *unknown* (slate: another read the references
-  place on no segment). They are the categories of the ``ct`` tag and of
-  ``--by-category`` (:ref:`reads-by-category`). Only the first four
-  draw depth on a segment; the coverage plots have four colours.
+* **Reads have one of seven origins**, always in the same colours: *full
+  template* (blue: the amplicon started at an end of the segment, and
+  its 3' end was not internally primed), *internally primed* (magenta:
+  it started inside the segment), *internally primed at the 3' end*
+  (light magenta: the primer of its other end annealed inside the
+  segment), *internal deletion* (violet: the two ends of the read lie
+  much farther apart on the segment than the read is long, as in
+  defective interfering genomes), *fragment* (grey: placed on a segment,
+  but no 5' primer), *unplaced amplicon* (brown: a complete amplicon of
+  the length of a segment which the references place on no segment) and
+  *unplaced fragment* (slate: another read the references place on no
+  segment). They are the categories of the ``ct`` tag and of
+  ``--by-category`` (:ref:`reads-by-category`). Only the first five
+  draw depth on a segment; the coverage plots have five colours.
 * **Every percentage names what it is a share of** (of the reads after
   splitting, of the depth of a segment, of the read ends).
 * ``0.0%`` and ``100.0%`` mean exactly none and exactly all: a share
@@ -209,8 +212,8 @@ The HA decides the subtype and is where internal priming matters most
 (:doc:`internal_priming`), so it has a view of its own. A table gives,
 for each sample, the state and subtype, the median depth of its HA
 (all reads, and full templates only), the shares of the HA at a depth of 50 or more and covered, the shares of
-its depth from internally primed reads and from reads with an internal
-deletion, and its complete amplicons. Under it, the strip of the HA of
+its depth from reads internally primed (at either end) and from reads
+with an internal deletion, and its complete amplicons. Under it, the strip of the HA of
 each sample (see *Segments* below), side by side for comparison. The view is left out when the run or the report is
 limited to another segment (``--segment``, ``--report-segment``).
 
@@ -245,7 +248,8 @@ apply, short remarks:
        references (e.g. few influenza reads among reads of something
        else); in the overview, the column *placed* is tinted as well
    * - HA 36% of depth internally primed
-     - 10% or more of the depth of a segment
+     - 10% or more of the depth of a segment, from reads internally
+       primed at either end
    * - PB2 90% of depth from reads with an internal deletion
      - 50% or more of the depth of a segment
    * - reads of a second HA subtype (H9): 14 of 56, 25.0%
@@ -312,17 +316,19 @@ reads is *not found*):
 
 * at the left, its state, its reference, and its numbers: median depth;
   median depth of the full templates only (the reads whose amplicon
-  started at a segment end, which carry the whole segment: internally
-  primed reads and internal deletions left out); share of the positions at a depth of 50 or more, share covered, and
-  the shares of its depth from internally primed reads, from reads with
-  an internal deletion and from reads of the minus strand;
+  started at a segment end and was not internally primed at its 3' end,
+  which carry the whole segment: internally primed reads and internal
+  deletions left out); share of the positions at a depth of 50 or more,
+  share covered, and the shares of its depth from reads internally
+  primed at the 5' end, at the 3' end only, from reads with an internal
+  deletion and from reads of the minus strand;
 * in the middle, the **coverage by read origin**: the depth along the
   segment, stacked by origin. The reads of unknown origin and the full
   templates are at the bottom, as flat bands; the internally primed
   reads are above them, so that internal priming shows as a step up at
-  its site, which is marked with its position when 5% or more of the
-  depth is internally primed; reads with an internal deletion cover the
-  two ends only. The dashed line is the depth of 50, and the stretches
+  its site (at the 3' end, a step down), which is marked with its
+  position when 5% or more of the depth is internally primed at either
+  end; reads with an internal deletion cover the two ends only. The dashed line is the depth of 50, and the stretches
   below it are marked in red under the axis;
 * at the right, the **complete amplicons by length**, with the length of
   the segment marked: amplicons shorter than 90% of it (grey) come from

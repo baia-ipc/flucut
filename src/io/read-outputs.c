@@ -44,6 +44,33 @@ bool reads_action_parse(const char *name, bool cut, reads_action_t *action) {
   return false;
 }
 
+const char* unplaced_action_name(unplaced_action_t action) {
+  static const char *const names[] = {"keep", "filter", "filter-amplicon",
+                                      "filter-fragment"};
+  assert(action <= UNPLACED_FILTER_FRAGMENT);
+  return names[action];
+}
+
+bool unplaced_action_parse(const char *name, unplaced_action_t *action) {
+  assert(name != NULL);
+  assert(action != NULL);
+  for (unplaced_action_t a = UNPLACED_KEEP; a <= UNPLACED_FILTER_FRAGMENT;
+       a++)
+    if (strcmp(name, unplaced_action_name(a)) == 0) {
+      *action = a;
+      return true;
+    }
+  return false;
+}
+
+void unplaced_action_apply(unplaced_action_t action, bool *filtered) {
+  assert(filtered != NULL);
+  if (action == UNPLACED_FILTER || action == UNPLACED_FILTER_AMPLICON)
+    filtered[READ_CATEGORY_UNPLACED_AMPLICON] = true;
+  if (action == UNPLACED_FILTER || action == UNPLACED_FILTER_FRAGMENT)
+    filtered[READ_CATEGORY_UNPLACED_FRAGMENT] = true;
+}
+
 /* the names of the categories with a file as {full,internal,...} */
 static char* category_names(const char *const *paths) {
   strbuf_t names;
@@ -181,13 +208,15 @@ void read_outputs_test(const char *tmpdir) {
   test_eq_size(o->n, READ_N_CATEGORIES);
   test_assert(strstr(o->paths[READ_CATEGORY_FULL],
                      "/bc01.full.fastq.gz") != NULL);
-  test_assert(strstr(o->paths[READ_CATEGORY_UNPLACED],
-                     "/bc01.unplaced.fastq.gz") != NULL);
-  test_assert(strstr(o->paths[READ_CATEGORY_UNKNOWN],
-                     "/bc01.unknown.fastq.gz") != NULL);
+  test_assert(strstr(o->paths[READ_CATEGORY_INTERNAL_3P],
+                     "/bc01.internal_3p.fastq.gz") != NULL);
+  test_assert(strstr(o->paths[READ_CATEGORY_UNPLACED_AMPLICON],
+                     "/bc01.unplaced_amplicon.fastq.gz") != NULL);
+  test_assert(strstr(o->paths[READ_CATEGORY_UNPLACED_FRAGMENT],
+                     "/bc01.unplaced_fragment.fastq.gz") != NULL);
   test_assert(strstr(o->label,
-      "/bc01.{full,internal,deletion,fragment,unplaced,unknown}.fastq.gz")
-      != NULL);
+      "/bc01.{full,internal,internal_3p,deletion,fragment,"
+      "unplaced_amplicon,unplaced_fragment}.fastq.gz") != NULL);
   test_assert(read_outputs_has_path(o, o->paths[READ_CATEGORY_DELETION]));
   read_outputs_open(o, false, logger);
   read_outputs_write(o, READ_CATEGORY_INTERNAL, "abc", 3, logger);
@@ -210,7 +239,8 @@ void read_outputs_test(const char *tmpdir) {
   o = read_outputs_new(tmpdir, "bc01", true, filtered);
   test_assert(o->paths[READ_CATEGORY_DELETION] == NULL);
   test_assert(strstr(o->label,
-      "/bc01.{full,internal,fragment,unplaced,unknown}.fastq.gz") != NULL);
+      "/bc01.{full,internal,internal_3p,fragment,unplaced_amplicon,"
+      "unplaced_fragment}.fastq.gz") != NULL);
   read_outputs_open(o, false, logger);
   read_outputs_write(o, READ_CATEGORY_DELETION, "", 0, logger);
   read_outputs_close(o, logger);
@@ -226,5 +256,22 @@ void read_outputs_test(const char *tmpdir) {
   test_assert(!reads_action_parse("cut", false, &action));
   test_assert(!reads_action_parse("drop", true, &action));
   test_eq_str(reads_action_name(READS_KEEP), "keep");
+  /* the actions on the reads placed on no segment */
+  unplaced_action_t ua;
+  test_assert(unplaced_action_parse("filter-fragment", &ua));
+  test_eq_size(ua, UNPLACED_FILTER_FRAGMENT);
+  test_assert(!unplaced_action_parse("cut", &ua));
+  test_eq_str(unplaced_action_name(UNPLACED_FILTER_AMPLICON),
+              "filter-amplicon");
+  bool by_action[READ_N_CATEGORIES] = {false};
+  unplaced_action_apply(UNPLACED_KEEP, by_action);
+  for (size_t k = 0; k < READ_N_CATEGORIES; k++)
+    test_assert(!by_action[k]);
+  unplaced_action_apply(UNPLACED_FILTER_AMPLICON, by_action);
+  test_assert(by_action[READ_CATEGORY_UNPLACED_AMPLICON]);
+  test_assert(!by_action[READ_CATEGORY_UNPLACED_FRAGMENT]);
+  unplaced_action_apply(UNPLACED_FILTER, by_action);
+  test_assert(by_action[READ_CATEGORY_UNPLACED_FRAGMENT]);
+  test_assert(!by_action[READ_CATEGORY_FULL]);
   delete_logger(logger);
 }

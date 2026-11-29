@@ -181,27 +181,32 @@ of `FLU-minion`.
 
 ## Output by category
 
-- with `--by-category`, six files per sample are written instead of
+- with `--by-category`, seven files per sample are written instead of
   `<name>.fastq.gz`, one for each category of reads
 - here is the list of files:
   | file | reads |
   |---|---|
-  | `<name>.full.fastq.gz` | full templates: the amplicon started at a segment end |
-  | `<name>.internal.fastq.gz` | internal priming: it started inside the segment |
+  | `<name>.full.fastq.gz` | full templates: the amplicon started at a segment end, and its 3' end was not internally primed |
+  | `<name>.internal.fastq.gz` | internally primed at the 5' end: the amplicon started inside the segment |
+  | `<name>.internal_3p.fastq.gz` | internally primed at the 3' end only: a primer annealed inside the segment at the far end of the amplicon |
   | `<name>.deletion.fastq.gz` | internal deletions: the two ends of a segment joined |
-  | `<name>.fragment.fastq.gz` | fragments: placed on a segment, but no primer at the 5' end (broken molecules, truncated reads) |
-  | `<name>.unplaced.fastq.gz` | complete amplicons the references place on no segment |
-  | `<name>.unknown.fastq.gz` | the other reads the references place on no segment: mostly not influenza |
-- the first four are the colours of the coverage plot of the report: a
+  | `<name>.fragment.fastq.gz` | fragments: placed on a segment, but no primer at the 5' end (broken molecules, truncated reads), however long |
+  | `<name>.unplaced_amplicon.fastq.gz` | complete amplicons of the length of a segment, which the references place on no segment |
+  | `<name>.unplaced_fragment.fastq.gz` | the other reads the references place on no segment: reads that are not influenza, and influenza too far from the references (flucut does not tell these apart) |
+- a read has one category, the first that applies in the order
+  unplaced, `deletion`, `internal`, `internal_3p`, then `full` or
+  `fragment`: a read internally primed at both ends is `internal`. The
+  `ol`/`or` tags still give the origin of each end
+- the first five are the colours of the coverage plot of the report: a
   read is written there only if the references say which segment it is.
   A read with a primer at both ends whose probes did not map goes to
-  `unplaced`, even where its length is that of a segment, so that
-  `<name>.full.fastq.gz` holds influenza reads only
+  `unplaced_amplicon`, even where its length is that of a segment, so
+  that `<name>.full.fastq.gz` holds influenza reads only
 - command line example
   ```
   flucut --by-category -o trimmed barcode01/
   ```
-- the six files together hold the same reads as `<name>.fastq.gz`
+- the seven files together hold the same reads as `<name>.fastq.gz`
   would.
 - this option needs the references, i.e. it is incompatible with `-r off`
 
@@ -227,9 +232,10 @@ of `FLU-minion`.
 - a read which contains several amplicons joined end to end (a chimera)
   is cut into its amplicons by default; `--chimeras keep` writes it
   whole, `--chimeras filter` leaves it out
-- `--unplaced filter` leaves out the complete amplicons the references
-  place on no segment, `--unknown filter` the other reads they place on
-  no segment (mostly not influenza)
+- `--unplaced filter` leaves out the reads the references place on no
+  segment; `--unplaced filter-fragment` only those which are not a
+  complete amplicon of the length of a segment (mostly not influenza),
+  `--unplaced filter-amplicon` only the complete amplicons
 - a read left out is still analyzed and counted: the reports describe
   all the reads of the sample, and give the reads left out (`filtered`)
 - `cut` and `filter` need the references; with `-r off` the reads with
@@ -337,11 +343,13 @@ tags are appended to each read header line: `fs` (strand of the amplicon: `+`,
 `-`, or `.` if no primer was found), `fl`/`fr` (the primer found at the
 left/right end), `tl`/`tr` (bases removed at the start/end of the
 read), `ni` (primer matches inside the read), `sp` (part `k/n` of a
-read which was split, see below); with references also
-`ol`/`or` (origin of the end: terminal, internal or unknown),
-`ml`/`mr` (where the bases after the primer mapped:
+read which was split, see below), `ff` (a Uni12-side primer found at the
+right end, where it primed the 3' end of the amplicon); with references
+also `ol`/`or`/`of` (origin of the end: terminal, internal or unknown),
+`ml`/`mr`/`mf` (where the bases after the primer mapped:
 reference:position:strand) and `ct` (the category of the read: `full`,
-`internal`, `deletion`, `fragment`, `unplaced` or `unknown`, see below).
+`internal`, `internal_3p`, `deletion`, `fragment`, `unplaced_amplicon`
+or `unplaced_fragment`, see below).
 
 ## Advanced user and developer options
 

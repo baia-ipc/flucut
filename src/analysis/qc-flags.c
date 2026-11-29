@@ -26,7 +26,9 @@ static void add(qc_flags_t *out, const char *key, const char *fmt, ...) {
 /* the share of the depth of a segment counted by a flag of the segments */
 typedef double (*share_fn)(const qc_segment_t *q);
 
-static double internal_share(const qc_segment_t *q) { return q->internal; }
+static double internal_share(const qc_segment_t *q) {
+  return qc_internal_share(q);
+}
 static double deletion_share(const qc_segment_t *q) { return q->deletion; }
 
 /* a flag listing the segments whose share is at least <min>, e.g.

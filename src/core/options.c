@@ -30,7 +30,6 @@ enum {
   OPT_BY_CATEGORY,
   OPT_DELETIONS,
   OPT_UNPLACED,
-  OPT_UNKNOWN,
   OPT_EXHAUSTIVE,
   OPT_ADAPTERS,
   OPT_LIVE,
@@ -127,16 +126,18 @@ enum {
   "                          joined end to end: keep (written whole), cut\n" \
   "                          (each amplicon a record; default) or filter\n" \
   "                          (not written)\n" \
-  "   --by-category          write the reads of each input to six files,\n" \
+  "   --by-category          write the reads of each input to seven files,\n" \
   "                          by category (the tag ct), instead of one:\n" \
   "                          <name>.full.fastq.gz (full templates),\n" \
-  "                          <name>.internal.fastq.gz (internal priming),\n" \
-  "                          <name>.deletion.fastq.gz (internal\n" \
-  "                          deletions), <name>.fragment.fastq.gz (placed\n" \
-  "                          on a segment, no 5' primer),\n" \
-  "                          <name>.unplaced.fastq.gz (complete amplicons\n" \
-  "                          on no segment) and <name>.unknown.fastq.gz\n" \
-  "                          (placed on no segment); needs the references\n" \
+  "                          <name>.internal.fastq.gz (internally primed\n" \
+  "                          at the 5' end), <name>.internal_3p.fastq.gz\n" \
+  "                          (at the 3' end only), <name>.deletion.fastq.gz\n" \
+  "                          (internal deletions), <name>.fragment.fastq.gz\n" \
+  "                          (placed on a segment, no 5' primer),\n" \
+  "                          <name>.unplaced_amplicon.fastq.gz (complete\n" \
+  "                          amplicons on no segment) and\n" \
+  "                          <name>.unplaced_fragment.fastq.gz (the other\n" \
+  "                          reads on no segment); needs the references\n" \
   "   --deletions <how>      a read with an internal deletion: keep\n" \
   "                          (written whole), cut (its two flanks, cut at\n" \
   "                          the junction and at the short deletions next\n" \
@@ -144,12 +145,13 @@ enum {
   "                          or filter (not written); cut and filter need\n" \
   "                          the references (with -r off, the reads are\n" \
   "                          written whole)\n" \
-  "   --unplaced <how>       a complete amplicon which the references\n" \
-  "                          place on no segment: keep (default) or filter\n" \
-  "                          (not written); filter needs the references\n" \
-  "   --unknown <how>        another read which the references place on no\n" \
-  "                          segment: keep (default) or filter (not\n" \
-  "                          written); filter needs the references\n" \
+  "   --unplaced <how>       the reads which the references place on no\n" \
+  "                          segment: keep (default), filter (none\n" \
+  "                          written), filter-amplicon (the complete\n" \
+  "                          amplicons of the length of a segment not\n" \
+  "                          written) or filter-fragment (the other\n" \
+  "                          reads not written); the filters need the\n" \
+  "                          references\n" \
   "   --adapters <kits>      the Nanopore adapters searched at the read\n" \
   "                          ends without a primer: a comma-separated\n" \
   "                          list of " ADAPTERS_KITS ", or none\n" \
@@ -250,8 +252,7 @@ void options_parse(options_t *self, int argc, char *argv[],
   self->tags = true;
   self->markers = true;
   self->chimeras = READS_CUT;
-  self->unplaced = READS_KEEP;
-  self->unknown = READS_KEEP;
+  self->unplaced = UNPLACED_KEEP;
   bool deletions_given = false;
   self->adapters = ADAPTERS_DEFAULT;
   self->illumina = false;
@@ -289,7 +290,6 @@ void options_parse(options_t *self, int argc, char *argv[],
     {"by-category", no_argument, NULL, OPT_BY_CATEGORY},
     {"deletions", required_argument, NULL, OPT_DELETIONS},
     {"unplaced", required_argument, NULL, OPT_UNPLACED},
-    {"unknown", required_argument, NULL, OPT_UNKNOWN},
     {"adapters", required_argument, NULL, OPT_ADAPTERS},
     {"live", no_argument, NULL, OPT_LIVE},
     {"timeout", required_argument, NULL, OPT_TIMEOUT},
@@ -438,14 +438,9 @@ void options_parse(options_t *self, int argc, char *argv[],
         deletions_given = true;
         break;
       case OPT_UNPLACED:
-        if (!reads_action_parse(optarg, false, &self->unplaced))
-          PARSE_ERR("Option '--unplaced': keep or filter expected ('%s' "
-                    "found)", optarg);
-        break;
-      case OPT_UNKNOWN:
-        if (!reads_action_parse(optarg, false, &self->unknown))
-          PARSE_ERR("Option '--unknown': keep or filter expected ('%s' "
-                    "found)", optarg);
+        if (!unplaced_action_parse(optarg, &self->unplaced))
+          PARSE_ERR("Option '--unplaced': keep, filter, filter-amplicon or "
+                    "filter-fragment expected ('%s' found)", optarg);
         break;
       case OPT_ADAPTERS:
         if (!adapters_valid(optarg))
@@ -545,17 +540,13 @@ void options_parse(options_t *self, int argc, char *argv[],
                 "off)", reads_action_name(self->deletions));
     self->deletions = READS_KEEP;
   }
-  if (self->references_off && self->unplaced == READS_FILTER)
-    PARSE_ERR("Option '--unplaced': filter needs the references (not -r "
-              "off)");
-  if (self->references_off && self->unknown == READS_FILTER)
-    PARSE_ERR("Option '--unknown': filter needs the references (not -r "
-              "off)");
+  if (self->references_off && self->unplaced != UNPLACED_KEEP)
+    PARSE_ERR("Option '--unplaced': %s needs the references (not -r off)",
+              unplaced_action_name(self->unplaced));
   for (size_t k = 0; k < READ_N_CATEGORIES; k++)
     self->filtered[k] = false;
   self->filtered[READ_CATEGORY_DELETION] = self->deletions == READS_FILTER;
-  self->filtered[READ_CATEGORY_UNPLACED] = self->unplaced == READS_FILTER;
-  self->filtered[READ_CATEGORY_UNKNOWN] = self->unknown == READS_FILTER;
+  unplaced_action_apply(self->unplaced, self->filtered);
   /* the report of a run classified against one segment shows that
      segment (the others have no located reads) */
   if (self->segment != 0 && self->report_segment != 0 &&
@@ -621,10 +612,8 @@ void options_parse(options_t *self, int argc, char *argv[],
             reads_action_name(self->chimeras));
   PARSE_LOG("Reads with an internal deletion: %s\n",
             reads_action_name(self->deletions));
-  PARSE_LOG("Complete amplicons on no segment: %s\n",
-            reads_action_name(self->unplaced));
-  PARSE_LOG("Other reads on no segment: %s\n",
-            reads_action_name(self->unknown));
+  PARSE_LOG("Reads on no segment: %s\n",
+            unplaced_action_name(self->unplaced));
   PARSE_LOG("Adapters: %s\n", self->adapters);
   if (self->live) {
     PARSE_LOG("Live mode: timeout %ld s (0: none), minimum age %ld s, "

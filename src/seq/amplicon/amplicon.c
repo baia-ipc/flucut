@@ -173,6 +173,8 @@ void amplicon_analyze(amplicon_analyzer_t *self, const char *seq, size_t len,
        (amplicon_n_ends(&minus) == amplicon_n_ends(&plus) &&
         total_errors(&minus) < total_errors(&plus)));
   *out = use_minus ? minus : plus;
+  out->facing = (amplicon_facing_t){.found = false,
+                                    .origin = ORIGIN_UNKNOWN};
   amplicon_search_internal(self, use_minus ? self->rc : seq, len, out);
   if (self->refs != NULL)
     amplicon_classify_ends(self, use_minus ? self->rc : seq, len, out);
@@ -180,9 +182,11 @@ void amplicon_analyze(amplicon_analyzer_t *self, const char *seq, size_t len,
                 (use_minus ? STRAND_MINUS : STRAND_PLUS);
   long from, to;
   amplicon_compute_keep(out, self->policy, len, &from, &to);
-  if (minus_searched && to >= from)
-    amplicon_cut_facing_primer(out, use_minus ? &plus : &minus, len,
-                               &from, &to);
+  if (minus_searched && to >= from) {
+    const amplicon_t *other = use_minus ? &plus : &minus;
+    amplicon_cut_facing_primer(out, other, len, &from, &to);
+    amplicon_note_facing(self, use_minus ? seq : self->rc, len, other, out);
+  }
   /* the positions of the original read: for a read of the minus strand,
      the kept part is mirrored back (the read is not reverse-complemented,
      see amplicon.h) */

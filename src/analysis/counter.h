@@ -8,7 +8,9 @@
      (variant);
    - the internal priming sites: with references, the read ends
      classified as internal, by reference, end and position (that of the
-     first base after the primer, see reference_hit_t);
+     first base after the primer, see reference_hit_t); the sites of the
+     right end are those of the 3' ends, primed by a primer of the right
+     end or by one of the left end facing the layout (amplicon.h);
    - the lengths of the complete amplicons (lengths.h);
    - the lengths and qualities of the reads, of the input and written
      (read-stats.h), and what their titles say about the sequencing run
@@ -86,6 +88,10 @@ typedef struct {
   /* ends found, by end (COUNTER_LEFT, COUNTER_RIGHT) and origin
      (end_origin_t); all unknown without references */
   size_t origin[COUNTER_N_ENDS][3];
+  /* the right ends with a primer of the left end facing the layout
+     instead of a primer of the right end (amplicon_t.facing), by origin;
+     all unknown without references */
+  size_t facing[3];
 } counter_reads_t;
 
 /* The reads analyzed: those of the input, each part of a split read

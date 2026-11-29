@@ -83,7 +83,7 @@ differ too.
 
 | platform | reads read | why |
 |---|---|---|
-| Nanopore (`-p nanopore`) | the full templates located on the HA reference | a read of a whole amplicon reaches the site only when its amplicon started at a segment end: the internally primed reads begin just after the site (the Uni12-like site lies a few bases after it) and the genomes with an internal deletion have removed it |
+| Nanopore (`-p nanopore`) | the full templates located on the HA reference | a read of a whole amplicon reaches the site only when its amplicon started at a segment end: the internally primed reads begin just after the site (the Uni12-like site lies a few bases after it) and the genomes with an internal deletion have removed it; a read internally primed at its 3' end is not a full template either, as the primer's bases are at its end |
 | Illumina (`-p illumina`) | every read | a read is a fragment of an amplicon, so a read which covers the site carries no primer, has no category and is not located at all; the anchor itself says which reads cover the site |
 
 ## How far it can be trusted

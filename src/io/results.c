@@ -25,9 +25,11 @@ static void summary_header(FILE *f) {
         "left_terminal\t"
         "left_internal\t"
         "left_unknown\tright_terminal\tright_internal\tright_unknown\t"
-        "short_complete\tout_full\tout_internal\tout_deletion\t"
-        "out_fragment\tout_unplaced\tout_unknown\tcleavage_site\t"
-        "cleavage_reads\t"
+        "short_complete", f);
+  /* the reads written by category, named after it (out_full, ...) */
+  for (size_t k = 0; k < READ_N_CATEGORIES; k++)
+    fprintf(f, "\tout_%s", read_category_name(k));
+  fputs("\tcleavage_site\tcleavage_reads\t"
         "cleavage_support\tcleavage_control\tcleavage_multibasic\t"
         "cleavage_verdict", f);
   summary_markers_header(f);

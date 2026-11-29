@@ -56,7 +56,8 @@ void qc_reference(const fasta_t *refs, const counter_t *c, size_t ref,
   XMALLOC(depth, sizeof(size_t) * (len > 0 ? len : 1));
   XCALLOC(total, len > 0 ? len : 1, sizeof(size_t));
   XCALLOC(full, len > 0 ? len : 1, sizeof(size_t));
-  double sum = 0, internal = 0, deletion = 0, minus = 0, stranded = 0;
+  double sum = 0, internal = 0, internal_3p = 0, deletion = 0, minus = 0,
+         stranded = 0;
   for (size_t cat = 0; cat < COVER_N_CATEGORIES; cat++) {
     counter_coverage(c, ref, cat, depth);
     double cat_sum = 0;
@@ -70,11 +71,14 @@ void qc_reference(const fasta_t *refs, const counter_t *c, size_t ref,
     sum += cat_sum;
     if (cat == COVER_INTERNAL_PLUS || cat == COVER_INTERNAL_MINUS)
       internal += cat_sum;
+    else if (cat == COVER_INTERNAL_3P_PLUS || cat == COVER_INTERNAL_3P_MINUS)
+      internal_3p += cat_sum;
     else if (cat == COVER_DELETION)
       deletion += cat_sum;
-    if (cat == COVER_TERMINAL_MINUS || cat == COVER_INTERNAL_MINUS)
+    if (cat == COVER_TERMINAL_MINUS || cat == COVER_INTERNAL_MINUS ||
+        cat == COVER_INTERNAL_3P_MINUS)
       minus += cat_sum;
-    if (cat <= COVER_INTERNAL_MINUS)
+    if (cat <= COVER_INTERNAL_3P_MINUS)
       stranded += cat_sum;
   }
   size_t covered = 0, well = 0;
@@ -105,6 +109,7 @@ void qc_reference(const fasta_t *refs, const counter_t *c, size_t ref,
               QC_SEGMENT_LOW : QC_SEGMENT_PARTIAL;
   if (sum > 0) {
     q->internal = internal / sum;
+    q->internal_3p = internal_3p / sum;
     q->deletion = deletion / sum;
   }
   report_lengths_t lengths;

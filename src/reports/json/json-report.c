@@ -108,6 +108,11 @@ static void write_internal(json_writer_t *w, const report_t *r,
               "%zu}", s->origin[e][ORIGIN_TERMINAL],
               s->origin[e][ORIGIN_INTERNAL], s->origin[e][ORIGIN_UNKNOWN]);
     }
+    /* (the right ends with a primer of the left end facing the layout) */
+    json_member(w, "right_left_primer");
+    fprintf(f, "{\"terminal\": %zu, \"internal\": %zu, \"unknown\": %zu}",
+            s->facing[ORIGIN_TERMINAL], s->facing[ORIGIN_INTERNAL],
+            s->facing[ORIGIN_UNKNOWN]);
     json_close_block(w, '}', false);
   }
   json_member(w, "internal_sites");
@@ -488,9 +493,7 @@ static void write_parameters(json_writer_t *w, const report_t *r) {
   json_member(w, "deletions");
   fprintf(f, "\"%s\"", reads_action_name(o->deletions));
   json_member(w, "unplaced");
-  fprintf(f, "\"%s\"", reads_action_name(o->unplaced));
-  json_member(w, "unknown");
-  fprintf(f, "\"%s\"", reads_action_name(o->unknown));
+  fprintf(f, "\"%s\"", unplaced_action_name(o->unplaced));
   json_member(w, "by_category");
   fputs(o->by_category ? "true" : "false", f);
   json_count_member(w, "threads", o->threads);

@@ -46,8 +46,19 @@ primer for it to anneal there. The primer carries its own `AAA` into the
 reads, overwriting the `ATA` of the template; a single base changes, and
 the codon changes from isoleucine to lysine.
 
-The Uni13 primer, which is used with its tail and is 23 bases long, does
-not do this: it is long enough to be specific.
+### At the 3' end
+
+The same happens at the other end of an amplicon, its 3' end. A primer
+anneals inside the segment where its last bases match the template and
+its 5' half does not, and the reads of that amplicon end with the bases
+of the primer. Both primers do it: the Uni13 primer, whose tail does not
+make it specific, since only its 3' end has to anneal, and the Uni12
+primer annealing to the other strand, which gives an amplicon with a
+Uni12 primer at both ends. On 104 in-house nanopore samples the internal
+3' sites held 62,420 mapped reads; none of them changed a consensus
+column there, because the reads which span each site outnumber those
+which end at it. At a lower depth, or where an amplicon drops out, the
+primer's bases would decide the column.
 
 ## What flucut does about it
 
@@ -78,15 +89,24 @@ primer (the probe) are located in the references:
   segment and are kept; only a tail added by the protocol is removed.
   The consensus keeps complete ends.
 - at an interior position: internal priming. The primer bases are not
-  the template there; that 5' prefix, and only it, is removed. The rest
-  of the read is genuine template from the interior of the segment and
-  is kept.
+  the template there; that prefix (or, at the 3' end, suffix), and only
+  it, is removed. The rest of the read is genuine template from the
+  interior of the segment and is kept.
 - not located (subtype absent from the references, probe too short): the
   read is not changed beyond the tail, and is counted as unclassified, so
   that a reference set which does not fit the run shows in the report.
 
 Among equally good locations, the one at a terminus wins: an ambiguous
 read is kept intact rather than trimmed.
+
+Both ends of a read are classified this way, and each gives the read's
+category when it was internally primed: `internal` for the 5' end,
+`internal_3p` for the 3' end when the 5' end was not
+(`src/analysis/read-cover.h`). At the 3' end the primer can be the Uni13
+primer or a Uni12 primer facing the layout (`amplicon_t.facing`). The
+evidence is always a primer and its probe, never where the read ends:
+a read that ends inside a segment without a primer there is a broken
+molecule.
 
 In this mode the references are required: without them flucut does
 not run, rather than keep the artefact. `scripts/fetch_references.py`

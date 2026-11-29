@@ -170,12 +170,13 @@ Options
       flucut --chimeras keep -o trimmed barcode01/
 
 ``--by-category``
-   Write the reads of each input to six files, one for each category of
-   reads, instead of ``<name>.fastq.gz``: full templates, internal
-   priming, internal deletions, fragments (no 5' primer), complete
-   amplicons the references place on no segment, and the other reads
-   placed on no segment (:ref:`reads-by-category`). It needs the
-   references (not ``-r off``).
+   Write the reads of each input to seven files, one for each category of
+   reads, instead of ``<name>.fastq.gz``: full templates, internally
+   primed at the 5' end, internally primed at the 3' end only, internal
+   deletions, fragments (no 5' primer), complete amplicons the
+   references place on no segment, and the other reads placed on no
+   segment (:ref:`reads-by-category`). It needs the references (not
+   ``-r off``).
    Example::
 
       flucut --by-category -o trimmed barcode01/
@@ -196,14 +197,16 @@ Options
       flucut --deletions filter -o trimmed barcode01/
 
 ``--unplaced <how>``
-   ``keep`` (the default) or ``filter``: whether the complete amplicons
-   which the references place on no segment are written
-   (:ref:`reads-by-category`). ``filter`` needs the references.
+   What is written of the reads which the references place on no
+   segment (:ref:`reads-by-category`): ``keep`` (the default) writes
+   them all, ``filter`` none; ``filter-fragment`` writes only the
+   unplaced amplicons (a primer at both ends, the length of a segment:
+   most likely influenza the references do not fit), leaving out the
+   unplaced fragments, mostly not influenza; ``filter-amplicon`` the
+   reverse. The reads left out are still analyzed and counted. The
+   filters need the references. Example::
 
-``--unknown <how>``
-   ``keep`` (the default) or ``filter``: whether the other reads which
-   the references place on no segment, mostly not influenza, are
-   written (:ref:`reads-by-category`). ``filter`` needs the references.
+      flucut --unplaced filter-fragment -o trimmed barcode01/
 
 Classification against the references
 -------------------------------------

@@ -81,22 +81,33 @@ typedef struct {
   size_t median_depth;     /* the depth of half of the positions or more */
   size_t median_full_depth;  /* ... counting only the full templates (the
                               reads whose amplicon started at a segment
-                              end): the depth which carries the whole
+                              end, and whose 3' end was not internally
+                              primed): the depth which carries the whole
                               segment, internal priming and deletions
                               left out */
   double bases;            /* the bases of the located reads (the sum of
                               the depths) */
   double minus;            /* share of the depth from reads on the minus
-                              strand (of those whose strand is known) */
+                              strand (of those whose strand is known:
+                              the full templates and the internally
+                              primed reads) */
   double covered;          /* share of the positions with a read */
   double well_covered;     /* ... with at least QC_MIN_DEPTH reads */
-  double internal;         /* share of the depth from internally primed
-                              reads */
+  double internal;         /* share of the depth from reads internally
+                              primed at the 5' end */
+  double internal_3p;      /* ... at the 3' end, the 5' end not (see
+                              read-cover.h) */
   double deletion;         /* ... from reads with an internal deletion */
   size_t complete;         /* complete amplicons (both primers) */
   size_t short_complete;   /* of them, shorter than the reference (see
                               lengths.h) */
 } qc_segment_t;
+
+/* The share of the depth of <q> from reads internally primed at either
+   end */
+static inline double qc_internal_share(const qc_segment_t *q) {
+  return q->internal + q->internal_3p;
+}
 
 typedef struct {
   qc_segment_t segments[SEGMENTS_N + 1];   /* by segment number (1-8) */

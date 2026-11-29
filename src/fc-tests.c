@@ -42,7 +42,7 @@
 #include "placement.h"
 #include "read-agreement.h"
 #include "virus.h"
-#include "read-cover.h"
+#include "read-cover-test.h"
 #include "read-outputs.h"
 #include "primer-search.h"
 #include "primer-search-test.h"

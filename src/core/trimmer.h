@@ -28,21 +28,32 @@
      jf:Z:<k>/2     the record is the flank <k> of a read cut at the
                     junction of its internal deletion (see below)
 
+   At the right end, where no primer of the right end was found, a primer
+   of the left end can be found reverse-complemented: it primed the 3'
+   end of the amplicon on the other strand (amplicon.h). It is removed
+   whole, and reported as:
+
+     ff:Z:<name>    the primer of the left end facing the layout at the
+                    right end
+
    With references, for each end found:
 
-     ol:Z:, or:Z:   origin of the left/right end: terminal, internal or
+     ol:Z:, or:Z:,  origin of the left end, of the right end, of the
+     of:Z:          primer facing the layout: terminal, internal or
                     unknown (see amplicon.h)
-     ml:Z:, mr:Z:   where its probe mapped: <reference>:<pos>:<strand>
-                    (1-based position on the plus strand)
+     ml:Z:, mr:Z:,  where its probe mapped: <reference>:<pos>:<strand>
+     mf:Z:          (1-based position on the plus strand)
 
    and for each read:
 
      ct:Z:<name>    its category (see read-cover.h): full (a full
-                    template), internal (internal priming), deletion (an
-                    internal deletion), fragment (placed, no 5' primer),
-                    unplaced (a complete amplicon of the length of a
-                    segment, on no segment) or unknown (placed on no
-                    segment)
+                    template), internal (internally primed at the 5'
+                    end), internal_3p (internally primed at the 3' end,
+                    the 5' end not), deletion (an internal deletion),
+                    fragment (placed, no 5' primer), unplaced_amplicon (a
+                    complete amplicon of the length of a segment, on no
+                    segment) or unplaced_fragment (any other read placed
+                    on no segment)
 
    Reads by category
    -----------------

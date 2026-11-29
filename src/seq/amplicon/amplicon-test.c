@@ -37,6 +37,58 @@ static void test_rc(const char *seq, char *dest) {
 }
 
 /*
+   A primer of the left end which primed the 3' end of the amplicon, on
+   the other strand: the read of the segment of test_references()
+   (<segment>, <interior>) ends with the reverse complement of the Uni12
+   primer, 150 bases into the segment, then at the terminus. The primer
+   is removed whole, and its probe classified as that of a right end;
+   with the primer of the right end there, it is not looked at. The
+   primer at the 3' end differs from the template in its 5' half, as an
+   annealed primer does, here by one base: the orientation of the read
+   is then that of the primer without errors at its left end (with the
+   same errors at both ends, the read is taken as it is)
+*/
+static void test_facing(amplicon_analyzer_t *a, const char *segment,
+    const char *interior) {
+  const char *uni12 = "AGCAAAAGCAGG", *rc12 = "CCTGCTATTGCT";
+  const char *rc13 = "CCTTGTTTCTACTGATCACGCGT";
+  char read[512], rc[512], expected[512];
+  snprintf(read, sizeof(read), "%s%.150s%s", uni12, interior, rc12);
+  const amplicon_t *r = amplicon_analyzer_run(a, read, strlen(read));
+  test_assert(r->strand == STRAND_PLUS);
+  test_assert(!r->right.found);
+  test_assert(r->facing.found);
+  test_assert(r->facing.origin == ORIGIN_INTERNAL);
+  test_assert(r->facing.ref.reverse);
+  test_eq_long(r->facing.ref.ref_start, (long)strlen(uni12) + 149);
+  snprintf(expected, sizeof(expected), "%s%.150s", uni12, interior);
+  test_eq_mem(read + r->keep_from, amplicon_kept_length(r), expected);
+  /* the same read in the other orientation */
+  test_rc(read, rc);
+  r = amplicon_analyzer_run(a, rc, strlen(rc));
+  test_assert(r->strand == STRAND_MINUS);
+  test_assert(r->facing.found);
+  test_assert(r->facing.origin == ORIGIN_INTERNAL);
+  test_eq_long(r->facing.ref.ref_start, (long)strlen(uni12) + 149);
+  test_eq_size(amplicon_kept_length(r), strlen(expected));
+  /* at the terminus: terminal, and the primer still removed whole (the
+     segment without its Uni13 terminus is kept) */
+  snprintf(read, sizeof(read), "%s%s%s", uni12, interior, rc12);
+  r = amplicon_analyzer_run(a, read, strlen(read));
+  test_assert(r->facing.found);
+  test_assert(r->facing.origin == ORIGIN_TERMINAL);
+  snprintf(expected, sizeof(expected), "%.*s", (int)strlen(segment) - 13,
+           segment);
+  test_eq_mem(read + r->keep_from, amplicon_kept_length(r), expected);
+  /* the primer of the right end at the right end: no facing primer */
+  snprintf(read, sizeof(read), "%s%.150s%s", uni12, interior, rc13);
+  r = amplicon_analyzer_run(a, read, strlen(read));
+  test_assert(r->right.found);
+  test_assert(r->right.origin == ORIGIN_INTERNAL);
+  test_assert(!r->facing.found);
+}
+
+/*
    The classification of the ends against the references, with the
    default scheme and policy: the conserved termini of the reads of a
    normal amplicon are kept, the primer of an internally primed read is
@@ -124,6 +176,7 @@ static void test_references(Logger *logger) {
   r = amplicon_analyzer_run(a, read, strlen(read));
   test_assert(r->left.origin == ORIGIN_UNKNOWN);
   test_assert(r->right.origin == ORIGIN_UNKNOWN);
+  test_facing(a, segment, interior);
   amplicon_analyzer_delete(a);
 
   /* with the default policy, every primer is removed: the internally

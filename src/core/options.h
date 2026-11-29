@@ -85,11 +85,11 @@ typedef struct {
   bool window_given, min_length_given, adapters_given;
   bool tags;
   bool markers;              /* read the amino-acid markers (default: true) */
-  /* what is written of the reads with several amplicons (chimera.h),
-     of those with an internal deletion (trimmer.h), of the complete
-     amplicons on no segment and of the other reads on no segment
-     (read-cover.h) */
-  reads_action_t chimeras, deletions, unplaced, unknown;
+  /* what is written of the reads with several amplicons (chimera.h)
+     and of those with an internal deletion (trimmer.h) */
+  reads_action_t chimeras, deletions;
+  /* ... and of the reads on no segment (read-cover.h) */
+  unplaced_action_t unplaced;
   /* the categories filtered out (READ_CATEGORY_*): not written */
   bool filtered[READ_N_CATEGORIES];
   bool by_category;           /* an output file for each category of

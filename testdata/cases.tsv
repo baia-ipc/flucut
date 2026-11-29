@@ -42,8 +42,10 @@ deletion	-r testdata/ref-ha.fasta testdata/deletion.fastq
 deletions_keep	--deletions keep -r testdata/ref-ha.fasta testdata/deletion.fastq
 deletions_filter	--deletions filter --by-category -r testdata/ref-ha.fasta testdata/deletion.fastq
 by_category	--by-category -r testdata/ref-ha.fasta testdata/reads.fastq testdata/deletion.fastq
-# the reads placed on no segment left out
-unplaced_unknown_filter	--unplaced filter --unknown filter -r testdata/ref-ha.fasta testdata/reads.fastq
+# the reads placed on no segment left out: all of them, or only those
+# which are not a complete amplicon of the length of a segment
+unplaced_filter	--unplaced filter -r testdata/ref-ha.fasta testdata/reads.fastq
+unplaced_filter_fragment	--unplaced filter-fragment --by-category --segment PA -r testdata/ref-ha-pa.fasta testdata/reads.fastq
 # influenza B: reads of its HA, simulated with the primer pair of the
 # HA and the NA (b-hana), against references of its HA and its M
 # segment. The last read was primed by the pair of the M segment: its

@@ -8,8 +8,8 @@
      option): <outdir>/<group>.<category>.fastq.gz, where <category> is
      the name of the category (read_category_name()). All of them are
      created, also those to which no read is written, but those of the
-     categories filtered out (reads_action_t), whose reads are not
-     written at all.
+     categories filtered out (--deletions filter, --unplaced),
+     whose reads are not written at all.
    A file without reads is a valid gzip file (an empty gzip member).
 */
 
@@ -22,11 +22,10 @@
 #include "logger.h"
 #include "read-cover.h"
 
-/* what is written of a kind of reads (--chimeras, --deletions,
-   --unplaced, --unknown): the read as it is, its parts cut apart (the
-   amplicons of a read with several, the flanks of a read with an
-   internal deletion), or nothing (the read is filtered out: counted,
-   not written) */
+/* what is written of a kind of reads (--chimeras, --deletions): the
+   read as it is, its parts cut apart (the amplicons of a read with
+   several, the flanks of a read with an internal deletion), or nothing
+   (the read is filtered out: counted, not written) */
 typedef enum { READS_KEEP, READS_CUT, READS_FILTER } reads_action_t;
 
 /* the name of <action>: keep, cut or filter */
@@ -35,6 +34,27 @@ const char* reads_action_name(reads_action_t action);
 /* Parse <name> (keep, cut or filter) into <action>; <cut>: whether cut
    is accepted. False if not a valid name */
 bool reads_action_parse(const char *name, bool cut, reads_action_t *action);
+
+/* what is written of the reads placed on no segment (--unplaced, see
+   read-cover.h): all of them, none (both categories filtered out), or
+   all but the unplaced amplicons, or all but the unplaced fragments */
+typedef enum {
+  UNPLACED_KEEP,
+  UNPLACED_FILTER,
+  UNPLACED_FILTER_AMPLICON,
+  UNPLACED_FILTER_FRAGMENT,
+} unplaced_action_t;
+
+/* the name of <action>: keep, filter, filter-amplicon or
+   filter-fragment */
+const char* unplaced_action_name(unplaced_action_t action);
+
+/* Parse <name> into <action>; false if not a valid name */
+bool unplaced_action_parse(const char *name, unplaced_action_t *action);
+
+/* Set the categories <action> filters out in <filtered> (one value for
+   each category), leaving the others as they are */
+void unplaced_action_apply(unplaced_action_t action, bool *filtered);
 
 typedef struct {
   size_t n;                         /* files: 1 or READ_N_CATEGORIES */

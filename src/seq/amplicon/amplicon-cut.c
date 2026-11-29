@@ -111,13 +111,22 @@ void amplicon_compute_keep(const amplicon_t *a, trim_policy_t policy,
    of length <len> to keep in the orientation of <a>, are limited
    accordingly.
 */
+/* whether the primer of the left end of <other> faces the layout <a> at
+   its right end: no primer of the right end in <a>, and the primer of
+   <other> after the left primer of <a> (the positions of <other> are
+   mirrored) */
+static bool faces_right_end(const amplicon_t *a, const amplicon_t *other,
+    long n) {
+  return !a->right.found && other->left.found &&
+         (!a->left.found || n - 1 - other->left.hit.end > a->left.hit.end);
+}
+
 void amplicon_cut_facing_primer(const amplicon_t *a, const amplicon_t *other,
     size_t len, long *from, long *to) {
   long n = (long)len;
-  if (!a->right.found && other->left.found) {
-    /* (the positions of <other> are mirrored) */
+  if (faces_right_end(a, other, n)) {
     long start = n - 1 - other->left.hit.end;
-    if ((!a->left.found || start > a->left.hit.end) && start - 1 < *to)
+    if (start - 1 < *to)
       *to = start - 1;
   }
   if (!a->left.found && other->right.found) {
@@ -125,4 +134,27 @@ void amplicon_cut_facing_primer(const amplicon_t *a, const amplicon_t *other,
     if ((!a->right.found || end < a->right.hit.start) && end + 1 > *from)
       *from = end + 1;
   }
+}
+
+void amplicon_note_facing(amplicon_analyzer_t *self, const char *other_seq,
+    size_t len, const amplicon_t *other, amplicon_t *a) {
+  long n = (long)len;
+  a->facing.found = faces_right_end(a, other, n);
+  if (!a->facing.found)
+    return;
+  a->facing.variant = other->left.variant;
+  if (self->refs == NULL)
+    return;
+  /* the probe: the bases after the primer in <other>, up to the left
+     primer of <a> (mirrored), read from the primer into the template as
+     the probe of a primer of the right end is */
+  long lo = other->left.hit.end + 1;
+  long hi = a->left.found ? n - 1 - a->left.hit.end : n;
+  long avail = hi > lo ? hi - lo : 0;
+  long probe_len = (long)reference_set_probe_len(self->refs);
+  amplicon_end_t end;
+  classify_end(self, self->scheme->left + a->facing.variant, other_seq + lo,
+               (size_t)(avail < probe_len ? avail : probe_len), &end);
+  a->facing.origin = end.origin;
+  a->facing.ref = end.ref;
 }

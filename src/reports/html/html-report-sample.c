@@ -205,13 +205,17 @@ static void write_reads(html_writer_t *w, const report_t *r,
       {"c-full", "full template", origin_reads(s, READ_CATEGORY_FULL)},
       {"c-int", "internally primed",
        origin_reads(s, READ_CATEGORY_INTERNAL)},
+      {"c-int3", "internally primed at the 3' end",
+       origin_reads(s, READ_CATEGORY_INTERNAL_3P)},
       {"c-del", "internal deletion",
        origin_reads(s, READ_CATEGORY_DELETION)},
       {"c-frag", "fragment", origin_reads(s, READ_CATEGORY_FRAGMENT)},
-      {"c-unp", "not placed", origin_reads(s, READ_CATEGORY_UNPLACED)},
-      {"c-unk", "unknown", origin_reads(s, READ_CATEGORY_UNKNOWN)},
+      {"c-unpa", "unplaced amplicon",
+       origin_reads(s, READ_CATEGORY_UNPLACED_AMPLICON)},
+      {"c-unpf", "unplaced fragment",
+       origin_reads(s, READ_CATEGORY_UNPLACED_FRAGMENT)},
       {"c-nw", "too short", s->too_short}};
-    markup_bar(w, "Reads by origin", "reads", origin, 7);
+    markup_bar(w, "Reads by origin", "reads", origin, 8);
   } else {
     const markup_part_t written[] = {
       {"c-full", "written", s->reads_out},

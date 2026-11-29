@@ -117,6 +117,42 @@ determined: cut when unsure) loses its whole primer, and only an end
 confidently classified as terminal keeps its conserved terminus. With
 ``-r off`` the classification is not done and every primer is removed.
 
+Internal priming at the 3' end
+------------------------------
+
+A primer can also anneal inside the segment at the other end of the
+amplicon, its 3' end (the end of the Uni13-side primer, in the
+orientation of the segment). The read then ends with the bases of that
+primer where the template has others. Both primers do this: the
+Uni13-side primer, and the Uni12-side primer annealing to the other
+strand, which gives an amplicon with a Uni12-side primer at both ends.
+As at the 5' end, the sites where it happens match the 3' end of the
+primer, its last bases, while its 5' half differs from the template.
+
+flucut classifies the 3' end as it classifies the 5' end: a primer
+found there, its probe (the bases before it, read from it into the
+template) located in the references, and not at a terminus. The primer
+is the Uni13-side primer (tags ``fr``, ``or``, ``mr``) or, where there
+is none, a Uni12-side primer facing the layout (tags ``ff``, ``of``,
+``mf``). A read whose 3' end was internally primed, and whose 5' end was
+not, has the category ``internal_3p``; one internally primed at both
+ends is ``internal`` (:ref:`reads-by-category`).
+
+The evidence is the primer, not where the read ends: a read that ends
+inside a segment without a primer there is a broken molecule, not an
+internally primed one, and an end whose probe was not located stays
+``unknown``. The trimming is the same as before the classification: the
+whole primer is removed at an internally primed 3' end, as at any end
+not confidently terminal, and a facing Uni12-side primer is always
+removed whole.
+
+A primer which annealed inside the segment is seen only at an end of a
+read. Two amplicons joined at the site (one ending with the primer, the
+next one starting with it) give a read which crosses the site with the
+primer's bases inside it; unless the read is split there (see *Reads with
+several amplicons* above), the read keeps those bases and is classified
+by its own ends.
+
 The built-in references
 -----------------------
 

@@ -134,9 +134,11 @@ Many reads without primers (``no_end`` in ``summary.tsv``)
    of the host, or an amplification which did not give the expected
    amplicons. What the report says about the segments, the coverage and
    the subtype of such a sample rests on the few reads that were placed.
-   The reads with a primer at both ends which were not placed are
-   counted as ``unplaced`` (:ref:`reads-by-category`) and are written to
-   ``<name>.unplaced.fastq.gz`` by ``--by-category``, so
+   The reads with a primer at both ends and the length of a segment which
+   were not placed are counted as ``unplaced_amplicon``, the other reads
+   not placed as ``unplaced_fragment`` (:ref:`reads-by-category`); they
+   are written to ``<name>.unplaced_amplicon.fastq.gz`` and
+   ``<name>.unplaced_fragment.fastq.gz`` by ``--by-category``, so
    ``<name>.full.fastq.gz`` holds only reads placed on a segment. If the sample
    should be influenza, check that the references cover its subtype and
    its type (``--virus``).

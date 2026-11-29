@@ -100,9 +100,11 @@ expect 0 --segment 4 --report-segment HA -r "$refs" "$reads"
 expect 1 --by-category -r off "$reads"
 expect 0 --by-category -r "$refs" "$reads"
 # what is written of the kinds of reads: keep, cut or filter (cut only
-# for the reads with several amplicons and those with a deletion); the
-# deletions, the unplaced and the unknown reads need the references,
-# but for keep (and the default of --deletions, which falls back to keep)
+# for the reads with several amplicons and those with a deletion), and
+# for the unplaced reads keep, filter, filter-amplicon or
+# filter-fragment; the deletions and the unplaced reads need the
+# references, but for keep (and the default of --deletions, which falls
+# back to keep)
 expect 1 --chimeras drop "$reads"
 expect 0 --chimeras keep -r off "$reads"
 expect 0 --chimeras filter -r off "$reads"
@@ -113,12 +115,14 @@ expect 0 --deletions keep -r off "$reads"
 expect 0 -r off "$reads"
 expect 0 --deletions filter -r "$refs" "$reads"
 expect 1 --unplaced cut -r "$refs" "$reads"
+expect 1 --unplaced fragment -r "$refs" "$reads"
 expect 1 --unplaced filter -r off "$reads"
+expect 1 --unplaced filter-fragment -r off "$reads"
+expect 0 --unplaced keep -r off "$reads"
 expect 0 --unplaced filter -r "$refs" "$reads"
-expect 1 --unknown cut -r "$refs" "$reads"
-expect 1 --unknown filter -r off "$reads"
-expect 0 --unknown keep -r off "$reads"
-expect 0 --unknown filter -r "$refs" "$reads"
+expect 0 --unplaced filter-amplicon -r "$refs" "$reads"
+expect 0 --unplaced filter-fragment -r "$refs" "$reads"
+expect 1 --unknown filter -r "$refs" "$reads"
 expect 1 --no-such-option "$reads"
 # inputs: missing, not a file of reads, two with the same output
 expect 1 testdata/no-such-file.fastq

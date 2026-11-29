@@ -122,12 +122,13 @@ void json_sample_write(json_writer_t *w, const report_t *r,
               "\"median_depth\": %zu, \"median_full_depth\": %zu, "
               "\"covered\": %.4f, "
               "\"well_covered\": %.4f, \"internal\": %.4f, "
+              "\"internal_3p\": %.4f, "
               "\"deletion\": %.4f, \"minus_strand\": %.4f, "
               "\"complete_amplicons\": %zu, \"short_complete\": %zu",
               q->ref_len, q->mean_depth, q->median_depth,
               q->median_full_depth, q->covered,
-              q->well_covered, q->internal, q->deletion, q->minus,
-              q->complete, q->short_complete);
+              q->well_covered, q->internal, q->internal_3p, q->deletion,
+              q->minus, q->complete, q->short_complete);
     }
     fputc('}', f);
   }

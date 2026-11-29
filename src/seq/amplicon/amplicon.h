@@ -111,6 +111,17 @@
    junction. Only one of the two primers belongs to the layout found;
    the other is removed whole, with what lies outside it.
 
+   The same is seen when a primer of the left end primed the 3' end of
+   an amplicon, annealing to the other strand: the amplicon then has a
+   primer of the left end at both ends. When the primer facing the
+   layout is at its right end, where no primer of the right end was
+   found, it is reported (amplicon_t.facing) and, with references,
+   classified as an end: its probe, the bases before it read from it
+   into the template, is located as that of a primer of the right end,
+   so that a 3' end internally primed by the primer of the left end is
+   told apart from one primed at a terminus (read-cover.h). The trimming
+   does not depend on it: it is removed whole in either case.
+
    Adapters
    --------
 
@@ -267,12 +278,25 @@ typedef struct {
   reference_hit_t inner;
 } amplicon_end_t;
 
+/* a primer of the left end of the scheme found reverse-complemented at
+   the right end of a read, where no primer of the right end was found
+   (see "Internal priming" above): it is removed whole, and classified
+   like an end */
+typedef struct {
+  bool found;
+  size_t variant;      /* which primer of the left end of the scheme */
+  end_origin_t origin; /* ORIGIN_UNKNOWN without references */
+  reference_hit_t ref; /* the location of its probe (if located) */
+} amplicon_facing_t;
+
 typedef struct {
   strand_t strand;
   /* the ends of the amplicon: left and right in the orientation of the
      amplicon, i.e. of the analyzed sequence (for a read of the minus
      strand, left is the end of the original read) */
   amplicon_end_t left, right;
+  /* a primer of the left end facing the layout at its right end */
+  amplicon_facing_t facing;
   /* the part of the ORIGINAL read to keep, 0-based and inclusive;
      <keep_to> < <keep_from> if nothing is left (e.g. a primer dimer) */
   long keep_from, keep_to;

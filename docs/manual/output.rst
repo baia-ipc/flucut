@@ -46,16 +46,23 @@ tag      meaning
          (``nb``, ``rbk`` or ``lsk``; only at an end without a
          primer, see :doc:`how_it_works`)
 ``a3``   the same, at the end of the read
+``ff``   a primer of the left end (Uni12 side) found at the right
+         end, reverse-complemented, where no primer of the right end
+         was found: it primed the 3' end of the amplicon
+         (:doc:`internal_priming`); it is removed whole
 ``ol``   with ``-r``: origin of the left end (``terminal``,
          ``internal`` or ``unknown``)
 ``or``   the same for the right end
+``of``   the same for the primer of ``ff``
 ``ml``   with ``-r``: where the probe of the left end mapped,
          ``<reference>:<position>:<strand>`` (1-based position on the
          plus strand)
 ``mr``   the same for the right end
+``mf``   the same for the primer of ``ff``
 ``ct``   with ``-r``: the category of the read: ``full``,
-         ``internal``, ``deletion``, ``fragment``, ``unplaced`` or
-         ``unknown`` (see :ref:`reads-by-category`)
+         ``internal``, ``internal_3p``, ``deletion``, ``fragment``,
+         ``unplaced_amplicon`` or ``unplaced_fragment`` (see
+         :ref:`reads-by-category`)
 ``sp``   ``<k>/<n>``: the record is part ``k`` of the ``n`` parts of a
          read which contained several amplicons (see below)
 ``jf``   ``<k>/<n>``: the record is piece ``k`` of the ``n`` pieces of
@@ -81,65 +88,114 @@ read.
 Reads by category
 -----------------
 
-With references, each read written belongs to one of six categories,
-given by its ``ct`` tag. The first four are the groups of the coverage
+With references, each read written belongs to one of seven categories,
+given by its ``ct`` tag. The first five are the groups of the coverage
 plot of the HTML report (:doc:`reports`), which describes how the reads
 are told apart:
 
-============ ========================================== ================
-``ct``       reads                                      in the plot
-============ ========================================== ================
-``full``     full templates: the amplicon started at a  terminal +/-
-             segment end                                (green)
-``internal`` internal priming: the amplicon started     internal +/-
-             inside the segment                         (amber, blue)
-``deletion`` internal deletions: the two ends of a      internal
-             segment joined, e.g. defective             deletion
-             interfering genomes                        (purple)
-``fragment`` placed on a segment, but without a primer  fragment
-             at the 5' end: broken molecules and        (grey)
-             truncated reads
-``unplaced`` complete amplicons (a primer at both ends) not shown
-             which the references place on no segment
-``unknown``  the other reads which the references       not shown
-             place on no segment: in a sample of
-             influenza mostly not influenza, or too
-             far from the references to tell
-============ ========================================== ================
+===================== ===================================== ===============
+``ct``                reads                                 in the plot
+===================== ===================================== ===============
+``full``              full templates: the amplicon started  full template
+                      at a segment end (its 5' end), and    (blue)
+                      its 3' end was not internally primed
+``internal``          internally primed at the 5' end: the  internally
+                      amplicon started inside the segment   primed
+                                                            (magenta)
+``internal_3p``       internally primed at the 3' end, the  at the 3' end
+                      5' end not: a primer annealed inside  (light
+                      the segment at the far end of the     magenta)
+                      amplicon
+``deletion``          internal deletions: the two ends of   internal
+                      a segment joined, e.g. defective      deletion
+                      interfering genomes                   (violet)
+``fragment``          placed on a segment, but without a    fragment
+                      primer at the 5' end: broken          (grey)
+                      molecules and truncated reads
+``unplaced_amplicon`` complete amplicons (a primer at both  not shown
+                      ends) of the length of a segment,
+                      which the references place on no
+                      segment
+``unplaced_fragment`` the other reads which the references  not shown
+                      place on no segment
+===================== ===================================== ===============
 
-The first four categories need a segment: the probe after a primer, or
+A read has one category, the first of this list that applies:
+
+1. ``unplaced_amplicon`` or ``unplaced_fragment``: nothing in the
+   references places the read;
+2. ``deletion``: its two ends lie on one segment much farther apart than
+   the read is long, whatever their origin;
+3. ``internal``: its 5' end was internally primed, whatever its 3' end,
+   so a read internally primed at both ends is ``internal``;
+4. ``internal_3p``: its 3' end was internally primed, its 5' end not;
+5. ``full``: its 5' end is at a segment terminus; otherwise
+   ``fragment``.
+
+The single category does not hide the other end: the tags ``ol``,
+``or`` and ``of`` give the origin of each end of every read, and the
+summary counts the ends by origin and the internal priming sites of each
+end (:doc:`reports`, ``docs/json_summary.md``).
+
+The 5' end is the end with the Uni12-side primer (left), the 3' end the
+end with the Uni13-side primer (right), in the orientation of the
+segment; in a read of the minus strand (``fs:Z:-``) the 3' end is at the
+start of the read. An end is internally primed when a primer was found
+there, the bases after it (the probe) mapped to a reference, and not at
+a terminus, within the terminal window and with the rule for ambiguous
+locations of :doc:`internal_priming`. At the 3' end the primer is the
+Uni13-side primer, or a Uni12-side primer which annealed to the other
+strand (the ``ff`` tag). Where a read ends is not evidence: a read which
+ends inside a segment without a primer there is a broken molecule, and
+is ``full`` or ``fragment`` by its 5' end.
+
+``fragment`` means *not shown to be a complete template*, not *short*: a
+read placed on a segment without a primer at its 5' end is a fragment
+however long it is. ``full`` needs only the 5' primer at a terminus, not
+the 3' one: a read broken before its 3' end is still a full template.
+
+The first five categories need a segment: the probe after a primer, or
 a probe found inside the read, must map to a reference. A read with a
-primer at both ends whose probes did not map is ``unplaced``, even when
-its length is that of a segment: a length is not an identification, so
-such a read is counted apart and draws no depth on any segment. In a
-sample of influenza these reads are few; in a sample whose reads are
-mostly something else they are the bulk, and keeping them out of
-``full`` is what keeps the full-template class, the coverage plot and
-``<name>.full.fastq.gz`` free of reads that are not influenza.
+primer at both ends whose probes did not map is ``unplaced_amplicon``
+when its length is that of a segment: a length is not an identification,
+so such a read is counted apart and draws no depth on any segment.
+Every other read placed on no segment is ``unplaced_fragment``. These
+are both the reads that are not influenza and the reads of an influenza
+too far from the references, or of a lineage they lack; flucut does not
+tell the two apart. In a sample of influenza these reads are few; in a
+sample whose reads are mostly something else they are the bulk, and
+keeping them out of ``full`` is what keeps the full-template class, the
+coverage plot and ``<name>.full.fastq.gz`` free of reads that are not
+influenza.
 
-The category describes where the amplicon started (its 5' end), on
-either strand; the strand is in the ``fs`` tag.
-
-``--by-category`` writes the reads of each input to six files, one for
+``--by-category`` writes the reads of each input to seven files, one for
 each category, instead of ``<name>.fastq.gz``::
 
    flucut --by-category -o trimmed barcode01/
 
    trimmed/barcode01.full.fastq.gz
    trimmed/barcode01.internal.fastq.gz
+   trimmed/barcode01.internal_3p.fastq.gz
    trimmed/barcode01.deletion.fastq.gz
    trimmed/barcode01.fragment.fastq.gz
-   trimmed/barcode01.unplaced.fastq.gz
-   trimmed/barcode01.unknown.fastq.gz
+   trimmed/barcode01.unplaced_amplicon.fastq.gz
+   trimmed/barcode01.unplaced_fragment.fastq.gz
 
-All six files are always written; one without reads is an empty gzip
-file. In each file the reads are in the order of the input, and together
-the six files contain the same reads as ``<name>.fastq.gz`` would. The
-parts of a split read are each written to the file of their own
-category. The tables and the reports have one part for each input, not
-for each file; the reads of each file are counted in the columns
-``out_full``, ``out_internal``, ``out_deletion``, ``out_fragment``,
-``out_unplaced`` and ``out_unknown`` of ``summary.tsv``.
+All seven files are always written, but those of the categories filtered
+out (``--deletions filter``, ``--unplaced filter``); one without reads is
+an empty gzip file. In each file the reads are in the order of the
+input, and together the seven files contain the same reads as
+``<name>.fastq.gz`` would. The parts of a split read are each written to
+the file of their own category. The tables and the reports have one part
+for each input, not for each file; the reads of each file are counted in
+the columns ``out_<category>`` of ``summary.tsv``.
+
+The reads placed on no segment can be left out: ``--unplaced filter``
+writes none of them, ``--unplaced filter-fragment`` keeps only the
+unplaced amplicons (the reads most likely of influenza), ``--unplaced
+filter-amplicon`` only the unplaced fragments::
+
+   flucut --unplaced filter-fragment -o trimmed barcode01/
 
 .. note::
 
@@ -244,8 +300,8 @@ One line for each input, tab-separated, with a header:
    * - ``too_short``
      - reads not written: empty or shorter than ``-m`` (dimers included)
    * - ``filtered``
-     - reads not written, as filtered out (``--deletions``,
-       ``--unplaced``, ``--unknown``, ``--chimeras`` ``filter``)
+     - reads not written, as filtered out (``--deletions filter``,
+       ``--unplaced filter*``, ``--chimeras filter``)
    * - ``with_internal_match``
      - reads with primer matches inside them
    * - ``split``
@@ -260,10 +316,10 @@ One line for each input, tab-separated, with a header:
      - of those, the reads cut again at a short deletion next to the
        junction (:ref:`cut-deletions`); each piece is counted as a read
    * - ``left_terminal``, ``left_internal``, ``left_unknown``, ``right_terminal``, ``right_internal``, ``right_unknown``
-     - with ``-r``: the left and right ends found, by origin; ``NA`` without references
+     - with ``-r``: the left and right ends with a primer of that end, by origin (the right ends primed by a Uni12-side primer, tag ``ff``, are counted in the JSON summary); ``NA`` without references
    * - ``short_complete``
      - with ``-r``: complete amplicons shorter than 90% of their reference; ``NA`` without references
-   * - ``out_full``, ``out_internal``, ``out_deletion``, ``out_fragment``, ``out_unplaced``, ``out_unknown``
+   * - ``out_full``, ``out_internal``, ``out_internal_3p``, ``out_deletion``, ``out_fragment``, ``out_unplaced_amplicon``, ``out_unplaced_fragment``
      - with ``-r``: the reads written, by category (:ref:`reads-by-category`); their sum is ``reads_out``; ``NA`` without references
    * - ``cleavage_site``, ``cleavage_reads``, ``cleavage_support``, ``cleavage_control``, ``cleavage_multibasic``, ``cleavage_verdict``
      - the cleavage site of the haemagglutinin as the reads carry it

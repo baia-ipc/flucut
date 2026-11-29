@@ -532,7 +532,7 @@ Symbols:
 - ⁶ 1000 reads per batch.
 - ⁷ INIT_COUNTS once, then UPDATE_COUNTS for each part of a read (D2).
 - ⁸ Arrays over the reference positions: 2 for the sites, 2 for each of
-  the 7 coverage categories.
+  the 9 coverage categories.
 - ⁹ When COVER falls back on the reference lengths (A17).
 
 ## A2. Calibration of the error percentage allowed in primers
@@ -1167,6 +1167,8 @@ ANALYSE_ENDS(seq, w_start, w_end)
 16  if minus ≠ NIL and a.from ≤ a.to
 17      // remove a primer of the same end found at the other read end (→ A11)
         CUT_FACING_PRIMER(a, the layout not chosen, length(s))
+        // a left primer at the right end: classify it as an end (→ A9)
+        CLASSIFY_FACING(a, the layout not chosen, length(s)) if refs ≠ NIL
 18  if a.strand == "−"
 19      mirror a.from, a.to and a.internal back to the positions of seq
 20  return a
@@ -1510,6 +1512,29 @@ ORIGIN(hr)
 Both probes are read from the primer into the template. Without
 references every origin is UNKNOWN.
 
+The 3′ end of an amplicon can also be primed by the primer of the left
+end, annealed to the other strand: the read then has no primer of the
+right end, and a primer of the left end, reverse-complemented, at its
+right end, which CUT_FACING_PRIMER removes (A11). CLASSIFY_FACING
+locates its probe as that of a right end, the bases before it read from
+it into the template, so that this 3′ end has an origin too (tags `ff`,
+`of`, `mf`). It is used for the category of the read only (A17): it
+does not change what is kept, nor where the read is placed.
+
+```
+CLASSIFY_FACING(a, other, n)
+   // other: the layout found on the opposite strand; MIRROR(i) = n + 1 − i
+1  a.facing = NIL
+2  if a.right == NIL and other.left ≠ NIL and
+       (a.left == NIL or MIRROR(other.left.end) > a.left.end)
+3      lo = other.left.end + 1 // in the orientation of other
+4      hi = MIRROR(a.left.end) − 1 if a.left ≠ NIL else n
+5      n′ = min(P, hi − lo + 1)
+6      a.facing = other.left
+7      a.facing.hit = LOCATE(other_seq[lo:lo + n′ − 1])
+8      a.facing.origin = ORIGIN(a.facing.hit)
+```
+
 The terminal window of 60 bases (`--terminal-window`) is generous
 because deposited references often lack some terminal bases, while
 internal sites lie hundreds of bases inside. Among equally good
@@ -1529,9 +1554,12 @@ Symbols:
 | --- | --- | :-: | --- | :-: | --- |
 | ORIGIN | *O*(1) |  |  |  | *O*(1) |
 | CLASSIFY_ENDS | *O*(*h* log *h* + *m*) | ¹ | *O*(*P*) | ² | *O*(*h* + *P*) |
+| CLASSIFY_FACING | *O*(*h* log *h* + *m*) | ³ | *O*(*P*) | ² | *O*(*h* + *P*) |
 
 - ¹ Two LOCATE.
 - ² *O*(*m*) for each probe without a seed (not in the Illumina preset).
+- ³ One LOCATE, only for a read with a primer of the left end facing it
+  at its right end.
 
 ## A10. Location of a probe in the references
 
@@ -2303,14 +2331,19 @@ bases. The span is taken from the best information available: both ends
 24–32); or a probe from inside the read (lines 34–36). A complete
 amplicon that was not located draws nothing, even when exactly one
 reference has a fitting length: the length does not say which segment
-the read is, so the read is counted apart, as *not placed* (line 39).
+the read is, so the read is counted apart, as an *unplaced amplicon*
+(line 39).
 Any other read that was not located is not drawn either (line 40). The
 category is the origin of the 5′ end of the amplicon: terminal,
-internal or without primer (lines 17–23, 33 and 37). A read with an
-internal deletion is drawn as two spans, one for each flank, in a
-category of its own (lines 41–46); the others go to their category, by
-strand (lines 47–49). An internal priming site shows in the coverage
-plot as a step in the depth of the internal category.
+internal or without primer (lines 17–23, 33 and 37), unless the 3′ end
+was internally primed and the 5′ end was not (line 41): a primer found
+at the 3′ end (of the right end, or of the left end facing the layout,
+A9), its probe located, and not at a terminus. A read with an internal
+deletion is drawn as two spans, one for each flank, in a category of its
+own, whatever its ends (lines 42–47); the others go to their category,
+by strand (lines 48–50). An internal priming site shows in the coverage
+plot as a step in the depth of the internal category, up at the 5′ end
+and down at the 3′ end.
 
 > **Source:** `count_cover` in `src/analysis/counter.c`
 
@@ -2362,18 +2395,19 @@ COVER(rs, a)
 38  elseif a.left has a primer and a.right has a primer and span > 0
             and exactly one reference R has |length(R) − span| ≤ 80,
             the next nearest being at least 80 further
-39      return UNPLACED // of the length of a segment, on none: not drawn
-40  else return // not drawn
-41  if both and a.junction ≠ NIL // is the template much shorter than its span? (→ A14)
-42      // ADD_SPAN: one more span of a category on from:to of R (→ D6)
+39      return UNPLACED_AMPLICON // of the length of a segment, on none: not drawn
+40  else return // not drawn (UNPLACED_FRAGMENT)
+41  c = INTERNAL_3P if c ∈ {TERMINAL, NO_PRIMER} and the 3′ end is INTERNAL
+42  if both and a.junction ≠ NIL // is the template much shorter than its span? (→ A14)
+43      // ADD_SPAN: one more span of a category on from:to of R (→ D6)
         ADD_SPAN(rs, R, DELETION, from, a.junction.left_end)
-43      ADD_SPAN(rs, R, DELETION, a.junction.right_start, to)
-44  elseif both and DELETION_CERTAIN(span, to − from + 1)
-45      ADD_SPAN(rs, R, DELETION, from, from + ⌊ span / 2 ⌋ − 1)
-46      ADD_SPAN(rs, R, DELETION, to − ⌈span / 2⌉ + 1, to)
-47  elseif c == NO_PRIMER
-48      ADD_SPAN(rs, R, c, from, to)
-49  else ADD_SPAN(rs, R, c with the strand of the read (+ or −), from, to)
+44      ADD_SPAN(rs, R, DELETION, a.junction.right_start, to)
+45  elseif both and DELETION_CERTAIN(span, to − from + 1)
+46      ADD_SPAN(rs, R, DELETION, from, from + ⌊ span / 2 ⌋ − 1)
+47      ADD_SPAN(rs, R, DELETION, to − ⌈span / 2⌉ + 1, to)
+48  elseif c == NO_PRIMER
+49      ADD_SPAN(rs, R, c, from, to)
+50  else ADD_SPAN(rs, R, c with the strand of the read (+ or −), from, to)
 ```
 
 The depth of category `c` at position `x` is the number of spans begun
@@ -2384,13 +2418,14 @@ close it is.
 | category | meaning |
 |---|---|
 | terminal +, terminal − | started at a segment end, by strand |
-| internal +, internal − | internally primed, by strand |
+| internal +, internal − | internally primed at the 5′ end, by strand |
+| internal 3′ +, internal 3′ − | internally primed at the 3′ end only, by strand |
 | no 5′ primer | a fragment of unknown origin |
 | internal deletion | covers only its two flanks, up to the junction (or half the template at each end if the junction was not found) |
 
-A read that is *not placed* has no category here: it draws no depth. It
-is counted in the reads of the sample and written to its own file by
-`--by-category`.
+A read that is not placed (an unplaced amplicon or an unplaced
+fragment) has no category here: it draws no depth. It is counted in the
+reads of the sample and written to its own file by `--by-category`.
 
 On ten Nanopore samples the coverage profiles were compared with those
 from full alignments (part B; `notes/coverage_inner_ends`).
@@ -3722,9 +3757,11 @@ WRITE_RECORD(out, part, a)
 `TAGS(a)` are the SAM-style tags that describe the analysis: `fs`
 strand; `fl`, `fr` primer found at each end; `tl`, `tr` bases removed at
 the start and at the end; `ni` primer-like matches inside; `a5`, `a3`
-adapter kit removed; `ol`, `or` origin of each end; `ml`, `mr` where its
-probe mapped (reference:position:strand); `ct` the category of the read
-(full template, internal priming, internal deletion, not placed, other);
+adapter kit removed; `ff` a primer of the left end at the right end;
+`ol`, `or`, `of` origin of each end; `ml`, `mr`, `mf` where its probe
+mapped (reference:position:strand); `ct` the category of the read (full,
+internal, internal_3p, deletion, fragment, unplaced_amplicon,
+unplaced_fragment);
 `sp` part k/n of a split read. The sequence and its orientation are not changed.
 
 ```
