@@ -1,7 +1,7 @@
 """Run flucut on every sample of the dataset and keep what it reports
 about the subtypes.
 
-For each sample, the reads (sample_reads.py: the first file of a
+For each sample, the reads (simulated_samples.py: the first file of a
 sequenced sample, or the simulated reads) are given to flucut with its
 messages at the debug level (-D), one thread (-j 1), the options of the
 sample (`flucut_options`) and, if the dataset names one, the reference
@@ -25,7 +25,7 @@ import subprocess
 import sys
 
 import flucut_output
-import sample_reads
+import simulated_samples
 from studylib.dataset import Dataset, DatasetError, read_table
 
 
@@ -71,11 +71,11 @@ def run_sample(row, program, references, genomes, read_simulation, workdir):
   scratch = os.path.join(out, "scratch")
   shutil.rmtree(out, ignore_errors=True)
   os.makedirs(scratch)
-  if sample_reads.is_simulated(row):
-    reads = sample_reads.simulate(row, genomes, read_simulation,
+  if simulated_samples.is_simulated(row):
+    reads = simulated_samples.simulate(row, genomes, read_simulation,
                                   os.path.join(scratch, "reads"))
   else:
-    reads = sample_reads.first_file(row["reads_1"])
+    reads = simulated_samples.first_file(row["reads_1"])
     if reads is None:
       return "%s: no reads at %s" % (row["sample"], row["reads_1"])
   messages = run_flucut(program, reads, references,
@@ -85,7 +85,7 @@ def run_sample(row, program, references, genomes, read_simulation, workdir):
   with gzip.open(os.path.join(out, "messages.log.gz"), "wt") as f:
     f.write(messages)
   with open(os.path.join(out, "reads_file.txt"), "w") as f:
-    f.write(("simulated" if sample_reads.is_simulated(row) else reads)
+    f.write(("simulated" if simulated_samples.is_simulated(row) else reads)
             + "\n")
   shutil.rmtree(scratch)
   subtypes = flucut_output.reference_subtypes(
@@ -101,7 +101,7 @@ def run_sample(row, program, references, genomes, read_simulation, workdir):
 
 def genome_files(dataset):
   """The FASTA file of each genome of the `genomes` table, by name."""
-  if not any(sample_reads.is_simulated(r) for r in dataset.samples):
+  if not any(simulated_samples.is_simulated(r) for r in dataset.samples):
     return {}
   path = dataset.get("resources.genomes")
   _, rows = read_table(path)

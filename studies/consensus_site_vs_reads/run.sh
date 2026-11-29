@@ -53,7 +53,7 @@ step_consensus() {
 
 step_reads() {
   scripts
-  samples | xargs -r -P "$JOBS" -L 1 "$PYTHON" sample_reads.py
+  samples | xargs -r -P "$JOBS" -L 1 "$PYTHON" site_in_reads.py
 }
 
 step_tables() {

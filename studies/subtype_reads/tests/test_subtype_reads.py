@@ -10,7 +10,7 @@ import agreement_tables  # noqa: E402
 import collect  # noqa: E402
 import flucut_output  # noqa: E402
 import reference_distance  # noqa: E402
-import sample_reads  # noqa: E402
+import simulated_samples  # noqa: E402
 import tables_io  # noqa: E402
 import threshold_scan  # noqa: E402
 import truth_tables  # noqa: E402
@@ -71,13 +71,13 @@ def test_agreement_rows():
 def test_simulation_design():
   row = {"genome": "a", "minor_genome": "b", "minor_share": "0.05",
          "reads_per_segment": "400", "na_reads": "40"}
-  assert sample_reads.strain_reads(row) == (380, 20)
-  assert sample_reads.segment_reads(row, 380) == "6:38"
-  assert sample_reads.segment_reads(row, 20) == "6:2"
+  assert simulated_samples.strain_reads(row) == (380, 20)
+  assert simulated_samples.segment_reads(row, 380) == "6:38"
+  assert simulated_samples.segment_reads(row, 20) == "6:2"
   single = dict(row, minor_genome="", na_reads="")
-  assert sample_reads.strain_reads(single) == (400, 0)
-  assert sample_reads.segment_reads(single, 400) == ""
-  assert not sample_reads.is_simulated({"reads_1": "x"})
+  assert simulated_samples.strain_reads(single) == (400, 0)
+  assert simulated_samples.segment_reads(single, 400) == ""
+  assert not simulated_samples.is_simulated({"reads_1": "x"})
 
 
 def test_expected_second():

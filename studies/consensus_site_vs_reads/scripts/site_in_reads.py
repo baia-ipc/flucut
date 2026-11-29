@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The site in the reads of one sample, class by class.
 
-Usage: sample_reads.py <sample>
+Usage: site_in_reads.py <sample>
 
 The reads flucut wrote for each of its classes are mapped to the plain
 consensus of the first arm (minimap2, map-ont, read as it is produced

@@ -104,7 +104,7 @@ Resources (`dataset.yaml`):
 
 | script | role |
 |---|---|
-| `scripts/sample_reads.py` | the reads of a sample: its first file, or the simulation |
+| `scripts/simulated_samples.py` | the reads of a sample: its first file, or the simulation |
 | `scripts/run_samples.py` | flucut on every sample, in parallel |
 | `scripts/flucut_output.py` | reading the JSON summary and the messages of flucut |
 | `scripts/collect.py` | the three tables of all samples |

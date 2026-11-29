@@ -23,7 +23,7 @@ import re
 import sys
 
 import flucut_output
-import sample_reads
+import simulated_samples
 from studylib.dataset import Dataset, read_table
 
 SAMPLE_COLUMNS = ["series", "subset", "run", "label", "subtype",
@@ -34,7 +34,7 @@ LETTER = {"HA": "H", "NA": "N"}
 
 def genome_subtypes(dataset):
   """The subtype of each genome of the `genomes` table, by name."""
-  if not any(sample_reads.is_simulated(r) for r in dataset.samples):
+  if not any(simulated_samples.is_simulated(r) for r in dataset.samples):
     return {}
   _, rows = read_table(dataset.get("resources.genomes"))
   return {r["genome"]: r["subtype"] for r in rows}
@@ -47,9 +47,9 @@ def gene_subtype(subtype, gene):
 
 
 def expected_second(row, gene, subtypes):
-  if not sample_reads.is_simulated(row):
+  if not simulated_samples.is_simulated(row):
     return ""
-  if not sample_reads.has_minor(row):
+  if not simulated_samples.has_minor(row):
     return "none"
   major = gene_subtype(subtypes[row["genome"]], gene)
   minor = gene_subtype(subtypes[row["minor_genome"]], gene)

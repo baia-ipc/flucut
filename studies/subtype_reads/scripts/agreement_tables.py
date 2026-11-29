@@ -23,7 +23,7 @@ import collections
 import os
 import sys
 
-import sample_reads
+import simulated_samples
 import tables_io as io
 
 SEGMENTS = ["PB2", "PB1", "PA", "HA", "NP", "NA", "M", "NS"]
@@ -40,9 +40,9 @@ def load(results):
   stats = collections.defaultdict(lambda: collections.defaultdict(list))
   for (sample, segment), rows in refs.items():
     s = samples[sample]
-    if not sample_reads.is_simulated(s) or len(rows) < 2:
+    if not simulated_samples.is_simulated(s) or len(rows) < 2:
       continue
-    minor = s["minor_genome"] if sample_reads.has_minor(s) else "none"
+    minor = s["minor_genome"] if simulated_samples.has_minor(s) else "none"
     key = (s.get("series") or "all", s["genome"], minor,
            float(s["minor_share"]) if minor != "none" else 0.0)
     lead = max(rows, key=lambda r: int(r["votes"]))
