@@ -35,18 +35,18 @@ def _site_reads(counts: Counter, sites: list[dict]) -> list[int]:
     return out
 
 
-def _flucut_only_sites(counts: Counter, sites: list[dict]) -> list[dict]:
+def _flucut_only_sites(counts: Counter, spans: list[list]) -> list[dict]:
     """The sites of flucut with no site of the mapping within
-    SITE_DISTANCE."""
+    SITE_DISTANCE; `spans`: every site of the mapping, listed or not
+    (reference, side, primer, from, to)."""
     groups: dict[tuple, dict[int, int]] = {}
     for (ref, side, kind, pos), n in select_counts(counts,
                                                    "flucut_site").items():
         groups.setdefault((ref, side, kind), {})[pos] = n
     measured: dict[tuple, list[tuple[int, int]]] = {}
-    for s in sites:
-        measured.setdefault((s["reference"], s["side"], s["primer"]),
-                            []).append((s["from"] - SITE_DISTANCE,
-                                        s["to"] + SITE_DISTANCE))
+    for ref, side, primer, start, end in spans:
+        measured.setdefault((ref, side, primer), []).append(
+            (start - SITE_DISTANCE, end + SITE_DISTANCE))
     out = []
     for (ref, side, kind), positions in groups.items():
         spans = measured.get((ref, side, kind), [])
@@ -118,7 +118,7 @@ def build_summary(config, classified, counts: Counter, predicted, shown,
         "primer_bases_left": {str(k): v for k, v in sorted(
             select_counts(counts, "primer_bases_left").items())},
         "sites_only_flucut": _flucut_only_sites(
-            counts, s["internal_sites"])[:50],
+            counts, s["internal_site_spans"])[:50],
         "predicted_on_other_references": sum(
             select_counts(counts, "predicted_elsewhere").values()),
         "summary": None if group is None else sample_members(group)} \

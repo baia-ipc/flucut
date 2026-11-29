@@ -31,10 +31,12 @@ Conventions:
 - *Reads*: what the reads are (influenza, other amplicons, not mapped,
   primer dimers), the amplicons by origin and the primers found.
 - *Internal priming sites*: the largest sites. A site whose template
-  differs from the primer at more than 5 bases is not one where the
-  primer annealed: the primer is joined to the segment there, often at
-  the junction of a deleted genome whose other flank is too short to
-  align.
+  differs from the primer terminus at more than 5 bases is not listed,
+  because the primer cannot have annealed there (often it is the
+  junction of a deleted genome whose other flank is too short to align).
+  The report says how many sites and reads were left out;
+  `--max-site-mismatches all` lists them again, and a number changes
+  the limit.
 - *Segments*: one strip per segment: the numbers at the left, the
   coverage by read origin in the middle (the vertical line is the
   largest internal priming site, the red bar the positions below 50×),
@@ -97,7 +99,10 @@ length, termini, adapted bases, amplicons and read identity),
 the type, the reads by type and the next type; `segments`: the
 reference of each segment and the subtype of its strain), `reads`,
 `amplicons`, `ends`, `primer_search`, `terminal_offsets`,
-`internal_sites`, `fragment_ends`, `deletions`, `complete_amplicons`,
+`internal_sites` (those listed), `internal_sites_unlisted` (the sites
+and reads left out, and the limit), `internal_site_spans` (every site,
+listed or not, as reference, side, primer, from, to: predictions-eval
+reads it to tell which sites only flucut reports), `fragment_ends`, `deletions`, `complete_amplicons`,
 `coverage` (for each reference, the depth along it of each class) and
 `offtarget`.
 

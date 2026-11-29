@@ -53,7 +53,9 @@ the origin of the ends cannot be told from them.
 Settings: `--error-rate` (errors in a primer, as a share of its length,
 0.2), `--terminal-window` (an end this close to a terminus is terminal,
 10), `--min-deletion` (the smallest internal deletion, 80 bases, as
-flucut).
+flucut), `--max-site-mismatches` (an internal priming site whose
+template differs from the primer at more bases is not listed, 5; `all`
+lists every site).
 
 ## Outputs
 

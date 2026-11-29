@@ -33,6 +33,11 @@ Options:
                              bases is not listed: the primer cannot have
                              annealed there. "all" lists every site
                              [default: 5].
+    --max-site-mismatches <n>  An internal priming site whose template
+                             differs from the primer terminus at more
+                             bases is not listed: the primer cannot have
+                             annealed there. "all" lists every site
+                             [default: 5].
     -j --threads <n>         Threads [default: 8].
     --minimap2 <path>        minimap2 program [default: minimap2].
     -h --help                Show this help message and exit.
@@ -94,6 +99,8 @@ if __name__ == "__main__":
         error_rate=float(args["--error-rate"]),
         terminal_window=int(args["--terminal-window"]),
         min_deletion=int(args["--min-deletion"]),
+        max_site_mismatches=(None if args["--max-site-mismatches"] == "all"
+                             else int(args["--max-site-mismatches"])),
         max_site_mismatches=(None if args["--max-site-mismatches"] == "all"
                              else int(args["--max-site-mismatches"])),
         command=shlex.join(sys.argv)))
