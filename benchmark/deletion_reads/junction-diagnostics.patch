@@ -1,0 +1,110 @@
+diff --git a/src/core/trimmer.c b/src/core/trimmer.c
+index 72456175..a022ac75 100644
+--- a/src/core/trimmer.c
++++ b/src/core/trimmer.c
+@@ -280,6 +280,21 @@ static void trim_part(trimmer_t *self, const fastq_batch_t *batch,
+   read_cover_t cover;
+   read_cover_locate(self->config->references, self->refs, a, &cover);
+   size_t category = read_cover_category(&cover);
++  if (a->junction.diag_run) {
++    const reference_hit_t *lp = amplicon_end_position(&a->left);
++    size_t nl = 0;
++    while (nl < rec->title_len && data[rec->title_from + nl] != ' ' &&
++           data[rec->title_from + nl] != '\t')
++      nl++;
++    fprintf(stderr, "JDIAG\t%.*s\t%zu\t%s\t%s\t%ld\t%ld\t%ld\t%ld\t%ld"
++            "\t%d\t%ld\t%ld\n", (int)nl, data + rec->title_from, part,
++            reference_set_fasta(self->refs)->records[lp->ref_index].name,
++            read_category_name(category), a->junction.diag_len,
++            a->junction.diag_distance, a->junction.diag_gap,
++            a->junction.diag_cost, a->junction.diag_n,
++            (int)a->junction.found,
++            a->junction.diag_left_to, a->junction.diag_right_from);
++  }
+   counter_add_located_read(counts, a, len, &cover);
+   read_cleavage_site(self, seq, len, &cover, category, counts);
+   /* the markers of the segment of the read. As for the cleavage site,
+diff --git a/src/seq/amplicon/amplicon-locate.c b/src/seq/amplicon/amplicon-locate.c
+index 218cd69f..78edccc4 100644
+--- a/src/seq/amplicon/amplicon-locate.c
++++ b/src/seq/amplicon/amplicon-locate.c
+@@ -204,6 +204,7 @@ void amplicon_locate_inner_ends(amplicon_analyzer_t *self, const char *seq,
+ void amplicon_find_junction(amplicon_analyzer_t *self, const char *seq,
+     size_t len, amplicon_t *a) {
+   a->junction.found = false;
++  a->junction.diag_run = false;
+   a->n_flank_cuts = 0;
+   if (self->refs == NULL)
+     return;
+@@ -224,7 +225,8 @@ void amplicon_find_junction(amplicon_analyzer_t *self, const char *seq,
+   /* its first and last base on the plus strand of the reference */
+   long first = l->reverse ? r->ref_start : l->ref_start;
+   long last = l->reverse ? l->ref_start : r->ref_start;
+-  if (!junction_expected((long)n, last - first + 1))
++  a->junction.diag_run = false;
++  if ((long)n == 0 || last - first + 1 - (long)n < JUNCTION_DIAG_FLOOR)
+     return;
+   bool reversed = minus != l->reverse;
+   if (reversed) {
+diff --git a/src/seq/reads/junction.c b/src/seq/reads/junction.c
+index a172764d..10310e59 100644
+--- a/src/seq/reads/junction.c
++++ b/src/seq/reads/junction.c
+@@ -171,6 +171,11 @@ static void locate_by_alignment(const search_t *s, long from, long to,
+       split = i;
+   long left_to = left + from + lused[split],
+        right_from = right + to - rused[n - split];
++  out->diag_gap = right_from - left_to;
++  out->diag_cost = lcost[split] + rcost[n - split];
++  out->diag_n = n;
++  out->diag_left_to = left_to;
++  out->diag_right_from = right_from;
+   if ((double)(lcost[split] + rcost[n - split]) <=
+           JUNCTION_MAX_DIFFERENCE * (double)n &&
+       right_from - left_to >= JUNCTION_MIN_DELETION) {
+@@ -215,9 +220,16 @@ void junction_locate(reference_set_t *refs, const char *seq, size_t len,
+   assert(seq != NULL || len == 0);
+   assert(out != NULL);
+   out->found = false;
++  out->diag_run = false;
++  out->diag_gap = out->diag_cost = out->diag_n = -1;
++  out->diag_left_to = out->diag_right_from = -1;
+   long n = (long)len, deleted = last - first + 1 - n;
+-  if (n == 0 || !junction_expected(n, last - first + 1))
++  out->diag_len = n;
++  out->diag_distance = last - first + 1;
++  if (n == 0 || deleted < JUNCTION_DIAG_FLOOR)
+     return;
++  out->diag_run = true;
++  bool gate = junction_expected(n, last - first + 1);
+   search_t s = {.refs = refs, .seq = seq, .len = n, .ref_index = ref_index,
+                 .probe_len = (long)reference_set_probe_len(refs),
+                 .left_diagonal = first, .right_diagonal = last - (n - 1)};
+@@ -252,6 +264,8 @@ void junction_locate(reference_set_t *refs, const char *seq, size_t len,
+   }
+   long to = hi + s.probe_len < n ? hi + s.probe_len : n;
+   locate_by_alignment(&s, lo, to, left, right, out);
++  if (!gate)
++    out->found = false;
+ }
+ 
+ /* --- unit tests --- */
+diff --git a/src/seq/reads/junction.h b/src/seq/reads/junction.h
+index 935e0fc0..3a334dd3 100644
+--- a/src/seq/reads/junction.h
++++ b/src/seq/reads/junction.h
+@@ -55,7 +55,14 @@ typedef struct {
+      at the base <offset> of the template (as given to
+      junction_locate(), in the orientation of the plus strand) */
+   long offset;
++  /* diagnostics: whether the search ran, the template length and the
++     distance of its ends, and the best split found (gap on the
++     reference, differences, bases aligned), accepted or not */
++  bool diag_run;
++  long diag_len, diag_distance, diag_gap, diag_cost, diag_n, diag_left_to,
++      diag_right_from;
+ } junction_t;
++#define JUNCTION_DIAG_FLOOR 15
+ 
+ /*
+    Whether a template of <len> bases whose ends mapped <distance> bases
