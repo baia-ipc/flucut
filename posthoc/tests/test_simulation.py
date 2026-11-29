@@ -12,7 +12,7 @@ from flucut_posthoc.pipeline import Config, run
 from simulation_check import simulation_check
 
 SIMULATE = os.path.join(os.path.dirname(__file__), "..", "..", "benchmark",
-                        "simulate.py")
+                        "simulation", "simulate.py")
 
 
 @pytest.mark.skipif(shutil.which("minimap2") is None,
