@@ -584,6 +584,9 @@ def links_cell(row: dict, esc) -> str:
         mark = "" if state == "done" or "previous" in l.get("label", "") \
             else f" <span class='badge {esc(state)}'>{esc(state)}, not final</span>"
         parts.append(f"<a href='{esc(l['path'])}'>{label}{mark}</a>")
+    if len(parts) > 6:          # a long list folded under its count
+        return (f"<details><summary>{len(parts)} results</summary>"
+                + "<br>".join(parts) + "</details>")
     return "<br>".join(parts)
 
 
