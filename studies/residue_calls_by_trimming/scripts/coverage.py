@@ -122,6 +122,6 @@ def coverage_agreement(sample_ids: list[str], outputs: dict
     ref = ha_reference(summary) if summary else None
     if ref is None:
       continue
-    agreement = summary["coverage"][ref].get("agreement", {})
+    agreement = summary["coverage"][ref].get("agreement") or {}
     rows.append({"sample_id": sid, "reference": ref} | agreement)
   return pd.DataFrame(rows)
