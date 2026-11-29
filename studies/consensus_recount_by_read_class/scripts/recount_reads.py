@@ -39,6 +39,7 @@ import glob
 import gzip
 import os
 import re
+import sys
 from collections import Counter, defaultdict
 from multiprocessing import Pool
 
@@ -336,6 +337,10 @@ def main() -> None:
   ch = read_frame(a.changes)
   ch = ch[ch["pair"] == a.pair].copy() \
       .rename(columns={"class": "change_class"})
+  if not len(ch):
+    sys.exit(f"{a.changes} has no rows of the pair '{a.pair}': run the "
+             "whole-genome comparison of that pair (all reads against the "
+             "full templates only) first")
   for c in ("pos_before", "pos_after"):
     ch[c] = pd.to_numeric(ch[c], errors="coerce").fillna(0).astype(int)
   print(f"{len(ch)} changed positions in {ch['sample_id'].nunique()} "
