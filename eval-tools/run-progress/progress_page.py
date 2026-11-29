@@ -397,7 +397,9 @@ def report_index(rows: list[dict], folder: str, every: float = 600) -> None:
                     f"</a>{mark if main != 'study_report.html' else ''}") if main else \
                 "<span class='m'>no study report yet</span>"
             name_out = os.path.relpath(out, os.path.dirname(here) + '/../..')
-            items.append(f"<div class='out'><div>{lead} <span class='m'>· {name_out}</span></div>"
+            parts_out = name_out.split("/")
+            heading = " · ".join(parts_out[1:]) if parts_out[0] == "results" and len(parts_out) > 1 else name_out
+            items.append(f"<div class='out'><h3>{heading}</h3><div>{lead}</div>"
                          f"<div class='cols'><div><h4>reports of this rerun</h4><ul>{li}</ul></div>"
                          f"<div><h4>previous reports</h4><ul>{lo}</ul></div></div>"
                          f"<div class='m small'>results: <a href='{os.path.relpath(out, here)}'>folder</a>"
@@ -419,6 +421,8 @@ def report_index(rows: list[dict], folder: str, every: float = 600) -> None:
             ".m{color:var(--m)}.badge{font-size:11px;color:#7c3aed}a{color:var(--a)}.out{margin:6px 0}"
             "summary{cursor:pointer}ul.each{columns:2 22em;font-size:13px}"
             "a.lead{font-weight:700;font-size:15px}.small{font-size:12px;margin-top:4px}"
+            ".out{border:1px solid var(--l);border-radius:8px;padding:8px 12px;margin:10px 0;"
+            "background:var(--bg)}.out h3{margin:0 0 4px;font-size:14px}"
             "</style></head><body><h1>Reports of the rerun</h1>"
             f"<p class='m'>Every output folder of a unit, found by its previous_results/ mark; "
             f"links to its folder in this directory ({unit_count(found)} units). Made {time.strftime('%Y-%m-%d %H:%M')}, "
