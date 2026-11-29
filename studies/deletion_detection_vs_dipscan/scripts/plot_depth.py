@@ -22,6 +22,7 @@ import os
 
 import pandas as pd
 from docopt import docopt
+from predictions_eval.flucut_names import DELETION
 
 import flucut_outputs as flucut
 from style import DIPSCAN, FLUCUT, MUTED, TRUTH, plt, save_figure
@@ -44,7 +45,7 @@ def flucut_depth(row, segment):
     if cov["reference"] == segment:
       bands = cov["depth"]
       total = [sum(v) for v in zip(*bands.values())]
-      deletion = bands.get("deletion", [0] * len(total))
+      deletion = bands.get(DELETION, [0] * len(total))
       return cov["positions"], total, deletion
   return [], [], []
 

@@ -38,9 +38,15 @@ deletion length, error rate, mixture...), copied to the outputs.
 import argparse
 import csv
 import gzip
+import os
 import re
 import sys
 from collections import Counter
+
+sys.path.insert(0, os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "..", "eval-tools",
+    "predictions-eval"))
+from predictions_eval.flucut_names import CT_DELETION  # noqa: E402
 
 SEGMENTS = {"1": "PB2", "2": "PB1", "3": "PA", "4": "HA", "5": "NP",
             "6": "NA", "7": "M", "8": "NS"}
@@ -108,10 +114,10 @@ def main():
       counts = Counter()
       for read, (segment, kind) in truth.items():
         c = category.get(read, "not_written")
-        if rule is not None and c != "deletion":
+        if rule is not None and c != CT_DELETION:
           j = junction.get(read)
           if j is not None and accepted(rule, j):
-            c = "deletion"
+            c = CT_DELETION
         counts[read.split("_")[0], kind, segment, c] += 1
       for key, n in sorted(counts.items()):
         classes_out.write("\t".join(values + [name] + list(key) +

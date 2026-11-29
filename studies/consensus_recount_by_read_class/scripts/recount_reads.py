@@ -45,6 +45,7 @@ from multiprocessing import Pool
 import numpy as np
 import pandas as pd
 import pysam
+from predictions_eval.flucut_names import CT_DELETION
 
 from irma_calls import amended_call, majority, share_of
 from studylib.tables import read_frame
@@ -88,7 +89,7 @@ def pileup_bases(bam_path: str, contig: str, positions: list[int]
 
 def deletion_names(classes_dir: str, wanted: set[str]) -> set[str]:
   """Reads of the flucut deletion class among `wanted`."""
-  paths = glob.glob(os.path.join(classes_dir, "*.deletion.fastq.gz"))
+  paths = glob.glob(os.path.join(classes_dir, f"*.{CT_DELETION}.fastq.gz"))
   if len(paths) != 1:
     raise SystemExit(f"{classes_dir}: expected one deletion class file")
   out = set()

@@ -7,6 +7,10 @@ import re
 from collections.abc import Iterator
 
 import pandas as pd
+from predictions_eval.flucut_names import (
+  CT_DELETION, CT_FRAGMENT, CT_FULL, CT_INTERNAL_3P, CT_INTERNAL_5P,
+  CT_UNPLACED, CT_VALUES, DELETION, SEGMENT_INTERNAL_SHARES, STORED_NAMES,
+  present_name)
 
 from studylib.sequences import fastq_pairs
 
@@ -16,13 +20,30 @@ from studylib.sequences import fastq_pairs
 # primer at their start (fragment) and the reads on no segment
 # (unplaced_amplicon, unplaced_fragment)
 CLASSES = ("full", "internal", "deletion", "other")
-CATEGORIES = {"full": ("full",), "internal": ("internal_5p", "internal_3p"),
-       "deletion": ("deletion",),
-       "other": ("fragment", "unplaced_amplicon", "unplaced_fragment")}
+CATEGORIES = {"full": (CT_FULL,),
+              "internal": (CT_INTERNAL_5P, CT_INTERNAL_3P),
+              "deletion": (CT_DELETION,),
+              "other": (CT_FRAGMENT, *CT_UNPLACED)}
 
 
 def summary_table(outdir: str) -> pd.DataFrame:
-  return pd.read_csv(os.path.join(outdir, "summary.tsv"), sep="\t")
+  """summary.tsv, with the columns out_<category> of every category;
+    those of outputs written before the rename are translated
+    (STORED_NAMES) and a category they lack counts 0."""
+  table = pd.read_csv(os.path.join(outdir, "summary.tsv"), sep="\t")
+  table = table.rename(columns={
+    "out_" + old: "out_" + new for old, new in STORED_NAMES.items()})
+  for category in CT_VALUES:
+    if "out_" + category not in table:
+      table["out_" + category] = 0
+  return table
+
+
+def category_names(category: str) -> list[str]:
+  """The names under which the files of a category can be: its own and
+    those of outputs written before the rename (STORED_NAMES)."""
+  return [category] + [old for old, new in STORED_NAMES.items()
+                       if new == category]
 
 
 def summary_json(outdir: str) -> dict:
@@ -34,9 +55,15 @@ def segments(summary: dict) -> pd.DataFrame:
   """Per segment, all read files together: depth and the shares of the
     depth from internally primed reads and from deletion reads."""
   rows = summary["all"]["sample"]["segments"]
-  keys = ("reference", "length", "mean_depth", "internal_5p", "deletion")
-  return pd.DataFrame([{k: row[k] for k in keys} for row in rows]).rename(
-      columns={"internal_5p": "internal"})
+  table = []
+  for row in rows:
+    row = {present_name(k): v for k, v in row.items()}
+    table.append({
+      "reference": row["reference"], "length": row["length"],
+      "mean_depth": row["mean_depth"],
+      "internal": sum(row.get(k, 0) for k in SEGMENT_INTERNAL_SHARES),
+      "deletion": row["deletion"]})
+  return pd.DataFrame(table)
 
 
 def deletion_gap(summary: dict, reference: str) -> str:
@@ -50,7 +77,7 @@ def deletion_gap(summary: dict, reference: str) -> str:
   for cov in summary["all"]["coverage"]:
     if cov["reference"] != reference:
       continue
-    depth = cov["depth"].get("deletion", [])
+    depth = cov["depth"].get(DELETION, [])
     starts = cov["positions"]
     if not depth or max(depth) == 0:
       return ""
@@ -75,8 +102,10 @@ def read_classes(outdir: str, group: str) -> Iterator[tuple[str, str, int]]:
     of the category files of an input group. The parts of a read which
     flucut split are named <read>_<k> or <read>_j<k>."""
   for cls in CLASSES:
-    paths = sorted(p for category in CATEGORIES[cls] for p in glob.glob(
-      os.path.join(outdir, f"{group}.{category}.fastq.gz")))
+    paths = sorted(p for category in CATEGORIES[cls]
+                   for name in category_names(category)
+                   for p in glob.glob(
+                     os.path.join(outdir, f"{group}.{name}.fastq.gz")))
     for path in paths:
       for title, _ in fastq_pairs(path):
         fields = title.split("\t")

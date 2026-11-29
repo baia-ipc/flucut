@@ -1,6 +1,9 @@
 """What flucut reports on each sample, from its JSON summaries, as three
 tables: one row per read file (input group), one per read file and
-segment, and one per internal priming site flucut lists.
+segment, and one per internal priming site flucut lists. `internal_share` of a
+segment is the share of its depth from reads internally primed at either
+end. Outputs written before the rename of the categories are read as
+well (STORED_NAMES).
 
 Command line:
 
@@ -16,14 +19,15 @@ import json
 import os
 import sys
 
+from predictions_eval.flucut_names import (
+  CT_VALUES, SEGMENT_INTERNAL_SHARES, present_name)
+
 RUNS = ["run", "file", "reads_in", "bases_in", "bases_out",
         "bases_removed_share", "max_errors", "max_errors_mode", "virus",
         "subtype", "state", "segments_complete", "flags",
         "left_terminal", "left_internal", "left_unknown",
         "right_terminal", "right_internal", "right_unknown",
-        "left_primer_share", "full", "internal_5p", "internal_3p",
-        "deletion", "fragment", "unplaced_amplicon", "unplaced_fragment",
-        "internal_sites", "cleavage_site",
+        "left_primer_share", *CT_VALUES, "internal_sites", "cleavage_site",
         "cleavage_support", "cleavage_verdict", "markers"]
 SEGMENTS = ["run", "file", "segment", "gene", "reference", "state",
             "mean_depth", "covered", "internal_share", "deletion_share"]
@@ -41,7 +45,7 @@ def rows(sample, summary):
   me = summary["settings"]["max_errors"]
   for g in sorted(summary["groups"], key=lambda g: g["name"]):
     s, r, e = g["sample"], g["reads"], g["ends"]
-    c = g["written_by_category"]
+    c = {present_name(k): v for k, v in g["written_by_category"].items()}
     gene = {x["reference"]: x["gene"] for x in s["segments"]}
     left = sum(e["left"].values())
     cs = g.get("cleavage_site") or {}
@@ -52,15 +56,16 @@ def rows(sample, summary):
       s["segments_complete"], ",".join(sorted(s["flags"])),
       e["left"]["terminal"], e["left"]["internal"], e["left"]["unknown"],
       e["right"]["terminal"], e["right"]["internal"],
-      e["right"]["unknown"], share(left, r["in"]), c["full"],
-      c["internal_5p"], c["internal_3p"], c["deletion"], c["fragment"],
-      c["unplaced_amplicon"], c["unplaced_fragment"],
-      len(g["internal_sites"]), cs.get("protein", "NA"),
-      cs.get("support", "NA"), cs.get("verdict", "NA"), len(g["markers"])])
+      e["right"]["unknown"], share(left, r["in"]),
+      *[c.get(k, 0) for k in CT_VALUES], len(g["internal_sites"]),
+      cs.get("protein", "NA"), cs.get("support", "NA"),
+      cs.get("verdict", "NA"), len(g["markers"])])
     for x in s["segments"]:
+      x = {present_name(k): v for k, v in x.items()}
+      primed = sum(x.get(k, 0) for k in SEGMENT_INTERNAL_SHARES)
       segments.append([sample, g["name"], x["segment"], x["gene"],
                        x["reference"], x["state"], x["mean_depth"],
-                       x["covered"], x["internal_5p"], x["deletion"]])
+                       x["covered"], primed, x["deletion"]])
     for x in g["internal_sites"]:
       sites.append([sample, g["name"], gene.get(x["reference"], "NA"),
                     x["reference"], x["end"], x["position"], x["from"],

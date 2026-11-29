@@ -16,7 +16,20 @@ Output: a TSV table on the standard output.
 """
 
 import json
+import os
 import sys
+
+sys.path.insert(0, os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "..", "eval-tools",
+    "predictions-eval"))
+from predictions_eval.flucut_names import (  # noqa: E402
+    CT_INTERNAL_5P, present_name)
+
+
+def share_of(segment, name):
+  """A share of the depth of a segment; summaries written before the
+  rename of the categories name it differently (STORED_NAMES)."""
+  return {present_name(k): v for k, v in segment.items()}.get(name, "NA")
 
 
 def main():
@@ -32,7 +45,7 @@ def main():
   else:
     print("label\treads_in\treads_written\tleft_terminal\tleft_internal\t"
           "left_not_located\tinternal_share\tsubtype\tha_reference\t"
-          "ha_internal\tlargest_site\tlargest_site_reads")
+          "ha_internal_5p\tlargest_site\tlargest_site_reads")
   for arg in args:
     label, _, path = arg.partition("=")
     with open(path) as f:
@@ -57,7 +70,7 @@ def main():
         left["terminal"], left["internal"], left["unknown"], share,
         sample.get("subtype", "NA"),
         ha[0].get("reference", "NA") if ha else "NA",
-        ha[0].get("internal", "NA") if ha else "NA", site,
+        share_of(ha[0], CT_INTERNAL_5P) if ha else "NA", site,
         sites[0]["reads"] if sites else 0]))
 
 

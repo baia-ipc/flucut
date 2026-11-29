@@ -11,6 +11,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PACKAGE = os.path.join(HERE, "..", "..", "eval-tools", "read-simulation")
 READ_SIMULATION = os.path.join(PACKAGE, "read-simulation")
 sys.path.insert(0, PACKAGE)
+sys.path.insert(0, os.path.join(HERE, "..", "..", "eval-tools",
+                                "predictions-eval"))
 
 
 def simulate(genome, outdir, seed, error_rate, reads=400, segment_reads=""):

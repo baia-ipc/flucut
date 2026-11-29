@@ -30,7 +30,9 @@
 #   FLUCUT      the flucut program (default: bin/flucut of REPO); an
 #               evaluation that runs it calls require_flucut
 #   THREADS, JOBS
-# and PYTHONPATH includes lib/ (studylib) and eval-tools/irma-before-after
+# and PYTHONPATH includes lib/ (studylib), eval-tools/irma-before-after
+# and eval-tools/predictions-eval, for the names of flucut's output
+# (predictions_eval.flucut_names).
 
 set -euo pipefail
 export LC_ALL=C
@@ -181,8 +183,9 @@ study_main() {
     [[ " ${STEPS[*]} " == *" $s "* ]] || die "no step '$s' (steps: ${STEPS[*]})"
   done
   [ -f "$DATASET" ] || die "no dataset file $DATASET"
-  export PYTHONPATH=$STUDIES/lib:$REPO/eval-tools/irma-before-after\
-${PYTHONPATH:+:$PYTHONPATH}
+  libs=$STUDIES/lib:$REPO/eval-tools/irma-before-after
+  libs=$libs:$REPO/eval-tools/predictions-eval
+  export PYTHONPATH=$libs${PYTHONPATH:+:$PYTHONPATH}
   PYTHON=${STUDIES_PYTHON:-$(dirname "$REPO")/.conda/studies/bin/python}
   "$PYTHON" -c 'import yaml, edlib' 2> /dev/null ||
     die "$PYTHON lacks the packages of envs/analysis.yml" \

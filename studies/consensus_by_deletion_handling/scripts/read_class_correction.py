@@ -51,6 +51,7 @@ import re
 from collections import Counter
 
 import numpy as np
+from predictions_eval.flucut_names import CT_DELETION, CT_FULL
 
 MIN_REFERENCE = 20  # reference reads for a majority call
 # reference reads for a mixed-base code (IRMA's MIN_CONS_SUPPORT)
@@ -103,8 +104,8 @@ def read_classes(fastq_gz):
       name = line[1:].split(None, 1)[0]
       ct = line.rsplit("ct:Z:", 1)[-1].split(None, 1)[0] \
           if "ct:Z:" in line else ""
-      out[name] = ("di" if ct == "deletion" else
-                   "full" if ct == "full" else "rest")
+      out[name] = ("di" if ct == CT_DELETION else
+                   "full" if ct == CT_FULL else "rest")
   return out
 
 

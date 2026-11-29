@@ -11,6 +11,8 @@ import gzip
 import re
 import sys
 
+from predictions_eval.flucut_names import CT_DELETION
+
 PIECE = re.compile(r"_j\d+$")
 
 
@@ -31,7 +33,7 @@ def main(r1, r2, prefix):
   dropped = set()
   for path in (r1, r2):
     for rec in records(path):
-      if "\tct:Z:deletion" in rec[0]:
+      if "\tct:Z:" + CT_DELETION in rec[0]:
         dropped.add(key(rec[0]))
   print("file\trecords_in\trecords_out\tpairs_dropped")
   for i, path in ((1, r1), (2, r2)):

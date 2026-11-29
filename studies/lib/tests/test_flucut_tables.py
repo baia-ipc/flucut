@@ -35,3 +35,17 @@ def test_rows_of_one_sample():
   assert segments[0][:4] == ["s", "a_1", 4, "HA"]
   assert sites[0][2] == "HA" and sites[0][-1] == 5
 
+
+
+def test_summary_written_before_the_rename():
+  old = summary()
+  group = old["groups"][0]
+  group["written_by_category"] = {
+    "full": 1, "internal": 1, "deletion": 0, "fragment": 8,
+    "unplaced": 0, "unknown": 0}
+  group["sample"]["segments"][0]["internal"] = (
+    group["sample"]["segments"][0].pop("internal_5p"))
+  runs, segments, _ = flucut_tables.rows("s", old)
+  head = flucut_tables.RUNS.index("full")
+  assert runs[0][head:head + 7] == [1, 1, 0, 0, 8, 0, 0]
+  assert segments[0][8] == 0.01

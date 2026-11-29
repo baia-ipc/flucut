@@ -23,6 +23,7 @@ import os
 import re
 import sys
 
+from predictions_eval.flucut_names import CT_INTERNAL_5P, present_name
 from studylib.sequences import fastq_pairs, read_name
 
 OFFSET = 12
@@ -45,6 +46,8 @@ def main(sweep_dir, values):
       out = os.path.join(d, "e" + v)
       s = json.load(open(os.path.join(out, "flucut_summary.json")))
       g = s["groups"][0]
+      written = {present_name(k): v
+                 for k, v in g["written_by_category"].items()}
       n = g["reads"]["in"]
       found = found_terminus = 0
       for title, _ in fastq_pairs(os.path.join(out, "reads.fastq.gz")):
@@ -59,7 +62,7 @@ def main(sweep_dir, values):
       r = g["reads"]
       print("%s\t%s\t%d\t%d\t%.4f\t%.4f\t%.4f\t%d\t%d\t%s\t%.4f" % (
         run, v, n, found, found / n,
-        g["written_by_category"]["internal_5p"] / n,
+        written[CT_INTERNAL_5P] / n,
         1 - r["bases_written"] / r["bases_in"], len(terminus),
         found_terminus,
         "%.4f" % (found_terminus / len(terminus)) if terminus

@@ -197,19 +197,30 @@ step_correct() { each correct_one; }
 # the reads of the classes arm B leaves out (deletion, internal, and all
 # others as "other"), mapped to the plain consensus of A
 left_out_one() {
-  local sid=$1 out keep cls f
+  local sid=$1 out keep cls f category
   out=$OUT/results/samples/$sid/left_out_reads
   keep=$(field "$sid" flucut_keep)
   mkdir -p "$out"
   cat "$(field "$sid" irma_a)"/A_*.fasta > "$out/arm_a_consensus.fasta"
+  # the names of the categories (those of outputs written before the
+  # rename of the categories too), from flucut_names.py
+  local full deletion internal
+  read -r full deletion internal < <("$PYTHON" -c '
+from predictions_eval.flucut_names import *
+print(CT_FULL, CT_DELETION, CT_INTERNAL_5P, *(
+    k for k, v in STORED_NAMES.items() if v == CT_INTERNAL_5P))')
   for cls in deletion internal other; do
     for f in "$keep"/*.*.fastq.gz; do
-      case $f in
-        *.full.fastq.gz) ;;
-        *.deletion.fastq.gz) [ "$cls" = deletion ] && cat "$f" ;;
-        *.internal_5p.fastq.gz) [ "$cls" = internal ] && cat "$f" ;;
-        *) [ "$cls" = other ] && cat "$f" ;;
-      esac
+      category=${f%.fastq.gz}
+      category=${category##*.}
+      if [ "$category" = "$full" ]; then continue
+      elif [ "$category" = "$deletion" ]; then
+        [ "$cls" = deletion ] && cat "$f"
+      elif [[ " $internal " == *" $category "* ]]; then
+        [ "$cls" = internal ] && cat "$f"
+      else
+        [ "$cls" = other ] && cat "$f"
+      fi
     done | minimap2 -t "$THREADS" -ax map-ont "$out/arm_a_consensus.fasta" \
              - 2> "$out/$cls.minimap2.log" |
       samtools sort -@ 2 -o "$out/$cls.bam" -

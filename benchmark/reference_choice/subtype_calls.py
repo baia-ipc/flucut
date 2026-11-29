@@ -45,7 +45,10 @@ import subprocess
 import sys
 import zlib
 
-import flucut_runs
+import flucut_runs  # puts predictions_eval on the path
+
+from predictions_eval.flucut_names import (  # noqa: E402
+  CT_INTERNAL_5P, present_name)
 
 ERROR_RATES = [0.04, 0.08, 0.12]
 READS_PER_SEGMENT = 400
@@ -97,10 +100,14 @@ def false_internal(summary):
   """The share of the reads of the segments other than the HA which
   flucut reports as internally primed: the simulation primes inside the
   HA only, so these are read ends the references place wrongly. A
-  segment flucut did not find has no "internal_5p" share and is left out,
-  rather than counted as 0."""
-  shares = [s["internal_5p"] for s in summary.get("segments", [])
-            if not s.get("gene", "").startswith("HA") and "internal_5p" in s]
+  segment flucut did not find has no share and is left out, rather than
+  counted as 0. Summaries written before the rename name the share
+  "internal" (STORED_NAMES)."""
+  shares = []
+  for s in summary.get("segments", []):
+    s = {present_name(k): v for k, v in s.items()}
+    if not s.get("gene", "").startswith("HA") and CT_INTERNAL_5P in s:
+      shares.append(s[CT_INTERNAL_5P])
   return round(sum(shares) / len(shares), 4) if shares else ""
 
 

@@ -45,8 +45,15 @@ import bisect
 import csv
 import gzip
 import json
+import os
 import re
+import sys
 from collections import Counter, defaultdict
+
+sys.path.insert(0, os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "..", "eval-tools",
+    "predictions-eval"))
+from predictions_eval.flucut_names import CT_DELETION, CT_FULL  # noqa: E402
 
 SEGMENTS = {1: "PB2", 2: "PB1", 3: "PA", 4: "HA", 5: "NP", 6: "NA",
             7: "M", 8: "NS"}
@@ -148,7 +155,7 @@ def main():
         shortfall = int(r["distance"]) - int(r["template_len"])
         rows.append((r["reference"], seg, r["category"], shortfall, gap,
                      clean, int(r["left_to"]), int(r["right_from"])))
-        if r["category"] == "deletion":
+        if r["category"] == CT_DELETION:
           deletion_today[seg] += 1
     # the junctions of the sample
     by_ref = defaultdict(list)
@@ -164,8 +171,8 @@ def main():
       for lt, rf, cat in items:
         carriers[rep_of[(lt, rf)], cat] += 1
       for rep in sorted(set(rep_of.values())):
-        n_full = carriers[rep, "full"]
-        n_del = carriers[rep, "deletion"]
+        n_full = carriers[rep, CT_FULL]
+        n_del = carriers[rep, CT_DELETION]
         n = sum(v for (r2, _), v in carriers.items() if r2 == rep)
         spanning = terminal_depth(summary, ref, rep[0]) + n_del
         share = n / spanning if spanning else 0.0
@@ -180,7 +187,7 @@ def main():
       floor, min_gap = rule
       added, added_genotype = Counter(), Counter()
       for ref, seg, cat, shortfall, gap, clean, lt, rf in rows:
-        if cat == "deletion" or not clean or shortfall < floor or \
+        if cat == CT_DELETION or not clean or shortfall < floor or \
             gap < min_gap:
           continue
         added[seg] += 1
