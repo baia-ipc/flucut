@@ -64,12 +64,17 @@ def main():
     d = tr.run_dir(run)
     untr = first_sequence(f"{d}/irma_{tr.UNTRIMMED}/A_{e['segment']}.fasta")
     trim = first_sequence(f"{d}/irma_{trimmed}/A_{e['segment']}.fasta")
-    q = trimmed_position(untr, trim, p - 1) + 1
-    others = [base_in(genomes[r][seg][1], trim, q)
-              for r in tr.runs() if r != run]
-    qb = base_in(ref[seg][1], trim, q) if seg in ref else "NA"
+    at = trimmed_position(untr, trim, p - 1)
     t = e["trimmed_base"]
-    ok1 = "yes" if all(b == t for b in others) else "no"
+    if at is None:     # the position is deleted in the trimmed consensus
+      others = ["NA" for r in tr.runs() if r != run]
+      qb, ok1 = "NA", "NA"
+    else:
+      q = at + 1
+      others = [base_in(genomes[r][seg][1], trim, q)
+                for r in tr.runs() if r != run]
+      qb = base_in(ref[seg][1], trim, q) if seg in ref else "NA"
+      ok1 = "yes" if all(b == t for b in others) else "no"
     ok2 = "NA" if qb == "NA" else "yes" if qb == t else "no"
     print("\t".join(map(str, [run, e["segment"], p, e["record_base"],
                               e["untrimmed_base"], e["trimmed_base"],
