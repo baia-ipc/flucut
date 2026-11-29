@@ -45,6 +45,8 @@ tbody.unit.s-failed td:first-child,
 tbody.unit.s-interrupted td:first-child { border-left-color:var(--failed); }
 td.unit { white-space:normal; min-width:16em; max-width:28em; }
 td.unit small, td.build small { display:block; color:var(--muted); }
+.num { display:inline-block; min-width:2.6em; font-weight:700;
+  color:var(--muted); font-variant-numeric:tabular-nums; }
 tr.main td { padding-bottom:0; }
 tr.detail td { white-space:normal; padding-top:4px; padding-bottom:8px;
   font-size:13px; }
@@ -400,6 +402,10 @@ def page(rows: list[dict], rendered: str, esc, drivers=()) -> str:
     for r in rows:
         if r["state"] == "running":
             r["progress"] = probe(r["unit"])
+            paused = os.path.join(os.environ.get("RUN_PROGRESS_PAUSED", os.path.join("state", "paused")), r["unit"])
+            if os.path.exists(paused):          # frozen by hand (SIGSTOP)
+                with open(paused) as handle:
+                    r["paused"] = handle.read().strip()
     folder = os.environ.get("RUN_PROGRESS_HOSTS", os.path.join("state", "hosts"))
     try:                         # (RUN_PROGRESS_HOSTS=off: no host status)
         hosts = host_status(folder) if folder != "off" else []
@@ -449,7 +455,8 @@ def page(rows: list[dict], rendered: str, esc, drivers=()) -> str:
             if key == "unit":
                 sub = " · ".join(esc(str(r.get(k, ""))) for k in
                                  ("study", "arm") if r.get(k))
-                cells.append(f"<td class='unit'><b>{value}</b>"
+                num = esc(str(r.get("order", "")))
+                cells.append(f"<td class='unit'><span class='num'>{num}</span> <b>{value}</b>"
                              f"<small>{sub}</small></td>")
                 continue
             if key == "build":
@@ -466,6 +473,9 @@ def page(rows: list[dict], rendered: str, esc, drivers=()) -> str:
             if key == "state" and r["state"] == "running" and r.get("start"):
                 value += (f" <span class='muted'>"
                           f"{_hours_since(r['start']):.1f} h</span>")
+                if r.get("paused"):
+                    value += (" <span class='badge failed' title='"
+                              f"{esc(r['paused'])}'>paused</span>")
                 if r.get("progress"):
                     d, t = r["progress"].split()
                     value += f" <span class='muted'>{d} of {t}</span>"
