@@ -13,7 +13,7 @@ import os
 from predictions_eval import summary as predictions_summary
 from studylib.dataset import Dataset
 
-ENDS = {"left": "5'", "right": "3'"}
+ENDS = {"left": "5'", "right": "3'", "right_uni12": "3' (Uni12)"}
 
 # categories of the mapping and of flucut, as the read origins of the
 # flucut report (internally primed at the 5' and at the 3' end apart; the
