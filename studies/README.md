@@ -69,6 +69,7 @@ versions, copies of the dataset and settings files, and the steps run.
 | [`consensus_recount_by_read_class`](consensus_recount_by_read_class/README.md) | the consensus changes the deletion reads cause, recounted without the deletion reads whose junction lies near a primer, and the alleles of each read class at them |
 | [`deletion_junction_features`](deletion_junction_features/README.md) | the junctions of the reads with an internal deletion: recurrence across samples and libraries, microhomology, and distance to the priming sites, each against a null |
 | [`fusion_peptide_anchor`](fusion_peptide_anchor/README.md) | how uniquely the fusion-peptide anchor sits in panels of haemagglutinin records, and what the records without the peptide carry in its place |
+| [`primer_error_allowance`](primer_error_allowance/README.md) | what flucut finds with each error rate allowed in a primer (`-e`), and the primers it keeps finding at segment termini |
 | [`read_classification_vs_mapping`](read_classification_vs_mapping/README.md) | flucut's read-end origins and read classes against those of a mapping (flucut-posthoc), from the stored outputs of a processed dataset |
 | [`run_time`](run_time/README.md) | wall-clock time and peak memory of each processing step, from the processing logs |
 | [`scheme_detection`](scheme_detection/README.md) | the primer scheme flucut chooses (`-s auto`) against the protocol's |

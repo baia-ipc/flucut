@@ -1,0 +1,5 @@
+# The errors allowed in a primer (flucut -e), in the order of the table,
+# and the reads of each sample flucut is run on (the first reads of its
+# first file).
+errors: [0.2, 0.15, 0.1, 0.05]
+reads: 200000

@@ -29,8 +29,8 @@
    terminus) it measured 7 to 11% in each of the eight files and allowed
    30%, which put a primer at the left end of 27 to 32% of the reads.
    The value was chosen on the first 200,000 reads of those runs and of
-   an influenza A run (SRR34913296; ../influenza_b_real_runs of the
-   manuscript): from 20% to 15%, 5 to 6 times fewer reads were written
+   an influenza A run (SRR34913296; studies/primer_error_allowance):
+   from 20% to 15%, 5 to 6 times fewer reads were written
    as internally primed (influenza B 2.4-4.9% to 0.5-0.8%, influenza A
    1.6% to 0.6%), while the primer was still found in 98.6 to 100% of
    the reads which begin with a conserved terminus; 10% removed at most
