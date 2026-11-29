@@ -3,14 +3,10 @@
 /*
    Reading the markers (markers.h) out of one read.
 
-   Which reads are read is left to the caller, because it is not the
-   same on the two platforms: a read of a whole amplicon (Nanopore) is
-   located on a reference, so only the markers of that reference are
-   looked for in it, and near where the read covers them; one placed on
-   no segment is not read. A read of a fragment (Illumina) which covers
-   a marker usually carries no primer and is not located at all, so
-   every marker is looked for and the anchors themselves say which ones
-   the read covers.
+   Which reads are read is left to the caller: a read located on a
+   reference, of either platform, is read for the markers of that
+   reference only, and near where the read covers them; one placed on
+   no segment is not read.
 */
 
 #ifndef MARKER_READ_H
@@ -28,7 +24,8 @@
 
    <ref>: the reference the read was located on, so that only the
    markers taken from it are looked for; negative where the read was
-   not located, and then every marker is.
+   not located (flucut does not read such a read; the tests do), and
+   then every marker is.
 
    <breaks>: where the read does not follow its reference. A marker is
    read only from a stretch which has none of them, because the bases

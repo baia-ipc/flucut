@@ -15,7 +15,7 @@ adapters	-r off testdata/adapters.fastq
 no_adapters	-r off --adapters none testdata/adapters.fastq
 illumina	-r off -p illumina testdata/reads.fastq
 illumina_references	-r testdata/ref-ha.fasta -p illumina testdata/reads.fastq
-markers_off	--no-markers -r testdata/ref-ha.fasta testdata/reads.fastq
+markers_off	--markers off -r testdata/ref-ha.fasta testdata/reads.fastq
 markers_on	-r testdata/ref-ha.fasta testdata/reads.fastq
 # the platform read from fragments of a fixed length (Illumina, -p auto);
 # nanopore given for them: flucut stops, or runs with

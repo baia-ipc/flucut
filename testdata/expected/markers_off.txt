@@ -43,7 +43,7 @@ reads	NC_004908.1	1700	5
   "version": "0.1",
   "updated": "DATE",
   "running": false,
-  "command": "bin/flucut -o OUTDIR --no-markers -r testdata/ref-ha.fasta testdata/reads.fastq",
+  "command": "bin/flucut -o OUTDIR --markers off -r testdata/ref-ha.fasta testdata/reads.fastq",
   "scheme": {
     "name": "uni12-mbt13+ibv-ga2",
     "left": ["uni12r", "b-pbs-unif", "b-pa-unif", "b-hana-unif", "b-np-unif", "b-m-uni3f", "b-mg-uni3f", "b-ns-uni3f"],

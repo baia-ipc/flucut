@@ -43,7 +43,7 @@ next to the repository.
    * - Nine amino-acid markers
      - supported and measured: located reads restrict marker search to segment
      - not applicable: nine markers are influenza A markers; B references have no marker anchors
-     - supported and measured: --no-markers skips anchors (saves about 20%)
+     - supported and measured: --markers off skips anchors (saves about 6%)
      - not applicable: influenza A markers; not useful for B sample
    * - HA cleavage site
      - supported and measured: full located reads on HA cleavage reference
@@ -84,63 +84,64 @@ single coordinate on a segment. Junction calls require the distance
 between mapped ends, so deletion junctions cannot generally be inferred
 from a fragment. Cleavage-site search in the Illumina mode scans every
 read; in the Nanopore mode it scans only full reads placed on the HA
-cleavage reference. The nine markers are influenza A markers. A read
-located on a segment is searched for the markers of that segment only,
-on either platform. An Illumina fragment placed on no segment is searched
-for all nine, in both orientations, and these fragments are where most of
-the cost lies: in an H5N1 run 231,043 of the 232,514 reads searched for
-the PB2-627 marker were unplaced. A read that is filtered out
-(``--unplaced``, ``--chimeras`` or ``--deletions`` with ``filter``) is not
-searched, so its marker values are not counted either.
-``--no-markers`` turns off the whole search, along with all marker values
-and marker-based report flags.
+cleavage reference. The nine markers are influenza A markers.
+
+Markers are read only in reads located on a segment, on either platform,
+and only for the markers of that segment. A read placed on no segment is
+not searched, and a read that is filtered out (``--unplaced``,
+``--chimeras`` or ``--deletions`` with ``filter``) is not searched
+either. ``--markers off`` turns off the whole search, along with all
+marker values and marker-based report flags, and does not change primer
+trimming, placement, subtype calls or the cleavage-site analysis.
+``--markers on`` is the default.
+
+What this means for a divergent strain, or for influenza B reads scored
+against influenza A references: such reads are more likely to be placed
+on no segment, and a read placed on no segment contributes no marker. A
+divergent sample can therefore lose markers that a search of all reads
+would have found. In a divergent H6N6 Illumina run, 6 reads carried a
+marker when every read was searched, and none when only located reads
+were; in an H5N1 run 6 of 92,587 marker reads were lost (0.006%), and no
+marker value changed. Influenza B has no marker anchors, so nothing is
+lost there.
+
+Searching all nine markers in both orientations in the unplaced Illumina
+fragments was most of the marker cost: in an H5N1 run 231,043 of the
+232,514 reads searched for the PB2-627 marker were unplaced.
 
 Measured on one machine (four pinned processors, input and output in
-memory, median of 5 rounds; ``benchmark/marker_cost/``), wall seconds:
+memory, median of 3 to 5 rounds; ``benchmark/marker_cost/``), wall
+seconds:
 
 .. list-table::
    :header-rows: 1
 
    * - Data set
-     - default
-     - ``--no-markers``
-     - saved
+     - ``--markers on``
+     - ``--markers off``
+     - on, with unplaced reads searched
    * - H5N1, Illumina (1.2 M reads)
-     - 16.19
+     - 13.82
      - 13.02
-     - 20%
+     - 16.19
    * - H6N6, Illumina (divergent)
-     - 7.11
+     - 5.79
      - 5.68
-     - 20%
+     - 7.11
    * - Influenza B, Illumina
-     - 181.8
+     - 180.9
      - 180.4
-     - 1%
+     - 181.8
    * - H5N1, Nanopore
      - 2.71
      - 2.60
-     - 4%
+     - 2.71
 
-With ``--unplaced filter`` an H5N1 Illumina run takes 13.49 s instead of
-16.47 s, since the filtered reads are no longer searched. Influenza B has
-no marker anchors, so the search finds nothing there and costs nothing.
-
-Not done: skipping the search in every read placed on no segment would
-take an H5N1 Illumina run to 13.82 s (H6N6: 5.79 s), nearly the time
-without markers. It would lose the markers of the reads that are
-divergent or of another type: 6 of the 92,587 marker reads of the H5N1
-run, and all 6 of the divergent H6N6 run. It is left out so that a
-divergent strain keeps its markers. A test that rules out the reads
-holding no piece of an anchor before aligning it finds the same markers
-(compared on four runs), but takes longer than the aligner it spares (17.77 s
-and 7.66 s on the first two runs), so it is not used.
-
-Marker reading is enabled by default.
-``--no-markers`` skips construction and searching of marker
-anchors, reducing runtime at the cost of all marker values, marker-based
-flags, and marker columns in reports. It does not change primer trimming,
-placement, subtype calls, or the cleavage-site analysis.
+The last column is what a search of the unplaced reads costs and is not
+done. A test that rules out a read holding no piece of an anchor before
+the alignment finds the same markers (compared on four runs), but takes
+longer than the aligner it spares (17.77 s against 16.19 s on the H5N1
+run), so it is not used.
 
 Influenza B has no polybasic haemagglutinin cleavage site, and the nine
 amino-acid markers are defined only for influenza A. For B samples those

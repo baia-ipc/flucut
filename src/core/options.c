@@ -44,7 +44,6 @@ enum {
   OPT_SEGMENT,
   OPT_VIRUS,
   OPT_MARKERS,
-  OPT_NO_MARKERS,
 };
 
 #define PURPOSE "Remove the primers of the multisegment RT-PCR of " \
@@ -121,7 +120,8 @@ enum {
   " (default: " XSTR(WORKER_DEFAULT_COMPRESS_LEVEL) "; higher: smaller, " \
   "slower)\n" \
   "   --no-tags              do not append the tags to the read titles\n" \
-  "   --no-markers           do not read the amino-acid markers\n" \
+  "   --markers <on|off>     read the amino-acid markers in the reads\n" \
+  "                          placed on a segment (default: on)\n" \
   "   --chimeras <how>       a read which contains several amplicons,\n" \
   "                          joined end to end: keep (written whole), cut\n" \
   "                          (each amplicon a record; default) or filter\n" \
@@ -285,8 +285,7 @@ void options_parse(options_t *self, int argc, char *argv[],
     {"threads", required_argument, NULL, 'j'},
     {"compress-level", required_argument, NULL, OPT_COMPRESS_LEVEL},
     {"no-tags", no_argument, NULL, OPT_NO_TAGS},
-    {"markers", no_argument, NULL, OPT_MARKERS},
-    {"no-markers", no_argument, NULL, OPT_NO_MARKERS},
+    {"markers", required_argument, NULL, OPT_MARKERS},
     {"chimeras", required_argument, NULL, OPT_CHIMERAS},
     {"by-category", no_argument, NULL, OPT_BY_CATEGORY},
     {"deletions", required_argument, NULL, OPT_DELETIONS},
@@ -391,10 +390,10 @@ void options_parse(options_t *self, int argc, char *argv[],
         self->tags = false;
         break;
       case OPT_MARKERS:
-        self->markers = true;
-        break;
-      case OPT_NO_MARKERS:
-        self->markers = false;
+        if (strcmp(optarg, "on") != 0 && strcmp(optarg, "off") != 0)
+          PARSE_ERR("Option '--markers': on or off expected ('%s' found)",
+                    optarg);
+        self->markers = strcmp(optarg, "on") == 0;
         break;
       case OPT_CHIMERAS:
         if (!reads_action_parse(optarg, true, &self->chimeras))

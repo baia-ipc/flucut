@@ -34,7 +34,8 @@ for b in $BUILDS; do build[${b%%=*}]=${b#*=}; done
 sets=(); for s in $SETS; do
   n=${s%%=*}; rest=${s#*=}; set_platform[$n]=${rest%%=*}; inputs=""
   for f in $(tr , ' ' <<<"${rest#*=}"); do
-    cp "$f" "$WORK/in/$n.$(basename "$f")"; inputs+=" $WORK/in/$n.$(basename "$f")"
+    dest=$WORK/in/$n.$(basename "$f")
+    cp "$f" "$dest"; inputs+=" $dest"
   done
   set_inputs[$n]=$inputs; sets+=("$n"); done
 confs=(); for c in $CONFIGS; do

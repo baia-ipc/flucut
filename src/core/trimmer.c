@@ -296,10 +296,13 @@ static void trim_part(trimmer_t *self, const fastq_batch_t *batch,
   size_t category = read_cover_category(&cover);
   counter_add_located_read(counts, a, len, &cover);
   read_cleavage_site(self, seq, len, &cover, category, counts);
-  /* the markers of the segment of the read. As for the cleavage site,
-     a read of a fragment (Illumina) is not located and is searched for
-     every marker, while a read of a whole amplicon (Nanopore) which is
-     placed on no segment is not searched at all (see marker-read.h).
+  /* the markers of the segment of the read: only a read located on a
+     segment is searched, and only for the markers of that segment. A
+     read placed on no segment (a fragment of a divergent strain, of
+     another virus, or not influenza) is not searched: nothing says which
+     markers it could carry, and searching all of them in both
+     orientations was most of the cost of a fragment run (see
+     marker-read.h).
      A read gives only the markers which lie whole on
      a stretch where it follows its reference: between the cuts of an
      internal deletion, and clear of a primer which matched inside it,
@@ -313,7 +316,7 @@ static void trim_part(trimmer_t *self, const fastq_batch_t *batch,
   bool discarded = !write || (self->config->filtered != NULL &&
                               self->config->filtered[category]);
   bool readable = self->config->read_markers && !discarded &&
-                  (self->config->illumina || cover.located) &&
+                  cover.located &&
                   (category != READ_CATEGORY_DELETION || a->junction.found);
   if (readable) {
     if (category == READ_CATEGORY_DELETION) {
