@@ -1,0 +1,18 @@
+# Environment of irma-before-after (it runs amplicon-classifier and
+# predictions-eval too):
+#   mamba env create -f environment.yml && conda activate irma-before-after
+name: irma-before-after
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - minimap2>=2.26
+  - samtools>=1.17
+  - python-edlib
+  - pysam
+  - biopython
+  - numpy
+  - docopt
+  - loguru
+  - pytest

@@ -1,0 +1,31 @@
+from amplicon_classifier.offtarget import cluster_offtarget
+from amplicon_classifier.summary import _footprint, cluster_sites
+
+from testing import UNI12, random_seq
+
+
+def test_positions_grouped_into_sites():
+    sites = cluster_sites({100: 3, 102: 10, 107: 1, 113: 4})
+    assert [(s["position"], s["from"], s["to"], s["reads"])
+            for s in sites] == [(102, 100, 107, 14), (113, 113, 113, 4)]
+
+
+def test_template_under_the_primer(reference):
+    seq = reference.seq
+    # left end at 1-based position 301: the 12 bases before it
+    template, mismatches = _footprint(reference, "left", 301,
+                                      "AGCRAAAGCAGG")
+    assert template == seq[288:300]
+    # the terminus itself has no mismatch with the primer
+    assert _footprint(reference, "left", 13, "AGCRAAAGCAGG") == (UNI12, 0)
+    assert _footprint(reference, "right", 587, "AGTAGAAACAAGG")[1] == 0
+
+
+def test_offtarget_groups():
+    one, two = random_seq(200, 50), random_seq(150, 51)
+    samples = [(one[:24], 200, True, one)] * 8 + \
+        [(two[:24], 150, True, two)] * 2
+    clusters = cluster_offtarget(samples)
+    assert [c["sampled_reads"] for c in clusters] == [8, 2]
+    assert clusters[0]["representative"] == one
+    assert clusters[0]["template_length"] == 200

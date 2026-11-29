@@ -1,0 +1,88 @@
+# amplicon-classifier
+
+Classifies the reads of an influenza A amplicon sample from their
+mapping. **Influenza A only**: it searches the two conserved termini of
+influenza A and numbers the segments as influenza A does.
+
+flucut is fast because it does not map the reads: it classifies each read
+end from a probe of 32 bases after the primer. `amplicon-classifier`
+takes the time flucut does not: it maps every read base by base to
+complete segment references and classifies, from the alignment, each
+amplicon end (the primer at it; terminal or internal), each amplicon
+(full template, internally primed, internal deletion, other), the
+internal priming sites, the amplicon lengths and the coverage by read
+origin.
+
+Its per-read table and summary are the evidence the comparison packages
+read, so that they never map the reads again:
+[predictions-eval](../predictions-eval/README.md) compares flucut's
+predictions with it, [irma-before-after](../irma-before-after/README.md)
+compares IRMA runs by it. See [eval-tools](../README.md) for how they fit
+together.
+
+## Install
+
+    mamba env create -f environment.yml
+    conda activate amplicon-classifier
+
+This provides minimap2 and the Python packages (edlib, numpy, docopt,
+loguru, pytest). The environment of irma-before-after runs all three
+packages.
+
+## Quick start
+
+The reads of one sample, as they were before flucut:
+
+    ./amplicon-classifier -j 16 -o classifier/sample1 sample1.fastq.gz
+
+Open `classifier/sample1/classifier_report.html`. A sample of a million
+reads takes about two minutes with 32 threads.
+
+## Inputs
+
+| input | option | used for |
+|---|---|---|
+| reads (FASTQ, gzipped or not) | argument | everything: the reads before flucut are best, their primers are the evidence |
+| segment references | `-r` | default: the set flucut downloads (`~/.cache/flucut`) |
+| sample name | `-n` | default: the name of the first reads file |
+
+The reads written by flucut can be given instead: coverage, positions
+and deletions are measured all the same, but the primers are gone, so
+the origin of the ends cannot be told from them.
+
+Settings: `--error-rate` (errors in a primer, as a share of its length,
+0.2), `--terminal-window` (an end this close to a terminus is terminal,
+10), `--min-deletion` (the smallest internal deletion, 80 bases, as
+flucut).
+
+## Outputs
+
+In the output directory:
+
+| file | content |
+|---|---|
+| `reads.tsv.gz` | one line per amplicon of each read: its ends, primers, origins, class, deletions, the template in the read and the layout of the read |
+| `classifier_summary.json` | every count and measure of the report |
+| `references.fasta` | the reference of each segment, chosen and adapted to the sample |
+| `classifier_report.html` | the report (self-contained) |
+| `offtarget_amplicons.fasta` | a typical read of each group of amplicons which are not influenza |
+
+The first three are the contract with the other packages; their columns
+and members are described in [the output reference](docs/output.md).
+
+## Documentation
+
+- [Tutorial](docs/tutorial.md): one sample, a whole run, your own
+  references.
+- [Outputs and report](docs/output.md): each part of the report, every
+  column of the per-read table, the summary.
+- [How it works](docs/method.md): the method, how it was checked, its
+  limits.
+
+## Tests
+
+    python -m pytest tests
+
+They include the whole classification of simulated reads with a known
+truth (`benchmark/simulation/simulate.py` of flucut; skipped without
+minimap2).

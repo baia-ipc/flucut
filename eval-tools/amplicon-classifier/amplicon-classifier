@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""
+Classify the reads of an influenza A amplicon sample from their mapping.
+
+The reads are mapped base by base to complete segment references; the
+origin of each amplicon end, the class of each amplicon, the internal
+priming sites, the amplicon lengths and the coverage by read origin are
+measured from the mappings. The per-read table and the summary written
+are read by predictions-eval and irma-before-after.
+
+Usage:
+    amplicon-classifier [options] -o <outdir> <reads>...
+
+Arguments:
+    <reads>  FASTQ files of one sample (optionally gzipped): the reads
+             before flucut if available (their primers are the
+             evidence), else the reads written by flucut.
+
+Options:
+    -o --outdir <dir>        Output directory.
+    -r --references <fa>     Complete segment references
+                             [default: those cached by flucut].
+    -n --name <name>         Name of the sample
+                             [default: from the first reads file].
+    --error-rate <x>         Errors allowed in a primer, as a fraction
+                             of its length [default: 0.2].
+    --terminal-window <n>    An end within this many bases of a segment
+                             terminus is terminal [default: 10].
+    --min-deletion <n>       Smallest deletion reported as an internal
+                             deletion [default: 80].
+    --max-site-mismatches <n>  An internal priming site whose template
+                             differs from the primer terminus at more
+                             bases is not listed: the primer cannot have
+                             annealed there. "all" lists every site
+                             [default: 5].
+    -j --threads <n>         Threads [default: 8].
+    --minimap2 <path>        minimap2 program [default: minimap2].
+    -h --help                Show this help message and exit.
+    -V --version             Show the version and exit.
+    -v --verbose             Report the progress.
+    -q --quiet               Suppress log output.
+"""
+
+import os
+import shlex
+import shutil
+import sys
+
+from docopt import docopt
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+
+from amplicon_classifier import __version__  # noqa: E402
+from amplicon_classifier.cli import set_logger  # noqa: E402
+from amplicon_classifier.pipeline import Config, run  # noqa: E402
+from amplicon_classifier.references import FLUCUT_CACHE  # noqa: E402
+
+
+def sample_name(path: str) -> str:
+    name = os.path.basename(path)
+    for suffix in (".gz", ".fastq", ".fq"):
+        if name.endswith(suffix):
+            name = name[:-len(suffix)]
+    return name
+
+
+def amplicon_classifier(config: Config) -> None:
+    for program in (config.minimap2,):
+        if shutil.which(program) is None:
+            sys.exit(f"amplicon-classifier: program not found: {program}")
+    for path in [*config.reads, config.references]:
+        if path and not os.path.exists(path):
+            sys.exit(f"amplicon-classifier: not found: {path}")
+    try:
+        run(config)
+    except (ValueError, RuntimeError) as error:
+        sys.exit(f"amplicon-classifier: {error}")
+
+
+if __name__ == "__main__":
+    args = docopt(__doc__, version=__version__)
+    set_logger(args["--verbose"], args["--quiet"])
+    references = args["--references"]
+    if references.startswith("those cached"):
+        references = FLUCUT_CACHE
+    name = args["--name"]
+    if name.startswith("from the first"):
+        name = sample_name(args["<reads>"][0])
+    amplicon_classifier(Config(
+        reads=args["<reads>"], outdir=args["--outdir"], name=name,
+        references=references,
+        threads=int(args["--threads"]),
+        minimap2=args["--minimap2"],
+        error_rate=float(args["--error-rate"]),
+        terminal_window=int(args["--terminal-window"]),
+        min_deletion=int(args["--min-deletion"]),
+        max_site_mismatches=(None if args["--max-site-mismatches"] == "all"
+                             else int(args["--max-site-mismatches"])),
+        command=shlex.join(sys.argv)))

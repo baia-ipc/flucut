@@ -1,0 +1,105 @@
+# Outputs and report
+
+## The report
+
+`classifier_report.html` is one self-contained file (inline plots, light
+and dark themes). It goes from the sample at a glance to the details;
+every section and box folds (click its title). The page explains its
+terms in "Terms used in this page", at its end.
+
+Conventions:
+
+- **measured** is what the mapping shows.
+- Read origins have the colours of the report of flucut: full template
+  (blue), internally primed (magenta), internal deletion (violet),
+  other (grey).
+- Every percentage names what it is a share of. `0.0%` and `100.0%`
+  mean exactly none and exactly all; a share which is not zero but
+  below 0.1% is written `<0.1%`, one above 99.9% but not all `>99.9%`.
+
+**The sample, measured.**
+
+- *Badges and tiles*: segments complete (at least 90% of the positions
+  at 50× or more), what deserves attention (amplicons of another
+  template, internal priming, internal deletions), the main numbers.
+- *Subtype*: the H of the HA reference the reads map to best and the N
+  of the NA reference, with the reads behind each (of the first 20,000
+  reads, those which map to references of that type) and the next type
+  (a mixed sample, or a weak call). With fewer than 20 reads on HA or NA
+  the subtype cannot be told. The other segments are listed with their
+  reference and the subtype of its strain, as information.
+- *Reads*: what the reads are (influenza, other amplicons, not mapped,
+  primer dimers), the amplicons by origin and the primers found.
+- *Internal priming sites*: the largest sites. A site whose template
+  differs from the primer at more than 5 bases is not one where the
+  primer annealed: the primer is joined to the segment there, often at
+  the junction of a deleted genome whose other flank is too short to
+  align.
+- *Segments*: one strip per segment: the numbers at the left, the
+  coverage by read origin in the middle (the vertical line is the
+  largest internal priming site, the red bar the positions below 50×),
+  the lengths of the complete amplicons at the right.
+
+**All numbers** (folded): references, ends of the amplicons, primer
+search (errors, chance matches measured with control sequences, bases
+before the primers), internal priming sites with the template under the
+primer, complete amplicons, amplicons by category, internal deletions,
+ends without a primer, amplicons which are not influenza.
+
+## The per-read table
+
+`reads.tsv.gz` has one line per amplicon of each read, and one line for
+a read which does not map. Positions are 1-based; `.` is none.
+
+| column | content |
+|---|---|
+| `read`, `unit`, `units` | the read, the number of the amplicon in it, the amplicons in it (0: not mapped) |
+| `read_length` | bases of the read |
+| `reference`, `strand` | the segment reference and the strand of the read |
+| `left_position`, `right_position` | first and last template base on the reference |
+| `left_primer`, `right_primer` | the primer before the left end, after the right end (`Uni12`, `Uni13`) |
+| `left_primer_errors`, `right_primer_errors` | errors in the primer |
+| `left_origin`, `right_origin` | `terminal` or `internal` |
+| `template_length` | bases of the read between the two ends |
+| `deletions` | deleted intervals of the reference (inclusive) |
+| `category` | the class of the amplicon (below); for a read which does not map, the class of the read |
+| `identity` | of the aligned bases to the reference |
+| `template_from`, `template_to` | the template in the read as sequenced (inclusive) |
+| `parts` | the amplicons of the read in the order of the read: unit numbers, `x` for an amplicon joined to them which does not map (e.g. `1,x,2`) |
+
+Left and right are those of the reference (its plus strand), whatever
+the orientation of the read. Classes of an amplicon:
+
+| `category` | meaning | origin |
+|---|---|---|
+| `terminal+`, `terminal-` | primer at the 5′ end, at the terminus (strand of the read) | full template |
+| `internal+`, `internal-` | primer at the 5′ end, inside the segment | internally primed |
+| `internal3` | 5′ end at the terminus, primer at the 3′ end inside | internally primed |
+| `deletion` | at least `--min-deletion` bases of the reference missing | internal deletion |
+| `noprimer_terminal`, `noprimer_fragment` | no primer at the 5′ end; starts at the terminus, or inside | other |
+
+Classes of a read which does not map: `dimer` (two primers, fewer than
+30 bases between), `offtarget` (two primers, a template between),
+`one_primer`, `no_primer`.
+
+A read with several amplicons has the class `several` where the
+comparison packages count reads.
+
+`amplicon_classifier.table.read_table()` reads the table back, read by
+read, as the comparison packages do.
+
+## The summary
+
+`classifier_summary.json` contains everything the report shows:
+`inputs`, `settings`, `references` (the reference of each segment, its
+length, termini, adapted bases, amplicons and read identity),
+`reference_choice`, `subtype` (`measured`, and for HA and NA in `genes`
+the type, the reads by type and the next type; `segments`: the
+reference of each segment and the subtype of its strain), `reads`,
+`amplicons`, `ends`, `primer_search`, `terminal_offsets`,
+`internal_sites`, `fragment_ends`, `deletions`, `complete_amplicons`,
+`coverage` (for each reference, the depth along it of each class) and
+`offtarget`.
+
+`references.fasta` holds the references the reads were mapped to: the
+comparison packages place flucut's and IRMA's positions on them.

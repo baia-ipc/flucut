@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""
+IRMA before and after flucut: compare the IRMA runs of a sample, or
+correct a consensus from the classes of its reads.
+
+compare: which kinds of reads (by their classification from the
+mapping) each IRMA run assembled, the depth and the consensus of each
+segment, and how the consensus after flucut differs from the one before.
+
+correct: the consensus of an IRMA run corrected column by column from
+the full-template reads, where reads with an internal deletion outvote
+them (see docs/correction.md).
+
+Usage:
+    irma-before-after compare [options] -c <classifier> -o <outdir>
+                              [-b <irma>] [-a <irma>]...
+    irma-before-after correct [options] -c <classifier> -o <outdir>
+                              <irma>
+    irma-before-after -h | --help | -V | --version
+
+Arguments:
+    <irma>  The output directory of the IRMA run to correct.
+
+Options:
+    -c --classifier <dir>  Output directory of amplicon-classifier for
+                           the sample.
+    -o --outdir <dir>      Output directory.
+    -b --before <irma>     IRMA run on the reads as sequenced.
+    -a --after <irma>      IRMA run on the reads flucut wrote (repeat for
+                           several).
+    -f --flucut-reads <fq> correct: the reads flucut wrote, to count the
+                           reads it placed on no segment among those
+                           IRMA aligns across a gap.
+    --min-full <n>         correct: full-template reads needed to decide
+                           a column [default: 30].
+    --dry-run              correct: write the table of the columns
+                           changed and flagged, not the consensus.
+    --samtools <path>      samtools program [default: samtools].
+    --minimap2 <path>      minimap2 program [default: minimap2].
+    -h --help              Show this help message and exit.
+    -V --version           Show the version and exit.
+    -v --verbose           Report the progress.
+    -q --quiet             Suppress log output.
+"""
+
+import os
+import shlex
+import shutil
+import sys
+
+from docopt import docopt
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path[:0] = [HERE, os.path.join(HERE, "..", "amplicon-classifier"),
+                os.path.join(HERE, "..", "predictions-eval")]
+
+from amplicon_classifier.cli import set_logger  # noqa: E402
+from irma_before_after import __version__  # noqa: E402
+from irma_before_after import compare, correct  # noqa: E402
+
+
+def _check(programs: list[str], paths: list[str | None]) -> None:
+    for program in programs:
+        if shutil.which(program) is None:
+            sys.exit(f"irma-before-after: program not found: {program}")
+    for path in paths:
+        if path and not os.path.exists(path):
+            sys.exit(f"irma-before-after: not found: {path}")
+
+
+def main(args: dict) -> None:
+    command = shlex.join(sys.argv)
+    if args["compare"]:
+        config = compare.Config(
+            classifier=args["--classifier"], outdir=args["--outdir"],
+            before=args["--before"], after=args["--after"],
+            samtools=args["--samtools"], minimap2=args["--minimap2"],
+            command=command)
+        _check([config.samtools, config.minimap2],
+               [config.classifier, config.before, *config.after])
+        compare.run(config)
+    else:
+        config = correct.Config(
+            classifier=args["--classifier"], outdir=args["--outdir"],
+            irma=args["<irma>"], flucut_reads=args["--flucut-reads"],
+            min_full=int(args["--min-full"]), dry_run=args["--dry-run"],
+            command=command)
+        _check([], [config.classifier, config.irma, config.flucut_reads])
+        correct.run(config)
+
+
+if __name__ == "__main__":
+    args = docopt(__doc__, version=__version__)
+    set_logger(args["--verbose"], args["--quiet"])
+    try:
+        main(args)
+    except (ValueError, RuntimeError) as error:
+        sys.exit(f"irma-before-after: {error}")

@@ -1,0 +1,15 @@
+# Environment of amplicon-classifier:
+#   mamba env create -f environment.yml && conda activate amplicon-classifier
+name: amplicon-classifier
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - minimap2>=2.26
+  - python-edlib
+  - biopython
+  - numpy
+  - docopt
+  - loguru
+  - pytest

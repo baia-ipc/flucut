@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""
+Compare what flucut predicted for a sample with the classification of
+its reads from their mapping (amplicon-classifier).
+
+Read by read, from the tags of the reads flucut wrote: the origin and the
+position of each end, the bases removed, the class of each read, the
+number of amplicons in a read. For the sample, from flucut's summary:
+the coverage by read origin, the complete amplicons, the state of each
+segment, the subtype.
+
+Usage:
+    predictions-eval [options] -c <classifier> -o <outdir>
+
+Options:
+    -c --classifier <dir>    Output directory of amplicon-classifier for
+                             the sample.
+    -o --outdir <dir>        Output directory.
+    -f --flucut-reads <fq>   Reads of the sample written by flucut, with
+                             its tags [default: the reads classified, if
+                             they are flucut's].
+    -s --flucut-summary <f>  flucut_summary.json of the flucut run.
+    -g --flucut-group <g>    Group of the sample in the flucut summary
+                             [default: the group named as the sample].
+    -r --references <fa>     The reference set flucut used [default: the
+                             one the classifier chose from].
+    -i --irma <dir>          Output directory of irma-before-after for
+                             the sample: the subtype of each IRMA run is
+                             shown next to flucut's.
+    --minimap2 <path>        minimap2 program [default: minimap2].
+    -h --help                Show this help message and exit.
+    -V --version             Show the version and exit.
+    -v --verbose             Report the progress.
+    -q --quiet               Suppress log output.
+"""
+
+import os
+import shlex
+import shutil
+import sys
+
+from docopt import docopt
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path[:0] = [HERE, os.path.join(HERE, "..", "amplicon-classifier")]
+
+from amplicon_classifier.cli import set_logger  # noqa: E402
+from predictions_eval import __version__  # noqa: E402
+from predictions_eval.pipeline import Config, run  # noqa: E402
+
+
+def predictions_eval(config: Config) -> None:
+    if shutil.which(config.minimap2) is None:
+        sys.exit(f"predictions-eval: program not found: {config.minimap2}")
+    for path in (config.classifier, config.flucut_reads,
+                 config.flucut_summary, config.references, config.irma):
+        if path and not os.path.exists(path):
+            sys.exit(f"predictions-eval: not found: {path}")
+    try:
+        run(config)
+    except (ValueError, RuntimeError) as error:
+        sys.exit(f"predictions-eval: {error}")
+
+
+if __name__ == "__main__":
+    args = docopt(__doc__, version=__version__)
+    set_logger(args["--verbose"], args["--quiet"])
+    default = lambda key, text: None if args[key] is None or \
+        args[key].startswith(text) else args[key]
+    predictions_eval(Config(
+        classifier=args["--classifier"], outdir=args["--outdir"],
+        flucut_reads=default("--flucut-reads", "the reads classified"),
+        flucut_summary=args["--flucut-summary"],
+        flucut_group=default("--flucut-group", "the group named"),
+        references=default("--references", "the one the classifier"),
+        irma=args["--irma"], minimap2=args["--minimap2"],
+        command=shlex.join(sys.argv)))

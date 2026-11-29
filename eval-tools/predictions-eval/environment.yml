@@ -1,0 +1,15 @@
+# Environment of predictions-eval:
+#   mamba env create -f environment.yml && conda activate predictions-eval
+name: predictions-eval
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - minimap2>=2.26
+  - python-edlib
+  - biopython
+  - numpy
+  - docopt
+  - loguru
+  - pytest
