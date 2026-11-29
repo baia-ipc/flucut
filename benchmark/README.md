@@ -13,6 +13,7 @@ script gives its usage in its first lines.
 | `public_runs/` | flucut and the other trimmers on public sequencing runs: the codon of the internal priming site and the consensus |
 | `reference_choice/` | how flucut chooses the reference of each segment and names the subtype of a sample, on simulated genomes at graded distances from the built-in references |
 | `three_prime_class_cost/` | the time the classification of the 3' end of the reads costs, measured on real reads (a note: the setup, the commands and the result) |
+| `marker_cost/` | what the marker search costs on Illumina and Nanopore, with and without it, and what skipping it in some reads would save (the script, the setup and the results) |
 
 The results are not kept here: each script writes its tables where it
 is told to, and the numbers quoted in the manual and the methods name
