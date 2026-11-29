@@ -54,6 +54,9 @@ def collect_results(outdir):
   samples = sample_table(manifest, rows)
   long, wide = collect_site(samples, rows, r)
   table = samples.merge(wide, on="sample_id", how="left")
+  # the progress of every sample, finished or not (the calls below are
+  # of the finished ones only)
+  every = table.copy()
   stopped = left_out(table, rows)
   if stopped:
     warn(f"{len(stopped)} samples left out, a step is missing: "
@@ -64,7 +67,7 @@ def collect_results(outdir):
   write = lambda df, name: df.to_csv(  # noqa: E731
       os.path.join(outdir, name), sep="\t", index=False)
   write(table, "samples.tsv")
-  write(progress_table(table, rows), "progress.tsv")
+  write(progress_table(every, rows), "progress.tsv")
   write(long, "site_calls.tsv")
   ids = list(samples.sample_id)
   write(read_classes(samples, rows), "flucut_classes.tsv")
