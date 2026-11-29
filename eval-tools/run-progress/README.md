@@ -97,6 +97,15 @@ heartbeat is `state/drivers/<host>.json`; the page shows a driver silent
 for five minutes as DEAD. A failed or interrupted unit is not retried:
 `mark state/ <unit> waiting` releases it for the next driver.
 
+## Rough ETAs
+
+The page gives every unit not finished a rough end time, and the end of
+the whole batch on top. A unit's duration is the plan's `cost` (the wall
+time where it says `wall ~1.5 days`, else the sum of the times it
+gives, 1 h if none): a running unit ends at its start plus that, a
+waiting one is queued on its hosts (with the slots of their drivers) in
+plan order, after its dependencies. They are as good as the costs.
+
 ## Interruptions
 
 Each unit writes only its own file, `<state>/units/<unit>.json`, and

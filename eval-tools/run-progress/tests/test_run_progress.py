@@ -189,3 +189,12 @@ def test_driver_runs_units_side_by_side_but_a_timing_alone(tmp_path):
         assert int(rows["a"]["nice"]) == 19 and rows["t"]["nice"] == ""
     finally:
         os.killpg(driver.pid, signal.SIGKILL)
+
+
+def test_rough_hours_of_the_plan_costs():
+    sys.path.insert(0, os.path.dirname(TOOL))
+    from progress_page import cost_hours
+    assert cost_hours("3 h wall + 1 h timings") == 4
+    assert cost_hours("~150 h IRMA, wall ~1.5 days") == 36
+    assert cost_hours("30 min") == 0.5
+    assert cost_hours("") == 1

@@ -1,6 +1,7 @@
 """The progress page: one row per unit, a summary on top, reloading
 itself every minute (no server: a <meta http-equiv="refresh">)."""
 
+import re
 import time
 
 STYLE = """
@@ -61,7 +62,7 @@ a { color:var(--reused); }
 # reuse, links) go in a full-width line below it
 COLUMNS = [("unit", "unit"), ("mode", "mode"), ("machine", "machine"),
            ("state", "state"), ("start", "start"), ("end", "end"),
-           ("hours", "wall h"), ("cpu_hours", "CPU h"), ("nice", "nice"),
+           ("eta", "rough ETA"), ("hours", "wall h"), ("cpu_hours", "CPU h"), ("nice", "nice"),
            ("build", "build / commit")]
 
 
@@ -80,6 +81,68 @@ def _number(value) -> float:
 def saved_hours(row: dict) -> float:
     return sum(_number(a.get("hours_saved")) for a in row.get("reuse") or []
                if a.get("mode") == "reused")
+
+
+UNITS = {"min": 1 / 60, "h": 1.0, "day": 24.0, "days": 24.0}
+QUANTITY = re.compile(r"~?([0-9.]+)\s*(min|h|days?)\b")
+
+
+def cost_hours(cost: str) -> float:
+    """Hours of the plan's cost column: the wall time where it names one
+    ("wall ~1.5 days"), else the sum of the times it gives; 1 h if none."""
+    wall = re.search(r"wall\s*~?\s*([0-9.]+)\s*(min|h|days?)\b", cost)
+    found = [wall.groups()] if wall else QUANTITY.findall(cost)
+    hours = sum(float(n) * UNITS[u] for n, u in found)
+    return hours or 1.0
+
+
+def _start_epoch(start: str) -> float:
+    return time.mktime(time.strptime(start, "%Y-%m-%d %H:%M:%S"))
+
+
+def projected_ends(rows: list[dict], drivers=()) -> dict:
+    """Rough end time (epoch) of every unit not finished: the plan's cost
+    from the start of a running unit; a waiting one queued on its hosts
+    (each with the slots of its driver) in plan order, after its
+    dependencies. A finished unit's end is its end."""
+    now = time.time()
+    slots = {d["host"]: int(d.get("slots", 1)) for d in drivers}
+    lanes, ends = {}, {}
+    names = {r["unit"] for r in rows}
+    for r in rows:
+        if r["state"] in ("done", "skipped") and r.get("end"):
+            ends[r["unit"]] = _start_epoch(r["end"])
+    for r in rows:                       # running units hold their lanes
+        if r["state"] == "running" and r.get("start"):
+            end = max(_start_epoch(r["start"]) + cost_hours(r.get("cost", ""))
+                      * 3600, now + 600)
+            ends[r["unit"]] = end
+            lanes.setdefault(r.get("host", ""), []).append(end)
+    for r in rows:
+        if r["unit"] in ends or r["state"] in ("done", "skipped"):
+            continue
+        needs = [d.strip() for d in r.get("depends", "").replace(";", ",")
+                 .split(",") if d.strip() in names]
+        ready = max([now] + [ends.get(d, now) for d in needs])
+        best = None
+        for host in [m.strip() for m in r.get("machine", "").split(",") if m.strip()]:
+            lane = lanes.setdefault(host, [])
+            free = sorted(lane)[0] if len(lane) >= slots.get(host, 1) else now
+            start = max(ready, free)
+            if best is None or start < best[0]:
+                best = (start, host)
+        start, host = best or (ready, "")
+        end = start + cost_hours(r.get("cost", "")) * 3600
+        lane = lanes.setdefault(host, [])
+        if len(lane) >= slots.get(host, 1):
+            lane.remove(sorted(lane)[0])
+        lane.append(end)
+        ends[r["unit"]] = end
+    return ends
+
+
+def _when(epoch: float) -> str:
+    return time.strftime("%a %d %H:%M", time.localtime(epoch))
 
 
 def summary(rows: list[dict]) -> dict:
@@ -152,6 +215,11 @@ def driver_text(d: dict, esc) -> str:
 
 def page(rows: list[dict], rendered: str, esc, drivers=()) -> str:
     s = summary(rows)
+    ends = projected_ends(rows, drivers)
+    for r in rows:
+        if r["state"] not in ("done", "skipped") and r["unit"] in ends:
+            r["eta"] = "~" + _when(ends[r["unit"]])
+    finish = max(ends.values()) if ends else 0
     alive = [driver_text(d, esc) for d in drivers]
     running = ", ".join(f"{esc(r['unit'])} ({esc(r.get('host', ''))}, since "
                         f"{esc(r['start'][11:16])})" for r in s["running"])
@@ -164,6 +232,8 @@ def page(rows: list[dict], rendered: str, esc, drivers=()) -> str:
            f"minute</div><div class='summary'>",
            f"<div><b>{s['done']} / {s['total']}</b>units done</div>",
            f"<div><b>{s['failed']}</b>failed or interrupted</div>",
+           f"<div><b>~{_when(finish) if finish else '-'}</b>rough end of "
+           f"everything (plan costs)</div>",
            f"<div><b>{s['elapsed']:.1f} h</b>since the first start</div>",
            f"<div><b>{s['saved']:.1f} h</b>saved by reuse, of "
            f"{s['spent'] + s['saved']:.1f} h the finished units would have "
