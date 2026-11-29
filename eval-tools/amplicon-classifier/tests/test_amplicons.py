@@ -172,3 +172,30 @@ def test_bases_clipped_before_an_internal_primer_stay_internal(reference,
     (unit,), _, _ = units_of(reference, params, [aln])
     assert unit.category == "internal3"
     assert (unit.right.kind, unit.right.origin) == ("13", "internal")
+
+
+def test_one_template_aligned_in_two_overlapping_pieces(reference, params):
+    """The aligner may align the end of a template again as a second
+    alignment which re-uses read bases of the first: the overlap is the
+    same on the reference and in the read, and the two are one
+    template."""
+    read = FLANK + reference.seq + revcomp(FLANK)
+    first = exact_alignment(reference, read, 30, 0, 450)
+    second = exact_alignment(reference, read, 30 + 410, 410, 190)
+    (unit,), junctions, _ = units_of(reference, params, [first, second])
+    assert unit.category == "terminal+" and junctions == []
+    assert (unit.left.pos, unit.right.pos) == (12, 586)
+    assert unit.deletions == [] and unit.blocks == [(0, 600)]
+
+
+def test_a_stretch_read_twice_is_not_joined(reference, params):
+    """A read which carries a stretch of the segment twice: the two
+    alignments overlap on the reference but not in the read, and stay
+    apart."""
+    seq = reference.seq
+    read = FLANK + seq[:450] + seq[410:] + revcomp(FLANK)
+    first = exact_alignment(reference, read, 30, 0, 450)
+    second = exact_alignment(reference, read, 480, 410, 190)
+    units, junctions, _ = units_of(reference, params, [first, second])
+    assert len(units) == 2
+    assert junctions == ["same segment, rearranged"]

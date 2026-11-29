@@ -24,6 +24,10 @@ from .seqio import revcomp
 
 _ANY = [("N", base) for base in "ACGT"]
 
+# bases by which the overlaps of a split alignment on the reference and in
+# the read may differ (indels of the read in the overlap)
+SPLIT_SLACK = 10
+
 CATEGORIES = ["terminal+", "terminal-", "internal+", "internal-",
               "internal3", "noprimer_terminal", "noprimer_fragment",
               "deletion"]
@@ -223,8 +227,22 @@ def _joined(first: Alignment, second: Alignment, first_right: Hit | None,
     if second.qs - first.qe >= MIN_PRIMER_BASES and (
             first_right is not None or second_left is not None):
         return False
-    return (second.rs >= first.re - 30 and second.qs > first.qs
-            and second.qe > first.qe)
+    in_order = second.qs > first.qs and second.qe > first.qe
+    if second.rs >= first.re - 30:
+        return in_order
+    return in_order and second.re > first.re and _split(first, second)
+
+
+def _split(first: Alignment, second: Alignment) -> bool:
+    """Whether two alignments which overlap on the reference by more than
+    a few bases are one alignment split by the aligner: they overlap by
+    about as much in the read, so the same bases were aligned twice. A
+    read which carries a stretch twice (a duplication) has no such
+    overlap in the read, and its two alignments stay apart."""
+    on_reference = first.re - second.rs
+    in_read = first.qe - second.qs
+    return in_read > 0 and \
+        abs(on_reference - in_read) <= max(SPLIT_SLACK, on_reference // 5)
 
 
 def _make_unit(chain: list, ref: Reference, p: Params) -> Unit:
