@@ -19,6 +19,15 @@ code/studies/scheme_detection/run.sh \
 |---|---|
 | `run` | flucut `-s auto` on every sample (with the sample's `flucut_options`); only the summary and the log are kept, in `work/flucut/<sample>/` |
 | `choice` | `results/choice.tsv` and `results/choice_by_protocol.tsv` |
+| `timing` | not run by default; run it alone on a quiet machine. For each file of `settings.yaml` (`timing.files`): `results/timing_choice.tsv`, the processor time of the choice as `flucut -D` reports it, on the first 20,000 reads with `-j 1 -r off`, seven times; `results/timing_runs.tsv`, the whole file with `-s auto` and with the scheme it chose given, five pairs in alternating order, `-j 4`; `results/timing_machine.tsv`, the machine, the load and the flucut build |
+
+The timing, after the other steps:
+
+```bash
+code/studies/scheme_detection/run.sh \
+    datasets/public_protocol_runs/dataset.yaml \
+    results/scheme_detection/public_protocol_runs timing
+```
 
 The flucut program is `bin/flucut` of the repository, or `FLUCUT`.
 `THREADS` (per flucut run) and `JOBS` (runs at once) set the parallelism.
