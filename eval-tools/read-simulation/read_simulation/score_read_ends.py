@@ -39,6 +39,10 @@ from . import pairwise
 from .fasta import read_fasta, segment_number
 
 TOLERANCE = 5
+# the names flucut gives the origin of an end (tag ol, or); the only
+# place they are written, so a renaming in flucut is one edit here
+INTERNAL_ORIGIN = "internal"
+TERMINAL_ORIGIN = "terminal"
 UNI12_LEN = 12
 UNI13_LEN = 13
 
@@ -71,11 +75,11 @@ def true_ends(simdir, genome):
       right = labels[labels.rindex("T"):]
       read_ends = []
       if "i" in left:
-        read_ends.append(("l", "internal", site + UNI12_LEN + 1))
+        read_ends.append(("l", INTERNAL_ORIGIN, site + UNI12_LEN + 1))
       elif "p" in left:
-        read_ends.append(("l", "terminal", UNI12_LEN + 1))
+        read_ends.append(("l", TERMINAL_ORIGIN, UNI12_LEN + 1))
       if "p" in right:
-        read_ends.append(("r", "terminal", length[segment] - UNI13_LEN))
+        read_ends.append(("r", TERMINAL_ORIGIN, length[segment] - UNI13_LEN))
       ends[name] = (number[segment], read_ends)
   return ends
 
