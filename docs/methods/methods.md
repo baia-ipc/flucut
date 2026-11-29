@@ -385,8 +385,8 @@ FLUCUT_RUN(inputs)
                     LOCATE_ENDS_FROM_INSIDE(part, a) if a.left.hit == NIL or a.right.hit == NIL
 13                  // d: reference bases between the positions of the two ends
                     d = |a.right.pos − a.left.pos| + 1
-14                  // if the read has fewer bases than that, by over 100 and over 10%: a deletion (→ A14)
-                    a.junction = FIND_JUNCTION(part, a) if d − length(part[a.from:a.to]) > max(100, ⌊ d / 10 ⌋)
+14                  // if the read has at least 70 fewer bases than that: search for a deletion (→ A14)
+                    a.junction = FIND_JUNCTION(part, a) if d − length(part[a.from:a.to]) ≥ 70
 15              // is enough left of the part to be written?
                 keep = a.to − a.from + 1 ≥ max(1, minimum length)
 16              UPDATE_COUNTS(rs, a, part, keep) // add a to the statistics of rs (→ D2)
@@ -1989,9 +1989,9 @@ Symbols:
 
 Some genomes have a large internal deletion (defective viral genomes). A
 read from one has its two ends far apart on the reference but too few
-bases between them: DELETION_EXPECTED flags a read that is short by more
-than 100 bases and by more than a tenth of the distance. FIND_JUNCTION
-then locates the junction of the deletion in the read. Both ends must
+bases between them: DELETION_EXPECTED flags a read that is short by at
+least 70 bases, and FIND_JUNCTION then searches it for the junction of
+the deletion. Both ends must
 lie on the same reference, on opposite strands (lines 1–4). The read
 follows the reference from its left end up to the junction, then again
 from a point further on up to its right end: these are the two flanks,
@@ -2005,8 +2005,13 @@ tried (line 20), and if none can be assigned to a flank, the bisection
 stops. The bases that remain are aligned to both flanks by banded
 dynamic programming, and the junction is put where the two alignments
 together have the fewest errors (JUNCTION_BY_ALIGNMENT lines 3–8). It is
-reported only if the fit is good (line 9) and at least 100 bases are
-missing (line 12).
+reported only if the fit is good (line 9) and at least 80 bases are
+missing (line 12). The junction is the evidence of the deletion: the
+indels of a noisy read make it shorter than its distance, but spread
+along the read, so the two alignments then meet with almost no bases
+missing between them. A read short by more than 100 bases and by more
+than a tenth of the distance is still a deletion read when no junction
+is found (DELETION_CERTAIN).
 
 Once the junction is located, the 250 bases of each flank next to it
 are aligned to the reference by edlib, from the junction outwards (the
@@ -2067,6 +2072,12 @@ FIND_JUNCTION(read, a)
 ```
 DELETION_EXPECTED(n, distance)
    // n template bases whose ends lie distance bases apart on the reference
+1  return distance − n ≥ 70
+```
+
+```
+DELETION_CERTAIN(n, distance)
+   // the same; a deletion read even if its junction is not found
 1  return distance − n > max(100, ⌊ distance / 10 ⌋)
 ```
 
@@ -2094,7 +2105,7 @@ JUNCTION_BY_ALIGNMENT(t, R, u, v, left, right)
  9  return NIL if L[s] + G[m − s] > 30% · m
 10  j.left_end = y_left[s] // last base of R in the left flank
 11  j.right_start = y_right[m − s] // first base of R in the right flank
-12  return NIL if j.right_start − j.left_end − 1 < 100
+12  return NIL if j.right_start − j.left_end − 1 < 80
 13  return j
 ```
 
@@ -2106,10 +2117,14 @@ a probe does not tell its flank (it contains the junction, or the
 sample differs too much there); the alignment then runs over whatever
 lies between the probes known so far.
 
-The two allowances of DELETION_EXPECTED: the 100 bases cover what a
-sample can lack of its reference (e.g. 60 bases in the stalk of a
-neuraminidase), the 10% the insertions and deletions of a long noisy
-read. Reads with such deletions come from defective interfering
+The 80 bases of the junction stay above what a sample can lack of its
+reference, which all its reads then carry (60 bases in the stalk of the
+neuraminidase of many avian viruses, 15 in NS1 of H5N1); the search
+starts 10 bases lower, for reads lengthened by their insertions, but
+above the stalk deletion, whose reads would otherwise all be searched. The
+allowances of DELETION_CERTAIN, 100 bases and a tenth of the distance,
+are above what the indels of a read make it lose: up to about 100 bases
+in 99 of 100 reads of a polymerase segment below 90% identity. Reads with such deletions come from defective interfering
 genomes. The junction does not change the trimming; it lets each flank
 be counted where it lies.
 
@@ -2124,7 +2139,7 @@ Symbols:
 
 | procedure | worst case | note | typical | note | memory | note |
 | --- | --- | :-: | --- | :-: | --- | :-: |
-| DELETION_EXPECTED | *O*(1) |  |  |  | *O*(1) |  |
+| DELETION_EXPECTED, DELETION_CERTAIN | *O*(1) |  |  |  | *O*(1) |  |
 | JUNCTION_BY_ALIGNMENT | *Θ*(*ℓ*²/8 + 8*ℓ*) | ¹ |  |  | *O*(*ℓ*) | ² |
 | ON_FLANK | *O*(*P* + *n*′) | ⁵ |  |  | *O*(*P*) |  |
 | FIND_JUNCTION | *O*(*n*′ log *n*′ + *n*′²) | ³ | *O*(*P* log *n*′ + *P*²) | ⁴ | *O*(*n*′) |  |
@@ -2353,7 +2368,7 @@ COVER(rs, a)
 42      // ADD_SPAN: one more span of a category on from:to of R (→ D6)
         ADD_SPAN(rs, R, DELETION, from, a.junction.left_end)
 43      ADD_SPAN(rs, R, DELETION, a.junction.right_start, to)
-44  elseif both and DELETION_EXPECTED(span, to − from + 1)
+44  elseif both and DELETION_CERTAIN(span, to − from + 1)
 45      ADD_SPAN(rs, R, DELETION, from, from + ⌊ span / 2 ⌋ − 1)
 46      ADD_SPAN(rs, R, DELETION, to − ⌈span / 2⌉ + 1, to)
 47  elseif c == NO_PRIMER
@@ -4046,7 +4061,7 @@ constant of the source code that holds each.
 | `CHIMERA_MAX_GAP` | junction pair: largest gap | 100 |
 | `CHIMERA_*` | continuity tolerance (shorter on the reference only), outer probes | 10, 3 |
 | `CHIMERA_MAX_PARTS` | most parts per read | 8 |
-| `JUNCTION_MIN_DELETION` | deletion threshold | the larger of 100 and 10% of the distance |
+| `JUNCTION_MIN_DELETION`, `JUNCTION_SEARCH_MIN` | deletion read: bases the junction leaves out; read searched from a shortfall of | 80; 70 (without a located junction: more than 100 and 10% of the distance) |
 | `JUNCTION_MAX_DIFFERENCE` | junction by alignment: most differences | 30% of the bases aligned |
 | `AMPLICON_INNER_PROBES` | probes to locate an end from inside | 4 |
 | `INNER_MAX_*` | skipped bases: most differences, continuing / at the terminus | 30%, 40% |

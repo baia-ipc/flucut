@@ -39,10 +39,37 @@
 #include <stddef.h>
 #include "reference.h"
 
-/* a deletion smaller than this is not told from the indels of a read,
-   nor from the indels of a sample with respect to its reference (e.g.
-   60 bases in the stalk of a neuraminidase) */
-#define JUNCTION_MIN_DELETION 100
+/*
+   Which reads have an internal deletion
+   -------------------------------------
+
+   The evidence is the junction: two distant parts of the segment joined
+   cleanly inside the read. A read is searched for one when its template
+   is shorter than the distance between its ends by at least
+   JUNCTION_SEARCH_MIN bases (junction_expected()), and the junction found
+   is accepted when it leaves at least JUNCTION_MIN_DELETION bases of the
+   reference out and its two flanks fit the reference. The length alone
+   is not the test: the indels of a read with many errors make it up to
+   about 100 bases shorter than its distance (99 of 100 reads of a
+   polymerase segment below 90% identity, on real reads), but they spread
+   along the read and do not resolve into two flanks that far apart.
+
+   JUNCTION_MIN_DELETION stays above the deletions that a sample can have
+   with respect to its reference, which every read of the sample then
+   carries: 60 bases in the stalk of the neuraminidase of many avian
+   viruses, 15 in NS1 of H5N1. Shorter deletions are not told apart from
+   those. JUNCTION_SEARCH_MIN is a little lower, for a read whose
+   insertions outnumber its deletions, but above the 60 bases of the
+   stalk, whose reads would otherwise all be searched (and most of them
+   aligned whole) for a junction then rejected.
+
+   A read whose junction is not located is still a deletion read when it
+   is shorter than the distance by more than 100 bases and by more than a
+   tenth of the distance (junction_certain()): no read is that much
+   shorter by its indels alone.
+*/
+#define JUNCTION_MIN_DELETION 80
+#define JUNCTION_SEARCH_MIN 70
 
 /* the junction of a read on its reference */
 typedef struct {
@@ -59,22 +86,27 @@ typedef struct {
 
 /*
    Whether a template of <len> bases whose ends mapped <distance> bases
-   apart has an internal deletion: it is shorter than the distance by
-   more than JUNCTION_MIN_DELETION, and by more than a tenth of the
-   distance (the larger of the two). The tenth is the allowance for the
-   indels of a long read: with accurate reads it is not reached (a read
-   of a whole segment is within about 100 bases of its distance), with
-   reads of 12% errors a read of a polymerase segment is up to about 160
-   bases shorter (99 of 100 reads).
+   apart is searched for a junction: it is shorter than the distance by
+   at least JUNCTION_SEARCH_MIN bases
 */
 bool junction_expected(long len, long distance);
+
+/*
+   Whether a template of <len> bases whose ends mapped <distance> bases
+   apart has an internal deletion even if its junction is not located: it
+   is shorter than the distance by more than 100 bases and by more than a
+   tenth of the distance
+*/
+bool junction_certain(long len, long distance);
 
 /*
    Locate the junction of the template <seq> (length <len>), given in the
    orientation of the plus strand of the reference <ref_index> of <refs>,
    whose first base is at <first> and whose last base is at <last> of the
-   reference; into <out> (found: false if the template has no deletion,
-   see junction_expected(), or its bases do not fit the two flanks)
+   reference; into <out> (found: false if the template is not searched,
+   see junction_expected(), if the junction leaves fewer than
+   JUNCTION_MIN_DELETION bases out, or if its bases do not fit the two
+   flanks)
 */
 void junction_locate(reference_set_t *refs, const char *seq, size_t len,
     size_t ref_index, long first, long last, junction_t *out);

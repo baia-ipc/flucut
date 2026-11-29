@@ -203,7 +203,7 @@ bool read_cover_locate(const fasta_t *refs, const reference_set_t *set,
     return false;
   }
   if (both && (a->junction.found ||
-               junction_expected(span, cover->to - cover->from)))
+               junction_certain(span, cover->to - cover->from)))
     set_deletion(a, span, cover);
   cover->located = true;
   return true;

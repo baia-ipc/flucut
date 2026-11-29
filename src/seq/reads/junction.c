@@ -9,9 +9,16 @@
 #include "test.h"
 
 bool junction_expected(long len, long distance) {
+  return distance - len >= JUNCTION_SEARCH_MIN;
+}
+
+/* (see junction_certain()) */
+#define JUNCTION_CERTAIN_MIN 100
+
+bool junction_certain(long len, long distance) {
   long allowance = distance / 10;
-  if (allowance < JUNCTION_MIN_DELETION)
-    allowance = JUNCTION_MIN_DELETION;
+  if (allowance < JUNCTION_CERTAIN_MIN)
+    allowance = JUNCTION_CERTAIN_MIN;
   return distance - len > allowance;
 }
 
@@ -265,6 +272,79 @@ static size_t deleted_copy(const char *ref, size_t ref_len, size_t left,
   return left + ref_len - right;
 }
 
+/* the next number of the generator of <state>, in [0, 1) */
+static double next_unit(unsigned long *state) {
+  *state = *state * 6364136223846793005UL + 1442695040888963407UL;
+  return (double)(*state >> 11) / 9007199254740992.0;
+}
+
+/* <src> (<n> bases) with errors: each base is substituted, preceded by
+   an inserted base or deleted with probability <rate> (in the shares
+   0.4, 0.3 and 0.3, as in benchmark/simulation/simulate.py), into <out>;
+   its length */
+static size_t with_errors(const char *src, size_t n, double rate,
+    unsigned long *state, char *out) {
+  size_t k = 0;
+  for (size_t i = 0; i < n; i++) {
+    double r = next_unit(state);
+    char other = "ACGT"[(int)(next_unit(state) * 4)];
+    if (r < 0.4 * rate) {
+      out[k++] = other == src[i] ? "CGTA"[(int)(next_unit(state) * 4)] :
+                                   other;
+    } else if (r < 0.7 * rate) {
+      out[k++] = other;
+      out[k++] = src[i];
+    } else if (r >= rate) {
+      out[k++] = src[i];
+    }
+  }
+  return k;
+}
+
+/*
+   Reads of the whole of a reference of a polymerase segment's length,
+   with errors at several rates: a deletion longer than
+   JUNCTION_MIN_DELETION is found at every rate, also where it is shorter
+   than a tenth of the distance; a shorter one, and the indels of a read
+   without a deletion, are not taken for one
+*/
+static void error_rates_test(void) {
+  enum { LEN = 2300, READS = 20 };
+  unsigned long state = 23;
+  char ref[LEN + 1], deleted[LEN + 1], read[2 * LEN];
+  test_random_dna_seq(ref, LEN, &state);
+  fasta_record_t rec = {"pol", "", ref, LEN};
+  fasta_t fa = {&rec, 1};
+  reference_index_t *ix = reference_index_new(&fa);
+  reference_set_t *rs = reference_set_new(ix, 32, 0.2);
+  const double rates[] = {0.01, 0.04, 0.08, 0.12};
+  const long lengths[] = {JUNCTION_MIN_DELETION + 40, 40, 0};
+  for (size_t e = 0; e < sizeof(rates) / sizeof(rates[0]); e++) {
+    for (size_t d = 0; d < sizeof(lengths) / sizeof(lengths[0]); d++) {
+      size_t found = 0, right = 0;
+      for (size_t i = 0; i < READS; i++) {
+        size_t left = 300 + (size_t)(next_unit(&state) * 1500);
+        size_t n = deleted_copy(ref, LEN, left, left + (size_t)lengths[d],
+                                deleted);
+        size_t len = with_errors(deleted, n, rates[e], &state, read);
+        junction_t j;
+        junction_locate(rs, read, len, 0, 0, LEN - 1, &j);
+        found += j.found;
+        right += j.found && labs(j.left_to - (long)left) <= 10 &&
+                 labs(j.right_from - j.left_to - lengths[d]) <= 10;
+      }
+      if (lengths[d] > JUNCTION_MIN_DELETION) {
+        test_eq_size(found, READS);
+        test_eq_size(right, READS);
+      } else {
+        test_eq_size(found, 0);
+      }
+    }
+  }
+  reference_set_delete(rs);
+  reference_index_delete(ix);
+}
+
 void junction_test(void) {
   enum { REF_LEN = 1000, PROBE = 32 };
   unsigned long state = 11;
@@ -284,13 +364,17 @@ void junction_test(void) {
   reference_set_t *rs = reference_set_new(ix, PROBE, 0.2);
   junction_t j;
 
+  /* searched: from JUNCTION_SEARCH_MIN bases shorter, at any distance */
   test_assert(junction_expected(550, 1000));
-  test_assert(junction_expected(850, 1000));    /* a short deletion */
-  test_assert(!junction_expected(900, 1000));   /* the smallest deletion */
-  test_assert(!junction_expected(950, 1000));
+  test_assert(junction_expected(1000 - JUNCTION_SEARCH_MIN, 1000));
+  test_assert(!junction_expected(1000 - JUNCTION_SEARCH_MIN + 1, 1000));
   test_assert(!junction_expected(1000, 1000));
-  test_assert(!junction_expected(2100, 2300));  /* indels of a long read */
-  test_assert(junction_expected(2000, 2300));
+  test_assert(junction_expected(2300 - JUNCTION_SEARCH_MIN, 2300));
+  /* a deletion by the length alone: more than 100 bases and a tenth */
+  test_assert(junction_certain(850, 1000));
+  test_assert(!junction_certain(900, 1000));
+  test_assert(!junction_certain(2100, 2300));   /* indels of a long read */
+  test_assert(junction_certain(2000, 2300));
 
   /* the bases 150 to 599 of the reference are missing */
   size_t len = deleted_copy(ref1, REF_LEN, 150, 600, read);
@@ -359,6 +443,13 @@ void junction_test(void) {
   junction_locate(rs, read, len, 1, 0, REF_LEN - 1, &j);
   test_assert(!j.found);
 
+  /* a deletion shorter than JUNCTION_MIN_DELETION is not taken: the
+     bases 300 to 359 are missing */
+  len = deleted_copy(ref1, REF_LEN, 300, 360, read);
+  junction_locate(rs, read, len, 1, 0, REF_LEN - 1, &j);
+  test_assert(!j.found);
+
   reference_set_delete(rs);
   reference_index_delete(ix);
+  error_rates_test();
 }

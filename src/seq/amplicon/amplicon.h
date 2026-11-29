@@ -162,10 +162,12 @@
    ------------------
 
    With references, a read whose two ends map to the same segment (an
-   end located from inside included), much farther apart than the
-   template between them is long (see junction_expected()), has an
-   internal deletion (e.g. a defective interfering genome). Its junction
-   is located by probes from inside the template (see junction.h). It
+   end located from inside included), farther apart than the template
+   between them is long (see junction_expected()), is searched for the
+   junction of an internal deletion (e.g. of a defective interfering
+   genome), by probes from inside the template (see junction.h): it has
+   one if the junction found leaves out at least JUNCTION_MIN_DELETION
+   bases, or if the template is much shorter still (junction_certain()). It
    does not change the trimming: it is reported, so that each flank of
    the read is counted where it lies in the coverage of its segment. The
    position of the junction in the read is reported as well, so that the
