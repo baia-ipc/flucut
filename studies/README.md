@@ -63,6 +63,7 @@ versions, copies of the dataset and settings files, and the steps run.
 
 | evaluation | measures |
 |---|---|
+| [`chosen_reference_identity`](chosen_reference_identity/README.md) | on simulated reads, the identity of the reference flucut chooses for each segment to the true genome, against the closest reference of its set |
 | [`consensus_changes_by_trimming`](consensus_changes_by_trimming/README.md) | the positions where trimming changes the IRMA consensus of a run, and the read evidence at each that internal priming causes the change |
 | [`read_classification_vs_mapping`](read_classification_vs_mapping/README.md) | flucut's read-end origins and read classes against those of a mapping (flucut-posthoc), from the stored outputs of a processed dataset |
 | [`run_time`](run_time/README.md) | wall-clock time and peak memory of each processing step, from the processing logs |
