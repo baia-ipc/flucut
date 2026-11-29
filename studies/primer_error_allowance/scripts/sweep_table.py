@@ -18,27 +18,16 @@ Usage: python sweep_table.py <sweep dir> <value>...
 Input: <sweep dir>/<sample>/reads.fastq.gz, <sweep dir>/<sample>/e<value>/
 Output (stdout): one row per sample (column run) and value.
 """
-import gzip
 import json
 import os
 import re
 import sys
 
+from studylib.sequences import fastq_pairs, read_name
+
 OFFSET = 12
 TERMINI = re.compile(r"^.{0,%d}(AGC[AG]AAAGCAGG|AGTAGAAACAAGG|AGCAGAAGC|"
           r"AGTAG[AT]AACA)" % OFFSET)
-
-
-def records(path):
-  with gzip.open(path, "rt") as f:
-    while True:
-      head = f.readline()
-      if not head:
-        return
-      seq = f.readline()
-      f.readline()
-      f.readline()
-      yield head, seq.strip()
 
 
 def main(sweep_dir, values):
@@ -49,18 +38,18 @@ def main(sweep_dir, values):
   for run in sorted(os.listdir(sweep_dir)):
     d = os.path.join(sweep_dir, run)
     terminus = set()
-    for head, seq in records(os.path.join(d, "reads.fastq.gz")):
+    for title, seq in fastq_pairs(os.path.join(d, "reads.fastq.gz")):
       if TERMINI.match(seq):
-        terminus.add(head[1:].split()[0])
+        terminus.add(read_name(title))
     for v in values:
       out = os.path.join(d, "e" + v)
       s = json.load(open(os.path.join(out, "flucut_summary.json")))
       g = s["groups"][0]
       n = g["reads"]["in"]
       found = found_terminus = 0
-      for head, _ in records(os.path.join(out, "reads.fastq.gz")):
-        tags = head.split("\t")
-        name = tags[0][1:].split()[0]
+      for title, _ in fastq_pairs(os.path.join(out, "reads.fastq.gz")):
+        tags = title.split("\t")
+        name = read_name(tags[0])
         if re.search(r"_j\d+$", name):
           continue
         if any(t.startswith(("fl:Z:", "fr:Z:")) for t in tags):

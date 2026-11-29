@@ -22,6 +22,8 @@ import sys
 import edlib
 
 import trimmed_runs as tr
+from Bio import SeqIO
+from studylib.sequences import first_sequence
 
 
 def best_record(seq, records):
@@ -73,11 +75,11 @@ def main():
                    "tools_total"]))
   for run in tr.runs():
     d = tr.run_dir(run)
-    isolate = [(tr.accession(h), s)
-               for h, s in tr.read_fasta(tr.isolate_fasta(run))]
+    isolate = [(r.id, str(r.seq).upper())
+               for r in SeqIO.parse(tr.isolate_fasta(run), "fasta")]
     for f in sorted(glob.glob(f"{d}/irma_{tr.UNTRIMMED}/A_*.fasta")):
       seg = os.path.basename(f)[2:-6]
-      untr = tr.read_fasta(f)[0][1]
+      untr = first_sequence(f)
       acc, ref = best_record(untr, isolate)
       if not collinear(untr, ref):
         print(f"{run} {seg}: the untrimmed consensus is not collinear "
@@ -88,7 +90,7 @@ def main():
       for t in tr.arms():
         g = f"{d}/irma_{t}/A_{seg}.fasta"
         if os.path.exists(g):
-          per_tool[t] = differences(tr.read_fasta(g)[0][1], untr)
+          per_tool[t] = differences(first_sequence(g), untr)
       events = sorted({(p, ty, rb, cb) for dl in per_tool.values()
                        for p, ty, rb, cb in dl})
       for p, ty, rb, cb in events:

@@ -66,10 +66,7 @@ def test_base_in():
   assert other_isolates.base_in("GGACGTTAC", "ACGTAC", 4) == "T"
 
 
-def test_tags_and_translation():
+def test_tags():
   t = tr.parse_tags(["fs:Z:+", "fl:Z:uni12r", "ol:Z:internal",
                      "ml:Z:PZ1.1:120:+"])
   assert t["fl"] == "uni12r" and t["ml"] == ("PZ1.1", 120)
-  assert tr.translate("ATG") == "M" and tr.translate("TAA") == "*"
-  assert tr.translate("ANG") == "X"
-  assert tr.revcomp("AACGN") == "NCGTT"

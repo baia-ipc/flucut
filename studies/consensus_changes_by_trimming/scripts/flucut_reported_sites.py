@@ -24,7 +24,7 @@ import sys
 import edlib
 
 import trimmed_runs as tr
-
+from Bio import SeqIO
 
 
 def segment_number(header):
@@ -44,12 +44,13 @@ def sites_on_isolate(run, config, references):
   """(segment, record accession, position, from, to, reads, total) of the
   sites of the summary, on the coordinates of the isolate's record."""
   d = json.load(open(f"{tr.run_dir(run)}/{config}/flucut_summary.json"))
-  isolate = {segment_number(h): (tr.accession(h), s)
-             for h, s in tr.read_fasta(tr.isolate_fasta(run))}
+  isolate = {segment_number(r.description): (r.id, str(r.seq).upper())
+             for r in SeqIO.parse(tr.isolate_fasta(run), "fasta")}
   seg_of = {s["name"]: s["segment"] for s in d["references"]["sequences"]}
   refs = None
   if references:
-    refs = {tr.accession(h): s for h, s in tr.read_fasta(references)}
+    refs = {r.id: str(r.seq).upper()
+            for r in SeqIO.parse(references, "fasta")}
   out = []
   for s in d["all"]["internal_sites"]:
     if s["end"] != "left" or s["reference"] not in seg_of:

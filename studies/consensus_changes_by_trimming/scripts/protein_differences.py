@@ -17,11 +17,7 @@ import glob
 import os
 
 import trimmed_runs as tr
-
-
-def protein(seq):
-  return "".join(tr.translate(seq[i:i + 3])
-                 for i in range(0, len(seq) - 2, 3))
+from studylib.sequences import first_sequence, translate_acgt as translate
 
 
 def main():
@@ -32,15 +28,15 @@ def main():
     d = tr.run_dir(run)
     for f in sorted(glob.glob(f"{d}/irma_{tr.UNTRIMMED}/A_*.fasta")):
       seg = os.path.basename(f)[2:-6]
-      untr = tr.read_fasta(f)[0][1]
+      untr = first_sequence(f)
       if len(untr) % 3 or not untr.startswith("ATG"):
         continue
-      base = protein(untr)
+      base = translate(untr)
       per_tool = {}
       for t in tr.arms():
         g = f"{d}/irma_{t}/A_{seg}.fasta"
         if os.path.exists(g):
-          per_tool[t] = protein(tr.read_fasta(g)[0][1])
+          per_tool[t] = translate(first_sequence(g))
       for i, a in enumerate(base):
         diff = [t for t, p in per_tool.items()
                 if len(p) != len(base) or p[i] != a]

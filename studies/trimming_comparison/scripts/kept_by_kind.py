@@ -22,14 +22,10 @@ import gzip
 import sys
 
 from studylib.pieces import base_name, read_fastq
+from Bio.Seq import reverse_complement
 
 COLUMNS = ["sample", "arm", "kind", "reads", "reads_with_primer_not_template",
            "primer_not_template_in", "primer_not_template_kept"]
-COMPLEMENT = str.maketrans("ACGTN", "TGCAN")
-
-
-def revcomp(seq):
-  return seq.translate(COMPLEMENT)[::-1]
 
 
 def read_truth(path):
@@ -55,7 +51,7 @@ def kept_parts(inputs, written):
     read = inputs[name]
     start = read.find(seq)
     if start < 0:
-      start = read.find(revcomp(seq))
+      start = read.find(reverse_complement(seq))
     if start >= 0:
       parts.setdefault(name, []).append((start, start + len(seq)))
   return parts

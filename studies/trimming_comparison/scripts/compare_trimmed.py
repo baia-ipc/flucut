@@ -36,21 +36,17 @@ import gzip
 import edlib
 
 from studylib.pieces import kept_positions, kept_sets, read_fastq
+from Bio.Seq import reverse_complement
 
 # the conserved termini at the read ends, by virus (only influenza A:
 # the classes without a truth are defined for its termini)
 TERMINI = {"A": ["AGCRAAAGCAGG", "AGTAGAAACAAGG"]}
-COMPLEMENT = str.maketrans("ACGTRYN", "TGCAYRN")
 IUPAC = [("R", "A"), ("R", "G"), ("Y", "C"), ("Y", "T"),
          ("N", "A"), ("N", "C"), ("N", "G"), ("N", "T")]
 CLASSES = ["flank_or_tail", "terminus", "template", "internal",
            "unlocated", "interior"]
 TRUTH_CLASS = {"f": "flank_or_tail", "t": "flank_or_tail",
                "p": "terminus", "i": "internal", "T": "template"}
-
-
-def revcomp(seq):
-  return seq.translate(COMPLEMENT)[::-1]
 
 
 def terminus_at(read, start_end, region, termini):
@@ -62,7 +58,7 @@ def terminus_at(read, start_end, region, termini):
     queries = termini
   else:
     window = read[-region:] if len(read) > region else read
-    queries = [revcomp(t) for t in termini]
+    queries = [reverse_complement(t) for t in termini]
   offset = 0 if start_end else len(read) - len(window)
   best = None
   for q in queries:

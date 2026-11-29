@@ -28,6 +28,7 @@ import sys
 import edlib
 
 import trimmed_runs as tr
+from Bio.Seq import reverse_complement
 
 LEFT = 40
 
@@ -48,7 +49,7 @@ def prefix_errors(seq, strand, prim):
   """(errors, bases before the match) of the primer at the amplicon's
   left end."""
   if strand == "-":
-    seq = tr.revcomp(seq)
+    seq = reverse_complement(seq)
   head = seq[:LEFT]
   best = None
   for p in prim.values():

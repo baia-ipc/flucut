@@ -13,6 +13,7 @@ import os
 
 from studylib import settings as study_settings
 from studylib.dataset import Dataset, read_table
+from Bio import SeqIO
 
 UNTRIMMED = "untrimmed"
 
@@ -88,45 +89,11 @@ def optional_resource(name):
       dataset().get(f"resources.{name}")
 
 
-def read_fasta(path):
-  """The records of a FASTA file as a list of (header, upper-case sequence)."""
-  records = []
-  for line in open(path):
-    line = line.strip()
-    if line.startswith(">"):
-      records.append([line[1:], []])
-    elif records:
-      records[-1][1].append(line.upper())
-  return [(h, "".join(s)) for h, s in records]
-
-
 def left_primer():
   """The forms of the primer of the amplicons' left (5') end: {name:
   sequence}."""
-  return dict(read_fasta(dataset().get("resources.left_primer")))
-
-
-def accession(header):
-  return header.split()[0]
-
-
-def revcomp(seq):
-  return seq.translate(str.maketrans("ACGTN", "TGCAN"))[::-1]
-
-
-CODON_TABLE = None
-
-
-def translate(codon):
-  """One-letter amino acid of a codon (X when it has an ambiguous base)."""
-  global CODON_TABLE
-  if CODON_TABLE is None:
-    bases = "TCAG"
-    aa = ("FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG")
-    CODON_TABLE = {a + b + c: aa[16 * i + 4 * j + k]
-                   for i, a in enumerate(bases) for j, b in enumerate(bases)
-                   for k, c in enumerate(bases)}
-  return CODON_TABLE.get(codon, "X")
+  return {r.description: str(r.seq).upper() for r in
+          SeqIO.parse(dataset().get("resources.left_primer"), "fasta")}
 
 
 def parse_tags(fields):

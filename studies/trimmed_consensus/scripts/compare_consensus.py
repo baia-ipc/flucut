@@ -24,14 +24,9 @@ import sys
 
 import edlib
 
-from studylib.orf import longest_orf, translate
+from studylib.sequences import longest_orf, one_sequence, residue
 
 PAIRS = [("raw", "trimmed"), ("trimmed", "no_deletions")]
-
-
-def read_fasta(path):
-  return "".join(line.strip() for line in open(path)
-                 if not line.startswith(">")).upper()
 
 
 def columns(a, b):
@@ -87,12 +82,12 @@ def main(consensus_dir, out_dir, runs):
         segment = os.path.basename(f)[:-6]
         g = os.path.join(consensus_dir, run, second,
                 os.path.basename(f))
-        a = read_fasta(f)
+        a = one_sequence(f)
         if not os.path.exists(g):
           seg_w.writerow([run, first, second, segment, len(a)] +
                  ["NA"] * 6)
           continue
-        b = read_fasta(g)
+        b = one_sequence(g)
         ends, diffs = compare(a, b)
         seg_w.writerow([run, first, second, segment, len(a), len(b),
                 ends["start_only_first"],
@@ -110,10 +105,10 @@ def main(consensus_dir, out_dir, runs):
               c2 = c1[:(i - orf[0]) % 3] + y + \
                 c1[(i - orf[0]) % 3 + 1:]
               row += ["%d-%d" % (orf[0] + 1, orf[1]), n + 1,
-                  c1, c2, translate(c1), translate(c2)]
+                  c1, c2, residue(c1), residue(c2)]
             else:
               row += ["%d-%d" % (orf[0] + 1, orf[1]), n + 1,
-                  c1, "NA", translate(c1), "frameshift"]
+                  c1, "NA", residue(c1), "frameshift"]
           else:
             row += ["outside"] + ["NA"] * 5
           dif_w.writerow(row)

@@ -19,6 +19,8 @@ import edlib
 
 import trimmed_runs as tr
 from site_primer_similarity import trimmed_position
+from Bio import SeqIO
+from studylib.sequences import first_sequence
 
 
 def segment(header):
@@ -42,11 +44,11 @@ def base_in(other, record, p):
 def main():
   genomes = {}
   for run in tr.runs():
-    genomes[run] = {segment(h): (tr.accession(h), s) for h, s in
-                    tr.read_fasta(tr.isolate_fasta(run))}
+    genomes[run] = {segment(r.description): (r.id, str(r.seq).upper())
+                    for r in SeqIO.parse(tr.isolate_fasta(run), "fasta")}
   complete = tr.optional_resource("complete_genome")
-  ref = {segment(h): (tr.accession(h), s)
-         for h, s in tr.read_fasta(complete)} if complete else {}
+  ref = {segment(r.description): (r.id, str(r.seq).upper())
+         for r in SeqIO.parse(complete, "fasta")} if complete else {}
   trimmed = tr.setting("trimmed_arm")
   print("\t".join(["run", "segment", "position", "record_base",
                    "untrimmed_base", "trimmed_base"]
@@ -60,9 +62,9 @@ def main():
     seg = next(s for s, (a, _) in genomes[run].items()
                if a == e["record"])
     d = tr.run_dir(run)
-    untr = tr.read_fasta(f"{d}/irma_{tr.UNTRIMMED}/A_{e['segment']}.fasta")
-    trim = tr.read_fasta(f"{d}/irma_{trimmed}/A_{e['segment']}.fasta")[0][1]
-    q = trimmed_position(untr[0][1], trim, p - 1) + 1
+    untr = first_sequence(f"{d}/irma_{tr.UNTRIMMED}/A_{e['segment']}.fasta")
+    trim = first_sequence(f"{d}/irma_{trimmed}/A_{e['segment']}.fasta")
+    q = trimmed_position(untr, trim, p - 1) + 1
     others = [base_in(genomes[r][seg][1], trim, q)
               for r in tr.runs() if r != run]
     qb = base_in(ref[seg][1], trim, q) if seg in ref else "NA"
