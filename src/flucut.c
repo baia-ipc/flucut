@@ -357,9 +357,8 @@ int main(int argc, char *argv[]) {
   /* the markers are read from the reads beside the conserved peptides
      which anchor them (markers.h); a reference gives a marker only
      where its anchor is in it exactly once */
-  marker_anchors_t *markers = marker_anchors_new(refs, index,
-                                                 opts.probe_error_rate,
-                                                 logger);
+  marker_anchors_t *markers = opts.markers ?
+      marker_anchors_new(refs, index, opts.probe_error_rate, logger) : NULL;
   if (markers != NULL)
     lprintf(logger, LOG_INFO,
             "the markers will be read from the reads (%zu anchors in the "
@@ -383,6 +382,7 @@ int main(int argc, char *argv[]) {
       .adapters = opts.adapters, .min_length = opts.min_length,
       .illumina = opts.illumina, .cleavage = cleavage,
       .markers = markers,
+      .read_markers = opts.markers,
       .tags = opts.tags, .chimeras = opts.chimeras,
       .deletions = opts.deletions, .filtered = opts.filtered,
       .by_category = opts.by_category};

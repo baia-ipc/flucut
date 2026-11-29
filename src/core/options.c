@@ -44,6 +44,8 @@ enum {
   OPT_REPORT_SEGMENT,
   OPT_SEGMENT,
   OPT_VIRUS,
+  OPT_MARKERS,
+  OPT_NO_MARKERS,
 };
 
 #define PURPOSE "Remove the primers of the multisegment RT-PCR of " \
@@ -120,6 +122,7 @@ enum {
   " (default: " XSTR(WORKER_DEFAULT_COMPRESS_LEVEL) "; higher: smaller, " \
   "slower)\n" \
   "   --no-tags              do not append the tags to the read titles\n" \
+  "   --no-markers           do not read the amino-acid markers\n" \
   "   --chimeras <how>       a read which contains several amplicons,\n" \
   "                          joined end to end: keep (written whole), cut\n" \
   "                          (each amplicon a record; default) or filter\n" \
@@ -245,6 +248,7 @@ void options_parse(options_t *self, int argc, char *argv[],
   const char *segment_arg = NULL, *report_segment_arg = NULL;
   self->min_length = OPTIONS_DEFAULT_MIN_LENGTH;
   self->tags = true;
+  self->markers = true;
   self->chimeras = READS_CUT;
   self->unplaced = READS_KEEP;
   self->unknown = READS_KEEP;
@@ -279,6 +283,8 @@ void options_parse(options_t *self, int argc, char *argv[],
     {"threads", required_argument, NULL, 'j'},
     {"compress-level", required_argument, NULL, OPT_COMPRESS_LEVEL},
     {"no-tags", no_argument, NULL, OPT_NO_TAGS},
+    {"markers", no_argument, NULL, OPT_MARKERS},
+    {"no-markers", no_argument, NULL, OPT_NO_MARKERS},
     {"chimeras", required_argument, NULL, OPT_CHIMERAS},
     {"by-category", no_argument, NULL, OPT_BY_CATEGORY},
     {"deletions", required_argument, NULL, OPT_DELETIONS},
@@ -382,6 +388,12 @@ void options_parse(options_t *self, int argc, char *argv[],
         break;
       case OPT_NO_TAGS:
         self->tags = false;
+        break;
+      case OPT_MARKERS:
+        self->markers = true;
+        break;
+      case OPT_NO_MARKERS:
+        self->markers = false;
         break;
       case OPT_CHIMERAS:
         if (!reads_action_parse(optarg, true, &self->chimeras))

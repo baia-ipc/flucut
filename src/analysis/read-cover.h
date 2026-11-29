@@ -100,7 +100,8 @@ bool read_cover_locate(const fasta_t *refs, const reference_set_t *set,
 /* The category (READ_CATEGORY_*) of a read */
 size_t read_cover_category(const read_cover_t *cover);
 
-/* The name of a category: full, internal, deletion, unplaced, other */
+/* The name of a category: full, internal, deletion, fragment, unplaced,
+   unknown */
 const char* read_category_name(size_t category);
 
 /* Unit tests */

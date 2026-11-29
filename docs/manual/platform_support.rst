@@ -1,0 +1,100 @@
+Platform and virus support
+==========================
+
+flucut's nanopore path is the primary supported workflow. **Illumina is
+not fully supported**: paired fragments can be trimmed, but without
+placement most read categories, segment-specific marker interpretation,
+and deletion-junction analysis are unavailable or behave differently.
+The current
+read categories are ``full``, ``internal``, ``deletion``, ``fragment``,
+``unplaced`` and ``unknown``; the last two mean complete-length unplaced
+amplicons and all other unplaced reads, respectively.
+The matrix is generated from the companion support audit records.
+
+.. MATRIX START
+.. list-table::
+   :header-rows: 1
+   :widths: 14 22 22 22 22
+
+   * - Capability
+     - Nanopore / influenza A
+     - Nanopore / influenza B
+     - Illumina / influenza A
+     - Illumina / influenza B
+   * - Detection and defaults
+     - supported and measured: -p auto works for A (104 in-house; 83 public; simulations)
+     - supported and measured: -p auto is virus-independent (real and simulated runs)
+     - supported and measured: -p auto; 12 runs, 15.25 M reads (item 18)
+     - supported and measured: virus-independent check (four B runs, item 18)
+   * - Scheme selection
+     - supported and measured: -s auto picks A; B added for --virus both
+     - supported and measured: B uses IBV-GA2; both adds it to chosen A scheme
+     - supported and measured: -s auto observes sparse terminal reads
+     - supported and measured: B-only uses IBV-GA2; both adds B to chosen A scheme
+   * - Read handling and categories
+     - supported and measured: placed reads; full/internal/deletion/fragment plus unplaced/unknown
+     - supported and measured: placed B amplicons; B segment numbering
+     - supported and measured: fragments; seed search; 56.8% placed (12 runs)
+     - supported and measured: fragments; 4 B/Victoria runs
+   * - Nine amino-acid markers
+     - supported and measured: located reads restrict marker search to segment
+     - not applicable: nine markers are influenza A markers; B references have no marker anchors
+     - supported and measured: --no-markers skips anchors (timing pending)
+     - not applicable: influenza A markers; not useful for B sample
+   * - HA cleavage site
+     - supported and measured: full located reads on HA cleavage reference
+     - not applicable: influenza B HA has no polybasic cleavage site
+     - supported and measured: every read searched for HA anchor
+     - not applicable: influenza B HA has no polybasic cleavage site
+   * - Subtype or lineage
+     - supported and measured: HA/NA subtype calls
+     - supported and measured: B lineage reported where reference names it
+     - supported and measured: reference-based subtype calls
+     - supported but not measured: lineage calls; four B runs
+   * - Evidence and tested datasets
+     - 104 in-house; public ONT runs; simulated benchmark
+     - real runs and divergent simulations (item 11)
+     - public Illumina runs; item 18; 12 placement runs
+     - four B/Victoria runs (listed in item 18); four error-setting runs
+.. MATRIX END
+
+The platform presets differ in several further ways. ``-e auto`` uses
+20% errors for the Nanopore calibration path, with 30% selected when
+the measured primer error rate reaches 4%; Illumina instead uses a fixed
+15%. Four public fragmented influenza B runs measured 7–11% under a
+30% allowance, which put primer matches at the left end of 27–32% of
+reads. The 15% allowance retained 98.6–100% of primers at conserved
+termini while reducing false internal-priming calls. See
+:doc:`primers` for this calibration.
+
+Illumina uses a 10-base primer window, minimum output length 1, no
+adapter search, and seed-only placement unless
+``--exhaustive-search`` is given. Nanopore defaults are a 100-base
+window, minimum length 50, and adapter search. The platform check is
+independent of virus type; ``-s auto`` chooses among influenza A
+schemes, then adds IBV-GA2 when ``--virus`` permits B. With
+``--virus b``, the B scheme is used directly.
+
+Illumina is narrower because fragments usually lack primer ends and a
+single coordinate on a segment. Junction calls require the distance
+between mapped ends, so deletion junctions cannot generally be inferred
+from a fragment. Cleavage-site search in the Illumina mode scans every
+read; in the Nanopore mode it scans only full reads placed on the HA
+cleavage reference. The nine markers are influenza A markers. By
+default, Illumina searches them in each fragment in both orientations;
+Nanopore searches only markers for the located segment. ``--no-markers``
+turns off this work, along with all marker values and marker-based
+report flags. The project timing record from 2026-11-27 attributes about 28%
+of Illumina runtime to marker reading and reports Illumina at 1.4–1.7×
+slower than that earlier build. The speedup from ``--no-markers`` has not
+yet been measured on a matched build and data set.
+
+Marker reading is enabled by default and contributes to every result as
+before. ``--no-markers`` skips construction and searching of marker
+anchors, reducing runtime at the cost of all marker values, marker-based
+flags, and marker columns in reports. It does not change primer trimming,
+placement, subtype calls, or the cleavage-site analysis.
+
+Influenza B has no polybasic haemagglutinin cleavage site, and the nine
+amino-acid markers are defined only for influenza A. For B samples those
+outputs are not applicable, rather than missing measurements.

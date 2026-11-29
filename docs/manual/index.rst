@@ -25,6 +25,7 @@ and every option.
    installation
    quickstart
    primers
+   platform_support
    how_it_works
    internal_priming
    cleavage_site

@@ -137,6 +137,7 @@ typedef struct {
   const marker_anchors_t *markers;
   size_t min_length;          /* shorter reads are not written */
   bool tags;                  /* append the tags to the titles */
+  bool read_markers;          /* false skips marker anchor searches */
   /* the reads with several amplicons, those with an internal deletion
      (keep, cut or filter: see read-outputs.h) */
   reads_action_t chimeras, deletions;

@@ -50,7 +50,8 @@ trimmer_t* trimmer_new(const trimmer_config_t *config) {
                          config->window) : NULL;
   /* every reference allowed until a sample restricts them */
   self->cleavage = cleavage_anchors_chosen(config->cleavage, NULL);
-  marker_anchors_chosen(config->markers, NULL, self->markers);
+  if (config->read_markers)
+    marker_anchors_chosen(config->markers, NULL, self->markers);
   self->refs = NULL;
   if (config->references != NULL) {
     assert(config->index != NULL);
@@ -82,7 +83,8 @@ void trimmer_restrict_virus(trimmer_t *self, virus_set_t types) {
 void trimmer_restrict_references(trimmer_t *self, const bool *allowed) {
   amplicon_analyzer_restrict_references(self->analyzer, allowed);
   self->cleavage = cleavage_anchors_chosen(self->config->cleavage, allowed);
-  marker_anchors_chosen(self->config->markers, allowed, self->markers);
+  if (self->config->read_markers)
+    marker_anchors_chosen(self->config->markers, allowed, self->markers);
 }
 
 void trimmer_delete(trimmer_t *self) {
@@ -296,7 +298,8 @@ static void trim_part(trimmer_t *self, const fastq_batch_t *batch,
   marker_span_t blocked[AMPLICON_MAX_INTERNAL + 2];
   marker_span_t covered[2];
   marker_breaks_t breaks = {cuts, 0, blocked, 0, covered, 0, a->keep_from};
-  bool readable = (self->config->illumina || cover.located) &&
+  bool readable = self->config->read_markers &&
+                  (self->config->illumina || cover.located) &&
                   (category != READ_CATEGORY_DELETION || a->junction.found);
   if (readable) {
     if (category == READ_CATEGORY_DELETION) {
@@ -465,7 +468,9 @@ static void test_categories(const scheme_t *sc) {
       .probe_len = REFERENCE_DEFAULT_PROBE_LEN,
       .probe_error_rate = REFERENCE_DEFAULT_MAX_ERROR_RATE,
       .terminal_window = REFERENCE_DEFAULT_TERMINAL_WINDOW,
-      .min_length = 1, .tags = true};
+      .min_length = 1, .tags = true, .read_markers = true};
+  /* This fixture has no marker anchors, so marker switch behavior is
+     covered through the program output case. */
   test_eq_size(trimmer_n_outputs(&config), 1);
   trimmer_t *tr = trimmer_new(&config);
   fastq_batch_t batch;
@@ -622,6 +627,16 @@ static void test_categories(const scheme_t *sc) {
   trimmer_run(tr, &batch, 0, 1, out, counts);
   test_eq_mem(out[READ_CATEGORY_FULL].s, 7, "@whole\t");
   trimmer_delete(tr);
+  /* Marker work can be disabled without affecting trimming. */
+  config.filtered = NULL;
+  config.read_markers = false;
+  tr = trimmer_new(&config);
+  marker_counts_clear((marker_counts_t *)counter_markers(counts));
+  trimmer_run(tr, &batch, 0, 1, out, counts);
+  const marker_counts_t *mc = counter_markers(counts);
+  for (size_t m = 0; m < MARKER_N_MARKERS; m++)
+    test_eq_size(mc->markers[m].searched, 0);
+  trimmer_delete(tr);
   counter_delete(counts);
   for (size_t k = 0; k < TRIMMER_MAX_OUTPUTS; k++)
     strbuf_free(out + k);
@@ -637,7 +652,8 @@ void trimmer_test(void) {
   const char *body = "GGTTCCAAGGTTCCAAGGTTCCAAGGTTCCAAGGTTCCAA";
   trimmer_config_t config = {.scheme = sc, .max_errors = 0.1,
       .policy = TRIM_PRIMER, .window = AMPLICON_DEFAULT_WINDOW,
-      .references = NULL, .min_length = 1, .tags = true};
+      .references = NULL, .min_length = 1, .tags = true,
+      .read_markers = true};
   trimmer_t *tr = trimmer_new(&config);
   fastq_batch_t batch;
   fastq_batch_init(&batch);

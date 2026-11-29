@@ -84,6 +84,7 @@ typedef struct {
   /* -w, -m, --adapters given (otherwise those of the platform) */
   bool window_given, min_length_given, adapters_given;
   bool tags;
+  bool markers;              /* read the amino-acid markers (default: true) */
   /* what is written of the reads with several amplicons (chimera.h),
      of those with an internal deletion (trimmer.h), of the complete
      amplicons on no segment and of the other reads on no segment
