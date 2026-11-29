@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The main open reading frame of every segment in the consensus of each
 arm (A, B, C, D, and E, the consensus of C corrected by read class, in
-its variants E and E-all): does it reach its full length, or end early
+arm E): does it reach its full length, or end early
 at a stop codon (a premature stop or the result of a frameshift)?
 
 Usage:
@@ -60,15 +60,14 @@ def main_orf(seq):
   return best
 
 
-ARMS = {"a": "A", "b": "B", "c": "C", "d": "D", "e": "E", "e-all": "E-all"}
+ARMS = {"a": "A", "b": "B", "c": "C", "d": "D", "e": "E"}
 
 
 def run_of(arm, sid, row):
   if arm == "a":
     return IrmaRun(row["irma_a"])
   if arm.startswith("e"):
-    return IrmaRun(arms.corrected_dir(sid, "all" if arm == "e-all"
-                                      else "full"))
+    return IrmaRun(arms.corrected_dir(sid))
   return IrmaRun(arms.irma_dir(arm, sid))
 
 

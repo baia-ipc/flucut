@@ -12,8 +12,10 @@
 #   assemble   IRMA on the reads of each arm (A: all reads; B: the full
 #              templates; C: the cut reads; D: all reads but the
 #              deletion reads)
-#   correct    arm E: the consensus of C corrected by read class (E and
-#              E-all)
+#   correct    arm E: the consensus of C corrected by read class
+#              (irma-before-after correct, classes from the mapping of
+#              amplicon-classifier, run here on the raw reads of a sample
+#              that gives no classifier_dir)
 #   left_out   the reads B leaves out, mapped to the consensus of A, and
 #              their bases counted
 #   compare    each arm B, C, D against A, column by column
@@ -27,7 +29,8 @@
 #   summary    results/summary.tsv: the measured quantities
 #
 # The dataset gives, per sample: sample and reads_1; optionally
-# flucut_options, posthoc_dir (flucut-posthoc's output, for the
+# flucut_options, classifier_dir (amplicon-classifier's output on the
+# raw reads, for arm E), posthoc_dir (flucut-posthoc's output, for the
 # junctions), subtype and chemistry; for simulated samples genome,
 # mixture and variant. Where it gives the outputs of an arm made
 # elsewhere, they are read and not made again: flucut_classes_dir,
@@ -59,20 +62,21 @@ study_setup() {
   local optional
   optional=$(IFS=,; echo "${GIVEN[*]}"),irma_log_path,flucut_dir
   optional+=,posthoc_dir,subtype,chemistry,genome,mixture,variant
-  optional+=,flucut_options
+  optional+=,flucut_options,classifier_dir
   dataset_samples sample,reads_1 "$optional" | awk -F'\t' -v OFS='\t' \
       -v out="$OUT/results/samples" '
     BEGIN { print "sample_id", "reads", "flucut_keep", "flucut_cut",
               "irma_a", "irma_b", "irma_c", "irma_d", "irma_a_log",
               "flucut_a", "posthoc", "subtype", "chemistry", "genome",
-              "mixture", "variant", "flucut_options" }
+              "mixture", "variant", "flucut_options",
+              "classifier" }
     function given(v, d) { return v != "" ? v : d }
     { s = out "/" $1
       print $1, $2, given($3, s "/flucut_keep"), given($4, s "/flucut_cut"),
         given($5, s "/irma_A"), given($6, s "/irma_B"), given($7, s "/irma_C"),
         given($8, s "/irma_D"), ($5 != "" ? $9 : ""), ($5 != "" ? $10 : ""),
         ($11 != "" ? $11 "/posthoc_summary.json" : ""), $12, $13, $14,
-        $15, $16, $17 }' > "$OUT/work/samples.tsv"
+        $15, $16, $17, given($18, s "/classifier") }' > "$OUT/work/samples.tsv"
   cd "$STUDY_DIR/scripts"
 }
 
@@ -190,7 +194,35 @@ step_assemble() {
   each assemble_one
 }
 
-correct_one() { "$PYTHON" correct_consensus.py "$1"; }
+# arm E of one sample: amplicon-classifier on the raw reads (unless the
+# dataset gives its output), then irma-before-after correct on arm C
+correct_one() {
+  local sid=$1 sd classifier tools work out
+  sd=$OUT/results/samples/$sid
+  out=$sd/irma_E
+  [ -s "$out/segments.tsv" ] && return 0
+  tools=$REPO/eval-tools
+  classifier=$(field "$sid" classifier)
+  if [ ! -s "$classifier/classifier_report.html" ]; then
+    [[ $classifier == "$OUT"/* ]] ||
+      { echo "$sid: no classifier output in $classifier" >&2; return 1; }
+    rm -rf "$classifier"
+    PATH=$(dirname "$PYTHON"):$PATH "$PYTHON" \
+      "$tools/amplicon-classifier/amplicon-classifier" -j "$THREADS" \
+      -o "$classifier" -n "$sid" "$(field "$sid" reads)" \
+      > "$OUT/logs/classifier.$sid.log" 2>&1 ||
+      { echo "amplicon-classifier failed: $sid" >&2; return 1; }
+  fi
+  work=$sd/correct_work
+  rm -rf "$work" "$out"
+  "$PYTHON" "$tools/irma-before-after/irma-before-after" correct \
+    -c "$classifier" -o "$work" --min-full 30 "$(field "$sid" irma_c)" \
+    > "$OUT/logs/correct.$sid.log" 2>&1 ||
+    { echo "correct failed: $sid" >&2; return 1; }
+  mv "$work"/*_corrected "$out"
+  rmdir "$work"
+  echo "corrected: $sid"
+}
 
 step_correct() { each correct_one; }
 

@@ -16,7 +16,7 @@ Sections:
              segments whose frame is full in A and not in the arm, or
              the reverse (by gene)
   correction arm E: columns changed and flagged, and how B and D judge
-             the changed columns (variants E and E-all)
+             the changed columns (arm E)
   signature  the columns of A's bases tested for the junction signature,
              and those that fit it (all classes but threshold)
 """
@@ -114,17 +114,13 @@ def correction_rows():
   s, j = read("correction_summary.tsv"), read("correction_judge.tsv")
   rows = []
   if s is not None:
-    for variant, g in s.groupby("variant"):
-      arm = "E" if variant == "full" else "E-all"
-      for k in ("changed", "flagged", "insertions_changed"):
-        rows.append(("correction", arm, "", f"columns {k}",
-                     int(pd.to_numeric(g[k]).sum())))
+    for k in ("changed", "flagged", "insertions_changed"):
+      rows.append(("correction", "E", "", f"columns {k}",
+                   int(pd.to_numeric(s[k]).sum())))
   if j is not None and not j.empty:
     both = j[j.verdict_B == j.verdict_D]
-    for (variant, v), n in sorted(both.groupby(
-        ["variant", "verdict_B"]).size().items()):
-      arm = "E" if variant == "full" else "E-all"
-      rows.append(("correction", arm, "",
+    for v, n in sorted(both.groupby("verdict_B").size().items()):
+      rows.append(("correction", "E", "",
                    f"changed columns, B and D both: {v}", int(n)))
   return rows
 

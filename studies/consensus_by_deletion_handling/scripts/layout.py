@@ -13,7 +13,7 @@ The output directory (the environment variable OUT, set by run.sh) holds:
     flucut_cut/                 flucut --deletions cut: all reads, the
                                 deletion reads written as their flanks
     irma_A ... irma_D           IRMA on the reads of each arm
-    irma_E, irma_E-all          arm E, laid out as an IRMA run
+    irma_E                      arm E, laid out as an IRMA run
     left_out_reads/             the reads arm B leaves out, mapped to
                                 the consensus of A, and their base counts
     compare_B ... compare_D     each arm against A, column by column
@@ -26,7 +26,7 @@ The arms:
   B  the full templates only
   C  all reads, the deletion reads cut at their junctions
   D  all reads except the deletion reads
-  E  the consensus of C corrected by read class (correct_consensus.py)
+  E  the consensus of C corrected by read class (irma-before-after correct)
 
 The code that compares an arm with A names the columns of that arm with
 the letter b (depth_b, amended_b, ...); in the files of an arm the letter
@@ -46,7 +46,6 @@ ARMS = {
   "d": {"left_out": ("deletion",),
         "reads": "all reads except the deletion reads"},
 }
-VARIANTS = {"full": "E", "all": "E-all"}
 
 _B = re.compile(r"(?<=_)b(?=_|$)")
 
@@ -92,12 +91,11 @@ def flucut_dir(how, sid, row=None):
   return (row or sample_row(sid))[f"flucut_{how}"]
 
 
-def corrected_dir(sid, variant="full"):
-  """Arm E: the consensus of C corrected by read class, judged against
-  the full templates (variant full) or against all reads that are not
-  DI reads (all); laid out as an IRMA run (amended_consensus/,
-  A_<gene>*.fasta) so that the readers of IRMA runs read it."""
-  return f"{sample_dir(sid)}/irma_{VARIANTS[variant]}"
+def corrected_dir(sid):
+  """Arm E: the consensus of C corrected by read class (irma-before-after
+  correct); laid out as an IRMA run (amended_consensus/, A_<gene>*.fasta)
+  so that the readers of IRMA runs read it."""
+  return f"{sample_dir(sid)}/irma_E"
 
 
 def comparison_dir(arm, sid):

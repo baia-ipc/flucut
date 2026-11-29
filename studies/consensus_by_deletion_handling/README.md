@@ -13,7 +13,10 @@ sequences:
 | C | all reads, each deletion read cut at its junctions into its flanks (`--deletions cut`) |
 | D | all reads except the deletion reads |
 | E | not an assembly: the consensus of C corrected column by column from the read classes (below) |
-| E-all | the same, judged against all reads that are not deletion reads |
+
+E has no counterpart that judges against all reads but the deletion reads: it is the correction of
+`irma-before-after correct` ([consensus correction](../../eval-tools/irma-before-after/docs/correction.md)),
+from the full templates.
 
 On real samples no consensus is known to be right, so the arms are
 compared with each other: each arm against A, every pair of arms, and A
@@ -33,7 +36,7 @@ code/studies/consensus_by_deletion_handling/run.sh \
 |---|---|
 | `trim` | flucut twice on each sample: `--deletions keep --by-category` (the reads of arms A, B, D) and `--deletions cut` (arm C) |
 | `assemble` | IRMA (module of the settings, `FLU-minion`) on the reads of each arm, `JOBS` samples at a time with `THREADS` processors each; its working files in `IRMA_TMP` (default `work/irma_tmp`) |
-| `correct` | arm E and E-all from IRMA's alignment of C (`scripts/correct_consensus.py`) |
+| `correct` | arm E: `irma-before-after correct --min-full 30` on the IRMA run of C, with the classes of the reads from amplicon-classifier (run here on the raw reads, unless the dataset gives `classifier_dir`) |
 | `left_out` | the reads B leaves out (deletion, internal and all other classes) mapped with minimap2 to the consensus of A, and their bases counted |
 | `compare` | B, C and D each against A, column by column, every difference given a class (`scripts/compare_sample.py`) |
 | `tables` | the tables over all samples (below) |
@@ -67,6 +70,7 @@ subset of `simulated_nanopore_di_mixtures` and runs these steps.
 |---|---|
 | `sample`, `reads_1` | required: the raw reads (a FASTQ file or a directory of them) |
 | `flucut_options` | options of flucut for the sample |
+| `classifier_dir` | amplicon-classifier's output on the raw reads of the sample (arm E takes the classes of the reads from it); without it, `correct` runs amplicon-classifier on `reads_1` |
 | `posthoc_dir` | flucut-posthoc's output of arm A: its deletion junctions place the differences relative to a junction |
 | `subtype`, `chemistry` | written into the tables; the full-template depth is also given for each chemistry |
 | `genome`, `mixture`, `variant` | simulated samples: the genome, the % of reads from the DI genome, and `none`, `di` or `di2` |
@@ -120,13 +124,13 @@ reads carrying A's base that run across a junction (`junction_signature.py`).
 **Reading frames.** The main reading frame of each segment in every arm:
 full, or ended early by a stop (`check_orfs.py`).
 
-**Arm E.** In IRMA's alignment of C the reads of deletion genomes (the
-flanks, and the deletion reads flucut could not cut; a gap of 20 bases
-or more is a junction) are counted apart from the full templates. Where
-their majorities differ, the full templates decide if at least 20 of
-them cover the column (a mixed-base code only from 50); with fewer, C's
-call is kept and the column flagged. Nothing is masked with N
-(`read_class_correction.py`). E is judged like the other arms
+**Arm E.** `irma-before-after correct` counts, in IRMA's alignment of C,
+the reads of deletion genomes (reads the mapping calls `deletion`, whole
+or as flanks) apart from the full templates. Where their majorities
+differ, the full templates decide if at least 30 of them cover the
+column (a mixed-base code only from 50); with fewer, C's call is kept
+and the column flagged. Nothing is masked with N (rule and options in
+the correction's own documentation). E is judged like the other arms
 (`score_correction.py`).
 
 **Against the truth.** The amended consensus of the segment with the
@@ -142,7 +146,7 @@ a mixed-base code or the DI genome's base (`scoring.py`).
 
 | file | content |
 |---|---|
-| `results/samples/<sample>/` | per sample: `flucut_keep/`, `flucut_cut/`, `irma_A` ... `irma_D` (those made here), `irma_E`, `irma_E-all` (with `corrections.tsv`, `segments.tsv`), `left_out_reads/`, `compare_B` ... `compare_D` |
+| `results/samples/<sample>/` | per sample: `flucut_keep/`, `flucut_cut/`, `irma_A` ... `irma_D` (those made here), `irma_E` (with `corrections.tsv`, `segments.tsv`), `left_out_reads/`, `compare_B` ... `compare_D` |
 | `results/tables/samples_{b,c,d}.tsv` | per sample: read classes, differences by kind and class, N, IRMA time and memory, the codon of the settings in both arms |
 | `results/tables/segments_{b,c,d}.tsv`, `differences_{b,c,d}.tsv`, `ranges_{b,c,d}.tsv` | per segment, per differing column (with `shift_q`, `shift_beyond_noise`), and the columns merged into ranges |
 | `results/tables/pairs.tsv` | every pair of arms, per sample and segment: differences by kind |
@@ -160,6 +164,5 @@ a mixed-base code or the DI genome's base (`scoring.py`).
 `scripts/layout.py` says where every file is; `irma-before-after`’s `irma_output.py` reads an
 IRMA run; `compare.py`, `attribution.py`, `posthoc_junctions.py` compare
 two consensus sequences; `across_reads.py`, `signature.py` test the
-junction signature; `read_class_correction.py` holds the rule of arm E;
-`scoring.py` scores a consensus against the truth. Tests: `make test` in
+junction signature; `scoring.py` scores a consensus against the truth. Tests: `make test` in
 `code/studies`.

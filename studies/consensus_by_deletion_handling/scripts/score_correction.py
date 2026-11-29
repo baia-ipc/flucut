@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Score arm E (the consensus of C corrected by read class) like the
-other arms, in its two variants: judged against the full templates
-(variant full) and against all reads that are not DI reads (all).
+"""Score arm E (the consensus of C corrected by read class, from the
+full templates) like the other arms.
 
 Usage:
   score_correction.py [<jobs>]
-After the correction (correct_consensus.py) and the tables of the arms
+After the correction (irma-before-after correct) and the tables of the arms
 (collect_tables.py).
 
   judge  every column E changes (corrections.tsv) is looked up in B
@@ -39,14 +38,12 @@ from layout import (corrected_dir, irma_dir, read_arm_table, samples,
 from compare import _amended_at  # noqa: E402
 from irma_before_after.irma_output import SEGMENT, IrmaRun  # noqa: E402
 
-VARIANTS = ["full", "all"]
-
 
 class Segment:
   """The consensus of one segment in arms A-E, and the maps between
   their plain columns."""
 
-  def __init__(self, row, gene, variant):
+  def __init__(self, row, gene):
     sid = row["sample_id"]
     n = SEGMENT[gene]
     self.runs = {"A": IrmaRun(row["irma_a"]),
@@ -56,13 +53,13 @@ class Segment:
                    if self.plain[a] and r.amended(n) else {})
                for a, r in self.runs.items()}
     self.maps = {}
-    c = read_frame(f"{corrected_dir(sid, variant)}/corrections.tsv",
+    c = read_frame(f"{corrected_dir(sid)}/corrections.tsv",
                    empty_is_missing=True)
     self.changes = c[c.gene == gene]
     self.e_at = dict(self.am["C"])
     for r in self.changes.itertuples():
       if r.decision == "changed":
-        self.e_at[int(r.column)] = r.call_corrected
+        self.e_at[int(r.column)] = r.corrected
 
   def map(self, x, y):
     if (x, y) not in self.maps:
@@ -92,14 +89,14 @@ def judge_segment(seg, sid, gene):
       continue
     col = int(r.column)
     line = {"sample_id": sid, "gene": gene, "column_c": col,
-            "decision": r.decision, "c": r.call_c,
-            "e": r.call_corrected, "reference": int(r.reference),
-            "di": int(r.di)}
+            "decision": r.decision, "c": r.consensus,
+            "e": r.corrected, "reference": int(r.full_depth),
+            "di": int(r.di_depth)}
     for j in "BD":
       m = seg.map("C", j)
       if r.decision == "insertion changed":
         lo, hi = m.get(col), m.get(col + 1)
-        ins = r.call_corrected.lstrip("+")
+        ins = r.corrected.lstrip("+")
         got = (hi - lo - 1) if lo is not None and hi is not None \
             else -1
         line[j] = (got if got >= 0 else "")
@@ -109,7 +106,7 @@ def judge_segment(seg, sid, gene):
       else:
         ch = seg.at(j, m.get(col))
         line[j] = ch
-        line[f"verdict_{j}"] = verdict(ch, r.call_corrected, r.call_c)
+        line[f"verdict_{j}"] = verdict(ch, r.corrected, r.consensus)
     rows.append(line)
   return rows
 
@@ -139,18 +136,14 @@ def bias_segment(seg, sid, gene, diffs):
 def score_sample(args):
   row, diffs = args
   sid = row["sample_id"]
-  judged, bias, tabs = [], [], []
-  for variant in VARIANTS:
-    seg_tab = read_frame(f"{corrected_dir(sid, variant)}/segments.tsv",
-                         empty_is_missing=True)
-    for gene in seg_tab.gene:
-      seg = Segment(row, gene, variant)
-      judged += [{"variant": variant, **x}
-                 for x in judge_segment(seg, sid, gene)]
-      bias += [{"variant": variant, **x}
-               for x in bias_segment(seg, sid, gene, diffs)]
-    tabs.append(seg_tab.assign(sample_id=sid, variant=variant))
-  return judged, bias, pd.concat(tabs, ignore_index=True)
+  judged, bias = [], []
+  seg_tab = read_frame(f"{corrected_dir(sid)}/segments.tsv",
+                       empty_is_missing=True)
+  for gene in seg_tab.gene:
+    seg = Segment(row, gene)
+    judged += judge_segment(seg, sid, gene)
+    bias += bias_segment(seg, sid, gene, diffs)
+  return judged, bias, seg_tab.assign(sample_id=sid)
 
 
 def bias_positions():
@@ -168,8 +161,8 @@ def bias_positions():
 def main():
   jobs = int(sys.argv[1]) if len(sys.argv) > 1 else 8
   rows = [r for r in samples()
-          if all(os.path.exists(f"{corrected_dir(r['sample_id'], v)}/"
-                                "segments.tsv") for v in VARIANTS)]
+          if os.path.exists(f"{corrected_dir(r['sample_id'])}/"
+                            "segments.tsv")]
   diffs = bias_positions()
   work = [(r, {k: v[v.sample_id == r["sample_id"]]
                for k, v in diffs.items()})
@@ -180,17 +173,15 @@ def main():
   bias = pd.DataFrame([x for p in parts for x in p[1]])
   segs = pd.concat([p[2] for p in parts], ignore_index=True)
   for t, name, key in (
-          (judged, "correction_judge", ["variant", "sample_id", "gene",
-                                        "column_c"]),
-          (bias, "correction_bias", ["variant", "judge", "sample_id",
-                                     "gene", "pos_a"]),
-          (segs, "correction_summary", ["variant", "sample_id", "gene"])):
+          (judged, "correction_judge", ["sample_id", "gene", "column_c"]),
+          (bias, "correction_bias", ["judge", "sample_id", "gene", "pos_a"]),
+          (segs, "correction_summary", ["sample_id", "gene"])):
     t.sort_values(key, kind="stable").to_csv(
         f"{tables_dir()}/{name}.tsv", sep="\t", index=False)
   print(f"{len(rows)} samples; {len(judged)} columns changed")
-  print(judged.groupby(["variant", "decision", "verdict_B", "verdict_D"])
+  print(judged.groupby(["decision", "verdict_B", "verdict_D"])
         .size().to_string())
-  print(bias.groupby(["variant", "judge", "outcome_c", "outcome_e"]).size()
+  print(bias.groupby(["judge", "outcome_c", "outcome_e"]).size()
         .to_string())
 
 

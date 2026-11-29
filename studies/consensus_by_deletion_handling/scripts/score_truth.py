@@ -39,7 +39,7 @@ from Bio import SeqIO
 from layout import samples, sample_dir, tables_dir  # noqa: E402
 from scoring import score  # noqa: E402
 
-ARMS = ["A", "B", "C", "D", "E", "E-all"]
+ARMS = ["A", "B", "C", "D", "E"]
 SCORE_COLUMNS = ["sample", "genome", "mixture", "variant", "arm", "assembled",
                  "columns", "full_base", "other_base", "deleted",
                  "inserted", "n", "mixed_with_full", "mixed_without_full",
