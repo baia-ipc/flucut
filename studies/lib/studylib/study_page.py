@@ -285,9 +285,13 @@ def page(out: str, study_dir: str, study: str, dataset: str, running: str,
         sections.append(("Plots", (f"<div class='cols'>{''.join(figure_card(out, p) for p in single)}</div>"
                                    if single else "") + "".join(repeated), False))
     tables, n_tables = tables_html(out, skip=claimed)
-    sections.append(("Results" if not spec else "Other results", tables, False))
-    sections.append(("Reports", reports_html(out, final), False))
-    sections.append(("Methods", _about(readme), False))
+    if n_tables:                # (empty sections are left out)
+        sections.append(("Results" if not spec else "Other results", tables, False))
+    if [p for p, _ in files_of(out, (".html",))
+            if p not in ("live_report.html", "study_report.html")]:
+        sections.append(("Reports", reports_html(out, final), False))
+    if os.path.exists(readme):
+        sections.append(("Methods", _about(readme), False))
 
     title = spec.get("title") or study.replace("_", " ")
     tiles_ = [(t.get("label", ""), report_spec.tile_value(out, t))
