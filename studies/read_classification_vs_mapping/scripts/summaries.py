@@ -1,5 +1,5 @@
 """The samples of the dataset and their mapping summaries
-(posthoc_summary.json of flucut-posthoc), with the helpers shared by the
+(posthoc_summary.json of the mapping check), with the helpers shared by the
 table scripts.
 
 The dataset file is the one in the environment variable DATASET (set by

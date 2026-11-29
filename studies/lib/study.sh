@@ -129,7 +129,7 @@ study_run_info() {
     echo -e "settings\t${SETTINGS:--}"
     echo -e "repository_commit\t$(git -C "$REPO" rev-parse HEAD)"
     echo -e "repository_changes\t$(git -C "$REPO" status --porcelain \
-      -- studies src metadata posthoc benchmark | wc -l) files changed"
+      -- studies src metadata eval-tools benchmark | wc -l) files changed"
     if [ -n "${FLUCUT_NEEDED:-}" ]; then
       echo -e "flucut\t$FLUCUT"
       echo -e "flucut_sha256\t$(sha256sum < "$FLUCUT" | cut -d' ' -f1)"

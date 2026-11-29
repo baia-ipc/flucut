@@ -1,7 +1,7 @@
 # Run time
 
 The wall-clock time and peak memory of each step of the processing of a
-dataset: flucut, the mapping-based check (flucut-posthoc), IRMA on the
+dataset: flucut, the mapping-based check (the mapping check), IRMA on the
 reads written by flucut and IRMA on the raw reads. They are read from the
 logs the processing wrote, where each command was run under GNU time
 (`/usr/bin/time -v`): the last timed command of `<log_dir>/<step>.log`

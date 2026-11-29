@@ -50,7 +50,8 @@ def write_reads(fastq, names, out):
     for title, seq in fastq_pairs(fastq):
       name = read_name(title)
       if name in names:
-        SeqIO.write(SeqRecord(Seq(seq), id=name, description=""), o, "fasta-2line")
+        SeqIO.write(SeqRecord(Seq(seq), id=name, description=""), o,
+                    "fasta-2line")
         kept += 1
   return kept
 

@@ -2,7 +2,7 @@
 
 flucut gives each read end an origin (terminal, internal priming, or
 none found) and each read a class, without aligning the read.
-`flucut-posthoc` (`code/posthoc`) maps every read with minimap2 and
+the mapping check (`eval-tools/amplicon-classifier`, `eval-tools/predictions-eval`) maps every read with minimap2 and
 records, read by read, what the mapping shows. This evaluation compares
 the two over every sample of a processed dataset: how often they agree,
 with which precision and recall, where flucut makes no call, and where
@@ -40,7 +40,7 @@ outputs. The bootstrap seed is fixed (`scripts/end_call_tables.py`).
 |---|---|
 | `sample` | required |
 | `flucut_dir` | required: flucut's output (the trimmed reads, whose titles carry flucut's calls, and `flucut_summary.json`) |
-| `posthoc_dir` | required: flucut-posthoc's output (`posthoc_summary.json`, `reads.tsv.gz`) |
+| `posthoc_dir` | required: the output of the mapping check (`posthoc_summary.json`, `reads.tsv.gz`) |
 | `run` | the sequencing run: the bootstrap resamples runs (a sample without one is a run of its own) |
 | `irma_untrimmed_dir` | IRMA on the raw reads: the consensus the probes at missed sites are read from |
 | `label` | the short name of the sample in tables and figures |
@@ -122,8 +122,8 @@ outputs. The bootstrap seed is fixed (`scripts/end_call_tables.py`).
 - A share over fewer than 20 cases is not used for the per-sample
   median and range (it still enters the pooled counts).
 
-The measures follow those of `flucut-posthoc`
-(`code/posthoc/docs/report.md`). One differs on purpose:
+The measures follow those of the mapping check
+(`eval-tools/predictions-eval/docs/report.md`). One differs on purpose:
 `internal_5p_confirmed` counts only ends where the mapping also finds a
 primer; `internal_5p_confirmed_or_primer_seen` is the stricter measure
 of the post-hoc report, which counts an end without a primer in the
@@ -150,7 +150,7 @@ per-chemistry figures use the counts of the summaries.
 | `scripts/sample_measures.py` | measures as shares, per sample; `measures.tsv` |
 | `scripts/summarise.py` | pooled values, ranges, groups, correlations |
 | `scripts/figures.py` | figures of the summaries |
-| `scripts/flucut_references.py` | termini of flucut's reference records (with the code of `code/posthoc`) |
+| `scripts/flucut_references.py` | termini of flucut's reference records (with the code of `eval-tools/amplicon-classifier`) |
 | `scripts/end_calls.py` | the ends of each sample from the per-read tables |
 | `scripts/end_call_tables.py` | loading of those tables, scores, bootstrap, the definitions of the end-call measures |
 | `scripts/check_end_calls.py` | recomputed counts against the summaries |

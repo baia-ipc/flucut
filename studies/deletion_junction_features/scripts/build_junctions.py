@@ -69,8 +69,8 @@ from Bio.SeqRecord import SeqRecord  # noqa: E402
 from studylib.sequences import fasta_by_name  # noqa: E402
 from studylib.tables import read_frame  # noqa: E402
 
-MIN_DELETION = 100   # flucut-posthoc: shorter gaps are indels of a read
-MIN_FLANK = 30       # flucut-posthoc: shortest flank it maps
+MIN_DELETION = 100   # mapping check: shorter gaps are indels of a read
+MIN_FLANK = 30       # mapping check: shortest flank it maps
 # gzip without a time stamp, so that two runs give identical files
 GZIP = {"method": "gzip", "mtime": 0}
 IRMA_GENE = {"MP": "M"}
@@ -146,9 +146,10 @@ def process(row: dict) -> str:
   os.makedirs(os.path.join(a.work, "adapted", os.path.dirname(sample)),
               exist_ok=True)
   with open(os.path.join(a.work, "adapted", sample + ".fasta"), "w") as f:
-    SeqIO.write((SeqRecord(Seq(adapted[name][0]), id=name, description=(
-        f"{name} identity={adapted[name][1]:.4f}")) for name in sorted(adapted)),
-        f, "fasta-2line")
+    records = (SeqRecord(Seq(adapted[name][0]), id=name, description=(
+        f"{name} identity={adapted[name][1]:.4f}"))
+        for name in sorted(adapted))
+    SeqIO.write(records, f, "fasta-2line")
 
   reads = read_frame(os.path.join(a.reads, sample_file(sample)),
                      dtype={"read": str, "unit": int, "reference": str,

@@ -22,7 +22,7 @@ For each sample the evaluation measures:
   around the site, where the reads begin and end, and the gaps inside
   them;
 - **what IRMA itself called** around the site (insertions, deletions,
-  variants), and **the deletion junctions** of flucut-posthoc placed on
+  variants), and **the deletion junctions** of the mapping check placed on
   the consensus, with whether each removes the site.
 
 Nothing is assembled and flucut is not run. Only the reads of each
@@ -58,12 +58,12 @@ dataset columns copied into the per-sample table.
 | `sample` | required |
 | one column per arm (`settings.yaml`, `arms`) | an IRMA output directory; by default `irma_dir` (all reads) and `irma_full_templates_dir` (the full templates only) |
 | `flucut_classes_dir` | the reads flucut wrote by class (`--by-category`: `*.full.fastq.gz`, `*.internal.*`, ...), with flucut's `summary.tsv` |
-| `posthoc_dir` | flucut-posthoc's output, with `posthoc_summary.json` |
+| `posthoc_dir` | the output of the mapping check, with `posthoc_summary.json` |
 | `run`, `barcode`, `chemistry`, `subtype` | copied into the per-sample table (`settings.yaml`, `sample_columns`); chemistry colours the figures |
 
 | resource | |
 |---|---|
-| `posthoc_reference_panel` | the references flucut-posthoc mapped the reads to: its junctions are given in their coordinates |
+| `posthoc_reference_panel` | the references the mapping check mapped the reads to: its junctions are given in their coordinates |
 
 ## Results
 
@@ -105,7 +105,7 @@ dataset columns copied into the per-sample table.
   on the order of the reads. This happens only in a class with few
   reads, and the per-sample table takes its numbers from the spanning
   class only.
-- **Deletion junctions.** The clusters of flucut-posthoc (at least
+- **Deletion junctions.** The clusters of the mapping check (at least
   `junctions.min_reads` reads) are placed on the consensus of the first
   arm by a global alignment of their reference to it. A junction covers
   the site when one side lies before it and the other after it.

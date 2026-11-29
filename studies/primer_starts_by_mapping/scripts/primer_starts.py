@@ -184,7 +184,8 @@ def site_bases(bam, gene, end, at, primer, starts):
   n = len(primer["bases"])
   span = range(at, at + n) if end == "left" else range(at - n + 1, at + 1)
   lo, hi = span[0] - SPAN_FLANK, span[-1] + SPAN_FLANK
-  expected = primer["bases"] if end == "left" else reverse_complement(primer["bases"])
+  expected = primer["bases"] if end == "left" \
+    else reverse_complement(primer["bases"])
   groups = {"start": collections.defaultdict(collections.Counter),
        "spanning": collections.defaultdict(collections.Counter)}
   for _, _, carried in starts:

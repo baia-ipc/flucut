@@ -50,7 +50,7 @@ irma:
   window: 60
   near: 30
 
-# The deletion junctions of flucut-posthoc: clusters with fewer reads
+# The deletion junctions of the mapping check: clusters with fewer reads
 # are left out.
 junctions:
   min_reads: 20

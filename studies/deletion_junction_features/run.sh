@@ -1,6 +1,6 @@
 #!/bin/bash
 # Deletion junction features: the junctions of the reads with an internal
-# deletion, from the per-read tables of flucut-posthoc, with three
+# deletion, from the per-read tables of the mapping check, with three
 # features that bear on their origin, each against a null: recurrence
 # across samples, runs and libraries; microhomology at the breakpoints;
 # distance of the breakpoints to the internal and terminal priming sites

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What the stored inputs were made with: the builds of flucut-posthoc
+"""What the stored inputs were made with: the builds of the mapping check
 behind the per-read tables, the reference sets, and the checksums of the
 site tables.
 
@@ -29,8 +29,9 @@ def md5(path: str) -> str:
 
 
 def posthoc_build(posthoc_dir: str) -> str:
-  """flucut-posthoc's version and the flucut commit of its program path
-  (as in .../flucut-<commit>/posthoc/flucut-posthoc), from the summary."""
+  """The version of the mapping check and the flucut commit of its
+  program path (as in .../flucut-<commit>/posthoc/flucut-posthoc, the
+  program named in the stored summaries), from the summary."""
   with open(os.path.join(posthoc_dir, "posthoc_summary.json")) as f:
     d = json.load(f)
   m = re.search(r"flucut-([0-9a-f]{7,})/", d["command"])

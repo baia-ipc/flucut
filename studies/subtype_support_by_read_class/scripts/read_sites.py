@@ -27,7 +27,8 @@ import os
 import sys
 
 from Bio.Seq import reverse_complement
-from studylib.sequences import fastq_pairs, read_name, translate_acgt as translate
+from studylib.sequences import fastq_pairs, read_name
+from studylib.sequences import translate_acgt as translate
 
 SITE_LENGTH = 8
 

@@ -7,7 +7,7 @@ Reads the dataset file of the environment variable DATASET and writes
 OUT, sorted by sample: sample_id, run, barcode, isolate (the isolates of
 the sample in the dataset's isolates table, sorted, comma-separated;
 empty without one), mixed_with, posthoc_dir, irma_dir and references
-(the reference set flucut-posthoc mapped the sample to, from its
+(the reference set the mapping check mapped the sample to, from its
 posthoc_summary.json).
 """
 import json

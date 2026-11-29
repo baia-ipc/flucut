@@ -16,7 +16,7 @@ junctions that bear on the question, each against a null:
    priming site of its sample, or to a terminal primer?
 
 Nothing is mapped and flucut is not run: the junctions come from the
-per-read tables of `flucut-posthoc` (`code/posthoc`), the priming sites
+per-read tables of the mapping check (`eval-tools/amplicon-classifier`, `eval-tools/predictions-eval`), the priming sites
 from `read_classification_vs_mapping`. About an hour for 100 samples
 (`JOBS` samples at a time).
 
@@ -35,7 +35,7 @@ code/studies/deletion_junction_features/run.sh \
 | `junctions` | the junctions of each sample with their features and nulls (`results/by_sample/`, `work/`), the recurrence, the library pairs and `junctions.tsv.gz` |
 | `summary` | the three distributions against their nulls, and `feature_summary.tsv` |
 | `figures` | `results/figures/` |
-| `provenance` | `results/provenance.tsv`: the builds of flucut-posthoc behind the per-read tables, the reference sets and the site tables, with checksums |
+| `provenance` | `results/provenance.tsv`: the builds of the mapping check behind the per-read tables, the reference sets and the site tables, with checksums |
 
 `settings.yaml` gives the tolerances, the thresholds of the priming
 sites, the proximal distance, the null draws and the seed. Every table is
@@ -48,7 +48,7 @@ sorted, so two runs give identical files.
 | column | |
 |---|---|
 | `sample` | required |
-| `posthoc_dir` | required: flucut-posthoc's output (`posthoc_summary.json`, whose `inputs.references` names the reference set the reads were mapped to, and `reads.tsv.gz`) |
+| `posthoc_dir` | required: the output of the mapping check (`posthoc_summary.json`, whose `inputs.references` names the reference set the reads were mapped to, and `reads.tsv.gz`) |
 | `irma_dir` | required: IRMA on the trimmed reads (its consensus gives the sample's bases for the microhomology) |
 | `run`, `barcode` | the sequencing run (a sample without one is a run of its own) and the barcode |
 | `mixed_with` | another virus the sample holds: such samples are also left out of a second summary of the recurrence |
@@ -64,7 +64,7 @@ sites of the mapping per sample and merged over the samples
 
 ## How the features are measured
 
-**Junctions.** flucut-posthoc maps every read and writes, for each
+**Junctions.** the mapping check maps every read and writes, for each
 amplicon with a deletion of 100 bases or more, the deleted interval of the
 reference (1-based, inclusive). In a stretch the two flanks share, it
 places the junction at the left end, so the same junction gets the same
@@ -76,7 +76,7 @@ coordinates). The breakpoints are the last base kept before the deletion
 
 **Microhomology** is the number of bases by which the deletion can be
 moved, left or right, without changing the read: the two flanks share that
-stretch. It is measured on the record flucut-posthoc mapped to, given
+stretch. It is measured on the record the mapping check mapped to, given
 the bases of the sample's consensus (aligned bases are replaced,
 positions are kept). The value does not depend on where in the shared
 stretch the gap was placed. Null: the left breakpoint of the junction

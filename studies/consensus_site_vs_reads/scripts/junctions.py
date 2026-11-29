@@ -1,6 +1,6 @@
 """The deletion junctions of a sample, placed on the consensus.
 
-flucut-posthoc maps every read to the closest reference of a panel and
+the mapping check maps every read to the closest reference of a panel and
 groups the internal deletions it finds by their two ends (rounded to 10
 bases): `posthoc_summary.json`, list `deletions` ({reference, from, to,
 reads}). Each reference is aligned to the consensus of its segment, which

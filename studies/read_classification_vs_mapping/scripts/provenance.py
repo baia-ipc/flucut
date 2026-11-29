@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 What the stored outputs read here were made with: the builds of flucut
-and flucut-posthoc behind them, the reference sets, the settings of the
+and the mapping check behind them, the reference sets, the settings of the
 mapping, and the seed of the bootstrap. (The machine, the environment
 and the commit of this run are in run_info/ of the output directory.)
 

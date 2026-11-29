@@ -11,7 +11,7 @@ Writes, under results/by_sample/<sample>/:
   irma_site.tsv          IRMA's coverage, called insertions and
                          deletions and variants in a window around the
                          site, for every arm;
-  deletion_junctions.tsv the deletion junctions of flucut-posthoc placed
+  deletion_junctions.tsv the deletion junctions of the mapping check placed
                          on the consensus of the first arm, with the
                          side of the site each falls on.
 """
@@ -90,7 +90,7 @@ def site_rows(sid, arm, run, site, start, window):
 
 
 def junction_rows(sid, sample, run, site, start, conf, panel):
-  """The deletion junctions of flucut-posthoc, placed on the consensus of
+  """The deletion junctions of the mapping check, placed on the consensus of
   the first arm. A junction whose two sides lie on either side of the
   site comes from a genome that has lost the site."""
   summary = os.path.join(sample["posthoc_dir"], "posthoc_summary.json")

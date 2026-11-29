@@ -60,7 +60,7 @@ Resources:
 
 At each position the reads of A are taken from IRMA's alignment of A, at
 the position in A's consensus; each read is put in its flucut class, and
-each deletion read gets the junctions flucut-posthoc found in it. A
+each deletion read gets the junctions the mapping check found in it. A
 deletion read is primer-proximal if one of its junctions has a
 breakpoint within the proximal distance of an internal priming site of
 its sample or of a terminal primer; a deletion read in which no junction

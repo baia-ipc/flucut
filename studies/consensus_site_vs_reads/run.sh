@@ -20,7 +20,7 @@
 # The dataset gives, per sample: sample, the IRMA directory of each arm
 # (the settings name the columns), flucut_classes_dir (the reads flucut
 # wrote by class, with its summary.tsv) and posthoc_dir; and the
-# resource posthoc_reference_panel (the references flucut-posthoc
+# resource posthoc_reference_panel (the references the mapping check
 # mapped the reads to, in which its junctions are given).
 
 source "$(dirname "$0")/../lib/study.sh"

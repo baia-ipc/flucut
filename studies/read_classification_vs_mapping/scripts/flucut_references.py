@@ -8,22 +8,21 @@ of the record; a record which carries the 12 or 13 bases of the
 conserved terminus puts a normal amplicon's probe 12 or 13 bases in.
 To compare flucut's terminal window with that of the mapping, which
 counts from the first template base after the terminus, the distances
-are corrected by these numbers. The termini are found as flucut-posthoc
-finds them in its own references.
+are corrected by these numbers. The termini are found as the mapping
+check finds them in its own references (eval-tools/amplicon-classifier).
 
-Run with the Python of flucut-posthoc; <posthoc_dir> is the posthoc
-folder of the build which produced the mapping summaries.
+<classifier> is the folder of amplicon-classifier in the repository.
 
 Usage:
-    flucut_references.py <posthoc_dir> <output.tsv> <references.fasta>...
+    flucut_references.py <classifier> <output.tsv> <references.fasta>...
 """
 
 import sys
 
 
-def main(posthoc: str, out: str, paths: list[str]) -> None:
-  sys.path.insert(0, posthoc)
-  from flucut_posthoc.references import load_references
+def main(classifier: str, out: str, paths: list[str]) -> None:
+  sys.path.insert(0, classifier)
+  from amplicon_classifier.references import load_references
   rows = []
   for path in sorted(set(paths)):
     for r in load_references(path):

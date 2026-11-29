@@ -5,8 +5,8 @@ its distance from the segment terminus, from the stored per-read tables
 (nothing is mapped and flucut is not run again).
 
 For each sample this joins, read by read, the amplicons of the mapping
-(`reads.tsv.gz` of flucut-posthoc) with the tags flucut wrote in the
-titles of its reads, as flucut-posthoc does (flucut_tags.compare_read):
+(`reads.tsv.gz` of the mapping check) with the tags flucut wrote in the
+titles of its reads, as the mapping check does (flucut_tags.compare_read):
 the parts of a read are compared with its amplicons when there are as
 many of each. Each end is counted with
 
@@ -27,7 +27,7 @@ window), which keeps the few ends whose flank was too short to align
 The stored mapping rows do not say where a read held an amplicon that
 does not map, so a read whose parts flucut writes in another number
 than the mapping's influenza amplicons is "not compared" here, whether
-flucut-posthoc counted it as split differently or as joined to an
+the mapping check counted it as split differently or as joined to an
 amplicon that is not influenza. check_end_calls.py measures how far
 this moves the counts from those of the summaries.
 
@@ -226,7 +226,7 @@ def jobs(refs_path: str, out: str):
   for row, s in load_summaries():
     posthoc_dir = row["posthoc_dir"]
     inputs = s["inputs"]
-    # the files flucut-posthoc read, in the sample's flucut directory
+    # the files the mapping check read, in the sample's flucut directory
     flucut_reads = os.path.join(row["flucut_dir"],
                                 os.path.basename(inputs["flucut_reads"]))
     f_summary = os.path.join(row["flucut_dir"], "flucut_summary.json")

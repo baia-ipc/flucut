@@ -8,12 +8,12 @@ reads, irma_dir) differs from that of the full templates only (B:
 irma_full_templates_dir). For each position, the reads of A are taken
 from its IRMA alignment, at the position in A's consensus; each read is
 put in its flucut class (the class files of flucut_classes_dir), and
-each deletion read is given the junctions flucut-posthoc found in it
+each deletion read is given the junctions the mapping check found in it
 (--junctions: the by_sample directory of deletion_junction_features). A
 deletion read is primer-proximal if one of its junctions has a
 breakpoint within the distance of an internal priming site of its sample
 or of a terminal primer, at each of --proximal-distances; a deletion
-read in which flucut-posthoc found no junction is kept.
+read in which the mapping check found no junction is kept.
 
 Recount. A, C, G, T and deletions are counted over all reads (the recount
 of A), and again without the primer-proximal deletion reads (A'); each is

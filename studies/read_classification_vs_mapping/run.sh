@@ -1,7 +1,7 @@
 #!/bin/bash
 # Read classification against mapping: the origin flucut gives each read
 # end and each read without aligning, against the origin found by
-# mapping the read (flucut-posthoc), from the stored outputs of a
+# mapping the read (the mapping check), from the stored outputs of a
 # processed dataset; nothing is mapped and flucut is not run (see
 # README.md).
 #
@@ -66,8 +66,8 @@ import summaries
 print("\n".join(sorted({s["inputs"]["references"]
                         for _, s in summaries.load_summaries()})))')
   mkdir -p "$r/window_sweep"
-  PYTHONPATH=$REPO/posthoc:$PYTHONPATH "$PYTHON" flucut_references.py \
-    "$REPO/posthoc" "$r/window_sweep/flucut_references.tsv" "${fasta[@]}"
+  "$PYTHON" flucut_references.py "$REPO/eval-tools/amplicon-classifier" \
+    "$r/window_sweep/flucut_references.tsv" "${fasta[@]}"
   "$PYTHON" end_calls.py -j "$THREADS" \
     "$r/window_sweep/flucut_references.tsv" "$r/end_calls"
 }
