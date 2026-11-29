@@ -1,0 +1,34 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+title: Consensus site against the reads
+tiles:
+  - label: samples
+    table: results/samples.tsv
+    value: count
+  - label: mean indel rate at the site
+    table: results/samples.tsv
+    value: mean:site_indel_rate
+  - label: mean indel rate beside the site
+    table: results/samples.tsv
+    value: mean:control_indel_rate
+  - label: junction reads that cross the site
+    table: results/samples.tsv
+    value: ratio:junction_reads_over_site:junction_reads
+bar:
+  table: results/samples.tsv
+  column: reading_a
+  label: how the consensus of the first arm reads at the site, by sample
+sections:
+  - title: Consensus motifs
+    figures: [results/figures/motifs_found.png, results/figures/arms_against_reads.png]
+    tables: [results/consensus_motifs.tsv, results/motifs_seen.tsv]
+  - title: Reads at the site
+    figures: [results/figures/error_against.png, results/figures/indel_rate.png, results/figures/depth_by_class.png]
+    tables: [results/read_summary.tsv]
+  - title: flucut at the site
+    figures: [results/figures/flucut_verdicts.png, results/figures/flucut_supports.png]
+    tables: [results/flucut_sites.tsv]
+  - title: Ends and junctions
+    figures: [results/figures/ends_and_junctions.png]
+    tables: [results/junctions.tsv]
+  - title: By sample
+    tables: [results/samples.tsv]

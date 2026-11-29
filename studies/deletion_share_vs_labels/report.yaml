@@ -1,0 +1,23 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+title: Deletion share against labels
+tiles:
+  - label: segments
+    table: results/deletion_reads.tsv
+    value: count
+  - label: segments flagged by the curators
+    table: results/deletion_reads.tsv
+    value: sum:curators_flag
+  - label: breakpoints found by the caller
+    table: results/deletion_reads.tsv
+    value: sum:dipscan_breakpoints
+  - label: mean share of deletion reads (read 1)
+    table: results/deletion_reads.tsv
+    value: mean:flucut_deletion_share_r1
+bar:
+  table: results/deletion_reads.tsv
+  column: curators_flag
+  label: curators' flag, by segment
+sections:
+  - title: Share against labels
+    text: flucut's share of deletion reads beside the curators' flag and the caller's breakpoints
+    tables: [results/deletion_reads.tsv]

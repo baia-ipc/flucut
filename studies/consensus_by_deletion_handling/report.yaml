@@ -1,0 +1,32 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+title: Consensus by deletion handling
+tiles:
+  - label: consensus sequences scored
+    table: results/tables/scores.tsv
+    value: count
+  - label: assembled
+    table: results/tables/scores_summary.tsv
+    value: sum:assembled
+  - label: errors in the consensus
+    table: results/tables/scores_summary.tsv
+    value: sum:errors
+  - label: errors at a junction
+    table: results/tables/scores_summary.tsv
+    value: sum:junction_errors
+bar:
+  table: results/tables/scores.tsv
+  column: frame
+  label: reading frame of each consensus
+sections:
+  - title: Scores by arm
+    text: errors against the simulated genome, by arm, deletion share and variant
+    tables: [results/tables/scores_summary.tsv, results/summary.tsv]
+  - title: Depth of the full templates
+    figures: [results/figures/full_template_depth.png]
+    tables: [results/tables/full_template_depth.tsv]
+  - title: Consensus differences between arms
+    tables: [results/tables/samples_b.tsv, results/tables/samples_c.tsv, results/tables/samples_d.tsv, results/tables/segments_b.tsv, results/tables/differences_b.tsv, results/tables/ranges_b.tsv]
+  - title: Correction by read class
+    tables: [results/tables/correction_summary.tsv, results/tables/correction_bias.tsv, results/tables/correction_judge.tsv]
+  - title: Junctions and positions
+    tables: [results/tables/junction_signature_summary.tsv, results/tables/positions.tsv, results/tables/orfs.tsv, results/tables/judge_a_c.tsv]

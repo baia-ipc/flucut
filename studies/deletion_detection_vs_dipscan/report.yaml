@@ -1,0 +1,33 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+title: Deletion detection against DIPScan
+tiles:
+  - label: samples
+    table: results/depths/by_share.tsv
+    value: sum:samples
+  - label: deletions DIPScan detects
+    table: results/depths/by_share.tsv
+    value: ratio:dipscan_detected:samples
+  - label: samples with 10 or more flucut deletion reads
+    table: results/depths/by_share.tsv
+    value: ratio:flucut_10_or_more_reads:samples
+  - label: flucut deletion reads away from the junction
+    table: results/depths/by_share.tsv
+    value: sum:flucut_deletion_reads_elsewhere_sum
+bar:
+  table: results/depths/samples.tsv
+  column: dipscan_detected_simulated_10pc
+  label: does DIPScan detect the simulated deletion, by sample
+sections:
+  - title: Detection
+    text: detection by simulated share of deletion reads
+    figures: [results/report/figures/deletion_detected.png, results/report/figures/junction_reads_by_class.png]
+    tables: [results/depths/by_share.tsv]
+  - title: Position and share
+    figures: [results/report/figures/junction_position.png, results/report/figures/deletion_share.png]
+    tables: [results/depths/samples.tsv]
+  - title: Depth and primers
+    figures: [results/report/figures/depth_effect.png, results/report/figures/primers_on_primer_free_reads.png]
+  - title: By subset
+    tables: [results/subsets/simulated_10pc/by_share.tsv, results/subsets/simulated_1pc/by_share.tsv, results/subsets/bundled/by_share.tsv, results/subsets/simulated_10pc/by_deletion.tsv, results/subsets/simulated_1pc/by_deletion.tsv, results/subsets/bundled/by_deletion.tsv]
+  - title: Tools
+    tables: [results/tools.tsv]

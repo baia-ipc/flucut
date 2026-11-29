@@ -1,0 +1,20 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+title: Identity of the reference flucut chooses
+tiles:
+  - label: segments compared
+    table: results/identity.tsv
+    value: count
+  - label: mean identity of the chosen reference
+    table: results/identity.tsv
+    value: mean:chosen_identity
+  - label: mean identity of the closest reference
+    table: results/identity.tsv
+    value: mean:closest_identity
+bar:
+  table: results/identity.tsv
+  column: chosen_is_closest
+  label: is the chosen reference the closest one, by segment
+sections:
+  - title: Chosen against closest
+    text: per sample and segment, the identity of the chosen reference and of the closest of the set
+    tables: [results/identity.tsv]

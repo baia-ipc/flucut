@@ -1,0 +1,32 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+title: Cleavage-site verdicts
+tiles:
+  - label: samples
+    table: results/samples.tsv
+    value: count
+  - label: sensitivity of the fitted thresholds
+    table: results/thresholds_fit.tsv
+    value: first:sensitivity
+  - label: firm rate among correct readings
+    table: results/thresholds_fit.tsv
+    value: first:firm_rate
+  - label: sensitivity on held-out runs
+    table: results/holdout.tsv
+    value: first:shipped_sensitivity
+bar:
+  table: results/samples.tsv
+  column: fc_verdict
+  label: verdict of each sample
+sections:
+  - title: Verdicts by group
+    text: verdict rates by chemistry and subtype
+    tables: [results/verdict_rates.tsv, results/public_verdict_rates.tsv]
+  - title: Thresholds
+    text: the three thresholds fitted on all samples, on held-out runs and by cross-validation
+    tables: [results/thresholds_fit.tsv, results/holdout.tsv, results/cross_validation.tsv, results/threshold_spread.tsv, results/threshold_roles.tsv, results/out_of_fold.tsv]
+  - title: By sample
+    tables: [results/samples.tsv, results/sample_sites.tsv, results/public_runs.tsv, results/h7_runs.tsv, results/h7_sites.tsv]
+  - title: Against deposited sequences
+    tables: [results/h7_comparison.tsv, results/public_consensus.tsv, results/public_consensus_comparison.tsv]
+  - title: Reference tables
+    tables: [results/documented_medians.tsv, results/documented_counts.tsv, results/build_comparison.tsv, results/versions.tsv]

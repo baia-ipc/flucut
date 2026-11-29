@@ -1,0 +1,22 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+title: Consensus recount by read class
+tiles:
+  - label: changed positions
+    table: results/consensus_recount.tsv
+    value: count
+  - label: deletion reads with a junction near a primer (10 b)
+    table: results/consensus_recount.tsv
+    value: sum:proximal_deletion_reads_10
+  - label: positions where deletion reads and full templates agree
+    table: results/read_class_summary.tsv
+    value: first:share
+bar:
+  table: results/consensus_recount.tsv
+  column: outcome_10
+  label: the change after the recount, by position
+sections:
+  - title: Recount
+    text: the change survives or is undone when the deletion reads with a junction near a primer are left out
+    tables: [results/consensus_recount_summary.tsv, results/consensus_recount.tsv]
+  - title: Alleles by read class
+    tables: [results/read_class_summary.tsv, results/haplotype_pairs.tsv]

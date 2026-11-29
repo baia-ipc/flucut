@@ -1,0 +1,30 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+title: Consensus changes by trimming
+tiles:
+  - label: positions where the consensus differs
+    table: results/consensus_differences.tsv
+    value: count
+  - label: residues that change
+    table: results/protein_differences.tsv
+    value: count
+  - label: primer sites flucut reports
+    table: results/flucut_reported_sites.tsv
+    value: count
+  - label: untrimmed reads starting at the site
+    table: results/summary_by_position.tsv
+    value: ratio:start_W10:reads_covering
+bar:
+  table: results/consensus_differences.tsv
+  column: type
+  label: type of each difference
+sections:
+  - title: The differences
+    text: every position where trimming changes the consensus, and the residue it changes
+    tables: [results/consensus_differences.tsv, results/protein_differences.tsv, results/consensus_vs_record.tsv]
+  - title: Evidence of internal priming
+    text: reads that start at the position against reads that run through it
+    tables: [results/summary_by_position.tsv, results/read_groups.tsv, results/start_offsets.tsv]
+  - title: flucut and the primer
+    tables: [results/flucut_reported_sites.tsv, results/flucut_site_reads.tsv, results/site_primer_similarity.tsv, results/read_prefix_primer_errors.tsv]
+  - title: Other genomes and the pileup
+    tables: [results/other_isolates.tsv, results/pileup_changes.tsv, results/read_groups_pileup_positions.tsv]

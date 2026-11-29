@@ -1,0 +1,27 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+title: Fusion-peptide anchor
+tiles:
+  - label: HA records
+    table: results/anchor_scan.tsv
+    value: sum:records
+  - label: records with an anchor
+    table: results/anchor_scan.tsv
+    value: ratio:anchor_built:records
+  - label: anchor found once
+    table: results/anchor_scan.tsv
+    value: ratio:anchor_once:records
+  - label: anchor bases found elsewhere
+    table: results/anchor_scan.tsv
+    value: sum:bases_found_elsewhere
+bar:
+  table: results/anchor_scan_records.tsv
+  column: why_no_site
+  label: why a record has no usable anchor
+sections:
+  - title: Anchors by subtype
+    text: how often the anchor is built and found once, by subtype
+    tables: [results/anchor_scan.tsv]
+  - title: Records without an anchor
+    tables: [results/anchor_scan_records.tsv, results/anchor_misses.tsv]
+  - title: Panels
+    tables: [results/ha_panels.tsv, results/versions.tsv]

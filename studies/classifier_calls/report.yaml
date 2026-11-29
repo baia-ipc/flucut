@@ -1,0 +1,33 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+title: Classifier calls on the consensus of two arms
+tiles:
+  - label: samples per arm
+    table: results/amended/tables/arm_totals.tsv
+    value: mean:samples
+  - label: calls compared
+    table: results/amended/tables/summary_counts.tsv
+    value: sum:samples
+  - label: calls that changed
+    table: results/amended/tables/summary_counts.tsv
+    value: ratio:changed:samples
+  - label: segments failing VADR
+    table: results/amended/tables/arm_totals.tsv
+    value: sum:vadr_fail
+bar:
+  table: results/amended/tables/differences.tsv
+  column: tool
+  label: the classifier behind each changed call
+sections:
+  - title: Calls that changed
+    text: the share of samples whose call differs between the arms, by classifier
+    figures: [results/amended/classifier_changes.png]
+    tables: [results/amended/tables/summary_counts.tsv, results/amended/tables/differences.tsv]
+  - title: Totals by arm
+    tables: [results/amended/tables/arm_totals.tsv, results/amended/tables/alert_totals.tsv]
+  - title: Alerts and markers gained or lost
+    tables: [results/amended/tables/alert_changes.tsv, results/amended/tables/marker_changes.tsv, results/amended/tables/cleavage_changes.tsv]
+  - title: Consensus sequences as IRMA wrote them
+    figures: [results/plain/classifier_changes.png]
+    tables: [results/plain/segments.tsv]
+  - title: Arms and versions
+    tables: [results/arms.tsv, results/versions.tsv]
