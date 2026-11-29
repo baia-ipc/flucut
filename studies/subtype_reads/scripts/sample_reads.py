@@ -57,8 +57,8 @@ def strain_reads(row):
 
 
 def segment_reads(row, n_reads):
-  """The --segment-reads value of read-simulation simulate which gives the NA of a
-  strain with <n_reads> reads per segment its share of the NA reads of
+  """The --segment-reads value of read-simulation simulate which gives the
+  NA of a strain with <n_reads> reads per segment its share of the NA reads of
   the sample ("": the NA as the other segments)."""
   if not row.get("na_reads"):
     return ""
@@ -69,7 +69,8 @@ def segment_reads(row, n_reads):
 
 def simulate_command(read_simulation, fasta, outdir, seed, row, n_reads,
                      prefix):
-  command = [sys.executable, "-I", read_simulation, "simulate", fasta, outdir, "--seed", str(seed), "--shuffle",
+  command = [sys.executable, "-I", read_simulation, "simulate", fasta,
+             outdir, "--seed", str(seed), "--shuffle",
              "--first-site", "--error-rate", row["error_rate"],
              "--reads-per-segment", str(n_reads)]
   extra = segment_reads(row, n_reads)

@@ -1,7 +1,7 @@
 # The units of work of run.sh (sourced by it): each makes one simulation,
 # trimming, scoring or IRMA run, and is run by xargs in parallel. They
-# read W (the work directory), SCRIPTS, BENCH, READ_SIMULATION, STUDY_DIR, CONFIGS,
-# CHOSEN, PYTHON, THREADS, IRMA_THREADS, TUNING_SEED, ERROR_SET and
+# read W (the work directory), SCRIPTS, BENCH, READ_SIMULATION, STUDY_DIR,
+# CONFIGS, CHOSEN, PYTHON, THREADS, IRMA_THREADS, TUNING_SEED, ERROR_SET and
 # ERROR_SET_RATE from the environment.
 
 # the launchers of the programs of the dataset in <bin>: IRMA at low

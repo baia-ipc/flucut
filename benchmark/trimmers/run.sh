@@ -87,7 +87,8 @@ study_setup() {
   W=$OUT/work
   SCRIPTS=$STUDY_DIR/scripts
   BENCH=$STUDY_DIR/..
-  READ_SIMULATION=${READ_SIMULATION:-$REPO/eval-tools/read-simulation/read-simulation}
+  READ_SIMULATION=${READ_SIMULATION:-\
+    $REPO/eval-tools/read-simulation/read-simulation}
   THREADS=$(settings_get threads)
   IRMA_THREADS=$(settings_get irma_threads)
   TUNING_SEED=$(settings_get tuning_seed)
@@ -95,8 +96,8 @@ study_setup() {
   ERROR_SET_RATE=$(settings_get error_set_rate)
   TRIMMERS_ENV=${TRIMMERS_ENV:-$(dirname "$REPO")/.conda/trimmers}
   export PATH=$W/bin:$TRIMMERS_ENV/bin:$PATH
-  export CONFIGS CHOSEN W SCRIPTS BENCH READ_SIMULATION THREADS IRMA_THREADS TUNING_SEED \
-    ERROR_SET ERROR_SET_RATE TRIMMERS_ENV
+  export CONFIGS CHOSEN W SCRIPTS BENCH READ_SIMULATION THREADS \
+    IRMA_THREADS TUNING_SEED ERROR_SET ERROR_SET_RATE TRIMMERS_ENV
 }
 
 # the sets of reads: set, genome, genome_path, kind, simulate_options

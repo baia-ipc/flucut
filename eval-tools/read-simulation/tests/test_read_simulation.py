@@ -13,8 +13,9 @@ from read_simulation.fasta import read_fasta, segment_number
 
 
 def run(*args):
-  return subprocess.run([sys.executable, "-I", COMMAND] + [str(a) for a in args],
-                        check=True, capture_output=True, text=True).stdout
+  command = [sys.executable, "-I", COMMAND] + [str(a) for a in args]
+  return subprocess.run(command, check=True, capture_output=True,
+                        text=True).stdout
 
 
 def simulate(genome, outdir, *options):

@@ -12,7 +12,7 @@ flucut_output.agreement_rows). The trimmed and the simulated reads are
 removed. A sample whose subtypes.tsv exists is not run again.
 
 Usage:
-  run_samples.py <dataset.yaml> <flucut> <read-simulation command> <workdir> <jobs>
+  run_samples.py <dataset.yaml> <flucut> <read-simulation> <workdir> <jobs>
 """
 
 import gzip

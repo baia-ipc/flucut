@@ -1,15 +1,14 @@
 """Choose the parameters of each tuned configuration, for each kind of reads.
 
-The tuning trims the reads of the tuning seed (one set per genome and
-kind of reads) with every parameter set of the grid of a tool, and
-scores them against the truth (read-simulation score-reads). The parameters chosen
-for a kind are those with the fewest misplaced bases summed over the
-genomes: template bases removed (from the reads written, and those of
-the reads lost) plus primer, flank and internal-site bases kept, each
-counted once. A tie goes to the fewer template bases removed, then to
-the parameter set first in text order. A configuration restricted to
-some values ("tuned:k=v|w" in configs.tsv) chooses among the sets with
-these values.
+The tuning trims the reads of the tuning seed (one set per genome and kind of
+reads) with every parameter set of the grid of a tool, and scores them against
+the truth (read-simulation score-reads). The parameters chosen for a kind are
+those with the fewest misplaced bases summed over the genomes: template bases
+removed (from the reads written, and those of the reads lost) plus primer,
+flank and internal-site bases kept, each counted once. A tie goes to the fewer
+template bases removed, then to the parameter set first in text order. A
+configuration restricted to some values ("tuned:k=v|w" in configs.tsv) chooses
+among the sets with these values.
 
 Usage: choose_tuned.py <configs.tsv> <tuning scores.tsv>
 Input: the tuning scores, with the columns kind, genome, family, params

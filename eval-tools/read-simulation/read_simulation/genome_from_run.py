@@ -14,8 +14,8 @@ As a check, the same run trimmed by flucut with its defaults (which
 keeps the termini at the terminal ends) is assembled the same way: the
 two consensus sequences must agree between the termini.
 
-Usage: read-simulation genome-from-run <name> <IRMA dir, cutadapt> <IRMA dir, flucut>
-    <out.fasta> <check.tsv>
+Usage: read-simulation genome-from-run <name> <IRMA dir, cutadapt>
+    <IRMA dir, flucut> <out.fasta> <check.tsv>
 Writes the genome (headers "<name>_<gene> segment <n>", as simulate.py
 needs) and the check table: segment, length, the bases of the flucut
 consensus before and after the cutadapt one (12 and 13 when they

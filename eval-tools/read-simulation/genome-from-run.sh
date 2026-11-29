@@ -32,5 +32,6 @@ for arm in cutadapt flucut; do
       -c "$out/irma_elongation.sh" > "$out/irma_$arm.log" 2>&1
   fi
 done
-python3 -I "$here/read-simulation" genome-from-run "$name" "$out/irma_cutadapt" \
+python3 -I "$here/read-simulation" genome-from-run "$name" \
+  "$out/irma_cutadapt" \
   "$out/irma_flucut" "$out/genome.fasta" "$out/check.tsv"

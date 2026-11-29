@@ -190,8 +190,8 @@ score_one() {
   [ "$arm" = untrimmed ] ||
     reads=$OUT/work/trim/$arm/$sample/$(trimmed_name "$reads_1").fastq.gz
   local out=$OUT/work/score/$sample.$arm
-  "$PYTHON" "$REPO/eval-tools/read-simulation/read-simulation" score-reads "$truth" "$reads" \
-    "$sample:$arm" --no-header > "$out.tsv"
+  "$PYTHON" "$REPO/eval-tools/read-simulation/read-simulation" \
+    score-reads "$truth" "$reads" "$sample:$arm" --no-header > "$out.tsv"
   [ "$arm" = untrimmed ] ||
     "$PYTHON" "$STUDY_DIR/scripts/kept_by_kind.py" "$truth" "$reads" \
       "$sample" "$arm" --no-header > "$out.kinds.tsv"
@@ -215,7 +215,8 @@ step_score() {
       "$OUT/work/samples.tsv"
   done | xargs -P "$JOBS" -L 1 bash -c 'score_one "$@"' _
   {
-    echo -e "label\t$("$PYTHON" "$REPO/eval-tools/read-simulation/read-simulation" \
+    echo -e "label\t$("$PYTHON" \
+      "$REPO/eval-tools/read-simulation/read-simulation" \
       score-reads --columns)"
     find "$OUT/work/score" -name '*.tsv' ! -name '*.kinds.tsv' -exec cat {} +
   } | sorted_table "$OUT/results/scores.tsv"

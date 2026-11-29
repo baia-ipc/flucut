@@ -24,7 +24,8 @@
 # priming, the simulator's errors at the mean rate of the sample.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-READ_SIMULATION=${READ_SIMULATION:-$here/../../eval-tools/read-simulation/read-simulation}
+READ_SIMULATION=${READ_SIMULATION:-
+  $here/../../eval-tools/read-simulation/read-simulation}
 PY=${PY:-python3}
 LENGTHS=${LENGTHS:-10,15,20,25,30,40,50,60,70,80,100,120,150,200,250,300}
 RATES=${RATES:-0.01 0.02 0.04 0.06 0.08 0.12}
@@ -73,7 +74,8 @@ EOF
       else
         fasta=$out/genomes/$genome.del$deletion.fasta prefix=di_ n=$READS_DI
       fi
-      $PY -I "$READ_SIMULATION" simulate "$fasta" "$tmp/sim" --reads-per-segment "$n" \
+      $PY -I "$READ_SIMULATION" simulate "$fasta" "$tmp/sim" \
+        --reads-per-segment "$n" \
         --internal-share 0 --first-site --error-rate "$rate" \
         --seed "$seed" --read-prefix "$prefix" > /dev/null
       "$here/classify-reads.sh" "$flucut" "$tmp/sim/reads.fastq.gz" \
