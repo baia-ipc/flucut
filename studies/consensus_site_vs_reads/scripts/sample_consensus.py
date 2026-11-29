@@ -137,8 +137,7 @@ def main():
             MOTIF_COLUMNS)
   write_tsv(run_files.by_sample(sid, "irma_site.tsv"), sites, SITE_COLUMNS)
   junc = [] if first_run is None else junction_rows(
-      sid, sample, first_run, site, first_start, conf,
-      ds.get("resources.classifier_reference_panel"))
+      sid, sample, first_run, site, first_start, conf)
   write_tsv(run_files.by_sample(sid, "deletion_junctions.tsv"), junc,
             JUNCTION_COLUMNS)
 

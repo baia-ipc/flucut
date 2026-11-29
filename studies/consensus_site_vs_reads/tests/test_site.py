@@ -92,3 +92,15 @@ def test_the_residues_of_the_site_are_the_last_codons(site):
   start = site.anchor_start(gene())
   _, aa = site.motif_at(gene(), start)
   assert site.site_residues(aa) == aa.split("|")[0][-8:]
+
+
+def test_junction_rows_is_called_with_its_own_arguments():
+    import ast
+    import inspect
+    import sample_consensus as sc
+    n = len(inspect.signature(sc.junction_rows).parameters)
+    src = open(sc.__file__).read()
+    calls = [c for c in ast.walk(ast.parse(src))
+             if isinstance(c, ast.Call)
+             and getattr(c.func, "id", "") == "junction_rows"]
+    assert calls and all(len(c.args) == n for c in calls)
