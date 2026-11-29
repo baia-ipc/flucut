@@ -170,3 +170,13 @@ evaluation.
    computed, not written. What the results mean goes into the README of
    the run in `results/`, not into the code.
 5. Add tests to `tests/` and run `make test`.
+
+## Live and final reports
+
+Every study run writes, in its output folder, `live_report.html` (the
+steps done and running, the result tables and reports written so far,
+the end of the running step's log; refreshed every minute while a step
+runs) and, once every step has ended well, `study_report.html`: the
+report of the whole study, with its README, its own report where it has
+one, every result table and its figures (`lib/studylib/live_report.py`,
+`lib/studylib/study_report.py`).

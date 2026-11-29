@@ -211,13 +211,44 @@ study_main() {
   study_output
   mkdir -p "$OUT/results" "$OUT/work" "$OUT/logs"
   if declare -F study_setup > /dev/null; then study_setup; fi
+  # the live report (<output>/live_report.html): at each step's start and
+  # end, and every minute while it runs; a failing step leaves it showing
+  # where the run stopped
+  STUDY_STEPS=("${steps[@]}")
+  study_live -
+  trap 'study_live_stop; study_live -' EXIT
   for s in "${steps[@]}"; do
     local started
     started=$(date -Iseconds)
     echo "== $STUDY_NAME: $s" >&2
+    : > "$OUT/logs/$s.log"
+    study_live "$s"
+    ( trap 'kill $! 2> /dev/null; exit 0' TERM
+      while :; do sleep 60 & wait $!; study_live "$s"; done ) &
+    STUDY_LIVE_PID=$!
     # each step's messages also in logs/<step>.log
     "step_$s" 2>&1 | tee "$OUT/logs/$s.log"
     echo -e "$s\t$started\t$(date -Iseconds)\t$(git -C "$REPO" rev-parse \
       HEAD)" >> "$OUT/run_info/steps.tsv"
+    study_live_stop
   done
+  # the report of the whole study, once every step has ended well
+  "$PYTHON" -m studylib.study_report "$OUT" "$STUDY_DIR" "$STUDY_NAME" \
+    "$(basename "$(dirname "$DATASET")")" ||
+    echo "$STUDY_NAME: the study report was not written" >&2
+}
+
+# the live report with <step> running ("-": none)
+study_live() {
+  "$PYTHON" -m studylib.live_report "$OUT" "$STUDY_NAME" \
+    "$(basename "$(dirname "$DATASET")")" "$1" "${STUDY_STEPS[@]}" \
+    > /dev/null 2>&1 || true
+}
+
+study_live_stop() {
+  if [ -n "${STUDY_LIVE_PID:-}" ]; then
+    kill "$STUDY_LIVE_PID" 2> /dev/null || true
+    wait "$STUDY_LIVE_PID" 2> /dev/null || true
+    STUDY_LIVE_PID=
+  fi
 }
