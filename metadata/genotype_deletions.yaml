@@ -1,0 +1,201 @@
+# Deletions that influenza viruses carry in their genomes against a
+# reference: a property of the virus (a genotype), not of single reads.
+# A recurrent junction in the reads that
+# matches a record here, by type, segment and length, is read as a
+# genotype; a junction matching none is left classified as a deletion.
+# Defective interfering genomes are not listed.
+#
+# Only deletions whose length and position are stated in a paper that
+# was read are here (the sources are PubMed records). Types, subtypes
+# and segments for which no natural deletion could be found are
+# absent, which is not evidence that none exists: influenza A NA of N2,
+# N3, N8 and N9 (beyond H7N9), PB2, PB1, PA, NP and M, and influenza B
+# NA, NS and NB.
+#
+# Records
+#
+#   deletion   a deletion, by the type, segment and lineage it is
+#              described in
+#     type     A or B
+#     lineage  subtype or lineage, as the source names it
+#     segment  segment name as in segments.yaml
+#     min_nt   shortest length described, bases
+#     max_nt   longest length described, bases
+#     region   where it lies, in the numbering of the source
+#     origin   natural (seen in field isolates) or adapted (arose in
+#              the laboratory or under passage in poultry)
+#     sources  first author, year, journal, PMID
+#
+# Avoid ": " and "#" in the values.
+
+- deletion:
+    type: A
+    lineage: H5N1 Goose/Guangdong
+    segment: NA
+    min_nt: 60
+    max_nt: 60
+    region: stalk aa 49-68
+    origin: natural
+    sources: Zhou 2009 PLoS One PMID 19609439; Li 2014 PLoS One PMID 24743258; Chen 2020 Front Microbiol PMID 33193225; Leow 2022 Trop Biomed PMID 35838085
+- deletion:
+    type: A
+    lineage: H5N1 and H6N1 1997
+    segment: NA
+    min_nt: 57
+    max_nt: 57
+    region: stalk, 19 aa
+    origin: natural
+    sources: Hoffmann 2000 J Virol PMID 10864640; Berhane 2016 Sci Rep PMID 26988892
+- deletion:
+    type: A
+    lineage: H5N1
+    segment: NA
+    min_nt: 45
+    max_nt: 60
+    region: stalk, 15 to 20 aa
+    origin: natural
+    sources: Wang 2006 Wei Sheng Wu Xue Bao PMID 17037051
+- deletion:
+    type: A
+    lineage: H1N1 some strains since 1933
+    segment: NA
+    min_nt: 33
+    max_nt: 48
+    region: stalk, 11 to 16 aa
+    origin: natural
+    sources: Wang 2006 Wei Sheng Wu Xue Bao PMID 17037051
+- deletion:
+    type: A
+    lineage: H5N2
+    segment: NA
+    min_nt: 60
+    max_nt: 60
+    region: stalk, 20 aa against human N2
+    origin: natural
+    sources: Deshpande 1985 Virology PMID 2414922
+- deletion:
+    type: A
+    lineage: H5N6
+    segment: NA
+    min_nt: 33
+    max_nt: 33
+    region: stalk aa 58-68, 11 aa
+    origin: natural
+    sources: Bi 2015 J Gen Virol PMID 25604926; He 2018 Sci Rep PMID 30327485; Dong 2020 Jpn J Infect Dis PMID 31666492; Zhao 2016 Front Microbiol PMID 27899915
+- deletion:
+    type: A
+    lineage: H6N6
+    segment: NA
+    min_nt: 33
+    max_nt: 33
+    region: stalk aa 58-68, 11 aa
+    origin: natural
+    sources: Wan 2010 Wei Sheng Wu Xue Bao PMID 21090254; Yu 2017 Front Microbiol PMID 28659898
+- deletion:
+    type: A
+    lineage: H7N2
+    segment: NA
+    min_nt: 9
+    max_nt: 9
+    region: stalk, 3 aa
+    origin: natural
+    sources: Zhao 2016 Front Microbiol PMID 27899915
+- deletion:
+    type: A
+    lineage: H7N9
+    segment: NA
+    min_nt: 15
+    max_nt: 15
+    region: stalk aa 69-73, 5 aa
+    origin: natural
+    sources: Gao 2013 N Engl J Med PMID 23577628; Chen 2015 Int J Environ Res Public Health PMID 25608590; Bi 2016 J Virol PMID 26656694
+- deletion:
+    type: A
+    lineage: H9N2 G1 and Y280
+    segment: NA
+    min_nt: 6
+    max_nt: 24
+    region: stalk, 2 to 8 aa
+    origin: natural
+    sources: Arai 2020 J Virol PMID 32641475; Yu 2016 Bing Du Xue Bao PMID 27295886
+- deletion:
+    type: A
+    lineage: H9N2
+    segment: NA
+    min_nt: 30
+    max_nt: 54
+    region: stalk, 10 to 18 aa
+    origin: adapted
+    sources: Zhang 2023 Vet Microbiol PMID 37473515; Song 2025 J Vet Sci PMID 41332001
+- deletion:
+    type: A
+    lineage: H2N2
+    segment: NA
+    min_nt: 81
+    max_nt: 81
+    region: stalk, 27 aa, arose in chickens
+    origin: adapted
+    sources: Sorrell 2010 J Virol PMID 20826691
+- deletion:
+    type: A
+    lineage: H7N7
+    segment: NA
+    min_nt: 102
+    max_nt: 102
+    region: stalk, 34 aa, arose in chickens
+    origin: adapted
+    sources: Kobayashi 2025 J Virol PMID 39950775
+- deletion:
+    type: A
+    lineage: H5N1 Eurasian
+    segment: NS
+    min_nt: 15
+    max_nt: 15
+    region: NS1 aa 80-84, NS nt 263-277
+    origin: natural
+    sources: Long 2008 Virus Genes PMID 18317917; Zohari 2008 Virus Genes PMID 18172752; Li 2010 Cell Mol Immunol PMID 20228833; Trapp 2014 J Gen Virol PMID 24694396
+- deletion:
+    type: A
+    lineage: H5N1 swine Fujian
+    segment: NS
+    min_nt: 15
+    max_nt: 15
+    region: NS1 aa 191-195, C-terminal
+    origin: natural
+    sources: Zhu 2008 J Virol PMID 17942562
+- deletion:
+    type: A
+    lineage: H7N9
+    segment: NS
+    min_nt: 39
+    max_nt: 39
+    region: NS1 aa 218-230, C-terminal, possibly a stop codon
+    origin: natural
+    sources: Chen 2015 Int J Infect Dis PMID 25613667; Mok 2017 Microbes Infect PMID 28903072
+- deletion:
+    type: B
+    lineage: Victoria
+    segment: HA
+    min_nt: 6
+    max_nt: 6
+    region: HA1 K162 N163
+    origin: natural
+    sources: Shu 2020 Euro Surveill PMID 33063654; Kato-Miyashita 2020 Influenza Other Respir Viruses PMID 31955521; Hellferscee 2021 Health Sci Rep PMID 34557595; Heider 2022 Virus Res PMID 36096395
+- deletion:
+    type: B
+    lineage: Victoria V1A.3
+    segment: HA
+    min_nt: 9
+    max_nt: 9
+    region: HA1 162-164
+    origin: natural
+    sources: Shu 2020 Euro Surveill PMID 33063654; Xie 2021 Clin Infect Dis PMID 32990724; Shu 2024 Influenza Other Respir Viruses PMID 38188372
+- deletion:
+    type: B
+    lineage: Yamagata
+    segment: HA
+    min_nt: 9
+    max_nt: 9
+    region: HA1 164-166 against Victoria
+    origin: natural
+    sources: Nakagawa 2001 J Gen Virol PMID 11514726

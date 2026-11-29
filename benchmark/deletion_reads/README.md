@@ -30,7 +30,9 @@ built with a rule gives the classes the scoring predicts, read for read.
 | `make_deletion_genomes.py` | genomes with a deletion of each given length in every segment, flanks of at least 200 bases |
 | `simulate-ladder.sh` | reads of those genomes and of the complete genomes at several error rates, then `classify-reads.sh` |
 | `score_rules.py` | each simulated read's class against its origin (`full_`, `di_`), today and under each rule |
-| `run-diagnostics.sh` | the diagnostic flucut on every sample of a dataset (`datasets/<dataset>/samples.tsv`) |
+| `run-diagnostics.sh` | the diagnostic flucut on every sample of a dataset (`datasets/<dataset>/samples.tsv`; paired Illumina runs through the optional `reads_2` and `flucut_options` columns) |
+| `genotype_match.py` | which recurrent junctions of a census the literature table `metadata/genotype_deletions.yaml` describes, by type, segment and length; junctions pooled over samples |
+| `summarize_ladder.py` | the share of simulated reads each rule calls deletion reads, by deletion length and error rate, and the false calls on complete genomes |
 | `junction_census.py` | junctions by segment and gap, per sample with the share of spanning reads carrying them, and the reads each rule adds |
 | `junction_microhomology.py`, `junction_recurrence.py` | microhomology and recurrence in other runs, by deletion length |
 | `indel_shortfall.py` | how much shorter than their distance real reads without a deletion are, by segment and identity (per-read tables of amplicon-classifier) |
@@ -60,3 +62,27 @@ python3 -I $B/junction_census.py $R/<dataset>/junction_diagnostics \
 `<samples.tsv>` of `score_rules.py`: sample, dir, truth, and any columns to
 carry (genome, deletion, error_rate). `simulate-ladder.sh` needs `PY`, a
 Python with pandas; the other scripts need only the standard library.
+
+## Where the floor lies
+
+Deletions a virus carries (a short neuraminidase stalk, a truncated NS1)
+give a clean junction in every read of the sample and are not deletions
+of single reads. The floor keeps them out of the deletion reads. The
+literature table `metadata/genotype_deletions.yaml` lists what is
+described: natural deletions are at most 60 bases in NA (the H5N1 stalk;
+81 and 102 bases only after passage in poultry) and at most 39 in NS,
+and 6 or 9 bases in influenza B HA. No natural genomic deletion was
+found for PB2, PB1, PA, NP, M or influenza B NA and NS.
+
+The rule keeps its thresholds (search from 70 bases, junction from 80),
+the same for every segment. On a ladder held back from the choice
+(`simulated_ladder/genotype_floor`: two H5N1 and two influenza B genomes
+and the H5N1 gull isolate that carries a 59-base NA stalk deletion), a
+floor of 60 or lower calls reads of that isolate deletion reads
+(60: 56 reads, 50: 820, 40: 975 of 45,146 reads of complete genomes),
+while 70 and 80 call none; below 50 bases the junction of a read cannot
+be told from the genotype's. A lower floor for NS and the other segments
+(the proposal of 40) would find deletions of 40 to 79 bases, of which the
+public datasets hold 5,160 reads against 2.2 million of 80 bases or more, and would leave
+less than one base of margin to the 39-base NS deletion described for
+H7N9. A table by segment is therefore not kept.
