@@ -2,7 +2,7 @@
 reports per segment (both read files), against the labels of the same
 sample and segment (a curators' flag, a deletion caller's breakpoints).
 
-Usage: python deletion_reads.py <samples.tsv> <labels.tsv> <tables dir>
+Usage: python share_against_labels.py <samples.tsv> <labels.tsv> <tables dir>
 Input: <samples.tsv>: the columns sample and label (the name of the
 sample in the labels); <labels.tsv>: one row per labelled sample and
 segment, with the columns sample, segment, manual_defective,

@@ -156,6 +156,6 @@ records with each sample's bases; it can be removed and made again.
 | `scripts/feature_summary.py` | the distributions and `feature_summary.tsv` |
 | `scripts/junction_figures.py` | the figures |
 | `scripts/junction_provenance.py` | `provenance.tsv` |
-| `scripts/junction_measures.py`, `junction_sequences.py`, `junction_recurrence.py`, `junction_files.py` | the measures, sequences, recurrence matching and shared file handling |
+| `scripts/junction_measures.py`, `junction_sequences.py`, `junction_files.py` | the measures, sequences and shared file handling; the microhomology and the recurrence matching are those of `deletion_reads.junctions` (eval-tools/deletion-reads) |
 
 Tests: `make test` in `code/studies`.

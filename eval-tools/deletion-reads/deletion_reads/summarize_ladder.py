@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # (c) 2026 Giorgio Gonnella
 """Reads called deletion reads under each rule, from the output of
-score_rules.py on a simulated ladder.
+deletion-reads score-rules on a simulated ladder.
 
 Reads of complete amplicons (kind full) only. Printed: the share of the
 reads of genomes with a deletion that a rule calls deletion reads, by
@@ -9,8 +9,9 @@ deletion length; the same by error rate for the lengths 40 to 70; and
 the reads of complete genomes a rule calls deletion reads (false calls),
 by genome and segment.
 
-Usage: summarize_ladder.py <prefix of scores.classes.tsv> <references.fasta>...
-  e.g. summarize_ladder.py ladder/scores flu-ab-references.fasta
+Usage: deletion-reads summarize-ladder <prefix of scores.classes.tsv>
+    <references.fasta>...
+  e.g. deletion-reads summarize-ladder ladder/scores flu-ab-references.fasta
 Needs pandas; the segment is the segment of the genome of the truth.
 """
 import sys

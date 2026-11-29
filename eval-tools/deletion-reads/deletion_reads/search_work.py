@@ -21,7 +21,7 @@ diagnostics, and flucut's summary), and for each search floor given:
 
 Output (TSV, stdout): sample, floor, reads_in, searched, cells.
 
-Usage: search_work.py <floors> <sample dir>...
+Usage: deletion-reads search-work <floors> <sample dir>...
 <floors>: comma-separated, e.g. present,60,20
 """
 

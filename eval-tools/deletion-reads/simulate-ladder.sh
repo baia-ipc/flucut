@@ -7,7 +7,7 @@
 #
 #   genomes <outdir> <seed> <genome.fasta>...
 #       <outdir>/genomes/: each genome with a deletion of every length of
-#       LENGTHS in every segment (make_deletion_genomes.py), and the
+#       LENGTHS in every segment (deletion-reads make-genomes), and the
 #       complete genomes copied
 #   samples <outdir> <seed>
 #       <outdir>/samples.tsv: one sample per genome, deletion length (or
@@ -38,7 +38,7 @@ case $step in
   genomes)
     seed=$1; shift
     mkdir -p "$out/genomes"
-    $PY -I "$here/make_deletion_genomes.py" "$out/genomes" "$LENGTHS" \
+    $PY -I "$here/deletion-reads" make-genomes "$out/genomes" "$LENGTHS" \
       "$seed" "$@"
     for g in "$@"; do
       cp "$g" "$out/genomes/$(basename "$g" | cut -d. -f1).full.fasta"

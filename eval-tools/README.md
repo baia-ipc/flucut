@@ -11,6 +11,7 @@ need a particular set of datasets are in [`../studies/`](../studies/README.md).)
 | [amplicon-classifier](amplicon-classifier/README.md) | maps every read to complete segment references and classifies each amplicon end and each amplicon from the alignment; writes the per-read table the others read |
 | [predictions-eval](predictions-eval/README.md) | compares flucut's predictions (the tags of its reads, its summary) with the classification, and flucut's subtype with IRMA's |
 | [read-simulation](read-simulation/README.md) | simulates amplicon reads with the origin of every base known, and scores the trimmed reads, an IRMA consensus and the read ends flucut classified against that truth |
+| [deletion-reads](deletion-reads/README.md) | which reads are deletion reads under which rule, where the junctions lie and what the search costs; microhomology and recurrence of junctions |
 | [irma-before-after](irma-before-after/README.md) | compares IRMA runs before and after flucut by the classes of the reads they assembled; corrects a consensus by read class |
 | [sample-runner](sample-runner/README.md) | runs flucut, IRMA before and after flucut and the packages above over the samples of a dataset file, resuming where it left off, and collects the per-sample outputs into tables |
 

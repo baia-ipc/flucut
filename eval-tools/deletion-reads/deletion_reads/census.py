@@ -31,11 +31,11 @@ Outputs:
                        which in a junction carried by at least --genotype-share
                        of its spanning reads, by segment
 
-A rule is F:G (the search floor and the gap, see score_rules.py; the
+A rule is F:G (the search floor and the gap, see deletion-reads score-rules; the
 flanks at most --max-differences).
 
 Usage:
-  junction_census.py <diagnostics dir> <samples.tsv> <out> <references>...
+  deletion-reads census <diagnostics dir> <samples.tsv> <out> <references>...
       [--rules LIST] [--min-gap N] [--tolerance N] [--min-carriers N]
       [--max-differences X] [--genotype-share X]
 """
@@ -51,7 +51,7 @@ import sys
 from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.join(
-    os.path.dirname(os.path.abspath(__file__)), "..", "..", "eval-tools",
+    os.path.dirname(os.path.abspath(__file__)), "..", "..",
     "predictions-eval"))
 from predictions_eval.flucut_names import CT_DELETION, CT_FULL  # noqa: E402
 

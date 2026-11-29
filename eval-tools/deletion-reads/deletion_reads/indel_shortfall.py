@@ -24,7 +24,8 @@ shortfall is at least each floor of --floors; and the share that passes
 the allowance of flucut today, max(100, distance / 10).
 
 Usage:
-  indel_shortfall.py <samples.tsv> <references.fasta> [--floors LIST]
+  deletion-reads indel-shortfall <samples.tsv> <references.fasta>
+      [--floors LIST]
       [--jobs N]
 
 <samples.tsv>: the samples of a dataset, with a column posthoc_dir (the

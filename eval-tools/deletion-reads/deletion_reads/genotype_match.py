@@ -2,7 +2,7 @@
 # (c) 2026 Giorgio Gonnella
 """Which recurrent junctions of a census the literature table describes.
 
-Input: <census>.junctions.tsv of junction_census.py, the table of
+Input: <census>.junctions.tsv of deletion-reads census, the table of
 metadata/genotype_deletions.yaml, and the reference FASTA files the
 census used (the type A or B of a reference is read from its
 description).
@@ -26,9 +26,9 @@ Outputs:
 The share is reported for the description of the sample only: it does
 not decide what a junction is.
 
-Usage: genotype_match.py <census.junctions.tsv> <genotype_deletions.yaml>
-           <references.fasta>... [--min-carriers N] [--tolerance N]
-           [--adapted]
+Usage: deletion-reads genotype-match <census.junctions.tsv>
+           <genotype_deletions.yaml> <references.fasta>...
+           [--min-carriers N] [--tolerance N] [--adapted]
 """
 import argparse
 import csv
@@ -102,8 +102,9 @@ def main():
   recs = [r for r in read_table(a.table)
           if a.adapted or r["origin"] == "natural"]
   out = csv.writer(sys.stdout, delimiter="\t", lineterminator="\n")
-  out.writerow(["sample", "reference", "type", "segment", "left_to", "right_from", "gap",
-                "carriers", "spanning", "share", "described"])
+  out.writerow(["sample", "reference", "type", "segment", "left_to",
+                "right_from", "gap", "carriers", "spanning", "share",
+                "described"])
   stat = defaultdict(lambda: [0, set(), 0])
   rows = []
   for r in csv.DictReader(open(a.junctions), delimiter="\t"):

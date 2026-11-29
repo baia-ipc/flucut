@@ -50,7 +50,8 @@ step_trim() {
 step_compare() {
   { echo -e "sample\tlabel"; dataset_samples sample,label; } \
     > "$OUT/work/labels.tsv"
-  "$PYTHON" "$STUDY_DIR/scripts/deletion_reads.py" "$OUT/work/labels.tsv" \
+  "$PYTHON" "$STUDY_DIR/scripts/share_against_labels.py" \
+    "$OUT/work/labels.tsv" \
     "$(dataset_get resources.labels)" "$OUT/results"
 }
 

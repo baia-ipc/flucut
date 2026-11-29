@@ -28,7 +28,8 @@ one() {
   tmp=$(mktemp -d "${TMPDIR:-/tmp}/jdiag.XXXXXX")
   {
     printf '%s\n' "$HEADER"
-    "$flucut" -j 4 $options -o "$tmp/out" "$reads" ${reads2:+"$reads2"} 2>&1 >/dev/null |
+    "$flucut" -j 4 $options -o "$tmp/out" "$reads" ${reads2:+"$reads2"} \
+      2>&1 >/dev/null |
       awk -F'\t' -v OFS='\t' '$1 == "JDIAG" {$1 = ""; sub(/^\t/, ""); print}'
   } | gzip -c > "$dest/junctions.tsv.gz.part"
   cp "$tmp/out/summary.tsv" "$tmp/out/flucut_summary.json" "$dest/"
@@ -43,7 +44,10 @@ awk -F'\t' -v here="$here" '
   function path(p) {return (p == "" || p == "-" || p ~ /^\//) ? p : here "/" p}
   NR == 1 {for (i = 1; i <= NF; i++) c[$i] = i; next}
   {r2 = ("reads_2" in c && $c["reads_2"] != "") ? path($c["reads_2"]) : "-"
-   o = ("flucut_options" in c && $c["flucut_options"] != "") ? $c["flucut_options"] : "-"
+   o = ("flucut_options" in c && $c["flucut_options"] != "") ?
+       $c["flucut_options"] : "-"
    print $c["sample"] "\t" path($c["reads_1"]) "\t" r2 "\t" o}' "$samples" |
-  while IFS=$'\t' read -r s r r2 o; do printf '%s\0%s\0%s\0%s\0' "$s" "$r" "$r2" "$o"; done |
+  while IFS=$'\t' read -r s r r2 o; do
+    printf '%s\0%s\0%s\0%s\0' "$s" "$r" "$r2" "$o"
+  done |
   xargs -0 -n 4 -P "$jobs" bash -c 'one "$1" "$2" "$3" "$4"' _

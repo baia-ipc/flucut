@@ -6,7 +6,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 
-import deletion_reads  # noqa: E402
+import share_against_labels  # noqa: E402
 
 
 def write(path, rows):
@@ -26,7 +26,7 @@ def test_shares_beside_labels(tmp_path):
     ["R1", "R1_1", "1", "PB1", "x", "complete", "500", "1", "0", "0.176"],
     ["R1", "R1_2", "1", "PB1", "x", "complete", "480", "1", "0", "0.170"],
     ["R1", "R1_1", "7", "M", "y", "complete", "900", "1", "0", "0.001"]])
-  deletion_reads.main(str(tmp_path / "samples.tsv"),
+  share_against_labels.main(str(tmp_path / "samples.tsv"),
                       str(tmp_path / "labels.tsv"), str(tmp_path))
   out = list(csv.DictReader(open(tmp_path / "deletion_reads.tsv"),
                             delimiter="\t"))

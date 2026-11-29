@@ -17,7 +17,7 @@ Outputs, in <outdir>:
                                (1-based, inclusive)
 
 Usage:
-  make_deletion_genomes.py <outdir> <lengths> <seed> <genome.fasta>...
+  deletion-reads make-genomes <outdir> <lengths> <seed> <genome.fasta>...
       [--margin N]
 
 <lengths>: comma-separated deletion lengths. The genome name is the

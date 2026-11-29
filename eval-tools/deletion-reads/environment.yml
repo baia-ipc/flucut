@@ -1,0 +1,13 @@
+# Environment of deletion-reads:
+#   mamba env create -f environment.yml && conda activate deletion-reads
+name: deletion-reads
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - numpy
+  - pandas
+  - pyyaml
+  - biopython
+  - pytest

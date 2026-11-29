@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""
+Diagnostics of the deletion reads of flucut: which reads are deletion
+reads under which rule, where the junctions lie, and how much search work
+a rule costs. The shell scripts of this directory build flucut with the
+diagnostics (build-diagnostics.sh), run it on reads (classify-reads.sh,
+run-diagnostics.sh) and simulate a ladder of deletion lengths
+(simulate-ladder.sh); these commands read what they write.
+
+Usage:
+    deletion-reads <command> [<arguments>...]
+
+Commands (run one without arguments for its usage):
+    census            the junctions found, by deletion length and class
+    score-rules       a rule for a deletion read scored on a set of reads
+    make-genomes      genomes with deletions of a ladder of lengths
+    indel-shortfall   what the aligner misses of an indel by its length
+    search-work       the search work by floor
+    genotype-match    junctions against the deletions a genotype carries
+    summarize-ladder  the classes of a simulated ladder, summarised
+    recurrence        junctions found in other runs, by deletion length
+    microhomology     microhomology of the junctions, by deletion length
+"""
+
+import os
+import runpy
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+COMMANDS = {"census": "census", "score-rules": "score_rules",
+            "make-genomes": "make_genomes",
+            "indel-shortfall": "indel_shortfall",
+            "search-work": "search_work",
+            "genotype-match": "genotype_match",
+            "summarize-ladder": "summarize_ladder",
+            "recurrence": "recurrence_table",
+            "microhomology": "microhomology_table"}
+
+
+def main():
+    if len(sys.argv) < 2 or sys.argv[1] not in COMMANDS:
+        sys.exit(__doc__)
+    module = "deletion_reads." + COMMANDS[sys.argv[1]]
+    sys.argv = [sys.argv[1]] + sys.argv[2:]
+    runpy.run_module(module, run_name="__main__", alter_sys=True)
+
+
+if __name__ == "__main__":
+    main()

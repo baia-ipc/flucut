@@ -29,7 +29,7 @@ Outputs:
                       differences, aligned
 
 Usage:
-  score_rules.py <samples.tsv> <out> [--rules LIST] [--features]
+  deletion-reads score-rules <samples.tsv> <out> [--rules LIST] [--features]
 
 <samples.tsv>: sample, dir, truth, and any other columns (genome,
 deletion length, error rate, mixture...), copied to the outputs.
@@ -44,7 +44,7 @@ import sys
 from collections import Counter
 
 sys.path.insert(0, os.path.join(
-    os.path.dirname(os.path.abspath(__file__)), "..", "..", "eval-tools",
+    os.path.dirname(os.path.abspath(__file__)), "..", "..",
     "predictions-eval"))
 from predictions_eval.flucut_names import CT_DELETION  # noqa: E402
 

@@ -10,7 +10,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 from junction_measures import (breakpoints, cluster_junctions,  # noqa: E402
                                microhomology, nearest_distance,
                                terminal_distances)
-from junction_recurrence import matched_samples, random_junctions  # noqa: E402
+from deletion_reads.junctions import (matched_samples,  # noqa: E402
+                                      random_junctions)
 from junction_sequences import adapted_sequence, position_map  # noqa: E402
 
 

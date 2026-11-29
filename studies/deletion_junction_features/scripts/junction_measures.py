@@ -9,39 +9,12 @@ from collections import Counter
 
 import numpy as np
 
+from deletion_reads.junctions import microhomology  # noqa: F401
+
 
 def breakpoints(s: int, e: int) -> tuple[int, int]:
   """(L, R) of the deleted interval [s, e]."""
   return s - 1, e + 1
-
-
-def microhomology(seq: str, s: int, e: int) -> int:
-  """Length of the stretch shared by the two breakpoints of the deleted
-  interval [s, e] of `seq` (1-based, inclusive).
-
-  The read is seq[..L] + seq[R..]. The same read results if the deletion
-  is moved k bases to the right when the first k deleted bases equal the
-  k bases after the deletion, and k bases to the left when the k bases
-  before it equal its last k bases. The microhomology is the sum of the
-  two largest such shifts: every placement of the junction within the
-  shared stretch gives the same value, so it does not depend on where
-  the aligner put the gap. Only A, C, G and T match. The value is at
-  most the length of the deletion.
-  """
-  n = len(seq)
-  s0, e0 = s - 1, e - 1          # 0-based, inclusive
-  length = e0 - s0 + 1
-  right = 0
-  while (right < length and e0 + 1 + right < n
-         and seq[s0 + right] == seq[e0 + 1 + right]
-         and seq[s0 + right] in "ACGT"):
-    right += 1
-  left = 0
-  while (left + right < length and s0 - 1 - left >= 0
-         and seq[s0 - 1 - left] == seq[e0 - left]
-         and seq[e0 - left] in "ACGT"):
-    left += 1
-  return left + right
 
 
 def cluster_junctions(counts: Counter, tolerance: int

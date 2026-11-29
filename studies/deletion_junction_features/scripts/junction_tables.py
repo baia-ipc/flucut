@@ -43,7 +43,7 @@ import pandas as pd
 
 from junction_files import (GZIP, NO_SITE, isolate_sets, load,
                             nearest, read_samples, same_isolate)
-from junction_recurrence import matched_samples, random_junctions
+from deletion_reads.junctions import matched_samples, random_junctions
 from junction_sequences import position_map
 from studylib.sequences import fasta_by_name
 
