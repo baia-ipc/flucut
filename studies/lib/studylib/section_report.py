@@ -33,7 +33,7 @@ import time
 import yaml
 
 from studylib import report_spec
-from studylib.study_page import STYLE, figure_card, table_html
+from studylib.study_page import STYLE, figure_card, number_figures, table_html
 
 esc = html.escape
 
@@ -73,7 +73,8 @@ def chapter(entry: dict, prj: str, here: str, state_dir: str) -> tuple:
     for sec in study.get("sections", []):
         if sec.get("title") not in entry.get("sections", []):
             continue
-        figs = "".join(figure_card(out, f) for f in sec.get("figures", []))
+        caps = sec.get("captions") or {}
+        figs = "".join(figure_card(out, f, caps.get(f, "")) for f in sec.get("figures", []))
         figs += "".join(report_spec.plot_html(out, p, esc)
                         for p in sec.get("plots", []))
         if not figs:
@@ -127,7 +128,7 @@ def page(spec: dict, prj: str, here: str, state_dir: str) -> str:
             f"{time.strftime('%Y-%m-%d %H:%M')} · reloads every 5 minutes; "
             "numbers of studies not done are not final</p>"
             + (f"<p>{esc(spec['claim'])}</p>" if spec.get("claim") else "")
-            + f"<p class='toc'>{toc}</p>{tile_html}{sections}</main></body></html>\n")
+            + f"<p class='toc'>{toc}</p>{tile_html}{number_figures(sections)}</main></body></html>\n")
 
 
 def main(argv: list) -> int:

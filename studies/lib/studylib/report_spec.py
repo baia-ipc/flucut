@@ -186,6 +186,43 @@ def bars_svg(rows: list, x: str, ys: list, title: str, esc,
     return "".join(parts)
 
 
+def dataset_text(out: str) -> str:
+    """The dataset of an output folder: its name (run_info, else the
+    folder's name) and the first sentence of its description
+    (datasets/<name>/dataset.yaml)."""
+    name = os.path.basename(out.rstrip("/"))
+    info = os.path.join(out, "run_info", "run.tsv")
+    if os.path.exists(info):
+        with open(info) as handle:
+            for line in handle:
+                k, _, v = line.rstrip("\n").partition("\t")
+                if k == "dataset_name" and v:
+                    name = v
+    prj = out.split("/results/")[0] if "/results/" in out else os.path.dirname(out)
+    path = os.path.join(prj, "datasets", name, "dataset.yaml")
+    text = ""
+    if os.path.exists(path):
+        try:
+            with open(path) as handle:
+                desc = (yaml.safe_load(handle) or {}).get("description", "")
+            text = " ".join(str(desc).split()).split(". ")[0].rstrip(".")
+        except (OSError, yaml.YAMLError):
+            pass
+    return f"{name}" + (f" ({text})" if text else "")
+
+
+def plot_legend(out: str, plot: dict, x: str, ys: list) -> str:
+    """The legend of a chart: its title, what is drawn, the dataset and
+    the table; or the plot's own caption."""
+    if plot.get("caption"):
+        return f"{plot['caption']} Dataset: {dataset_text(out)}."
+    rows = f", rows with {plot['where'].replace(',', ' and ')}" if plot.get("where") else ""
+    return (f"{plot.get('title') or os.path.basename(plot.get('table', ''))}. "
+            f"Bars: {', '.join(ys)}, for each {x}{rows}; each series is scaled to "
+            f"its own maximum and its value is written beside the bar. "
+            f"Dataset: {dataset_text(out)}. Table: {plot.get('table', '')}.")
+
+
 def plot_html(out: str, plot: dict, esc) -> str:
     """A plot of report.yaml: table, x (label column), y (list of numeric
     columns), where (column=value), title; or a table alone (generic)."""
@@ -197,4 +234,5 @@ def plot_html(out: str, plot: dict, esc) -> str:
     if not x or not ys:
         return ""
     svg = bars_svg(rows, x, ys, plot.get("title") or os.path.basename(plot.get("table", "")), esc)
-    return f"<div class='card'><figure>{svg}<figcaption>{esc(plot.get('table', ''))}</figcaption></figure></div>" if svg else ""
+    return (f"<div class='card'><figure>{svg}<figcaption>"
+            f"{esc(plot_legend(out, plot, x, ys))}</figcaption></figure></div>") if svg else ""

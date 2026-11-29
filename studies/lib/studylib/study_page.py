@@ -260,7 +260,23 @@ def progress_bars(out: str, steps: list, running: str, spec: dict | None = None)
     return "".join(rows)
 
 
-def figure_card(out: str, p: str) -> str:
+def figure_legend(out: str, p: str, caption: str = "") -> str:
+    """The legend of a study's own figure: its caption (report.yaml), else
+    its name, with the dataset and the file."""
+    from studylib import report_spec
+    name = os.path.splitext(os.path.basename(p))[0].replace("_", " ")
+    head = caption or f"{name[:1].upper()}{name[1:]}."
+    return f"{head} Dataset: {report_spec.dataset_text(out)}. File: {p}."
+
+
+def number_figures(text: str) -> str:
+    """Figure 1, 2, ... before each legend of a page."""
+    parts = text.split("<figcaption>")
+    return parts[0] + "".join(f"<figcaption><b>Figure {i}.</b> {part}"
+                              for i, part in enumerate(parts[1:], 1))
+
+
+def figure_card(out: str, p: str, caption: str = "") -> str:
     path = os.path.join(out, p)
     if not os.path.exists(path):
         return ""
@@ -270,7 +286,8 @@ def figure_card(out: str, p: str) -> str:
     else:
         with open(path, "rb") as handle:
             img = f"<img src='data:image/png;base64,{base64.b64encode(handle.read()).decode()}'>"
-    return f"<div class='card'><figure>{img}<figcaption>{esc(p)}</figcaption></figure></div>"
+    return (f"<div class='card'><figure>{img}<figcaption>"
+            f"{esc(figure_legend(out, p, caption))}</figcaption></figure></div>")
 
 
 def page(out: str, study_dir: str, study: str, dataset: str, running: str,
@@ -286,7 +303,8 @@ def page(out: str, study_dir: str, study: str, dataset: str, running: str,
     sections.append(("Progress", progress_bars(out, steps, running,
                                                spec.get("progress")), not final))
     for sec in spec.get("sections", []):
-        figs = "".join(figure_card(out, f) for f in sec.get("figures", []))
+        caps = sec.get("captions") or {}
+        figs = "".join(figure_card(out, f, caps.get(f, "")) for f in sec.get("figures", []))
         figs += "".join(report_spec.plot_html(out, pl, esc) for pl in sec.get("plots", []))
         if not figs:            # every section with tables has a chart
             first = next((t for t in sec.get("tables", [])
@@ -348,7 +366,7 @@ def page(out: str, study_dir: str, study: str, dataset: str, running: str,
             f"{_when(time.time())}{'' if final else ' · reloads every minute; the numbers are not final'}</p>"
             + (f"<p class='sub'>{esc(_lead(readme))}</p>" if _lead(readme) else "")
             + f"<p class='toc'>{toc}</p>"
-            + tiles(tiles_) + bar + body + "</main></body></html>\n")
+            + tiles(tiles_) + bar + number_figures(body) + "</main></body></html>\n")
 
 
 def write(out: str, name: str, text: str) -> None:
