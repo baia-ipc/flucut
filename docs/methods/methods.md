@@ -5,7 +5,7 @@
 Every step of flucut that decides something about a read or a sample,
 as pseudocode in the style of Cormen et al., *Introduction to
 Algorithms*. It is followed by the two ways in which flucut is checked:
-read by read against full alignments (`flucut-posthoc`), and against
+read by read against full alignments (`eval-tools/`), and against
 simulated and public data (the benchmark). The rules are given with
 their reasons, their constants and the source file behind each, so that
 a statement can be checked against the code (version 0.1).
@@ -37,7 +37,7 @@ Contents
   - [A15. Clustering of internal priming sites](#a15-clustering-of-internal-priming-sites)
   - [A16. Histogram of the lengths of complete amplicons](#a16-histogram-of-the-lengths-of-complete-amplicons)
   - [A17. Construction of the coverage profiles by read origin](#a17-construction-of-the-coverage-profiles-by-read-origin)
-- **B. Checking flucut against full alignments (`flucut-posthoc`)**
+- **B. Checking flucut against full alignments (`eval-tools/`)**
   - [B1. Analysis of a sample](#b1-analysis-of-a-sample)
   - [B2. Choice and adaptation of the references](#b2-choice-and-adaptation-of-the-references)
   - [B3. Mapping of the reads](#b3-mapping-of-the-reads)
@@ -2452,7 +2452,7 @@ Symbols:
 
 ---
 
-# B. Checking flucut against full alignments (`flucut-posthoc`)
+# B. Checking flucut against full alignments (`eval-tools/`)
 
 The trimming of part A decides about a read from little of it: the
 primer matches at its ends and a few probes of 32 bases. Whether those
@@ -2485,45 +2485,68 @@ and on the aligner. For real reads it is the best estimate there is;
 reads in which the origin of every base is known are simulated in
 part C.
 
-Source: `posthoc/flucut_posthoc/`. In this part *left* and *right*
-are those of the plus strand of the reference.
+Source: the packages of `eval-tools/`: `amplicon-classifier` (B2–B6),
+`predictions-eval` (B7–B8) and `irma-before-after` (B9); see
+`code/README.md`, *The code directories*, for what separates them from
+`benchmark/` and `studies/`. In this part *left* and *right* are those
+of the plus strand of the reference.
 
 ## B1. Analysis of a sample
 
 The trimming is checked on real reads, of which the true origin is not
 known, by the slow step that the trimming itself avoids: aligning every
-read in full to the references. First the references are chosen and
-adapted to the sample (lines 1–3). For each read, the amplicons it holds
-are then built from its alignments (line 6) and classified, or the read
-itself if nothing maps (lines 7–9). This is compared with what was
-written about the read when it was trimmed (line 10) and with what IRMA
-did with it (line 11). At the end the counts are summarized (line 12).
+read in full to the references. CLASSIFY does it once per sample. First
+the references are chosen and adapted to the sample (lines 1–3). For
+each read, the amplicons it holds are then built from its alignments
+(line 6) and classified, or the read itself if nothing maps (lines
+7–9); each amplicon is a line of the per-read table (line 10). The two
+comparisons read that table and do not map again: COMPARE_PREDICTIONS
+compares it with what was written about each read when it was trimmed,
+COMPARE_IRMA_RUNS with what IRMA did with it.
 
-> **Source:** `pipeline.py`, `analysis.py`
+> **Source:** `amplicon_classifier/pipeline.py`, `analysis.py`;
+> `predictions_eval/pipeline.py`, `compare.py`;
+> `irma_before_after/compare.py`, `usage.py`
 
 ```
-POSTHOC(reads, all_refs, flucut_output, irma_runs)
-    tags = for each read, the kept length and tags of each part flucut wrote
+CLASSIFY(reads, all_refs)
  1  // keep, per segment, the reference the reads map to best (→ B2)
     refs = CHOOSE_REFERENCES(all_refs, reads)
  2  // give the references the majority bases of the sample (→ B2)
     refs = ADAPT_REFERENCES(refs, reads)
- 3  // map positions of the other references to the chosen ones (→ B2)
-    lift = POSITION_MAPS(refs, all_refs)
- 4  set to zero the tables of counts of the sample: measured, written, split, category,
-            origin, position, trim, irma, same_segment
+ 3  write refs
+ 4  set to zero the table of counts of the sample and the coverage measured
  5  for each read r, with all its alignments A from minimap2 to refs
  6      U = UNITS(A) // build the amplicons of the read from its alignments (→ B5)
- 7      if U == ⟨⟩ // coverage category of the amplicon (→ B5)
+ 7      if U == ⟨⟩
  8          CLASSIFY_UNMAPPED(r) // classify the read by the primers at its ends (→ B6)
  9      else for each unit u of U
                 count CATEGORY(u), its two ends, its length and its deletions
                 add each block of u to measured[u.ref, CATEGORY(u)]
-10      // count the agreement of flucut's tags with the amplicons (→ B7)
-        COMPARE_READ(tags[r], the amplicons of r, lift)
-11      // count which reads IRMA used, and on which segment (→ B9)
-        COMPARE_IRMA(r, U, irma_runs)
-12  summarize the sites, lengths, coverage profiles and agreement
+10      write a line of the per-read table for each unit of U (one for r if U == ⟨⟩),
+        with the layout of the read: its units and the stretches joined to them
+        which do not map
+11  summarize the sites, lengths and coverage profiles
+```
+
+```
+COMPARE_PREDICTIONS(table, refs, all_refs, flucut_output)
+    tags = for each read, the kept length and tags of each part flucut wrote
+1  // map positions of the other references to the chosen ones (→ B2)
+   lift = POSITION_MAPS(refs, all_refs)
+2  set to zero the tables of counts: written, split, category, origin, position, trim
+3  for each read r of table, with its amplicons and its layout
+4      // count the agreement of flucut's tags with the amplicons (→ B7)
+       COMPARE_READ(tags[r], the amplicons of r, lift)
+5  summarize the agreement, the sites and the coverage profiles (→ B8)
+```
+
+```
+COMPARE_IRMA_RUNS(table, refs, irma_runs)
+1  for each read r of table
+2      // count which reads IRMA used, and on which segment (→ B9)
+       COMPARE_IRMA(r, the amplicons of r, irma_runs)
+3  align each consensus to the reference of its segment (→ B9)
 ```
 
 **Running time and memory.**
@@ -2540,13 +2563,15 @@ the number of alignments of a read.
 
 | procedure | time | note | memory | note |
 | --- | --- | :-: | --- | :-: |
-| POSTHOC | mapping + *O*(*n*) | ¹ | *O*(*N* + *m*) | ² |
+| CLASSIFY | mapping + *O*(*n*) | ¹ | *O*(*m*) | ² |
+| COMPARE_PREDICTIONS | *O*(*n*) | | *O*(*N* + *m*) | ³ |
+| COMPARE_IRMA_RUNS | *O*(*N*) + alignment of the consensus | | *O*(*N*) | ³ |
 
 - ¹ *O*(*an*′) per read (B5), for bounded *a*. Batches of 2000 reads are
   analysed in parallel.
-- ² *O*(*N*): the tags of flucut and the read names of each IRMA run,
-  held for all reads. *O*(*m*): the coverage profiles. The rest is per
-  batch.
+- ² The coverage profiles; the rest is per batch.
+- ³ *O*(*N*): the tags of flucut, or the read names of each IRMA run,
+  held for all reads; the table is read one read at a time.
 
 ## B2. Choice and adaptation of the references
 
@@ -3007,7 +3032,7 @@ primer that only one of the two finds counts as a mistake (lines 1–4).
 ```
 COMPARE_READ(parts, layout, lift)
     // parts: the records flucut wrote for the read; layout: its amplicons from B5
-    // written, split, category: tables of counts of the sample, set to zero in POSTHOC (B1)
+    // written, split, category: tables of counts of the sample, set to zero in COMPARE_PREDICTIONS (B1)
  1  if parts == NIL
  2      INC(written["not written", kind of the read])
  3      return

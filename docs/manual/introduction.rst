@@ -57,8 +57,9 @@ What it does not do
   supported.
 - For influenza B it trims, classifies and reports the reads as for
   influenza A, but names no subtype, reads no marker and counts no reads
-  of a second subtype; its companion check against mappings,
-  flucut-posthoc, is for influenza A only (:ref:`influenza-b-features`).
+  of a second subtype; its companion evaluation tools, which check it
+  against mappings, are for influenza A only
+  (:ref:`influenza-b-features`).
 
 Platforms
 ---------

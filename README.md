@@ -264,11 +264,29 @@ report and the dashboard. Clades and genotypes are deliberately not reported:
 they are defined by nomenclatures which are revised, which a table compiled
 into a program cannot follow. See `docs/markers.md` and the manual chapter.
 
-## Evaluation suite
+## The code directories
 
-An evaluation suite named `flucut-posthoc` was written in Python, with the main
-purpose of evaluating how valid are the heuristics of flucut, in comparison
-with exact information collected through read mapping and through IRMA.
+Besides the program (`src/`, `metadata/`, `tests/`), four directories hold
+code of four kinds:
+
+| directory | what it holds |
+|---|---|
+| `scripts/` | what **builds** flucut: the awk that turn `metadata/` into C tables, the scripts that assemble the built-in reference sets, the fixtures of the program's own tests. It produces the program or its data and measures nothing |
+| `eval-tools/` | generic tools that measure **results**: what came out, how it compares, what the reads say, on any dataset, ours or not (the mapping-based classification of the reads, flucut against it, IRMA before and after flucut) |
+| `benchmark/` | generic measurement of **computational performance**: how fast and how heavy, never what came out |
+| `studies/` | evaluations that need a **particular set of datasets**, named in a configuration file, whose paths the user gives or which the study downloads; without the datasets they mean nothing |
+
+Two simulators must not be confused: `scripts/simulate-reads.py` makes the
+fixtures of the program's tests (the situations the trimmer has to handle),
+`benchmark/simulation/simulate.py` simulates amplicons with a per-base truth
+for measuring. `benchmark/` still holds measurements of results (the
+simulator and its scorers, the trimmer comparison, the junction
+diagnostics); `todo_prompts/31` of the project lists what moves to
+`eval-tools/`.
+
+The evaluation tools were written to check how far flucut's heuristics hold
+against exact information from mapping every read and from IRMA; see
+[eval-tools](eval-tools/README.md).
 
 ## Manual
 
@@ -308,7 +326,7 @@ are of influenza A only: the subtype (a sample of influenza B is `B`, or
 `B/Victoria` and `B/Yamagata` where the reference names the lineage), the
 reads of a second HA or NA subtype, the markers, the choice of the
 primer scheme from the tails (`-s auto` chooses among the schemes of
-influenza A), and `flucut-posthoc`. Influenza B has been tested on
+influenza A), and the evaluation tools of `eval-tools/`. Influenza B has been tested on
 simulated reads of three genomes and on four public Illumina runs of
 B/Victoria; no Nanopore run of influenza B yet. See the manual, *The
 primers*.

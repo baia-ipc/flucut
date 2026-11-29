@@ -176,9 +176,9 @@ These are of influenza A only:
 - **the choice of the scheme from the tails** (``-s auto``, below):
   it chooses among the schemes of influenza A, and the primers of
   influenza B are added to the scheme chosen;
-- **flucut-posthoc**, the check of the read categories against
-  mappings (``posthoc/``), searches the termini of influenza A and
-  numbers the segments as influenza A does.
+- **the evaluation tools** (``eval-tools/``: the classification of the
+  reads from their mapping and the comparisons built on it) search the
+  termini of influenza A and number the segments as influenza A does.
 
 Influenza B has been tested on reads simulated from three genomes (of
 the Victoria and the Yamagata lineage, and one of 1954, before the two

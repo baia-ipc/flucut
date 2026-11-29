@@ -17,8 +17,9 @@ support the trimming; they are not the purpose of the program.
   `studies/deletion_share_vs_labels`); still to do is a
   Nanopore run, which would show how often the primer is not found at
   an end of a whole amplicon.
-- **flucut-posthoc and influenza B**: the post-hoc check (`posthoc/`)
-  is still that of influenza A: it searches the two conserved termini
+- **The evaluation tools and influenza B**: the classification of the
+  reads from their mapping (`eval-tools/amplicon-classifier`) is still
+  that of influenza A: it searches the two conserved termini
   of influenza A next to the boundary of each alignment, numbers the
   segments as influenza A does and reads the subtype from the
   descriptions. Influenza B needs its own design for the search: the
