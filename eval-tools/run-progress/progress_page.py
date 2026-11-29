@@ -311,6 +311,32 @@ def _summaries(folder: str) -> str:
     return "".join(items)
 
 
+def make_study_report(out: str, row: dict) -> None:
+    """study_report.html of a finished unit's output folder that has none
+    (a benchmark or a check as well as a study): the README of its code
+    (the evaluation named in run_info, else the plan's study column), its
+    tables and figures (studylib.study_report of the repository)."""
+    code = os.path.abspath("../code")
+    name, dataset = row.get("unit", ""), os.path.basename(out)
+    info = os.path.join(out, "run_info", "run.tsv")
+    study_dir = ""
+    if os.path.exists(info):
+        with open(info) as handle:
+            items = dict(l.rstrip("\n").split("\t", 1) for l in handle if "\t" in l)
+        name = items.get("evaluation", name)
+        dataset = items.get("dataset_name", dataset)
+        for kind in ("studies", "benchmark"):
+            if os.path.isdir(os.path.join(code, kind, name)):
+                study_dir = os.path.join(code, kind, name)
+    if not study_dir:
+        guess = os.path.join(code, row.get("study", "").split(" ")[0])
+        study_dir = guess if os.path.isdir(guess) else out
+    python = os.path.abspath("../.conda/studies/bin/python")
+    env = dict(os.environ, PYTHONPATH=os.path.join(code, "studies", "lib"))
+    subprocess.run([python, "-m", "studylib.study_report", out, study_dir,
+                    name, dataset], env=env, capture_output=True, timeout=300)
+
+
 def report_index(rows: list[dict], folder: str, every: float = 600) -> None:
     """<folder>/index.html and a link per output folder in
     <folder>/<unit>/: the output folders are found by the mark move_aside
@@ -344,6 +370,12 @@ def report_index(rows: list[dict], folder: str, every: float = 600) -> None:
         os.makedirs(os.path.join(folder, unit), exist_ok=True)
         items = []
         for out in sorted(found[unit]):
+            if state == "done" and not os.path.exists(
+                    os.path.join(out, "study_report.html")):
+                try:                       # every finished unit has one
+                    make_study_report(out, r)
+                except (OSError, subprocess.TimeoutExpired):
+                    pass
             name = os.path.relpath(out, os.path.dirname(here.rstrip("/"))
                                    + "/../..").replace("/", "__")
             link = os.path.join(folder, unit, name)
