@@ -67,7 +67,7 @@ versions, copies of the dataset and settings files, and the steps run.
 | [`read_classification_vs_mapping`](read_classification_vs_mapping/README.md) | flucut's read-end origins and read classes against those of a mapping (flucut-posthoc), from the stored outputs of a processed dataset |
 | [`run_time`](run_time/README.md) | wall-clock time and peak memory of each processing step, from the processing logs |
 | [`scheme_detection`](scheme_detection/README.md) | the primer scheme flucut chooses (`-s auto`) against the protocol's |
-| [`trimming_comparison`](trimming_comparison/README.md) | the trimmed reads of two or more ways of running flucut, read by read, and against the truth on simulated reads |
+| [`trimming_comparison`](trimming_comparison/README.md) | the trimmed reads of two or more ways of running flucut, read by read, and against the truth on simulated reads (by kind of read, and over the seeds of a simulation) |
 
 ## Datasets
 

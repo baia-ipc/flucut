@@ -6,7 +6,7 @@ is known for every base. The scripts:
 | script | what it does |
 |---|---|
 | `make-genome.sh <outdir>` | downloads the genome of the trimmer comparison ("The genome" below) |
-| `fetch_genomes.py <table.tsv> <outdir>` | downloads the genomes of a table of accessions, and refuses a genome whose segments lack a conserved terminus |
+| `fetch_genomes.py [--virus b] <table.tsv> <outdir>` | downloads the genomes of a table of accessions, and refuses a genome whose segments lack a conserved terminus |
 | `simulate.py <genome.fasta> <outdir> [options]` | amplicon reads of a genome, with the origin of every base (`truth.tsv.gz`) |
 | `mix_reads.py <outdir> <seed> <simulation dir>...` | joins simulations, for samples of two strains |
 
@@ -58,8 +58,8 @@ each read is written to `truth.tsv.gz`.
 With `--wrong-pair-share` (influenza B), a share of the amplicons began
 at the terminus of their segment but were primed by the pair of other
 segments: their primer bases are not the sequence of that segment, and
-flucut has to remove all of them. The evaluation of influenza B
-(`influenza_b_evaluation/` of the project) measures that.
+flucut has to remove all of them. `studies/trimming_comparison` with
+its settings `influenza_b.yaml` measures that.
 
 With `--joined-share`, a share of the reads is two amplicons joined end
 to end (the second one of any segment, each in its own orientation,

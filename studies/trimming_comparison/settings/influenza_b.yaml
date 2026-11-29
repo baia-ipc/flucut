@@ -1,0 +1,56 @@
+# The ways of trimming influenza B reads: every primer base removed (no
+# references), the primers and the built-in references of influenza B,
+# and the primers of both types with the same references (so that the
+# last two differ in the primers searched and in nothing else).
+arms:
+  - name: primer_only
+    options: [--virus, b, -r, "off"]
+  - name: virus_b
+    options: [--virus, b]
+  - name: virus_both
+    options: [--virus, both]
+    references_from: virus_b
+# the untrimmed reads scored too, for the numbers to be read against
+untrimmed: true
+# the dataset column the comparisons are summed by
+group_by: genome
+summary:
+  # the dataset columns that name a sample, and the one of replicates
+  columns: [genome, error_rate, wrong_pair_share, seed]
+  replicate: seed
+  measures: [reads_out, template_removed, primer_kept,
+             primer_not_template_in, primer_not_template_kept,
+             primer_not_template_removed_share]
+table:
+  caption: |-
+    Trimming of simulated influenza B reads (IBV-GA2 primers, ${reads} reads
+    per simulation, ${replicates} seeds per condition): mean and range over
+    the seeds. Primer bases that are not segment sequence are those of
+    internally primed reads and, at a wrong-pair share of 0.3, those of a
+    primer of a pair designed for other segments. \texttt{virus\_b} trims
+    with the built-in influenza B references, \texttt{primer\_only} without
+    references (\texttt{-r off}). The scheme holding the primers of both
+    types gave the same counts as the influenza B scheme in ${same} of
+    ${compared} simulations.
+  same: [virus_b, virus_both]
+  group: genome
+  group_label: ${strain} (${lineage})
+  rows:
+    - column: error_rate
+      format: percent
+      head: [mean error, rate]
+    - column: wrong_pair_share
+      head: [wrong-pair, share]
+  cells:
+    - arm: virus_b
+      measure: primer_not_template_in
+      head: [non-template primer, bases in the reads]
+    - arm: virus_b
+      measure: primer_not_template_kept
+      head: [left by, '\texttt{virus\_b}']
+    - arm: primer_only
+      measure: primer_not_template_kept
+      head: [left by, '\texttt{primer\_only}']
+    - arm: virus_b
+      measure: template_removed
+      head: [template bases, 'removed (\texttt{virus\_b})']

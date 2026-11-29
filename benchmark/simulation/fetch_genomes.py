@@ -2,19 +2,21 @@
 """Download the genomes of a table of accessions from NCBI.
 
 The table (e.g. benchmark/reference_choice/reference_choice_genomes.tsv)
-has a line for each genome: label, strain, subtype, the accessions of
-its 8 segments (comma-separated, segments 1 to 8), and why it was
-chosen. Each genome is written to <outdir>/<label>.fasta, with the
-segments in order and "segment <n>" in each header (as
-benchmark/simulation/simulate.py needs). A genome
-is refused if a record does not start with the Uni12 terminus and end
-with the Uni13 terminus (at most one mismatch each): the simulation
-needs complete segments.
+has a line for each genome: label, strain, subtype (for influenza B: the
+lineage), the accessions of its 8 segments (comma-separated, segments 1
+to 8), and why it was chosen. Each genome is written to
+<outdir>/<label>.fasta, with the segments in order and "segment <n>" in
+each header (as benchmark/simulation/simulate.py needs). A genome is
+refused if a record does not start and end with the conserved termini of
+its type (at most one mismatch each; influenza A: those of Uni12 and
+Uni13; influenza B, --virus b: AGCAGAAGC and TGTTTCTACT or TGTTACTACT
+on the strand of the records): the simulation needs complete segments.
 
 The requests carry no name or email, only a generic client name.
 
 Usage:
-  python3 -I benchmark/simulation/fetch_genomes.py <table.tsv> <outdir>
+  python3 -I benchmark/simulation/fetch_genomes.py [--virus b]
+      <table.tsv> <outdir>
 """
 
 import os
@@ -24,8 +26,9 @@ import urllib.parse
 import urllib.request
 
 EFETCH = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
-STARTS = ["AGCAAAAGCAGG", "AGCGAAAGCAGG"]
-END = "CCTTGTTTCTACT"
+# the conserved termini at the start and at the end of a record, by type
+STARTS = {"a": ["AGCAAAAGCAGG", "AGCGAAAGCAGG"], "b": ["AGCAGAAGC"]}
+ENDS = {"a": ["CCTTGTTTCTACT"], "b": ["TGTTTCTACT", "TGTTACTACT"]}
 
 
 def mismatches(a, b):
@@ -69,16 +72,29 @@ def fetch(accessions):
   return [records[a] for a in accessions]
 
 
-def complete(seq):
-  """Whether a segment has both conserved termini."""
-  return (min(mismatches(seq[:12], s) for s in STARTS) <= 1 and
-          mismatches(seq[-13:], END) <= 1)
+def complete(seq, virus="a"):
+  """Whether a segment has both conserved termini of its type."""
+  return (min(mismatches(seq[:len(s)], s) for s in STARTS[virus]) <= 1 and
+          min(mismatches(seq[-len(e):], e) for e in ENDS[virus]) <= 1)
+
+
+def header(accession, strain, subtype, segment, virus):
+  if virus == "b":
+    return "%s Influenza B virus (%s) segment %d" % (accession, strain,
+                                                     segment)
+  return "%s Influenza A virus (%s(%s)) segment %d" % (accession, strain,
+                                                       subtype, segment)
 
 
 def main():
-  if len(sys.argv) != 3:
+  args = sys.argv[1:]
+  virus = "a"
+  if args[:1] == ["--virus"] and len(args) > 1:
+    virus = args[1].lower()
+    args = args[2:]
+  if len(args) != 2 or virus not in STARTS:
     sys.exit(__doc__)
-  table, outdir = sys.argv[1:]
+  table, outdir = args
   os.makedirs(outdir, exist_ok=True)
   for label, strain, subtype, accessions in read_table(table):
     path = os.path.join(outdir, label + ".fasta")
@@ -88,13 +104,13 @@ def main():
       sys.exit("%s: 8 accessions are needed" % label)
     seqs = fetch(accessions)
     for n, (accession, seq) in enumerate(zip(accessions, seqs), 1):
-      if not complete(seq):
+      if not complete(seq, virus):
         sys.exit("%s: segment %d (%s) lacks a conserved terminus"
                  % (label, n, accession))
     with open(path, "w") as out:
       for n, (accession, seq) in enumerate(zip(accessions, seqs), 1):
-        out.write(">%s Influenza A virus (%s(%s)) segment %d\n%s\n"
-                  % (accession, strain, subtype, n, seq))
+        out.write(">%s\n%s\n" % (header(accession, strain, subtype, n,
+                                         virus), seq))
     sys.stderr.write("%s: %s (%s)\n" % (label, strain, subtype))
     time.sleep(0.5)
 

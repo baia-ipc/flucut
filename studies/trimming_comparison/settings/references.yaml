@@ -1,0 +1,18 @@
+# The references flucut places the reads on: its built-in set (the
+# default), none (-r off), and the genome the reads were simulated from.
+# On simulated reads, the score counts the reads of one amplicon written
+# in several pieces (split_wrongly) and the reads of two amplicons left
+# whole (not_split).
+arms:
+  - name: default
+  - name: no_references
+    options: [-r, "off"]
+  - name: true_genome
+    references_from: truth
+# the dataset column the comparisons are summed by
+group_by: sample
+summary:
+  # the dataset columns that name a sample
+  columns: [error_rate, joined_share]
+  measures: [reads_out, pieces, split_wrongly, not_split, template_removed,
+             primer_kept, tail_kept]
