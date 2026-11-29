@@ -1,0 +1,221 @@
+"""The steps of one sample, their commands, and when each is done.
+
+A step is done when its finished output exists; it is then never run
+again. What "finished" means:
+  - raw reads: the joined file (written to a .part file, then renamed);
+  - flucut: its summary, written with "running": false at the end;
+  - IRMA: its folder (IRMA works in irma_tmpdir and moves the folder
+    into place only at its end; a finished run left there because that
+    move failed is moved into place instead of running IRMA again, see
+    irma_recovery.py);
+  - the three packages of the mapping check: their report, written
+    after their summary;
+  - site, consensus: their tables (segments.tsv last).
+
+The runner works in the directory holding the output directory, so the
+paths in the commands, and those the outputs record, are relative to
+it: <output-dir>/<sample>/... Logs go to
+<output-dir>/logs/<sample>/<step>.log, each command timed by GNU time.
+"""
+
+import json
+import os
+import subprocess
+import sys
+from dataclasses import dataclass
+
+from sample_runner.irma_recovery import recover as recover_irma
+from sample_runner.settings import EVAL_TOOLS, PACKAGE, Settings
+
+COMMAND = os.path.join(os.path.dirname(PACKAGE), "sample-runner")
+PYTHON = f"{sys.executable} -W ignore"
+TIME = "/usr/bin/time -v"
+
+
+@dataclass
+class Step:
+    name: str
+    command: str
+    log: str
+    output: str
+    finished: object    # function: whether the output is finished
+    recover: object = None  # function: output taken from elsewhere, or ""
+
+    def done(self) -> bool:
+        return self.finished(self.output)
+
+    def run(self) -> bool:
+        os.makedirs(os.path.dirname(self.log), exist_ok=True)
+        with open(self.log, "w") as handle:
+            code = subprocess.run(self.command, shell=True,
+                                  executable="/bin/bash", stdout=handle,
+                                  stderr=subprocess.STDOUT).returncode
+        return code == 0 and self.done()
+
+
+def _exists(path: str) -> bool:
+    return os.path.exists(path)
+
+
+def _flucut_finished(path: str) -> bool:
+    try:
+        with open(path) as handle:
+            return json.load(handle).get("running") is False
+    except (OSError, ValueError):
+        return False
+
+
+def irma_config_path(outdir: str) -> str:
+    """IRMA's settings for the runs of <outdir> (written by the runner)."""
+    return os.path.join(outdir, "irma_config.sh")
+
+
+def write_irma_config(outdir: str, settings: Settings) -> None:
+    os.makedirs(outdir, exist_ok=True)
+    with open(irma_config_path(outdir), "w") as handle:
+        handle.write("# IRMA settings of these runs (--external-config): its\n"
+                     "# working files go to irma_tmpdir of the dataset file\n"
+                     f"TMP={settings.irma_tmpdir}\n")
+
+
+class Sample:
+    """A sample of the dataset, its paths and its commands."""
+
+    def __init__(self, row: dict, settings: Settings, outdir: str):
+        self.row, self.settings, self.outdir = row, settings, outdir
+        self.sid = row["sample"]
+        self.name = self.sid.replace("/", "_")
+        self.base = os.path.join(outdir, self.sid)
+        self.logs = os.path.join(outdir, "logs", self.sid)
+        self.raw = f"{self.base}/reads/{self.name}.fastq.gz"
+        self.irma_raw = f"{self.base}/irma/{self.name}_IRMA"
+        self.flucut_dir = f"{self.base}/flucut"
+        self.flucut_reads = f"{self.flucut_dir}/{self.name}.fastq.gz"
+        self.flucut_summary = f"{self.flucut_dir}/flucut_summary.json"
+        self.irma_flucut = f"{self.base}/irma/{self.name}_flucut_IRMA"
+        self.classifier = f"{self.base}/classifier"
+        # optional: IRMA on the full templates only, and the positions
+        # where it differs from IRMA on flucut's reads, compared elsewhere
+        self.irma_full = row.get("irma_full_templates_dir", "")
+        self.full_differences = row.get("full_templates_differences_path",
+                                        "")
+
+    def _log(self, step: str) -> str:
+        return os.path.join(self.logs, f"{step}.log")
+
+    def _irma(self, reads: str, out: str) -> str:
+        s = self.settings
+        where = os.path.dirname(out)
+        return (f"mkdir -p {where} && cd {where} && "
+                f"NSLOTS={s.threads['irma']} TMPDIR={s.irma_tmpdir} "
+                f"{TIME} {s.irma} {s.irma_module} "
+                f"{os.path.relpath(reads, where)} {os.path.basename(out)} "
+                f"--external-config "
+                f"{os.path.abspath(irma_config_path(self.outdir))}")
+
+    def consensus_pairs(self) -> str:
+        """The pairs of IRMA runs compared over all segments: trimming (raw
+        reads against the reads of flucut), compared here, and, where the
+        dataset gives them, deletion_reads (flucut's reads against its full
+        templates only), whose changed positions are taken from the
+        comparison the dataset names."""
+        pairs = [f"trimming={self.irma_raw},{self.irma_flucut}"]
+        if self.irma_full and os.path.isdir(self.irma_full) and \
+            self.full_differences:
+            pairs.append(f"deletion_reads={self.irma_flucut},"
+                         f"{self.irma_full},{self.full_differences}")
+        return " ".join(pairs)
+
+    def _first_steps(self) -> list[Step]:
+        s, r = self.settings, self.row
+        return [
+            # flucut first: it is fast and gives the number of reads
+            Step("raw_reads",
+                 f"{PACKAGE}/join_reads.sh {r['reads_source']} "
+                 f"'{r['reads_1']}' {self.raw}",
+                 self._log("raw_reads"), self.raw, _exists),
+            Step("flucut",
+                 f"mkdir -p {self.flucut_dir} && {TIME} {s.flucut} "
+                 f"-j {s.threads['flucut']} -o {self.flucut_dir} "
+                 f"-L {self.flucut_dir}/flucut.log {self.raw}",
+                 self._log("flucut"), self.flucut_summary, _flucut_finished),
+            Step("irma_no_flucut", self._irma(self.raw, self.irma_raw),
+                 self._log("irma_no_flucut"), self.irma_raw, _exists,
+                 lambda out: recover_irma(out, s.irma_tmpdir)),
+            Step("irma_flucut", self._irma(self.flucut_reads,
+                                           self.irma_flucut),
+                 self._log("irma_flucut"), self.irma_flucut, _exists,
+                 lambda out: recover_irma(out, s.irma_tmpdir))]
+
+    def _mapping_check(self) -> list[Step]:
+        """amplicon-classifier on the raw reads, then irma-before-after and
+        predictions-eval on its classification (see eval-tools/)."""
+        s = self.settings
+        refs = f"-r {s.classifier_references} " \
+            if s.classifier_references else ""
+        tool = f"{TIME} {PYTHON} {EVAL_TOOLS}"
+        comparison = f"{self.base}/irma_comparison"
+        return [
+            Step("classifier",
+                 f"{tool}/amplicon-classifier/amplicon-classifier -v "
+                 f"-j {s.threads['classifier']} -o {self.classifier} "
+                 f"-n {self.name} {refs}{self.raw}",
+                 self._log("classifier"),
+                 f"{self.classifier}/classifier_report.html", _exists),
+            Step("irma_comparison",
+                 f"{tool}/irma-before-after/irma-before-after compare -v "
+                 f"-c {self.classifier} -o {comparison} "
+                 f"-b {self.irma_raw} -a {self.irma_flucut}",
+                 self._log("irma_comparison"),
+                 f"{comparison}/irma_report.html", _exists),
+            Step("predictions",
+                 f"{tool}/predictions-eval/predictions-eval -v "
+                 f"-c {self.classifier} -o {self.base}/predictions "
+                 f"-f {self.flucut_reads} -s {self.flucut_summary} "
+                 f"-i {comparison}",
+                 self._log("predictions"),
+                 f"{self.base}/predictions/predictions_report.html", _exists)]
+
+    def _consensus_steps(self) -> list[Step]:
+        s = self.settings
+        steps = []
+        if s.site is not None:
+            table = f"{self.base}/site/{s.site.table_name}"
+            steps.append(Step(
+                "site",
+                f"mkdir -p {self.base}/site && {PYTHON} {COMMAND} site -v "
+                f"--sample {self.sid} "
+                f"{s.dataset.path} {table} no_flucut={self.irma_raw} "
+                f"flucut={self.irma_flucut}",
+                self._log("site"), table, _exists))
+        steps.append(Step(
+            "consensus_changes",
+            f"{PYTHON} {COMMAND} consensus -v "
+            f"--sample {self.sid} "
+            f"--classifier {self.classifier}/classifier_summary.json "
+            f"--markers-commit {s.markers_commit} "
+            f"{self.base}/consensus {self.consensus_pairs()}",
+            self._log("consensus_changes"),
+            f"{self.base}/consensus/segments.tsv", _exists))
+        return steps
+
+    def steps(self) -> list[Step]:
+        return self._first_steps() + self._mapping_check() \
+            + self._consensus_steps()
+
+    def remove_raw_reads(self) -> None:
+        """The joined raw reads, once every step using them is done."""
+        if os.path.exists(self.raw):
+            os.remove(self.raw)
+
+
+NEEDS_RAW = {"flucut", "irma_no_flucut", "classifier"}
+
+
+def steps_to_do(sample: Sample) -> list[Step]:
+    """The steps not done, in order; the raw reads only if a step which
+    reads them is still to do."""
+    todo = [s for s in sample.steps() if not s.done()]
+    if not any(s.name in NEEDS_RAW for s in todo):
+        todo = [s for s in todo if s.name != "raw_reads"]
+    return todo

@@ -12,6 +12,7 @@ need a particular set of datasets are in [`../studies/`](../studies/README.md).)
 | [predictions-eval](predictions-eval/README.md) | compares flucut's predictions (the tags of its reads, its summary) with the classification, and flucut's subtype with IRMA's |
 | [read-simulation](read-simulation/README.md) | simulates amplicon reads with the origin of every base known, and scores the trimmed reads, an IRMA consensus and the read ends flucut classified against that truth |
 | [irma-before-after](irma-before-after/README.md) | compares IRMA runs before and after flucut by the classes of the reads they assembled; corrects a consensus by read class |
+| [sample-runner](sample-runner/README.md) | runs flucut, IRMA before and after flucut and the packages above over the samples of a dataset file, resuming where it left off, and collects the per-sample outputs into tables |
 
 Each package is a directory with its command, its Python package, an
 `environment.yml`, `docs/` and `tests/`. They are used from where they
@@ -40,6 +41,10 @@ the subtypes IRMA assembled. Python imports go one way only:
 `predictions_eval` and `irma_before_after` import `amplicon_classifier`;
 `irma_before_after` imports `predictions_eval` only to read flucut's
 tags (`correct -f`).
+
+sample-runner runs the three, with flucut and IRMA, on every sample of a
+dataset file: it calls their commands and imports none of them (only the
+logging helper of `amplicon_classifier`).
 
 ## Quick start: one sample, all three
 

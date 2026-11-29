@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""
+Run flucut, IRMA before and after flucut and the evaluation packages
+over the samples of a dataset file, resuming where it left off, and
+collect the per-sample outputs into tables.
+
+run: process the samples (all, or --only some): the raw reads joined,
+flucut, IRMA on the raw reads and on flucut's reads, amplicon-classifier,
+irma-before-after compare, predictions-eval, the codon site and the
+whole-genome consensus changes, into <outdir>/<sample>/. With --on, start
+a runner in the background on each of the hosts instead (they share the
+samples, the output directory must be on a shared file system).
+
+stop: stop the runners of this machine (or of the --on hosts), leaving
+the steps they run to finish; the next runners continue those samples.
+
+collect: the tables over the samples, in <outdir>/tables/.
+
+site, consensus: one step of one sample, as run makes it.
+
+Usage:
+    sample-runner run [options] [--on <hosts>] <dataset> <outdir>
+    sample-runner stop [options] [--on <hosts>] <dataset> <outdir>
+    sample-runner collect [options] <dataset> <outdir>
+    sample-runner site [options] <dataset> <table> <irma>...
+    sample-runner consensus [options] <outdir> <pair>...
+    sample-runner -h | --help | -V | --version
+
+Arguments:
+    <dataset>  The dataset file (dataset.yaml): its samples and the
+               settings of sample-runner (docs/dataset.md).
+    <outdir>   Output directory (consensus: of the sample's tables).
+    <table>    site: the table written, one row per IRMA run.
+    <irma>     site: an IRMA run as label=directory.
+    <pair>     consensus: two IRMA runs as name=before,after, or
+               name=before,after,differences.tsv.
+
+Options:
+    --jobs <n>              run: samples processed at the same time
+                            [default: 6].
+    --only <names>          run: comma-separated sample names instead of
+                            all the samples of the dataset.
+    --on <hosts>            run, stop: comma-separated hosts (ssh).
+    -n --dry-run            run: list the steps to do; stop: show what
+                            would be done.
+    --sample <name>         site, consensus: the sample name written in
+                            the tables [default: ].
+    --classifier <json>     consensus: classifier_summary.json of the
+                            sample [default: ].
+    --markers-repo <dir>    consensus: flucut repository holding
+                            metadata/markers.yaml (empty: the one of
+                            this program) [default: ].
+    --markers-commit <c>    consensus: its commit [default: HEAD].
+    -h --help               Show this help message and exit.
+    -V --version            Show the version and exit.
+    -v --verbose            Report the progress.
+    -q --quiet              Suppress log output.
+"""
+
+import os
+import shlex
+import socket
+import subprocess
+import sys
+import time
+
+from docopt import docopt
+from loguru import logger
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path[:0] = [HERE, os.path.join(HERE, "..", "amplicon-classifier")]
+
+from amplicon_classifier.cli import set_logger  # noqa: E402
+from sample_runner import __version__  # noqa: E402
+from sample_runner.dataset import DatasetError  # noqa: E402
+from sample_runner.settings import REPOSITORY  # noqa: E402
+
+
+def on_hosts(hosts: str, argv: list[str]) -> None:
+    """The same command, without --on, on each host in the background."""
+    words = list(argv)
+    i = words.index("--on") if "--on" in words else None
+    if i is not None:
+        del words[i:i + 2]
+    else:
+        words = [w for w in words if not w.startswith("--on=")]
+    command = shlex.join([sys.executable, os.path.realpath(__file__)]
+                         + words)
+    background = words[0] == "run"
+    for host in hosts.split(","):
+        remote = f"cd {shlex.quote(os.getcwd())} && "
+        remote += (f"setsid nohup {command} > /dev/null 2>&1 < /dev/null &"
+                   if background else command)
+        subprocess.run(["ssh", "-n", "-o", "BatchMode=yes", host, remote],
+                       check=True)
+        if background:
+            print(f"runner started on {host}")
+
+
+def runner_log(outdir: str) -> None:
+    """The messages of a runner also go to <outdir>/logs/."""
+    logs = os.path.join(os.path.abspath(outdir), "logs")
+    os.makedirs(logs, exist_ok=True)
+    stamp = time.strftime("%Y%m%d_%H%M%S")
+    logger.add(os.path.join(logs, f"runner_{stamp}_"
+                                  f"{socket.gethostname()}.log"),
+               level="INFO")
+
+
+def main(args: dict) -> None:
+    if args["run"] or args["stop"]:
+        if args["--on"]:
+            on_hosts(args["--on"], sys.argv[1:])
+            return
+    if args["run"]:
+        from sample_runner.runner import run_samples
+        only = [s for s in (args["--only"] or "").split(",") if s]
+        if not args["--dry-run"]:
+            runner_log(args["<outdir>"])
+        run_samples(args["<dataset>"], args["<outdir>"],
+                    int(args["--jobs"]), only, args["--dry-run"])
+    elif args["stop"]:
+        from sample_runner.stop import stop_runners
+        stop_runners(args["<dataset>"], args["<outdir>"],
+                     args["--dry-run"])
+    elif args["collect"]:
+        from sample_runner.collect import collect
+        collect(args["<dataset>"], args["<outdir>"])
+    elif args["site"]:
+        from sample_runner.site_table import call_site
+        call_site(args["<dataset>"], args["<table>"], args["<irma>"],
+                  args["--sample"])
+    else:
+        from sample_runner.consensus_changes import consensus_changes
+        repo = args["--markers-repo"]
+        consensus_changes(args["<outdir>"], args["<pair>"],
+                          args["--sample"], args["--classifier"],
+                          repo or REPOSITORY, args["--markers-commit"])
+
+
+if __name__ == "__main__":
+    args = docopt(__doc__, version=__version__)
+    set_logger(args["--verbose"], args["--quiet"])
+    try:
+        main(args)
+    except DatasetError as error:
+        sys.exit(f"sample-runner: {error}")

@@ -1,0 +1,21 @@
+# Environment of sample-runner (it runs amplicon-classifier,
+# irma-before-after and predictions-eval too); flucut and IRMA are named
+# by the dataset file:
+#   mamba env create -f environment.yml && conda activate sample-runner
+name: sample-runner
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - minimap2>=2.26
+  - samtools>=1.17
+  - python-edlib
+  - pysam
+  - biopython
+  - numpy
+  - pandas
+  - pyyaml
+  - docopt
+  - loguru
+  - pytest

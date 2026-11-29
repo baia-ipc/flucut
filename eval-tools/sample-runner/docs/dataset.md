@@ -1,0 +1,88 @@
+# The dataset file
+
+sample-runner reads the same dataset file as the evaluations in
+`code/studies` (`studies/lib/studylib/dataset.py`): a `dataset.yaml`
+beside a table of samples. Paths are absolute or relative to the
+directory of `dataset.yaml`.
+
+## The samples (`samples:`)
+
+A tab-separated table, one row per sample:
+
+| column | meaning |
+|---|---|
+| `sample` | the sample's name; its outputs go to `<out>/<sample>/`, and a `/` in it makes subdirectories (`run1/barcode05`). Files are named after it with `_` for `/` (`run1_barcode05.fastq.gz`) |
+| `reads_source` | `minknow_fastq_pass`: `reads_1` is a `fastq_pass/barcodeNN` folder, whose files are joined in the order of their batch number; `porechop`: `reads_1` is one FASTQ file |
+| `reads_1` | the raw reads |
+| `irma_full_templates_dir` | optional: IRMA on flucut's full templates only, made elsewhere |
+| `full_templates_differences_path` | optional: the positions where that run and IRMA on all of flucut's reads differ, classified elsewhere (`differences.tsv` of `studies/consensus_by_deletion_handling`) |
+
+With both optional columns, the whole-genome comparison has a second
+pair, `deletion_reads`, besides `trimming` (see
+[outputs.md](outputs.md)). Other columns are left alone.
+
+## The programs (`tools:`)
+
+| name | what |
+|---|---|
+| `flucut` | the flucut program to run (a pinned build, to reproduce a run) |
+| `irma` | the IRMA program |
+
+## The settings (`pipeline:`)
+
+All are optional.
+
+| setting | meaning | default |
+|---|---|---|
+| `irma_module` | IRMA's module | `FLU-minion` |
+| `irma_tmpdir` | where IRMA works; a finished run left there (its move into place failed) is moved into place instead of running IRMA again | `/dev/shm` |
+| `classifier_references` | the reference set amplicon-classifier chooses each segment's reference from (`-r`) | flucut's cached set |
+| `markers_commit` | the commit of this repository whose `metadata/markers.yaml` gives the markers of the whole-genome comparison | `HEAD` |
+| `threads` | `flucut`, `irma` (IRMA's processes), `classifier` | 8, 6, 8 |
+| `site` | the codon read in both IRMA runs (below); without it, no site step | none |
+
+`site:`
+
+| key | meaning |
+|---|---|
+| `reference`, `record` | a FASTA file and the record whose longest open reading frame is the coding sequence |
+| `gene` | IRMA's name of the gene (`HA`, `NA`, ...) |
+| `residue` | the residue of the protein (Met = 1) whose codon is read |
+| `motif` | optional: the first and last residue read around it |
+| `codons` | optional: codons counted apart (the others are `other`) |
+| `primed_codon`, `primer_window` | optional: a primer anneals inside the gene just before the codon; the reads starting at most `primer_window` (8) bases before the codon are counted, and those of them carrying `primed_codon` |
+| `contig` | optional: the IRMA contig taken first when the gene has several (`A_HA_H5`) |
+
+The table is `<out>/<sample>/site/<gene>_site.tsv`.
+
+## Example: the I351K validation
+
+The 104 Nanopore samples of the laboratory
+(`datasets/inhouse_nanopore/dataset.yaml`, outside the repository) read
+HA residue 351, where the Uni12 primer anneals and writes AAA (K) for
+ATA (I):
+
+    tools:
+      irma: /home/virology/users/jurre/software/irma-v1.4.0/flu-amd/IRMA
+      flucut: ../../flucut_I351_validation/.tools/flucut-21ed02a/bin/flucut
+    pipeline:
+      irma_module: FLU-minion
+      irma_tmpdir: /dev/shm
+      classifier_references: references/flu-a-references-v1.fasta
+      markers_commit: f08cebf34e2ed0e472d0a97d8e44166c6888e2e9
+      threads: {flucut: 8, irma: 6, classifier: 8}
+      site:
+        reference: references/h5_reference.fasta
+        record: QB222559.1
+        gene: HA
+        residue: 351
+        motif: [346, 352]
+        codons: [AAA, ATA]
+        primed_codon: AAA
+        primer_window: 8
+        contig: A_HA_H5
+
+Run one sample of it:
+
+    ./sample-runner run -v --only 20220629_Influenza_Run_39/barcode32 \
+        /home/baia/prj/flucut/datasets/inhouse_nanopore/dataset.yaml out

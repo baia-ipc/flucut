@@ -1,0 +1,89 @@
+"""The settings of sample-runner: the `pipeline:` section of the dataset
+file.
+
+The dataset file (dataset.yaml, dataset.py) names the samples, the
+programs of this machine (`tools:`) and, in `pipeline:`, how the samples
+are processed. Paths are absolute
+or relative to the directory of dataset.yaml.
+
+  tools:
+    flucut: /path/to/flucut          # the flucut build to run
+    irma: /path/to/IRMA
+  pipeline:
+    irma_module: FLU-minion          # default FLU-minion
+    irma_tmpdir: /dev/shm            # where IRMA works (default /dev/shm)
+    classifier_references: refs.fa   # optional: amplicon-classifier -r
+    markers_commit: HEAD             # commit of metadata/markers.yaml
+    threads: {flucut: 8, irma: 6, classifier: 8}
+    site:                            # the codon read in every IRMA run
+      reference: h5_reference.fasta
+      record: QB222559.1
+      gene: HA
+      residue: 351
+      motif: [346, 352]              # optional
+      codons: [AAA, ATA]             # optional: counted apart
+      primed_codon: AAA              # optional
+      primer_window: 8               # optional
+      contig: A_HA_H5                # optional: taken first if several
+"""
+
+import os
+from dataclasses import dataclass, field
+
+from sample_runner.codon_site import SiteSpec
+from sample_runner.dataset import Dataset, DatasetError
+
+PACKAGE = os.path.dirname(os.path.abspath(__file__))
+EVAL_TOOLS = os.path.dirname(os.path.dirname(PACKAGE))
+REPOSITORY = os.path.dirname(EVAL_TOOLS)
+
+THREADS = {"flucut": 8, "irma": 6, "classifier": 8}
+
+
+@dataclass
+class Settings:
+    dataset: Dataset
+    flucut: str
+    irma: str
+    irma_module: str = "FLU-minion"
+    irma_tmpdir: str = "/dev/shm"
+    classifier_references: str = ""
+    markers_commit: str = "HEAD"
+    threads: dict = field(default_factory=lambda: dict(THREADS))
+    site: SiteSpec | None = None
+
+
+def _site(ds: Dataset, given: dict | None) -> SiteSpec | None:
+    if not given:
+        return None
+    for key in ("reference", "record", "gene", "residue"):
+        if key not in given:
+            raise DatasetError(f"{ds.path}: pipeline: site: no '{key}'")
+    motif = given.get("motif")
+    return SiteSpec(
+        reference=ds.resolve(given["reference"]),
+        record=str(given["record"]), gene=str(given["gene"]),
+        residue=int(given["residue"]),
+        motif=tuple(int(m) for m in motif) if motif else None,
+        codons=[str(c).upper() for c in given.get("codons", [])],
+        primed_codon=str(given.get("primed_codon", "")).upper(),
+        primer_window=int(given.get("primer_window", 8)),
+        contig=str(given.get("contig", "")), virus=ds.virus)
+
+
+def load_settings(path: str) -> Settings:
+    """The settings of the dataset file <path>; DatasetError if a program
+    is missing."""
+    ds = Dataset(path)
+    ds.require(["reads_source", "reads_1"])
+    given = ds.meta.get("pipeline") or {}
+    return Settings(
+        dataset=ds, flucut=ds.tool("flucut"),
+        irma=ds.tool("irma"),
+        irma_module=str(given.get("irma_module", "FLU-minion")),
+        irma_tmpdir=str(given.get("irma_tmpdir", "/dev/shm")),
+        markers_commit=str(given.get("markers_commit", "HEAD")),
+        threads=THREADS | (given.get("threads") or {}),
+        classifier_references=ds.resolve(
+            given.get("classifier_references", "")),
+        site=_site(ds, given.get("site")))
