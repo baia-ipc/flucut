@@ -12,8 +12,9 @@ support the trimming; they are not the purpose of the program.
 
 - **Influenza B on a sequenced sample**: done on four public Illumina
   runs of B/Victoria (BioProject PRJNA1426172, paired reads of
-  fragmented amplicons of the IBV-GA2 primers;
-  `../influenza_b_real_runs/` of the manuscript); still to do is a
+  fragmented amplicons of the IBV-GA2 primers; the evaluations
+  `studies/trimmed_consensus`, `studies/primer_starts_by_mapping` and
+  `studies/deletion_share_vs_labels`); still to do is a
   Nanopore run, which would show how often the primer is not found at
   an end of a whole amplicon.
 - **flucut-posthoc and influenza B**: the post-hoc check (`posthoc/`)
