@@ -1,0 +1,64 @@
+# What is measured: the site, the assemblies compared and the reads.
+
+# The site is found in a sequence by the conserved peptide that begins
+# directly after it (the anchor): the sequence is translated in its
+# three frames and searched for the anchor, which gives the first base
+# of the part that follows. Here: the cleavage site of the
+# haemagglutinin, which ends where the fusion peptide GLFGAIAG begins
+# HA2.
+site:
+  label: cleavage site
+  gene: HA              # the gene as IRMA names its files
+  segment: 4            # its segment number (amended_consensus/*_<n>.fa)
+  anchor: GLFGA         # the first residues of the part after the site
+  anchor_residues: 8    # residues of the anchor kept in the motif
+  motif_residues: 11    # residues before it kept in the motif
+  codons: 8             # the codons before it that are the site itself
+  min_orf_codons: 300   # codons a reading frame must have to be the gene
+  basic_residues: RK
+  multibasic_min: 4     # basic residues among the last multibasic_window
+  multibasic_window: 6
+
+# The assemblies compared, each by the dataset column that gives its
+# IRMA directory. The first is the one the reads are placed on, and the
+# positions of the tables are its own.
+arms:
+  - name: A
+    directory: irma_dir
+    description: IRMA on all the reads flucut wrote
+  - name: B
+    directory: irma_full_templates_dir
+    description: IRMA on the full templates only
+
+reads:
+  # the classes flucut writes, as its file names spell them
+  classes: [full, internal, deletion, other]
+  # the class the motif of the reads is taken from: the one that crosses
+  # the site
+  spanning: full
+  min_spanning: 20      # fewer reads over the site: no motif from them
+  weak_support: 0.25    # below this the majority motif is weakly held
+  control_offset: 300   # the control window, bases upstream of the site
+  depth_window: 300     # bases each side of the site depth is counted in
+  start_window: 60      # bases after the site a read may begin in
+  bin: 10               # bins of the read-end and junction histograms
+  min_gap: 50           # a gap in a read this long or longer is a junction
+
+# IRMA's own tables are read this far each side of the site, and its
+# called indels and variants counted this close to it.
+irma:
+  window: 60
+  near: 30
+
+# The deletion junctions of flucut-posthoc: clusters with fewer reads
+# are left out.
+junctions:
+  min_reads: 20
+
+# The dataset columns written into the per-sample table, under the name
+# each is written as.
+sample_columns:
+  run: run
+  barcode: barcode
+  chemistry: chemistry
+  subtype: subtype
