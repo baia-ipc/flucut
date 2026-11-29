@@ -1,0 +1,103 @@
+#!/bin/bash
+# Priming site codon: at one internal priming site, the codon in the
+# reads primed there and in the reads spanning it, the read starts at
+# the site against the rest of the reference, and the codon of the IRMA
+# consensus before and after trimming, run by run (see README.md).
+# flucut is not run and nothing is assembled: the evaluation maps the
+# untrimmed and the trimmed reads the dataset gives, and reads its IRMA
+# runs.
+#
+# Usage:
+#   run.sh [--settings <settings.yaml>] <dataset.yaml> <output-dir> [step ...]
+#
+#   map        the untrimmed and the trimmed reads of each sample mapped
+#              to the reference of the site with its codon masked, the
+#              codon counted by read class (results/site_reads.tsv)
+#   consensus  the codon in the consensus of both IRMA runs, and IRMA's
+#              subtype (results/consensus_codon.tsv, irma_subtype.tsv)
+#   tables     site_codon_by_run.tsv and site_codon_summary.tsv
+#   figure     site_codon_by_run.svg
+#
+# The dataset gives, per sample: sample, platform, reads_1 (reads_2 for
+# pairs), flucut_dir, irma_untrimmed_dir, irma_dir; and the resources
+# site_reference and priming_site.
+
+source "$(dirname "$0")/../lib/study.sh"
+STEPS=(map consensus tables figure)
+
+study_requirements() {
+  dataset_require \
+    sample,platform,reads_1,flucut_dir,irma_untrimmed_dir,irma_dir \
+    site_reference,priming_site
+}
+
+# the scripts' directory, with minimap2 of the environment on the PATH
+scripts() {
+  cd "$STUDY_DIR/scripts"
+  PATH=$(dirname "$PYTHON"):$PATH
+}
+
+# map_one <sample> <read set> <preset> <reads ...>: work/counts/
+map_one() {
+  local sample=$1 set=$2 preset=$3 out
+  shift 3
+  out=$OUT/work/counts/$sample.$set.tsv
+  minimap2 -ax "$preset" -t "$THREADS" --secondary=no \
+      "$OUT/work/reference_masked.fasta" "$@" 2> /dev/null |
+    "$PYTHON" site_reads.py --codon "$CODON" --site "$SITE" \
+      --window "$(settings_get primed_window)" \
+      --flank "$(settings_get spanning_flank)" \
+      --sample "$sample" --read-set "$set" > "$out.part"
+  mv "$out.part" "$out"
+  echo "mapped: $sample $set"
+}
+
+step_map() {
+  local sample platform r1 r2 fdir preset
+  scripts
+  mkdir -p "$OUT/work/counts"
+  "$PYTHON" mask_reference.py > "$OUT/work/reference_masked.fasta"
+  read -r CODON SITE < <("$PYTHON" mask_reference.py --positions)
+  while IFS=$'\t' read -r sample platform r1 fdir r2; do
+    preset=$(settings_get "minimap2_preset.$platform")
+    map_one "$sample" untrimmed "$preset" "$r1" ${r2:+"$r2"} &
+    map_one "$sample" trimmed "$preset" "$fdir/$(basename "$r1")" \
+      ${r2:+"$fdir/$(basename "$r2")"} &
+    while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do wait -n; done
+  done < <(dataset_samples sample,platform,reads_1,flucut_dir reads_2)
+  wait
+  # one table, by sample and read set
+  {
+    echo -e "sample\tread_set\tclass\tcodon\treads"
+    while read -r sample; do
+      for set in untrimmed trimmed; do
+        [ -s "$OUT/work/counts/$sample.$set.tsv" ] ||
+          die "no counts for $sample $set (see logs/map.log)"
+        tail -n +2 "$OUT/work/counts/$sample.$set.tsv"
+      done
+    done < <(dataset_samples sample)
+  } > "$OUT/results/site_reads.tsv"
+}
+
+step_consensus() {
+  scripts
+  "$PYTHON" consensus_codon.py > "$OUT/results/consensus_codon.tsv"
+  "$PYTHON" irma_subtype.py > "$OUT/results/irma_subtype.tsv"
+}
+
+step_tables() {
+  local r=$OUT/results
+  scripts
+  "$PYTHON" site_table.py "$r/site_reads.tsv" "$r/consensus_codon.tsv" \
+    "$r/irma_subtype.tsv" > "$r/site_codon_by_run.tsv"
+  "$PYTHON" site_summary.py "$r/site_codon_by_run.tsv" \
+    > "$r/site_codon_summary.tsv"
+}
+
+step_figure() {
+  scripts
+  "$PYTHON" site_figure.py "$OUT/results/site_codon_by_run.tsv" \
+    "$OUT/results/site_codon_by_run.svg"
+}
+
+study_main "$@"

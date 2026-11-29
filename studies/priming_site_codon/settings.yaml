@@ -1,0 +1,33 @@
+# What is measured at the priming site of the dataset (resources
+# site_reference and priming_site).
+
+# a read is primed at the site if its 5' end maps at most this many
+# bases from the first base of the site; read starts are also counted
+# in windows of 2 * primed_window + 1 bases
+primed_window: 10
+# a read spans the site if it has at least this many aligned bases on
+# each side of the codon
+spanning_flank: 30
+# minimap2 preset by platform
+minimap2_preset:
+  nanopore: map-ont
+  illumina: sr
+# the codon in a consensus: the protein motif is the residues of the
+# reference from motif_before before the site's residue to motif_after
+# after it, the site's residue left open
+motif_before: 5
+motif_after: 2
+# where the motif is not found: the template of the reference beginning
+# anchor_gap bases after the codon, anchor_length bases long (the
+# anchor_gap bases between must be those of the reference too)
+anchor_gap: 5
+anchor_length: 14
+# the columns written beside each run in site_codon_by_run.tsv: dataset
+# columns, and subtype (IRMA's call on the untrimmed reads)
+labels: [platform, project, subtype, protocol, primers, chemistry,
+         basecaller, spots]
+# the columns the runs are grouped by in site_codon_summary.tsv (each
+# one of labels)
+group_by: [primers, subtype, chemistry, basecaller, project]
+# the column the runs are grouped by in the figure (one of labels)
+figure_group: protocol
