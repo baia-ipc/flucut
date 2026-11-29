@@ -33,7 +33,7 @@ built with a rule gives the classes the scoring predicts, read for read.
 | `run-diagnostics.sh` | the diagnostic flucut on every sample of a dataset (`datasets/<dataset>/samples.tsv`) |
 | `junction_census.py` | junctions by segment and gap, per sample with the share of spanning reads carrying them, and the reads each rule adds |
 | `junction_microhomology.py`, `junction_recurrence.py` | microhomology and recurrence in other runs, by deletion length |
-| `indel_shortfall.py` | how much shorter than their distance real reads without a deletion are, by segment and identity (per-read tables of flucut-posthoc) |
+| `indel_shortfall.py` | how much shorter than their distance real reads without a deletion are, by segment and identity (per-read tables of amplicon-classifier) |
 | `search_work.py` | reads sent to the junction search and alignment cells, counted (independent of the machine's load) |
 | `time-builds.sh` | flucut builds timed against each other, as the timings of the comparison of trimmers |
 | `run-dip-simulation-arms.sh` | the arms of the DI simulation (`studies/consensus_by_deletion_handling` on `datasets/simulated_nanopore_di_mixtures`) for some of its samples with another flucut |

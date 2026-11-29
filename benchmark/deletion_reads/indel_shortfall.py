@@ -11,8 +11,8 @@ larger than an allowance (junction_expected() in
 src/seq/reads/junction.c); this measures what the indels of real reads
 give, so that the allowance can be set above it.
 
-The input is the post-hoc table of each sample (reads.tsv.gz of
-flucut-posthoc): every amplicon with both ends at a terminus
+The input is the per-read table of each sample (reads.tsv.gz of
+amplicon-classifier): every amplicon with both ends at a terminus
 (left_origin and right_origin "terminal") and no deletion of 100 bases
 or more found by the mapping. Its identity (1 - errors / aligned bases)
 puts it in an identity class.
@@ -27,9 +27,10 @@ Usage:
   indel_shortfall.py <samples.tsv> <references.fasta> [--floors LIST]
       [--jobs N]
 
-<samples.tsv>: the samples of a dataset, with a column posthoc_dir
+<samples.tsv>: the samples of a dataset, with a column posthoc_dir (the
+output of the mapping check)
 (datasets/<dataset>/samples.tsv). <references.fasta>: the records the
-post-hoc tool mapped to; the segment of each record is read from
+classifier mapped to; the segment of each record is read from
 "segment N" in its description.
 """
 
@@ -69,7 +70,7 @@ def class_of(identity):
 
 def count_sample(args):
   """Histograms of the shortfall, by (segment, class), and the counts of
-  amplicons passing today's allowance, for the post-hoc table <path>."""
+  amplicons passing today's allowance, for the per-read table <path>."""
   path, segment_of = args
   hist = defaultdict(Counter)
   gate = Counter()
