@@ -40,7 +40,24 @@ Open `state/progress.html` in a browser; it reloads every minute.
   unit to it (for example `NA depth 26462 -> 25646` or `reused: 104 of
   104 read counts match`); it becomes the unit's outcome. A failed unit
   without one gets the last line of its log.
+- `RUN_PROGRESS_REUSE`: a file. One line per arm of the unit that was
+  reused or run again, tab-separated: the arm, `reused` or `rerun`, the
+  hours the reuse saved (what the reused run cost when it was made), and
+  what the reuse was checked against. The page shows the arms of each
+  unit and, on top, the hours saved by reuse against what the finished
+  units would have cost without it.
+- `RUN_PROGRESS_LINKS`: a file. One line per report, table or figure of
+  the unit: a label, the path, and `live` (updated while the unit runs)
+  or `end` (written at its end). Write it at the start: the page links
+  each file as soon as it exists, marked "not final" until the unit is
+  done, and names a file not yet written instead of linking it. Paths
+  are shown relative to the page. Label a link to the results the unit
+  replaced with "previous".
 - `RUN_PROGRESS_UNIT`: the unit's name.
+
+The record also keeps the CPU hours of the command (of the processes it
+waited for; not of work it started on other machines) and its
+niceness.
 
 The command's output goes to `<state>/logs/<unit>.log`. `--quiet <load>`
 waits until the load of the last minute is below `<load>` before
@@ -56,14 +73,17 @@ it, without making them stale.
 
 ## The driver
 
-    setsid nohup nice -n 19 run-progress drive [--quiet 2] state/ units/ > /dev/null 2>&1 &
+    setsid nohup run-progress drive [--quiet 2] state/ units/ > /dev/null 2>&1 &
 
 One per machine, detached from any session: it takes the next waiting
 unit whose `machine` column names this host, whose `depends` (unit
 names) are done and whose `units/<unit>.sh` exists, claims it with a
 lock (`state/locks/<unit>`, a `mkdir`, so two drivers never take the
 same unit), runs it, and goes on; with nothing ready it renders the page
-each minute. `--quiet` applies to the units of group `1...`. Its
+each minute. `--quiet` applies to the units of group `1...`, the timings. Start the
+driver at normal priority: it runs the timings so (a niced timing
+measures the scheduler as much as the program) and every other unit at
+niceness 19, giving way to anyone else's work. Its
 heartbeat is `state/drivers/<host>.json`; the page shows a driver silent
 for five minutes as DEAD. A failed or interrupted unit is not retried:
 `mark state/ <unit> waiting` releases it for the next driver.

@@ -138,3 +138,24 @@ def test_driver_runs_ready_units_in_order_and_survives_its_death(tmp_path):
     assert state(folder)["slow"]["state"] == "interrupted"
     page = open(os.path.join(folder, "progress.html")).read()
     assert "DEAD" in page or "alive" in page
+
+
+def test_reuse_links_and_cpu_on_the_page(tmp_path):
+    folder, _ = setup(tmp_path)
+    report = tmp_path / "out" / "report.html"
+    script = (
+        f'mkdir -p {report.parent}; echo x > {report}; '
+        'printf "untrimmed IRMA\\treused\\t12.5\\tread counts match\\n'
+        'flucut IRMA\\trerun\\t\\t\\n" > "$RUN_PROGRESS_REUSE"; '
+        f'printf "report\\t{report}\\tlive\\ntable\\t{tmp_path}/out/t.tsv'
+        '\\tend\\n" > "$RUN_PROGRESS_LINKS"')
+    assert tool("run", folder, "quick", "--", "bash", "-c",
+                script).returncode == 0
+    rows = state(folder)
+    assert rows["quick"]["cpu_hours"] != ""
+    assert rows["quick"]["nice"] == str(os.nice(0))
+    page = open(os.path.join(folder, "progress.html")).read()
+    assert "12.5 h saved" in page and "read counts match" in page
+    assert "href='../out/report.html'" in page       # relative to the page
+    assert "written when the unit ends" in page      # t.tsv does not exist
+    assert "not final" not in page                   # done: no mark

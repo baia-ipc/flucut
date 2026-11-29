@@ -30,6 +30,7 @@ interrupted. See README.md.
 import html
 import json
 import os
+import resource
 import signal
 import socket
 import subprocess
@@ -45,7 +46,8 @@ PLAN_COLUMNS = ["order", "group", "unit", "study", "arm", "mode",
                 "machine", "depends", "expected", "cost"]
 STATE_COLUMNS = PLAN_COLUMNS + [
     "state", "host", "start", "end", "hours", "build", "commit",
-    "load_start", "load_end", "attempts", "outcome"]
+    "load_start", "load_end", "attempts", "outcome", "cpu_hours", "nice",
+    "reuse", "links"]
 
 
 def now() -> str:
@@ -154,6 +156,22 @@ def wait_quiet(state_dir: str, record: dict, limit: float) -> None:
         time.sleep(HEARTBEAT)
 
 
+def read_rows(path: str, columns: list[str]) -> list[dict]:
+    """The tab-separated lines of a file a unit wrote, as dicts."""
+    try:
+        with open(path, errors="replace") as handle:
+            lines = [l.rstrip("\n") for l in handle if l.strip()]
+    except OSError:
+        return []
+    return [dict(zip(columns, l.split("\t"))) for l in lines]
+
+
+REUSE_COLUMNS = ["arm", "mode", "hours_saved", "checked_against"]
+# a link: label, path, and when the file is written ("live": updated as
+# the unit runs; "end": only at its end)
+LINK_COLUMNS = ["label", "path", "written"]
+
+
 def run(state_dir: str, unit: str, command: list[str],
         quiet: float | None) -> int:
     record = read_unit(state_dir, unit)
@@ -161,18 +179,23 @@ def run(state_dir: str, unit: str, command: list[str],
         wait_quiet(state_dir, record, quiet)
     log = os.path.join(state_dir, "logs", f"{unit}.log")
     outcome_file = os.path.join(state_dir, "logs", f"{unit}.outcome")
-    if os.path.exists(outcome_file):
-        os.remove(outcome_file)
+    reuse_file = os.path.join(state_dir, "logs", f"{unit}.reuse")
+    links_file = os.path.join(state_dir, "logs", f"{unit}.links")
+    for path in (outcome_file, reuse_file, links_file):
+        if os.path.exists(path):
+            os.remove(path)
     record.update(state="running", host=socket.gethostname(),
                   pid=str(os.getpid()), start=now(), end="", hours="",
                   heartbeat=time.time(), build=build_id(),
                   commit=commit_id(), load_start=load(), load_end="",
                   attempts=str(int(record.get("attempts") or 0) + 1),
-                  outcome="")
+                  outcome="", cpu_hours="", nice=str(os.nice(0)),
+                  reuse=[], links=[])
     write_unit(state_dir, record)
     render(state_dir)
     started = time.time()
     env = dict(os.environ, RUN_PROGRESS_OUTCOME=outcome_file,
+               RUN_PROGRESS_REUSE=reuse_file, RUN_PROGRESS_LINKS=links_file,
                RUN_PROGRESS_UNIT=unit)
     with open(log, "w") as handle:
         child = subprocess.Popen(command, stdout=handle,
@@ -190,12 +213,17 @@ def run(state_dir: str, unit: str, command: list[str],
     def beat():
         while not done.wait(HEARTBEAT):
             record["heartbeat"] = time.time()
+            record["links"] = read_rows(links_file, LINK_COLUMNS)
             write_unit(state_dir, record)
             render(state_dir)
     threading.Thread(target=beat, daemon=True).start()
     code = child.wait()
     done.set()
     outcome = last_line(outcome_file)
+    usage = resource.getrusage(resource.RUSAGE_CHILDREN)
+    record.update(cpu_hours=f"{(usage.ru_utime + usage.ru_stime) / 3600:.2f}",
+                  reuse=read_rows(reuse_file, REUSE_COLUMNS))
+    record["links"] = read_rows(links_file, LINK_COLUMNS)
     if code == 0:
         record.update(state="done", outcome=outcome or "finished")
     else:
@@ -250,12 +278,29 @@ def write_atomic(path: str, text: str) -> None:
     os.replace(tmp, path)
 
 
+def cell(value) -> str:
+    """A field of state.tsv: lists (reuse, links) as JSON."""
+    if isinstance(value, list):
+        value = json.dumps(value, separators=(",", ":"))
+    return str(value).replace("\t", " ").replace("\n", " ")
+
+
 def render(state_dir: str) -> None:
     from progress_page import page        # next to this script
     rows = records(state_dir)
+    here = os.path.abspath(state_dir)
+    for r in rows:               # links relative to the page
+        links = []
+        for l in r.get("links") or []:
+            path = l.get("path", "")
+            if not path:
+                continue
+            full = path if os.path.isabs(path) else os.path.join(here, path)
+            links.append(dict(l, path=os.path.relpath(full, here),
+                              exists=os.path.exists(full)))
+        r["links"] = links
     table = ["\t".join(STATE_COLUMNS)] + [
-        "\t".join(str(r.get(c, "")).replace("\t", " ")
-                  for c in STATE_COLUMNS) for r in rows]
+        "\t".join(cell(r.get(c, "")) for c in STATE_COLUMNS) for r in rows]
     write_atomic(os.path.join(state_dir, "state.tsv"),
                  "\n".join(table) + "\n")
     write_atomic(os.path.join(state_dir, "progress.html"),
@@ -325,6 +370,10 @@ def drive(state_dir: str, units_dir: str, quiet: float | None) -> None:
             "group", "").startswith("1") else None
         pid = os.fork()
         if pid == 0:                        # the unit, with its heartbeat
+            # timings (group 1) at normal priority: a niced timing
+            # measures the scheduler too; the rest gives way to others
+            if not read_unit(state_dir, unit).get("group", "").startswith("1"):
+                os.nice(19 - os.nice(0))
             os._exit(run(state_dir, unit, command, quiet_here) and 1)
         while os.waitpid(pid, os.WNOHANG) == (0, 0):
             write_atomic(beat, json.dumps({"host": host,

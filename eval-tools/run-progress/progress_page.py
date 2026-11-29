@@ -33,8 +33,10 @@ tr.group td { font-weight:600; padding-top:14px; }
 COLUMNS = [("unit", "unit"), ("study", "study"), ("arm", "arm"),
            ("mode", "reused / rerun"), ("machine", "machine"),
            ("state", "state"), ("start", "start"), ("end", "end"),
-           ("hours", "hours"), ("build", "build"), ("commit", "commit"),
-           ("outcome", "what came of it")]
+           ("hours", "hours"), ("cpu_hours", "CPU h"), ("nice", "nice"),
+           ("build", "build"), ("commit", "commit"),
+           ("outcome", "what came of it"),
+           ("reuse", "IRMA arms reused / rerun"), ("links", "results")]
 
 
 def _hours_since(start: str) -> float:
@@ -42,15 +44,74 @@ def _hours_since(start: str) -> float:
     return (time.time() - t) / 3600
 
 
+def _number(value) -> float:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def saved_hours(row: dict) -> float:
+    return sum(_number(a.get("hours_saved")) for a in row.get("reuse") or []
+               if a.get("mode") == "reused")
+
+
 def summary(rows: list[dict]) -> dict:
     starts = [r["start"] for r in rows if r.get("start")]
+    ended = [r for r in rows if r.get("end") and r.get("hours")]
     finished = [r for r in rows if r["state"] in ("done", "skipped")]
     return {
         "done": len(finished), "total": len(rows),
         "failed": sum(r["state"] in ("failed", "interrupted") for r in rows),
         "running": [r for r in rows if r["state"] == "running"],
         "elapsed": _hours_since(min(starts)) if starts else 0.0,
+        "saved": sum(saved_hours(r) for r in rows),
+        # what the finished units cost, and what they would have cost
+        # with every reused arm repeated
+        "spent": sum(_number(r.get("hours")) for r in ended),
     }
+
+
+def reuse_cell(row: dict, esc) -> str:
+    arms = row.get("reuse") or []
+    if not arms:
+        return ""
+    parts = []
+    for a in arms:
+        mode = a.get("mode", "")
+        text = f"<span class='badge {esc(mode)}'>{esc(mode)}</span> " \
+               f"{esc(a.get('arm', ''))}"
+        if mode == "reused" and a.get("hours_saved"):
+            text += f" <span class='muted'>(saves {esc(a['hours_saved'])} h)</span>"
+        if a.get("checked_against"):
+            text += f"<br><span class='muted'>{esc(a['checked_against'])}</span>"
+        parts.append(text)
+    saved = saved_hours(row)
+    total = f"<b>{saved:.1f} h saved</b><br>" if saved else ""
+    return total + "<br>".join(parts)
+
+
+def links_cell(row: dict, esc) -> str:
+    """Links to a unit's reports and tables as soon as they exist, each
+    marked with the unit's state until it is done; a file not written
+    yet is named, not linked."""
+    links = row.get("links") or []
+    if not links:
+        return "<span class='muted'>no report or table</span>" \
+            if row.get("state") == "done" else ""
+    state = row.get("state", "")
+    parts = []
+    for l in links:
+        label = esc(l.get("label") or l["path"])
+        if not l.get("exists"):
+            when = "written when the unit ends" if l.get("written") == "end" \
+                else "not written yet"
+            parts.append(f"{label} <span class='muted'>({when})</span>")
+            continue
+        mark = "" if state == "done" or "previous" in l.get("label", "") \
+            else f" <span class='badge {esc(state)}'>{esc(state)}, not final</span>"
+        parts.append(f"<a href='{esc(l['path'])}'>{label}{mark}</a>")
+    return "<br>".join(parts)
 
 
 def page(rows: list[dict], rendered: str, esc, drivers=()) -> str:
@@ -69,6 +130,9 @@ def page(rows: list[dict], rendered: str, esc, drivers=()) -> str:
            f"<div><b>{s['done']} / {s['total']}</b>units done</div>",
            f"<div><b>{s['failed']}</b>failed or interrupted</div>",
            f"<div><b>{s['elapsed']:.1f} h</b>since the first start</div>",
+           f"<div><b>{s['saved']:.1f} h</b>saved by reuse, of "
+           f"{s['spent'] + s['saved']:.1f} h the finished units would have "
+           f"cost without it</div>",
            f"<div><b>{len(s['running'])}</b>running: "
            f"{running or 'nothing'}</div>",
            f"<div><b>{len(drivers)}</b>drivers: {', '.join(alive) or 'none'}</div></div>",
@@ -83,6 +147,12 @@ def page(rows: list[dict], rendered: str, esc, drivers=()) -> str:
                        f"{esc(group or '')}</td></tr>")
         cells = []
         for key, _ in COLUMNS:
+            if key == "reuse":
+                cells.append(f"<td>{reuse_cell(r, esc)}</td>")
+                continue
+            if key == "links":
+                cells.append(f"<td>{links_cell(r, esc)}</td>")
+                continue
             value = esc(str(r.get(key, "")))
             if key in ("mode", "state"):
                 value = f"<span class='badge {value}'>{value}</span>"
