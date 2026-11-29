@@ -9,6 +9,7 @@ sample_id (the sample).
 
 import json
 import os
+import sys
 
 from predictions_eval import summary as predictions_summary
 from studylib.dataset import Dataset
@@ -82,7 +83,7 @@ def load_summaries():
     try:
       yield row, merged_summary(row["processed_dir"])
     except FileNotFoundError:
-      print(f"no mapping summary: {row['sample_id']}")
+      print(f"no mapping summary: {row['sample_id']}", file=sys.stderr)
 
 
 def ratio(part: float, total: float) -> float | None:
