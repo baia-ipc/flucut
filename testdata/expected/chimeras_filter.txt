@@ -184,16 +184,16 @@ reads	NC_004908.1	1700	5
         "positions": "226, 227, 228",
         "numbering": "H3 numbering of the mature HA1",
         "meaning": "leucine at 226 with serine at 228 binds the receptors of the human airway; glutamine with glycine binds the avian ones",
-        "reads_searched": 15,
-        "reads": 8,
+        "reads_searched": 10,
+        "reads": 6,
         "distinct_values": 1,
         "supported_values": 1,
         "value": "LQG",
-        "value_reads": 8,
+        "value_reads": 6,
         "support": 1.0000,
         "reference_value": "LQG",
         "differs_from_reference": false,
-        "anchor_reads": 8,
+        "anchor_reads": 6,
         "anchor_support": 1.0000,
         "reads_disagree_at_the_anchor": false,
         "anchor_residues": "RIDYYWSV",
@@ -203,7 +203,7 @@ reads	NC_004908.1	1700	5
         "attention_share": 1.0000,
         "verdict": "too few reads",
         "values": [
-          {"value": "LQG", "reads": 8, "share": 1.0000, "attention": true}
+          {"value": "LQG", "reads": 6, "share": 1.0000, "attention": true}
         ]
       }
     ],
@@ -317,16 +317,16 @@ reads	NC_004908.1	1700	5
           "positions": "226, 227, 228",
           "numbering": "H3 numbering of the mature HA1",
           "meaning": "leucine at 226 with serine at 228 binds the receptors of the human airway; glutamine with glycine binds the avian ones",
-          "reads_searched": 15,
-          "reads": 8,
+          "reads_searched": 10,
+          "reads": 6,
           "distinct_values": 1,
           "supported_values": 1,
           "value": "LQG",
-          "value_reads": 8,
+          "value_reads": 6,
           "support": 1.0000,
           "reference_value": "LQG",
           "differs_from_reference": false,
-          "anchor_reads": 8,
+          "anchor_reads": 6,
           "anchor_support": 1.0000,
           "reads_disagree_at_the_anchor": false,
           "anchor_residues": "RIDYYWSV",
@@ -336,7 +336,7 @@ reads	NC_004908.1	1700	5
           "attention_share": 1.0000,
           "verdict": "too few reads",
           "values": [
-            {"value": "LQG", "reads": 8, "share": 1.0000, "attention": true}
+            {"value": "LQG", "reads": 6, "share": 1.0000, "attention": true}
           ]
         }
       ],

@@ -310,7 +310,9 @@ static void trim_part(trimmer_t *self, const fastq_batch_t *batch,
   marker_span_t blocked[AMPLICON_MAX_INTERNAL + 2];
   marker_span_t covered[2];
   marker_breaks_t breaks = {cuts, 0, blocked, 0, covered, 0, a->keep_from};
-  bool readable = self->config->read_markers &&
+  bool discarded = !write || (self->config->filtered != NULL &&
+                              self->config->filtered[category]);
+  bool readable = self->config->read_markers && !discarded &&
                   (self->config->illumina || cover.located) &&
                   (category != READ_CATEGORY_DELETION || a->junction.found);
   if (readable) {
@@ -352,8 +354,7 @@ static void trim_part(trimmer_t *self, const fastq_batch_t *batch,
                         cover.located ? (long)cover.ref : -1, &breaks,
                         seq, len, self->config->probe_error_rate);
   }
-  if (!write || (self->config->filtered != NULL &&
-                 self->config->filtered[category])) {
+  if (discarded) {
     counter_add_filtered(counts, category);
     return;
   }
