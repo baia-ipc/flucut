@@ -85,6 +85,15 @@ the template:
     site-codon -r ha.fasta --codon 1080 --site 1076 --preset map-ont \
         --sample s1 reads.fastq.gz
 
+With `--primer AGCRAAAGCAGG` (the primer as it anneals at the site) a read
+that begins at the site is `primed` only if it carries the primer's bases
+where the primer and the reference differ outside the codon; one that
+carries the reference's is a `fragment_start` (a piece of template that
+happens to begin there: common on fragmented libraries), and two more
+classes keep what cannot be told apart out of both: `primed_unreached`
+(the read does not reach such a base) and `primed_mixed`. Without
+`--primer`, position alone makes a read primed.
+
 The positions are 0-based. The output (TSV: sample, read set, class,
 codon, strand, reads) counts each class by the bases at the codon, by
 strand (the two strands should give the same shares), and ends with

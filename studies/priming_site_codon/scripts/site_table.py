@@ -17,7 +17,9 @@ import sys
 import site_lib
 
 MEASURES = ["primed_reads", "primed_primer_codon", "primed_pct",
-            "spanning_reads", "spanning_template_codon", "spanning_pct",
+            "fragment_start_reads", "primed_unreached_reads",
+            "primed_mixed_reads", "spanning_reads",
+            "spanning_template_codon", "spanning_pct",
             "primed_reads_trimmed", "site_window_starts",
             "median_window_starts", "start_enrichment",
             "consensus_untrimmed", "consensus_trimmed"]
@@ -44,6 +46,9 @@ def measures(untrimmed, trimmed, before, after, primer, template):
   bg = untrimmed["background"]
   at_site, median = bg.get("site_window", 0), bg.get("median_window", 0)
   return [*share(untrimmed["primed"], primer),
+          sum(untrimmed["fragment_start"].values()),
+          sum(untrimmed["primed_unreached"].values()),
+          sum(untrimmed["primed_mixed"].values()),
           *share(untrimmed["spanning"], template),
           sum(trimmed["primed"].values()),
           at_site, median, f"{at_site / median:.1f}" if median else "-",

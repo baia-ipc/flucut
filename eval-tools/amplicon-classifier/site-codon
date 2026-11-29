@@ -28,6 +28,14 @@ Options:
     --read-set <name>     Name of the set of reads [default: reads].
     --preset <p>          Preset of minimap2 [default: map-ont]
                           (sr for short reads).
+    --primer <seq>        The primer as it anneals at the site (IUPAC
+                          codes allowed), from the first base of the
+                          site. A read that begins at the site is then
+                          `primed` only if it carries the primer's bases
+                          where primer and reference differ outside the
+                          codon, `fragment_start` if it carries the
+                          reference's, and `primed_unreached` or
+                          `primed_mixed` if that cannot be told.
     --window <n>          A read primed at most this many bases from the
                           site [default: 10].
     --flank <n>           Aligned bases on each side of the codon of a
@@ -37,7 +45,8 @@ Options:
     -h --help             Show this help message and exit.
 
 Output (standard output, TSV): sample, read_set, class (primed,
-spanning, background), codon (the bases, indel or incomplete; for the
+spanning, background; with --primer also fragment_start,
+primed_unreached, primed_mixed), codon (the bases, indel or incomplete; for the
 background rows mapped_reads, site_window, median_window), strand (+, -
 or both) and the number of reads.
 """
@@ -69,7 +78,15 @@ def main(args):
                                             sc.masked_reference(seq, codon)))
         process = sc.map_reads(args["<reads>"], masked, args["--preset"],
                                int(args["--threads"]), args["--minimap2"])
-        counted = sc.count(process.stdout, codon, site, window, flank)
+        positions = None
+        if args["--primer"]:
+            positions = sc.discriminating_positions(args["--primer"], seq,
+                                                    site, codon)
+            if not positions:
+                sys.exit("site-codon: the primer does not differ from the "
+                         "reference outside the codon")
+        counted = sc.count(process.stdout, codon, site, window, flank,
+                           seq, positions)
         if process.wait() != 0:
             sys.exit("site-codon: minimap2 failed")
     print("\t".join(sc.COLUMNS))

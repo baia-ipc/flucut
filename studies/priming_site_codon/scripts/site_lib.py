@@ -74,6 +74,9 @@ class PrimingSite:
     self.primer_codon = str(definition["primer_codon"]).upper()
     self.template_codon = str(definition["template_codon"]).upper()
     self.segment = str(definition["segment"])
+    # the primer as it anneals at the site (IUPAC codes), if the dataset
+    # gives it: site-codon then requires its bases in a primed read
+    self.primer = str(definition.get("primer") or "").upper()
     if not 0 <= self.site <= self.codon < self.site + self.site_length:
       raise ValueError("the codon must lie in the site")
     if self.codon % 3:

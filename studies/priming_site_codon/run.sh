@@ -46,6 +46,7 @@ map_one() {
   "$SITE_CODON" -r "$REFERENCE" --codon "$CODON" --site "$SITE" \
     --window "$(settings_get primed_window)" \
     --flank "$(settings_get spanning_flank)" --preset "$preset" \
+    ${PRIMER:+--primer "$PRIMER"} \
     -t "$THREADS" --sample "$sample" --read-set "$set" "$@" > "$out.part"
   mv "$out.part" "$out"
   echo "mapped: $sample $set"
@@ -56,7 +57,8 @@ step_map() {
   scripts
   mkdir -p "$OUT/work/counts"
   SITE_CODON=$REPO/eval-tools/amplicon-classifier/site-codon
-  read -r REFERENCE CODON SITE < <("$PYTHON" site_positions.py)
+  read -r REFERENCE CODON SITE PRIMER < <("$PYTHON" site_positions.py)
+  [ "$PRIMER" != - ] || PRIMER=
   while IFS=$'\t' read -r sample platform r1 fdir r2; do
     preset=$(settings_get "minimap2_preset.$platform")
     map_one "$sample" untrimmed "$preset" "$r1" ${r2:+"$r2"} &

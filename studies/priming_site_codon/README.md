@@ -60,16 +60,23 @@ and the resources:
 | resource | |
 |---|---|
 | `site_reference` | FASTA of one reference holding the site, its codon in the frame of the sequence |
-| `priming_site` | YAML: `codon_start` and `site_start` (1-based on the reference: the first base of the codon, and of the bases the primer's 3' end anneals to), `site_length`, `primer_codon`, `template_codon`, and `segment` (the IRMA gene of the reference, e.g. `HA`) |
+| `priming_site` | YAML: `codon_start` and `site_start` (1-based on the reference: the first base of the codon, and of the bases the primer's 3' end anneals to), `site_length`, `primer` (optional: the primer as it anneals at the site, IUPAC codes allowed), `primer_codon`, `template_codon`, and `segment` (the IRMA gene of the reference, e.g. `HA`) |
 
 ## How the reads are classed
 
 Every primary alignment covering the three bases of the codon is
-classed by its 5' end (the start of the alignment for a plus-strand
-read, its end for a minus-strand read):
+classed by where the amplicon begins: the leftmost aligned base, on
+either strand (a plus-strand read starts at the site, a minus-strand
+read of the same amplicon ends there):
 
-- **primed**: the 5' end lies at most `primed_window` bases from the
-  first base of the site;
+- **begins at the site**: the leftmost aligned base lies at most
+  `primed_window` bases from the first base of the site. With the
+  `primer` of the site (below) such a read is told apart by the bases it
+  carries where the primer and the reference differ outside the codon:
+  **primed** (the primer's bases), **fragment_start** (the reference's:
+  a piece of template that begins there by chance), and, kept out of
+  both, **primed_unreached** (the read reaches no such base) and
+  **primed_mixed**. Without a primer every such read is *primed*;
 - **spanning**: otherwise, if the read has at least `spanning_flank`
   aligned bases on each side of the codon.
 
@@ -100,7 +107,7 @@ does not reach, provided the bases in the gap are the reference's.
 | `site_reads.tsv` | per sample and read set (`untrimmed`, `trimmed`): the reads of each class by codon and strand; rows of class `background`: the mapped reads, the read starts in the window of the site and the median window |
 | `consensus_codon.tsv` | per sample and assembly: the consensus record, residue, codon and bases over the site, and how the codon was found (`protein motif`, `downstream template`); where none was found, the record column says why |
 | `irma_subtype.tsv` | the subtype in the names of the consensus files of the untrimmed assembly (`-`: no HA or NA consensus) |
-| `site_codon_by_run.tsv` | one row per run: the labels, the primed reads and those with the primer's codon, the spanning reads and those with the template's codon (with the shares in percent), the primed reads left after trimming, the read starts at the site, the median window and their ratio, and the consensus codon before and after trimming |
+| `site_codon_by_run.tsv` | one row per run: the labels, the primed reads and those with the primer's codon, the fragment starts, the reads not told apart (`primed_unreached_reads`, `primed_mixed_reads`), the spanning reads and those with the template's codon (with the shares in percent), the primed reads left after trimming, the read starts at the site, the median window and their ratio, and the consensus codon before and after trimming |
 | `site_codon_summary.tsv` | the runs grouped by each column of `group_by`: pooled reads and shares, and how many runs' consensus went from the primer's codon to the template's, stayed the same, changed otherwise, or has no codon in one of the two assemblies |
 | `site_codon_by_run.svg` | the two shares of every run, grouped by `figure_group`; a run with no read in a class is marked rather than drawn as zero |
 

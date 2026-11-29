@@ -1,6 +1,7 @@
 """Tests of the read classes, the codon in a consensus, the table and
 the summary of the priming site codon."""
 
+import collections
 import os
 import sys
 
@@ -66,13 +67,15 @@ def test_find_codon(tmp_path):
 
 def test_measures():
   untrimmed = {"primed": {"AAA": 9, "ATA": 1}, "spanning": {"ATA": 3},
+               "fragment_start": {"ATA": 4}, "primed_unreached": {"AAA": 6},
+               "primed_mixed": {},
                "background": {"site_window": 50, "median_window": 4}}
   trimmed = {"primed": {"AAA": 2}, "spanning": {},
              "background": {}}
   assert site_table.measures(untrimmed, trimmed, "AAA", None, "AAA",
                              "ATA") == \
-      [10, 9, "90.0", 3, 3, "100.0", 2, 50, 4, "12.5", "AAA", "-"]
-  none = {"primed": {}, "spanning": {}, "background": {}}
+      [10, 9, "90.0", 4, 6, 0, 3, 3, "100.0", 2, 50, 4, "12.5", "AAA", "-"]
+  none = collections.defaultdict(dict)
   assert site_table.measures(none, none, None, None, "AAA", "ATA")[2] == "-"
 
 
