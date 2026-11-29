@@ -16,6 +16,8 @@ dataset.yaml:
   processing: processing/  # optional: the output of sample_processing
   resources:               # optional: other files an evaluation needs
     sites: sites.tsv
+  tools:                   # optional: the programs and databases of this
+    irma: /opt/irma/IRMA   # machine an evaluation runs, by name
 
 Paths in dataset.yaml, and in the path columns of the tables (PATH_COLUMNS,
 and any column ending in _path or _dir), are absolute or relative to the
@@ -24,7 +26,7 @@ directory of dataset.yaml; they are returned absolute.
 Command line (for the run.sh of the evaluations):
 
   python -m studylib.dataset check <dataset.yaml> [--columns a,b]
-      [--resources x,y]
+      [--resources x,y] [--tools a,b]
   python -m studylib.dataset samples <dataset.yaml> --columns a,b
       [--optional c,d]
   python -m studylib.dataset get <dataset.yaml> <key>
@@ -32,7 +34,7 @@ Command line (for the run.sh of the evaluations):
 `samples` prints the requested columns, tab-separated, without a header,
 one row per sample sorted by sample; an --optional column missing from the
 table is printed empty. `get` prints a top-level value or a resource
-(`resources.<name>`), paths made absolute.
+(`resources.<name>`), or a program (`tools.<name>`), paths made absolute.
 """
 
 import argparse
@@ -45,6 +47,8 @@ import yaml
 PATH_COLUMNS = {"reads_1", "reads_2", "truth"}
 PATH_KEYS = {"samples", "isolates", "processing"}
 VIRUSES = {"A", "B"}
+# the sections of named paths: resources (files) and tools (programs)
+SECTIONS = {"resources": "resource", "tools": "program"}
 
 
 class DatasetError(Exception):
@@ -112,23 +116,27 @@ class Dataset:
     return columns, rows
 
   def get(self, key):
-    """a top-level value, or `resources.<name>`; paths absolute"""
-    if key.startswith("resources."):
-      name = key.split(".", 1)[1]
-      resources = self.meta.get("resources") or {}
-      if name not in resources:
-        raise DatasetError(f"{self.path}: no resource '{name}'")
-      return self.resolve(resources[name])
+    """a top-level value, `resources.<name>` or `tools.<name>`; paths
+    absolute"""
+    section, _, name = key.partition(".")
+    if section in SECTIONS and name:
+      have = self.meta.get(section) or {}
+      if name not in have:
+        raise DatasetError(f"{self.path}: no {SECTIONS[section]} '{name}'")
+      return self.resolve(have[name])
     if key not in self.meta:
       raise DatasetError(f"{self.path}: no '{key}'")
     value = self.meta[key]
     return self.resolve(value) if key in PATH_KEYS else value
 
-  def require(self, columns=(), resources=()):
-    """raise DatasetError naming every column and resource missing"""
+  def require(self, columns=(), resources=(), tools=()):
+    """raise DatasetError naming every column, resource and program
+    missing"""
     missing = [f"column '{c}'" for c in columns if c not in self.columns]
-    have = self.meta.get("resources") or {}
-    missing += [f"resource '{r}'" for r in resources if r not in have]
+    for section, names in (("resources", resources), ("tools", tools)):
+      have = self.meta.get(section) or {}
+      missing += [f"{SECTIONS[section]} '{n}'" for n in names
+                  if n not in have]
     if missing:
       raise DatasetError(f"{self.path} does not give: "
                          + ", ".join(missing))
@@ -152,6 +160,7 @@ def main(argv=None):
   p.add_argument("dataset")
   p.add_argument("--columns", default="")
   p.add_argument("--resources", default="")
+  p.add_argument("--tools", default="")
   p = sub.add_parser("samples")
   p.add_argument("dataset")
   p.add_argument("--columns", required=True)
@@ -163,7 +172,8 @@ def main(argv=None):
   try:
     ds = Dataset(args.dataset)
     if args.command == "check":
-      ds.require(split_list(args.columns), split_list(args.resources))
+      ds.require(split_list(args.columns), split_list(args.resources),
+                 split_list(args.tools))
     elif args.command == "samples":
       for row in ds.rows(split_list(args.columns),
                          split_list(args.optional)):

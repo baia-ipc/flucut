@@ -80,6 +80,8 @@ samples: samples.tsv      # one row per sample
 isolates: isolates.tsv    # optional: the isolates of each sample
 resources:                # optional: other files, by name
   sites: sites.tsv
+tools:                    # optional: programs and databases of this machine
+  irma: /opt/irma-1.4.0/flu-amd/IRMA
 ```
 
 `samples.tsv` is tab-separated with a header, one row per sample, and
@@ -98,7 +100,10 @@ evaluation's README says which it needs:
 | `label`, `role`, `host`, `subset` | labels for tables and groupings |
 
 Paths are absolute or relative to the dataset file; the reads stay where
-they are. A dataset may also carry things that tie it to one laboratory
+they are. The programs an evaluation runs that are not in its conda
+environment (IRMA, dorado, a classifier's database) are named under
+`tools`, so that the paths of one machine stay in the dataset file and
+never in the evaluation. A dataset may also carry things that tie it to one laboratory
 or one publication, such as a protocol label, a truth table or a list of
 expected residues: those belong in the dataset file, never in an
 evaluation.
@@ -114,7 +119,8 @@ evaluation.
    (e.g. `dataset_require sample,reads_1`) and ends with
    `study_main "$@"`. It reads the dataset with `dataset_samples` and
    `dataset_get`, the settings with `settings_get` and `settings_list`
-   (see `lib/study.sh`), and writes into `$OUT/results` and `$OUT/work`.
+   (see `lib/study.sh`), the programs with `dataset_tool`, and writes
+   into `$OUT/results` and `$OUT/work`.
 3. Scripts import shared code from `lib/studylib/` (the dataset file,
    the pieces flucut writes) and write tables sorted.
 4. A report states what was measured: numbers, tables and figures come

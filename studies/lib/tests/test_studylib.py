@@ -21,6 +21,9 @@ def ds_dir(tmp_path):
       isolates: isolates.tsv
       resources:
         sites: sites.tsv
+      tools:
+        irma: /opt/irma/IRMA
+        db: tools/db
       """)
   write(tmp_path / "samples.tsv",
         "sample\treads_1\tflucut_dir\tgroup\n"
@@ -40,6 +43,10 @@ def test_dataset_paths_and_order(ds_dir):
   assert ds.samples[0]["group"] == "a"            # not a path column
   assert len(ds.isolates) == 2
   assert ds.get("resources.sites") == str(ds_dir / "sites.tsv")
+  assert ds.get("tools.irma") == "/opt/irma/IRMA"
+  assert ds.get("tools.db") == str(ds_dir / "tools/db")
+  with pytest.raises(dataset.DatasetError, match="no program 'dorado'"):
+    ds.get("tools.dorado")
 
 
 def test_dataset_rows_and_require(ds_dir):
@@ -48,6 +55,9 @@ def test_dataset_rows_and_require(ds_dir):
                                                      ["s2", "b", ""]]
   with pytest.raises(dataset.DatasetError, match="column 'truth'"):
     ds.require(["sample", "truth"])
+  ds.require(["sample"], ["sites"], ["irma"])
+  with pytest.raises(dataset.DatasetError, match="program 'nextclade'"):
+    ds.require(["sample"], tools=["irma", "nextclade"])
   with pytest.raises(dataset.DatasetError, match="resource 'panel'"):
     ds.require([], ["panel"])
 

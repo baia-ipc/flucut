@@ -49,11 +49,16 @@ dataset_samples() {
     ${2:+--optional "$2"}
 }
 
-# stop unless the dataset has these columns (and resources)
+# stop unless the dataset has these columns (and resources, and
+# programs); dataset_require <columns> [<resources>] [<programs>]
 dataset_require() {
   "$PYTHON" -m studylib.dataset check "$DATASET" --columns "$1" \
-    ${2:+--resources "$2"} || die "the dataset lacks what this evaluation needs"
+    ${2:+--resources "$2"} ${3:+--tools "$3"} ||
+    die "the dataset lacks what this evaluation needs"
 }
+
+# a program (or database) of this machine named by the dataset file
+dataset_tool() { dataset_get "tools.$1"; }
 
 # a value of the settings file; settings_get <key> [<default>]
 settings_get() {
