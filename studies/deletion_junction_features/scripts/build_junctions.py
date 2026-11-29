@@ -62,7 +62,12 @@ import pandas as pd
 from junction_measures import (breakpoints, cluster_junctions,  # noqa: E402
                                microhomology, nearest_distance,
                                terminal_distances)
-from junction_sequences import adapted_sequence, read_fasta  # noqa: E402
+from junction_sequences import adapted_sequence  # noqa: E402
+from Bio import SeqIO  # noqa: E402
+from Bio.Seq import Seq  # noqa: E402
+from Bio.SeqRecord import SeqRecord  # noqa: E402
+from studylib.sequences import fasta_by_name  # noqa: E402
+from studylib.tables import read_frame  # noqa: E402
 
 MIN_DELETION = 100   # flucut-posthoc: shorter gaps are indels of a read
 MIN_FLANK = 30       # flucut-posthoc: shortest flank it maps
@@ -90,7 +95,8 @@ def consensus_by_gene(irma_dir: str) -> dict[str, list[str]]:
     if len(parts) < 2:
       continue
     gene = IRMA_GENE.get(parts[1], parts[1])
-    out.setdefault(gene, []).extend(read_fasta(path).values())
+    out.setdefault(gene, []).extend(
+        fasta_by_name(path).values())
   return out
 
 
@@ -140,14 +146,13 @@ def process(row: dict) -> str:
   os.makedirs(os.path.join(a.work, "adapted", os.path.dirname(sample)),
               exist_ok=True)
   with open(os.path.join(a.work, "adapted", sample + ".fasta"), "w") as f:
-    for name in sorted(adapted):
-      f.write(f">{name} identity={adapted[name][1]:.4f}\n"
-              f"{adapted[name][0]}\n")
+    SeqIO.write((SeqRecord(Seq(adapted[name][0]), id=name, description=(
+        f"{name} identity={adapted[name][1]:.4f}")) for name in sorted(adapted)),
+        f, "fasta-2line")
 
-  reads = pd.read_csv(os.path.join(a.reads, sample_file(sample)), sep="\t",
-                      dtype={"read": str, "unit": int, "reference": str,
-                             "strand": str, "deletions": str},
-                      keep_default_na=False)
+  reads = read_frame(os.path.join(a.reads, sample_file(sample)),
+                     dtype={"read": str, "unit": int, "reference": str,
+                            "strand": str, "deletions": str})
   # one row per deleted interval
   reads = reads.assign(deletion=reads["deletions"].str.split(",")) \
       .explode("deletion")
@@ -255,7 +260,7 @@ def priming_sites(path: str, min_reads: int, max_mismatches: int
                   ) -> pd.DataFrame:
   """Sites of the mapping with enough reads and a template close to the
   primer (an unknown mismatch count, -1, is left out)."""
-  s = pd.read_csv(path, sep="\t", keep_default_na=False)
+  s = read_frame(path)
   mm = pd.to_numeric(s["primer_template_mismatches"], errors="coerce")
   return s[(s["reads_mapping"] >= min_reads) & (mm >= 0) &
            (mm <= max_mismatches)]
@@ -270,7 +275,7 @@ def load_recurrent(path: str, min_samples: int, sites: pd.DataFrame
                    ) -> dict:
   """Merged sites found in enough samples and within 5 bases of a
   priming site of a sample."""
-  s = pd.read_csv(path, sep="\t", keep_default_na=False)
+  s = read_frame(path)
   s = s[s["samples"] >= min_samples]
   own = {k: np.sort(g["position"].to_numpy(dtype=np.int64))
          for k, g in sites.groupby("reference")}
@@ -311,8 +316,7 @@ def main() -> None:
   p.add_argument("--out", required=True)
   p.add_argument("--only", help="comma-separated samples (for testing)")
   args = p.parse_args()
-  samples = pd.read_csv(args.samples, sep="\t", dtype=str,
-                        keep_default_na=False)
+  samples = read_frame(args.samples, dtype=str)
   if args.only:
     samples = samples[samples["sample_id"].isin(args.only.split(","))]
   kept = priming_sites(args.sites, args.site_min_reads,
@@ -324,7 +328,7 @@ def main() -> None:
         f"samples; {sum(len(v) for v in recurrent.values())} merged sites")
   references = {}
   for path in sorted(set(samples["references"])):
-    references.update(read_fasta(path))
+    references.update(fasta_by_name(path))
   rows = samples.to_dict("records")
   with Pool(args.jobs, initializer=init,
             initargs=(args, sites, recurrent, references)) as pool:

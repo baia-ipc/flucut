@@ -20,7 +20,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
+
+from studylib.tables import read_frame  # noqa: E402
 
 OBSERVED = "#257de0"
 NULL = "#f47230"
@@ -33,10 +34,6 @@ plt.rcParams.update({
     "axes.edgecolor": "#999999", "axes.labelcolor": TEXT,
     "xtick.color": TEXT, "ytick.color": TEXT, "legend.frameon": False,
     "pdf.fonttype": 42, "svg.fonttype": "none"})
-
-
-def read_tsv(path: str) -> pd.DataFrame:
-  return pd.read_csv(path, sep="\t", keep_default_na=False)
 
 
 def style(ax, ylabel: str) -> None:
@@ -74,7 +71,7 @@ def save(fig, out: str, name: str) -> None:
 
 
 def microhomology(res: str, out: str) -> None:
-  d = read_tsv(os.path.join(res, "microhomology_distribution.tsv"))
+  d = read_frame(os.path.join(res, "microhomology_distribution.tsv"))
   sets = list(dict.fromkeys(d["set"]))
   fig, axes = plt.subplots(1, len(sets), figsize=(7.2, 2.6), sharey=True)
   for ax, s in zip(np.atleast_1d(axes), sets):
@@ -93,7 +90,7 @@ def microhomology(res: str, out: str) -> None:
 
 
 def primer_proximity(res: str, out: str) -> None:
-  d = read_tsv(os.path.join(res, "proximity_distribution.tsv"))
+  d = read_frame(os.path.join(res, "proximity_distribution.tsv"))
   s = "junctions with >= 2 reads"
   d = d[d["set"] == s]
   fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.2, 2.8),
@@ -125,8 +122,8 @@ def primer_proximity(res: str, out: str) -> None:
 
 
 def recurrence(res: str, out: str) -> None:
-  d = read_tsv(os.path.join(res, "recurrence_distribution.tsv"))
-  pairs = read_tsv(os.path.join(res, "library_pairs.tsv"))
+  d = read_frame(os.path.join(res, "recurrence_distribution.tsv"))
+  pairs = read_frame(os.path.join(res, "library_pairs.tsv"))
   fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.2, 2.8),
                                gridspec_kw={"width_ratios": [1.2, 1]})
   g = d[d["recurs_in"] == "other isolates in other runs"]

@@ -17,6 +17,8 @@ import os
 import numpy as np
 import pandas as pd
 
+from studylib.tables import read_frame
+
 MIN_CLASS_READS = 20
 
 
@@ -94,12 +96,11 @@ def main() -> None:
   a = p.parse_args()
   dists = sorted({int(x) for x in a.proximal_distances.split(",")}
                  | {a.proximal_distance})
-  pos = pd.read_csv(os.path.join(a.out, "consensus_recount.tsv"), sep="\t",
-                    keep_default_na=False, na_values=[""])
+  pos = read_frame(os.path.join(a.out, "consensus_recount.tsv"),
+                   empty_is_missing=True)
   path = os.path.join(a.out, "haplotype_pairs.tsv")
-  pairs = pd.read_csv(path, sep="\t", keep_default_na=False,
-                      na_values=[""]) if os.path.getsize(path) > 1 else \
-      pd.DataFrame()
+  pairs = read_frame(path, empty_is_missing=True) \
+      if os.path.getsize(path) > 1 else pd.DataFrame()
   summ, rc = summarise(pos, pairs, dists, a.proximal_distance)
   summ.to_csv(os.path.join(a.out, "consensus_recount_summary.tsv"),
               sep="\t", index=False)

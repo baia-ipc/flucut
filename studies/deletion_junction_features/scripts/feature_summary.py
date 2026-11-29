@@ -23,8 +23,9 @@ import os
 import numpy as np
 import pandas as pd
 
-from junction_files import (NO_SITE, load, nearest, read_samples, read_tsv,
+from junction_files import (NO_SITE, load, nearest, read_samples,
                             sharing_an_isolate)
+from studylib.tables import read_frame
 
 # the junctions with at least this many reads are also summarised apart
 LARGE = 20
@@ -62,8 +63,8 @@ def main() -> None:
   a = p.parse_args()
 
   samples = read_samples(a.samples)
-  j = read_tsv(os.path.join(a.work, "junction_table.tsv.gz"))
-  rec_null = read_tsv(os.path.join(a.work, "recurrence_null.tsv.gz"))
+  j = read_frame(os.path.join(a.work, "junction_table.tsv.gz"))
+  rec_null = read_frame(os.path.join(a.work, "recurrence_null.tsv.gz"))
   tols = sorted({int(t) for t in a.recurrence_tolerances.split(",")}
                 | {a.recurrence_tolerance})
   elig_mask = j["reads"] >= a.recurrence_min_reads
@@ -213,7 +214,7 @@ def main() -> None:
       add(f"share with recurrence_runs >= 1 at tolerance {t}",
           round(float((obs_e[f"recurrence_runs_t{t}"] >= 1).mean()), 4))
   # sites left out of the priming sites: where are they?
-  st = read_tsv(a.sites)
+  st = read_frame(a.sites)
   mm = pd.to_numeric(st["primer_template_mismatches"], errors="coerce")
   st = st[st["reads_mapping"] >= a.site_min_reads]
   far = st[mm.loc[st.index] > a.site_max_mismatches]

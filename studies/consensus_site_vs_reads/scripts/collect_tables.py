@@ -24,6 +24,7 @@ import os
 
 import pandas as pd
 import run_files
+from studylib.tables import read_frame
 from studylib.tables import read_tsv
 
 
@@ -32,7 +33,7 @@ def read_many(samples, name):
   for sid in samples:
     path = run_files.by_sample(sid, name)
     if os.path.exists(path) and os.path.getsize(path) > 0:
-      df = pd.read_csv(path, sep="\t", keep_default_na=False)
+      df = read_frame(path)
       if len(df):
         frames.append(df)
   return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()

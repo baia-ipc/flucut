@@ -47,14 +47,11 @@ import pandas as pd
 import pysam
 
 from irma_calls import amended_call, majority, share_of
+from studylib.tables import read_frame
 from studylib.dataset import Dataset
 
 PAIR_SPAN = 500
 ARGS = None
-
-
-def read_tsv(path: str) -> pd.DataFrame:
-  return pd.read_csv(path, sep="\t", keep_default_na=False)
 
 
 def raw_id(name: str) -> str:
@@ -106,7 +103,7 @@ def deletion_names(classes_dir: str, wanted: set[str]) -> set[str]:
 
 def proximal_junctions(junctions: str, sample: str, distances: list[int]
                        ) -> dict[int, set[int]]:
-  j = read_tsv(os.path.join(junctions, "junctions", sample + ".tsv.gz"))
+  j = read_frame(os.path.join(junctions, "junctions", sample + ".tsv.gz"))
   site = np.minimum(j["left_site_distance"].replace(-1, 10**9),
                     j["right_site_distance"].replace(-1, 10**9))
   term = np.minimum(j["left_terminus_distance"],
@@ -119,8 +116,7 @@ def read_junctions(junctions: str, sample: str, raws: set[str]
                    ) -> dict[str, list[int]]:
   out: dict[str, list[int]] = defaultdict(list)
   path = os.path.join(junctions, "read_junctions", sample + ".tsv.gz")
-  for chunk in pd.read_csv(path, sep="\t", chunksize=2_000_000,
-                           keep_default_na=False):
+  for chunk in read_frame(path, chunksize=2_000_000):
     chunk = chunk[chunk["read"].isin(raws)]
     for r, jid in zip(chunk["read"], chunk["junction"]):
       out[r].append(int(jid))
@@ -149,7 +145,7 @@ def called_variants(bam_path: str | None) -> dict[int, set[str]]:
   path = os.path.join(os.path.dirname(bam_path), "tables",
                       seg + "-variants.txt")
   if os.path.exists(path):
-    v = read_tsv(path)
+    v = read_frame(path)
     for pos, allele in zip(v["Position"], v["Minority_Allele"]):
       out[int(pos)].add(str(allele))
   return out
@@ -336,7 +332,7 @@ def main() -> None:
   a.distances = sorted({int(x) for x in a.proximal_distances.split(",")}
                        | {a.proximal_distance})
   samples = samples_of_dataset()
-  ch = read_tsv(a.changes)
+  ch = read_frame(a.changes)
   ch = ch[ch["pair"] == a.pair].copy() \
       .rename(columns={"class": "change_class"})
   for c in ("pos_before", "pos_after"):

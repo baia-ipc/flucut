@@ -17,6 +17,8 @@ from collections import Counter
 
 import pandas as pd
 
+from studylib.tables import read_frame
+
 
 def md5(path: str) -> str:
   h = hashlib.md5()
@@ -37,7 +39,7 @@ def posthoc_build(posthoc_dir: str) -> str:
 
 
 def main(samples: str, sites: str, recurrent: str, out: str) -> None:
-  s = pd.read_csv(samples, sep="\t", dtype=str, keep_default_na=False)
+  s = read_frame(samples, dtype=str)
   rows = [("samples", str(len(s)))]
   builds = Counter(posthoc_build(d) for d in s["posthoc_dir"])
   rows += [("posthoc_build", f"{b} (samples: {n})")

@@ -29,6 +29,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import run_files  # noqa: E402
+from studylib.tables import read_frame  # noqa: E402
 
 INK, MUTED, GRID = "#0b0b0b", "#52514e", "#e4e3df"
 OK, BAD, SITE = "#0ca30c", "#d03b3b", "#c98500"
@@ -301,8 +302,7 @@ def main():
 
   def table(name):
     path = f"{results}/{name}"
-    return pd.read_csv(path, sep="\t", keep_default_na=False) \
-        if os.path.exists(path) else pd.DataFrame()
+    return read_frame(path) if os.path.exists(path) else pd.DataFrame()
 
   samples = table("samples.tsv")
   group = group_column(samples)

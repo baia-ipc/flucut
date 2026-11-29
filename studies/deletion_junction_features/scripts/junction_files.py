@@ -5,19 +5,17 @@ import os
 import numpy as np
 import pandas as pd
 
+from studylib.tables import read_frame
+
 # gzip without a time stamp, so that two runs give identical files
 GZIP = {"method": "gzip", "mtime": 0}
 # the distance of a breakpoint to a site when the sample has none
 NO_SITE = 10**9
 
 
-def read_tsv(path: str) -> pd.DataFrame:
-  return pd.read_csv(path, sep="\t", keep_default_na=False)
-
-
 def read_samples(path: str) -> pd.DataFrame:
   """The sample table of junction_samples.py, sorted by sample."""
-  return read_tsv(path).astype({"isolate": str}) \
+  return read_frame(path).astype({"isolate": str}) \
       .sort_values("sample_id").reset_index(drop=True)
 
 
@@ -26,7 +24,7 @@ def load(directory: str, kind: str, samples: pd.DataFrame) -> pd.DataFrame:
   samples, one after the other, with the column sample_id first."""
   parts = []
   for s in samples["sample_id"]:
-    df = read_tsv(os.path.join(directory, kind, s + ".tsv.gz"))
+    df = read_frame(os.path.join(directory, kind, s + ".tsv.gz"))
     df.insert(0, "sample_id", s)
     parts.append(df)
   return pd.concat(parts, ignore_index=True)

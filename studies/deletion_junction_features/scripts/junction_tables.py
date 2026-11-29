@@ -44,7 +44,8 @@ import pandas as pd
 from junction_files import (GZIP, NO_SITE, isolate_sets, load,
                             nearest, read_samples, same_isolate)
 from junction_recurrence import matched_samples, random_junctions
-from junction_sequences import position_map, read_fasta
+from junction_sequences import position_map
+from studylib.sequences import fasta_by_name
 
 MIN_DELETION = 100
 
@@ -195,7 +196,7 @@ def main() -> None:
   samples = read_samples(a.samples)
   refs = {}
   for path in sorted(set(samples["references"])):
-    refs.update(read_fasta(path))
+    refs.update(fasta_by_name(path))
   j = load(a.junctions, "junctions", samples)
   j = j.merge(samples[["sample_id", "run", "barcode", "isolate"]],
               on="sample_id")

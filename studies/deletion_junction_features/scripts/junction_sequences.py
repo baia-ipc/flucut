@@ -1,27 +1,9 @@
-"""Sequences: FASTA reading, a reference record given the bases of a
-sample, and positions carried from one record to another."""
-import gzip
-
+"""Sequences: a reference record given the bases of a sample, and
+positions carried from one record to another."""
 import edlib
 import numpy as np
 
 BASES = set("ACGT")
-
-
-def read_fasta(path: str) -> dict[str, str]:
-  """Records of a FASTA file by the first word of their name."""
-  opener = gzip.open if path.endswith(".gz") else open
-  seqs: dict[str, list[str]] = {}
-  name = None
-  with opener(path, "rt") as f:
-    for line in f:
-      line = line.strip()
-      if line.startswith(">"):
-        name = line[1:].split()[0]
-        seqs[name] = []
-      elif name is not None:
-        seqs[name].append(line)
-  return {k: "".join(v).upper() for k, v in seqs.items()}
 
 
 def _columns(cigar: str):

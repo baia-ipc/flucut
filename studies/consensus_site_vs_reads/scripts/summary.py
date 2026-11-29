@@ -12,6 +12,7 @@ number of samples it is measured over and the value.
 import numpy as np
 import pandas as pd
 import run_files
+from studylib.tables import read_frame
 from studylib.tables import write_tsv
 
 COLUMNS = ["measure", "group", "samples", "value"]
@@ -196,9 +197,8 @@ def main():
   site = run_files.site(conf)
   arms = run_files.arms(conf)
   results = f"{run_files.out()}/results"
-  s = pd.read_csv(f"{results}/samples.tsv", sep="\t", keep_default_na=False)
-  cons = pd.read_csv(f"{results}/consensus_motifs.tsv", sep="\t",
-                     keep_default_na=False)
+  s = read_frame(f"{results}/samples.tsv")
+  cons = read_frame(f"{results}/consensus_motifs.tsv")
   out = Summary()
   out.add("samples", "all", len(s), len(s))
   readings(out, s, arms)

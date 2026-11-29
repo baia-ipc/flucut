@@ -16,18 +16,7 @@ of the anchor is a multiple of three. One or two bases more or less means
 the sequence gained or lost bases in between.
 """
 
-CODE = {}
-_B = "TCAG"
-_AA = "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG"
-for _i, _a in enumerate(_B):
-  for _j, _b in enumerate(_B):
-    for _k, _c in enumerate(_B):
-      CODE[_a + _b + _c] = _AA[16 * _i + 4 * _j + _k]
-
-
-def translate(seq):
-  return "".join(CODE.get(seq[i:i + 3].upper(), "X")
-                 for i in range(0, len(seq) - 2, 3))
+from studylib.sequences import translate_acgt as translate
 
 
 class Site:

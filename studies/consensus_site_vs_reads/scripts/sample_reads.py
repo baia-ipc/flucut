@@ -30,8 +30,11 @@ import sys
 
 import pysam
 import run_files
-import site_motif as sm
-from irma_run import IrmaRun, read_fasta
+from irma_run import IrmaRun
+from Bio import SeqIO
+from Bio.Seq import Seq
+from Bio.SeqRecord import SeqRecord
+from studylib.sequences import translate_acgt as translate
 from studylib.tables import write_tsv
 
 SUMMARY_COLUMNS = ["sample_id", "reference", "length", "anchor_start",
@@ -142,12 +145,12 @@ def scan(alignments, name, start, site, conf, counts):
     # the site proper, read in the frame of the anchor: whole codons
     # counted back from its first base
     whole = bases[-(len(bases) // 3 * 3):] if len(bases) >= 3 else ""
-    counts.site[(whole, sm.translate(whole))] += 1
+    counts.site[(whole, translate(whole))] += 1
     ctx = window_bases(read, ctx_first, site_last)
     if ctx is not None:
       keep = ctx[-(len(ctx) // 3 * 3):] if len(ctx) >= 3 else ""
       counts.context[(keep + down,
-                      sm.translate(keep) + "|" + sm.translate(down))] += 1
+                      translate(keep) + "|" + translate(down))] += 1
 
 
 def mapped_reads(reference, reads, threads):
@@ -264,8 +267,7 @@ def main():
   os.makedirs(work, exist_ok=True)
   reference = os.path.join(work, sid.replace("/", "_") + ".fasta")
   with open(reference, "w") as f:
-    for n, s in read_fasta_of(irma):
-      f.write(f">{n}\n{s}\n")
+    SeqIO.write(read_fasta_of(irma), f, "fasta-2line")
   counts = {}
   for cls in run_files.classes(conf):
     c = Counts(2 * int(conf["reads"]["depth_window"]) + 1)
@@ -289,10 +291,11 @@ def main():
 
 
 def read_fasta_of(irma):
-  """Every segment of an IRMA run, as (name, sequence)."""
+  """Every segment of an IRMA run, as records named by their first word."""
   out = []
   for path in sorted(glob.glob(f"{irma.path}/*.fasta")):
-    out += read_fasta(path)
+    out += [SeqRecord(Seq(str(r.seq).upper()), id=r.id, description="")
+            for r in SeqIO.parse(path, "fasta")]
   return out
 
 

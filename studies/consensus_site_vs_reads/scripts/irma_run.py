@@ -11,18 +11,7 @@ import csv
 import glob
 import os
 
-
-def read_fasta(path):
-  """The records of a FASTA file as (name, sequence) pairs."""
-  records = []
-  with open(path) as f:
-    for line in f:
-      line = line.strip()
-      if line.startswith(">"):
-        records.append([line[1:].split()[0], []])
-      elif records:
-        records[-1][1].append(line.upper())
-  return [(n, "".join(s)) for n, s in records]
+from studylib.sequences import first_sequence
 
 
 class IrmaRun:
@@ -39,11 +28,11 @@ class IrmaRun:
 
   def plain(self, gene):
     name = self.segment_name(gene)
-    return read_fasta(f"{self.path}/{name}.fasta")[0][1] if name else None
+    return first_sequence(f"{self.path}/{name}.fasta") if name else None
 
   def amended(self, segment):
     files = glob.glob(f"{self.path}/amended_consensus/*_{segment}.fa")
-    return read_fasta(files[0])[0][1] if files else None
+    return first_sequence(files[0]) if files else None
 
   def _table(self, gene, kind):
     name = self.segment_name(gene)
