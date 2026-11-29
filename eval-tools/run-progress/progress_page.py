@@ -251,6 +251,108 @@ def hosts_html(hosts: list[dict], esc) -> str:
     return f"<div class='hosts'>{''.join(cards)}</div>" if cards else ""
 
 
+REPORT_ROOTS = os.environ.get(
+    "RUN_PROGRESS_REPORT_ROOTS", "../results ../flucut_I351_validation ../datasets").split()
+SKIP = re.compile(r"/(work|irma|logs|intermediate|figures|tables|scripts|"
+                  r"locks|previous_results|run_info|\.snakemake)(/|$)")
+
+
+def _html_files(folder: str, depth: int = 4) -> list[str]:
+    """The HTML files of an output folder, not inside its work, IRMA or
+    previous results (paths relative to the folder)."""
+    out = []
+    base = folder.rstrip("/")
+    for here, dirs, files in os.walk(base, followlinks=False):
+        rel = here[len(base):]
+        if rel.count("/") >= depth or SKIP.search(rel + "/"):
+            dirs[:] = []
+            continue
+        dirs[:] = sorted(d for d in dirs if not SKIP.search(f"/{d}/"))
+        out += [os.path.join(rel, f).lstrip("/") for f in sorted(files)
+                if f.endswith(".html")]
+    return out
+
+
+def report_index(rows: list[dict], folder: str, every: float = 600) -> None:
+    """<folder>/index.html and a link per output folder in
+    <folder>/<unit>/: the output folders are found by the mark move_aside
+    leaves in their previous_results/ (its first line names the unit), so
+    every study's reports are here from its start, without listing them
+    anywhere. Made again at most every <every> seconds."""
+    index = os.path.join(folder, "index.html")
+    if os.path.exists(index) and time.time() - os.path.getmtime(index) < every:
+        return
+    states = {r["unit"]: r for r in rows}
+    found = {}
+    for root in REPORT_ROOTS:
+        for here, dirs, files in os.walk(root):
+            if here[len(root):].count("/") >= 4:
+                dirs[:] = []
+                continue
+            if "previous_results" in dirs:
+                mark = os.path.join(here, "previous_results", ".moved_aside_by")
+                if os.path.exists(mark):
+                    with open(mark) as handle:
+                        unit = handle.readline().strip()
+                    found.setdefault(unit, []).append(os.path.abspath(here))
+            dirs[:] = [d for d in dirs if d not in ("previous_results", "work",
+                                                    "irma", "logs", "reads")]
+    os.makedirs(folder, exist_ok=True)
+    here = os.path.abspath(folder)
+    parts = []
+    for unit in sorted(found, key=lambda u: float(states.get(u, {}).get("order") or 0)):
+        r = states.get(unit, {})
+        state = r.get("state", "?")
+        os.makedirs(os.path.join(folder, unit), exist_ok=True)
+        items = []
+        for out in sorted(found[unit]):
+            name = os.path.relpath(out, os.path.dirname(here.rstrip("/"))
+                                   + "/../..").replace("/", "__")
+            link = os.path.join(folder, unit, name)
+            if os.path.lexists(link) and os.readlink(link) != out:
+                os.remove(link)
+            if not os.path.lexists(link):
+                os.symlink(out, link)
+            new = _html_files(out)
+            old = _html_files(os.path.join(out, "previous_results"))
+            mark = "" if state == "done" else \
+                f" <span class='badge'>{state}, not final</span>"
+            li = "".join(f"<li><a href='{os.path.relpath(os.path.join(out, f), here)}'>{f}</a>{mark}</li>"
+                         for f in new[:40]) or "<li class='m'>no HTML report yet</li>"
+            lo = "".join(f"<li><a href='{os.path.relpath(os.path.join(out, 'previous_results', f), here)}'>{f}</a></li>"
+                         for f in old[:40]) or "<li class='m'>none</li>"
+            items.append(f"<div class='out'><b><a href='{os.path.relpath(out, here)}'>"
+                         f"{os.path.relpath(out, os.path.dirname(here) + '/../..')}</a></b>"
+                         f"<div class='cols'><div><h4>this rerun</h4><ul>{li}</ul></div>"
+                         f"<div><h4>previous</h4><ul>{lo}</ul></div></div></div>")
+        parts.append(f"<section><h2><span class='num'>{r.get('order', '')}</span> {unit}"
+                     f" <span class='st {state}'>{state}</span></h2>{''.join(items)}</section>")
+    page = ("<!doctype html><html><head><meta charset='utf-8'>"
+            "<meta http-equiv='refresh' content='300'><title>Rerun reports</title><style>"
+            ":root{--bg:#f6f7f9;--card:#fff;--fg:#1d1d1f;--m:#6b7280;--l:#e5e7eb;--a:#1d4ed8}"
+            "@media (prefers-color-scheme:dark){:root{--bg:#111317;--card:#181b20;--fg:#e8e9ed;--m:#9aa0aa;--l:#2b3038;--a:#60a5fa}}"
+            "body{background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif;margin:16px}"
+            "section{background:var(--card);border:1px solid var(--l);border-radius:8px;padding:8px 14px;margin:0 0 12px}"
+            "h2{font-size:16px;margin:4px 0}.num{color:var(--m);display:inline-block;min-width:2.6em}"
+            ".st{font-size:11px;text-transform:uppercase;color:var(--m)}.st.done{color:#15803d}.st.running{color:#7c3aed}"
+            ".st.failed{color:#b91c1c}.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}"
+            "h4{margin:4px 0;font-size:11px;color:var(--m);text-transform:uppercase}ul{margin:0;padding-left:18px}"
+            ".m{color:var(--m)}.badge{font-size:11px;color:#7c3aed}a{color:var(--a)}.out{margin:6px 0}"
+            "</style></head><body><h1>Reports of the rerun</h1>"
+            f"<p class='m'>Every output folder of a unit, found by its previous_results/ mark; "
+            f"links to its folder in this directory ({unit_count(found)} units). Made {time.strftime('%Y-%m-%d %H:%M')}, "
+            "again every 10 minutes. Reports of a unit not done are not final.</p>"
+            + "".join(parts) + "</body></html>")
+    tmp = f"{index}.{os.getpid()}.tmp"
+    with open(tmp, "w") as handle:
+        handle.write(page)
+    os.replace(tmp, index)
+
+
+def unit_count(found: dict) -> int:
+    return len(found)
+
+
 def probe(unit: str) -> str:
     """"done total" printed by units/<unit>.progress.sh (the units folder
     of the drivers' working folder, or RUN_PROGRESS_UNITS), a probe
@@ -406,6 +508,11 @@ def page(rows: list[dict], rendered: str, esc, drivers=()) -> str:
             if os.path.exists(paused):          # frozen by hand (SIGSTOP)
                 with open(paused) as handle:
                     r["paused"] = handle.read().strip()
+    try:                         # every study's reports, from its start
+        if os.environ.get("RUN_PROGRESS_HOSTS") != "off":
+            report_index(rows, os.path.join("state", "reports"))
+    except OSError:
+        pass
     folder = os.environ.get("RUN_PROGRESS_HOSTS", os.path.join("state", "hosts"))
     try:                         # (RUN_PROGRESS_HOSTS=off: no host status)
         hosts = host_status(folder) if folder != "off" else []
@@ -437,7 +544,8 @@ def page(rows: list[dict], rendered: str, esc, drivers=()) -> str:
            f"cost without it</div>",
            f"<div><b>{len(s['running'])}</b>running: "
            f"{running or 'nothing'}</div>",
-           f"<div><b>{len(drivers)}</b>drivers: {', '.join(alive) or 'none'}</div></div>",
+           f"<div><b>{len(drivers)}</b>drivers: {', '.join(alive) or 'none'}</div>"
+           f"<div><b><a href='reports/index.html'>reports</a></b>every study's reports</div></div>",
            hosts_html(hosts, esc),
            "<div class='wrap'><table><tr>"]
     out += [f"<th>{esc(title)}</th>" for _, title in COLUMNS]

@@ -107,6 +107,19 @@ a processor (so other people's work is visible), and the same per NUMA
 node (its processors busy, its free and reclaimable memory). A host not
 heard from for five minutes is marked stale.
 
+## The reports
+
+Every 10 minutes the page also writes `state/reports/index.html`, linked
+from its header: every output folder of a unit and the HTML reports in
+it, beside those of the results it replaced. The folders are found by
+the mark a unit leaves when it moves the stored results aside
+(`<folder>/previous_results/.moved_aside_by`, its first line the unit), so
+a study's reports are listed from its start without naming them
+anywhere; `state/reports/<unit>/` holds a link to each of its folders.
+The places searched are `RUN_PROGRESS_REPORT_ROOTS` (relative to the
+drivers' working folder). Reports of a unit not done are marked not
+final.
+
 ## Rough ETAs
 
 The page gives every unit not finished a rough end time, and the end of
