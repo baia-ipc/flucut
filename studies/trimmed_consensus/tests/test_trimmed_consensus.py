@@ -11,7 +11,7 @@ import drop_deletion_pairs as dd  # noqa: E402
 
 
 def test_end_bases_and_a_substitution():
-  ends, diffs = cc.compare("ATGAAACCCGGGTAA", "ATGAAACCAGGGT")
+  ends, diffs = cc.compare_arms("ATGAAACCCGGGTAA", "ATGAAACCAGGGT")
   assert ends["end_only_first"] == 2 and ends["start_only_second"] == 0
   assert diffs == [(9, "C", "A", "substitution")]
 

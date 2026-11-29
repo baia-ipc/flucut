@@ -2,11 +2,12 @@
 the untrimmed reads.
 
 For each run, segment and arm, the majority consensus of IRMA
-(irma_<arm>/A_<gene>.fasta) is aligned end to end to the consensus of
-the untrimmed reads; every position at which an arm's consensus differs
-from the untrimmed consensus is written, with the base of each
-consensus, the base of the closest record of the isolate (coding
-sequences) and, for the coding segments, the residue. Positions are
+(irma_<arm>/A_<gene>.fasta) is aligned to the consensus of
+the untrimmed reads (irma_before_after.arms: one gap for a deletion, N and
+IUPAC codes compatible with the base they face); every position at which
+an arm's consensus differs from the untrimmed consensus is written, with
+the base of each consensus, the base of the closest record of the isolate
+(coding sequences) and, for the coding segments, the residue. Positions are
 those of the untrimmed consensus, which are those of the record when
 the record was made from the untrimmed reads: a consensus whose
 alignment to the record has an insertion or a deletion is reported on
@@ -22,6 +23,7 @@ import sys
 import edlib
 
 import trimmed_runs as tr
+from irma_before_after.arms import compare_arms
 from Bio import SeqIO
 from studylib.sequences import first_sequence
 
@@ -44,20 +46,12 @@ def collinear(cons, record):
 def differences(cons, ref):
   """The differences of a consensus from ref, as (position, type, ref base,
   consensus base) with 1-based positions: sub, del (base missing from the
-  consensus), ins (extra consensus bases, reported after position)."""
-  res = edlib.align(cons, ref, task="path")
-  aln = edlib.getNiceAlignment(res, cons, ref)
-  out, pos = [], 0
-  for a, b in zip(aln["query_aligned"], aln["target_aligned"]):
-    if b == "-":
-      out.append((pos, "ins", "-", a))
-      continue
-    pos += 1
-    if a == "-":
-      out.append((pos, "del", b, "-"))
-    elif a != b:
-      out.append((pos, "sub", b, a))
-  return out
+  consensus), ins (extra consensus bases, reported after position). The
+  bases at the ends only one has are listed too (arms.compare_arms)."""
+  kinds = {"substitution": "sub", "deletion": "del", "insertion": "ins"}
+  _, diffs = compare_arms(ref, cons, ends_as_differences=True)
+  return [(pos, kinds[kind], base_ref, base) for pos, base_ref, base, kind
+          in diffs]
 
 
 def residue(ref, pos):

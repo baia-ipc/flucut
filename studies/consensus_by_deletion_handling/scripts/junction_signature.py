@@ -57,7 +57,7 @@ import pandas as pd
 import pysam
 
 import across_reads  # noqa: E402
-from studylib.align import position_map  # noqa: E402
+from irma_before_after.align import position_map  # noqa: E402
 from studylib.tables import read_frame  # noqa: E402
 from layout import irma_dir, read_arm_table, samples, tables_dir  # noqa
 from irma_before_after.irma_output import SEGMENT, IrmaRun  # noqa: E402

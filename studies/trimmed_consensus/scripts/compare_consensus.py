@@ -3,9 +3,10 @@ reads: trimmed against raw (what trimming changes), and deletion-free
 against trimmed (what leaving out the pairs with a deletion read
 changes).
 
-The two sequences of a segment are aligned end to end (edlib, global).
-Bases present in one sequence only at either end are counted as end
-bases; every other difference is listed. A listed position is placed in
+The two sequences of a segment are aligned as irma_before_after.arms does
+(affine gaps, free end gaps, N and IUPAC codes compatible with the bases
+they face). Bases present in one sequence only at either end are counted
+as end bases; every other difference is listed. A listed position is placed in
 the longest open reading frame (ATG to stop) of the first sequence,
 which is that of the main protein of the segment, and the codon and
 residue of both sequences are given when it is a substitution.
@@ -22,43 +23,10 @@ import glob
 import os
 import sys
 
-import edlib
-
+from irma_before_after.arms import compare_arms
 from studylib.sequences import longest_orf, one_sequence, residue
 
 PAIRS = [("raw", "trimmed"), ("trimmed", "no_deletions")]
-
-
-def columns(a, b):
-  """The alignment of b (query) to a (target) as pairs of bases, '-'
-    for a gap."""
-  r = edlib.align(b, a, mode="NW", task="path")
-  nice = edlib.getNiceAlignment(r, b, a)
-  return list(zip(nice["target_aligned"], nice["query_aligned"]))
-
-
-def compare(a, b):
-  """End bases and differences of b against a (positions on a,
-    1-based)."""
-  cols = columns(a, b)
-  first = next(i for i, (x, y) in enumerate(cols) if x != "-" and y != "-")
-  last = max(i for i, (x, y) in enumerate(cols) if x != "-" and y != "-")
-  ends = {"start_only_first": 0, "start_only_second": 0,
-      "end_only_first": 0, "end_only_second": 0}
-  for side, rng in (("start", range(0, first)),
-           ("end", range(last + 1, len(cols)))):
-    for i in rng:
-      x, y = cols[i]
-      ends["%s_only_%s" % (side, "first" if y == "-" else "second")] += 1
-  diffs, pos = [], sum(1 for x, _ in cols[:first] if x != "-")
-  for x, y in cols[first:last + 1]:
-    if x != "-":
-      pos += 1
-    if x != y:
-      kind = "substitution" if "-" not in (x, y) else \
-        ("deletion" if y == "-" else "insertion")
-      diffs.append((pos, x, y, kind))
-  return ends, diffs
 
 
 def main(consensus_dir, out_dir, runs):
@@ -88,7 +56,7 @@ def main(consensus_dir, out_dir, runs):
                  ["NA"] * 6)
           continue
         b = one_sequence(g)
-        ends, diffs = compare(a, b)
+        ends, diffs = compare_arms(a, b)
         seg_w.writerow([run, first, second, segment, len(a), len(b),
                 ends["start_only_first"],
                 ends["start_only_second"],

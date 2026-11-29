@@ -10,7 +10,7 @@ two ends (junction sides) on the consensus.
 
 import json
 
-from studylib.align import columns
+from irma_before_after.align import columns
 from studylib.sequences import fasta_by_name
 
 MIN_READS = 20  # clusters with fewer reads are left out

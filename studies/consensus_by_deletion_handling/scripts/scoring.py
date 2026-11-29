@@ -9,7 +9,7 @@ Only the inside of the segment is scored: the 12 bases of the 5' and the
 
 import os
 
-from studylib.align import IUPAC, columns  # noqa: E402
+from irma_before_after.align import IUPAC, columns  # noqa: E402
 from check_orfs import main_orf  # noqa: E402
 from irma_before_after.irma_output import IrmaRun  # noqa: E402
 

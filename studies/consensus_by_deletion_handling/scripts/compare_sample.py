@@ -36,7 +36,7 @@ import sys
 
 import posthoc_junctions as junctions  # noqa: E402
 import layout as arms  # noqa: E402
-from studylib.align import position_map  # noqa: E402
+from irma_before_after.align import position_map  # noqa: E402
 from attribution import (attribute, classify_long_indels,
                          classify_other_reference)  # noqa: E402
 from compare import compare_segment, count_plain  # noqa: E402

@@ -23,7 +23,7 @@ A column where only the plain consensus differs (both amended masked
 the same way) has kind "plain_only".
 """
 
-from studylib.align import columns
+from irma_before_after.align import columns
 
 BASES = set("ACGT")
 LONG_INDEL = 20

@@ -19,7 +19,9 @@ def test_differences():
   ref = "ATGAAACCCGGGTTT"
   assert cd.differences(ref, ref) == []
   assert cd.differences("ATGAAACCAGGGTTT", ref) == [(9, "sub", "C", "A")]
-  assert cd.differences("ATGAAACCGGGTTT", ref) == [(9, "del", "C", "-")]
+  # a base missing from a run of three C (positions 7 to 9): the gap is
+  # placed at the start of the run, as variants are normalised
+  assert cd.differences("ATGAAACCGGGTTT", ref) == [(7, "del", "C", "-")]
 
 
 def test_residue():
