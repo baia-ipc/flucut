@@ -33,10 +33,10 @@ def write(df, outdir, name, sort):
 
 
 def reference_set(samples, rows):
-  """the reference file of the post-hoc mapping, from the first sample
-  with a summary"""
+  """the reference file of the classifier's mapping, from the first
+  sample with a summary"""
   for sid in samples:
-    path = ctx.posthoc_summary_path(rows[sid])
+    path = ctx.classifier_summary_path(rows[sid])
     if os.path.exists(path):
       return coding.chosen_references(path)[0]
   return ""

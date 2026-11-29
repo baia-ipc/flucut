@@ -104,7 +104,7 @@ true residue are <b>controls</b>. One sample is one barcode of one run
 
 <p><b>Processing.</b> Each sample was processed by eval-tools/sample-runner
 (flucut, IRMA on the raw reads and on the reads flucut wrote, the
-post-hoc mapping, the site and the whole-genome comparison), with IRMA's
+classifier's mapping, the site and the whole-genome comparison), with IRMA's
 module {esc(pipeline.get('irma_module', ''))} and its default
 parameters; threads: {esc(threads)}. This report reads those outputs.</p>
 {reading_text(n_reused)}"""

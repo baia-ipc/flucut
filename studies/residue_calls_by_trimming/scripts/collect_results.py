@@ -1,10 +1,11 @@
 """Collect the per-sample results into tables: the call at the site with
 and without flucut and the outcome of each sample, flucut's read
-classes, the subtype of each sample, the post-hoc coverage of the
+classes, the subtype of each sample, the coverage of the
 gene and how long each step took.
 
 Usage: collect_results.py <summary-dir>
 Output: samples.tsv, site_calls.tsv, flucut_classes.tsv, subtypes.tsv,
+        flucut_subtypes.tsv,
         ha_coverage.tsv.gz, coverage_agreement.tsv, progress.tsv
 """
 
@@ -15,12 +16,12 @@ import pandas as pd
 
 import study_context as ctx
 from outcomes import Rules
-from posthoc_coverage import coverage_agreement, ha_coverage
+from coverage import coverage_agreement, ha_coverage
 from progress import progress_table
 from sample_inputs import (collect_site, read_classes, read_manifest,
                            sample_table)
 from site_outcomes import left_out, outcomes, remarks
-from subtypes import subtype_table
+from subtypes import flucut_subtypes, subtype_table
 
 
 def warn(text):
@@ -30,17 +31,6 @@ def warn(text):
 def rules():
   return Rules.from_settings(ctx.residues(), ctx.codons(),
                              ctx.settings()["thresholds"])
-
-
-def named_subtypes():
-  """the subtypes flucut names, from the resource flucut_subtypes"""
-  path = ctx.resource("flucut_subtypes")
-  try:
-    return pd.read_csv(path, sep="\t", keep_default_na=False)
-  except (ValueError, FileNotFoundError, pd.errors.EmptyDataError):
-    warn("no flucut_subtypes table: the subtypes of flucut are left out "
-         "of the report")
-    return pd.DataFrame(columns=["sample_id", "subtype"])
 
 
 def sample_outcomes(table, rows, r):
@@ -78,7 +68,9 @@ def collect_results(outdir):
   write(long, "site_calls.tsv")
   ids = list(samples.sample_id)
   write(read_classes(samples, rows), "flucut_classes.tsv")
-  write(subtype_table(table, rows, named_subtypes()), "subtypes.tsv")
+  named = flucut_subtypes(rows)
+  write(named, "flucut_subtypes.tsv")
+  write(subtype_table(table, rows, named), "subtypes.tsv")
   ha_coverage(ids, rows).to_csv(os.path.join(outdir, "ha_coverage.tsv.gz"),
                                 sep="\t", index=False)
   write(coverage_agreement(ids, rows), "coverage_agreement.tsv")

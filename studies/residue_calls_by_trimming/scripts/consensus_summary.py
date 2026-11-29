@@ -1,6 +1,6 @@
 """The per-sample tables of the genome-wide comparison, collected.
 
-Reads consensus/ of every sample (the directory beside its flucut_dir)
+Reads consensus/ of every sample (in its processed_dir)
 and builds the tables over the samples. Those are the tables of
 sample_runner.consensus_tables (eval-tools/sample-runner); this module
 reads the sample tables through the dataset and adds:

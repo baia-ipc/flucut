@@ -1,6 +1,5 @@
 """The subtype of each sample from three sources: the sheet, flucut
-(the table the dataset gives as flucut_subtypes: the reads of each
-sample named again) and the HA and NA references IRMA settled on,
+(read from flucut_summary.json of each sample) and the HA and NA references IRMA settled on,
 without and with flucut.
 
 flucut names a subtype by picking, for each segment, the reference its
@@ -10,10 +9,13 @@ A_NA_N1.fasta), so its subtype can be read off the file names.
 """
 
 import glob
+import json
 import os
 import re
 
 import pandas as pd
+
+import study_context as ctx
 
 SUBTYPE = re.compile(r"H\d+N\d+")
 STAGES = [("no_flucut", "IRMA without flucut"),
@@ -41,6 +43,27 @@ def irma_subtype(irma_dir) -> str:
   if not isinstance(irma_dir, str) or not os.path.isdir(irma_dir):
     return ""
   return _segment(irma_dir, "HA") + _segment(irma_dir, "NA")
+
+
+def flucut_subtypes(rows: dict) -> pd.DataFrame:
+  """The subtype flucut names for each sample, with the version of
+    flucut and the reference set, from the sample's flucut_summary.json;
+    <rows>: the dataset row of each sample. A sample without the summary
+    is left out."""
+  out = []
+  for sid, row in rows.items():
+    try:
+      with open(ctx.flucut_summary_path(row)) as handle:
+        summary = json.load(handle)
+      subtype = summary["all"]["sample"].get("subtype") or ""
+    except (OSError, ValueError, KeyError, TypeError):
+      continue
+    reference_file = (summary.get("references") or {}).get("file") or ""
+    out.append({"sample_id": sid, "subtype": subtype,
+                "flucut_version": summary.get("version", ""),
+                "reference_set": os.path.basename(reference_file)})
+  return pd.DataFrame(out, columns=["sample_id", "subtype",
+                                    "flucut_version", "reference_set"])
 
 
 def sheet_subtype(isolates) -> str:

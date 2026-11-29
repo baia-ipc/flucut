@@ -1,9 +1,12 @@
-"""HA coverage from posthoc_summary.json of flucut-posthoc.
+"""HA coverage from the summaries of a sample folder: the classifier's
+(the depth measured by mapping every read), the comparison of
+predictions-eval (the depth flucut predicts without mapping, and its
+agreement with the measured one) and the IRMA comparison (the depth of
+each IRMA run, with and without flucut).
 
-For each position of the HA reference chosen by the post-hoc analysis:
-the depth measured by mapping every read, the depth flucut predicts
-without mapping, both split by read origin, and the depth reported by
-each IRMA run (with and without flucut).
+For each position of the HA reference chosen by the mapping: the
+measured and the predicted depth split by read origin, and the depth of
+each IRMA run.
 """
 
 import json
@@ -13,6 +16,7 @@ import numpy as np
 import pandas as pd
 
 import study_context as ctx
+from predictions_eval import summary as predictions_summary
 
 # read origins of the post-hoc coverage, grouped as in flucut's classes
 MEASURED = {"terminal": ["terminal+", "terminal-"],
@@ -20,17 +24,36 @@ MEASURED = {"terminal": ["terminal+", "terminal-"],
             "deletion": ["deletion"],
             "other": ["noprimer_terminal", "noprimer_fragment"]}
 PREDICTED = {"terminal": ["terminal+", "terminal-"],
-             "internal": ["internal+", "internal-"],
+             "internal": ["internal_5p+", "internal_5p-",
+                          "internal_3p+", "internal_3p-"],
              "deletion": ["deletion"],
-             "other": ["no_primer", "unmapped_probe"]}
+             "other": ["no_primer", "not_located"]}
+
+
+def _json(path: str) -> dict:
+  with open(path) as handle:
+    return json.load(handle)
 
 
 def _load(row: dict) -> dict | None:
-  path = ctx.posthoc_summary_path(row)
+  """The summary of a sample: the classifier's with the comparison of
+  flucut laid over it, and the depth of the IRMA runs in the coverage
+  of each reference as `irma` (by label); None where the sample has no
+  classifier summary."""
+  path = ctx.classifier_summary_path(row)
   if not os.path.exists(path):
     return None
-  with open(path) as handle:
-    return json.load(handle)
+  summary = _json(path)
+  compared = ctx.predictions_summary_path(row)
+  if os.path.exists(compared):
+    summary = predictions_summary.merge(summary, _json(compared))
+  irma = ctx.irma_summary_path(row)
+  runs = _json(irma)["runs"] if os.path.exists(irma) else []
+  for run in runs:
+    for ref, depth in run.get("depth", {}).items():
+      if ref in summary["coverage"]:
+        summary["coverage"][ref].setdefault("irma", {})[run["label"]] = depth
+  return summary
 
 
 def ha_reference(summary: dict) -> str | None:
@@ -66,7 +89,7 @@ def sample_coverage(summary: dict, sid: str) -> pd.DataFrame | None:
                                ("predicted", PREDICTED, "predicted")]:
     total = np.zeros(length)
     for group, keys in groups.items():
-      values = _sum(block.get(part, {}), keys, length)
+      values = _sum(block.get(part) or {}, keys, length)
       table[f"{prefix}_{group}"] = values
       total += values
     table[f"{prefix}_total"] = total
@@ -92,7 +115,7 @@ def ha_coverage(sample_ids: list[str], outputs: dict) -> pd.DataFrame:
 def coverage_agreement(sample_ids: list[str], outputs: dict
                        ) -> pd.DataFrame:
   """Agreement of flucut's predicted HA coverage with the measured one,
-    as computed by flucut-posthoc."""
+    as computed by predictions-eval."""
   rows = []
   for sid in sample_ids:
     summary = _load(outputs[sid])

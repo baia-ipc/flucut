@@ -17,7 +17,8 @@ def step_outputs(row):
   return {"flucut": ctx.flucut_summary_path(row),
           "IRMA wo flucut": row["irma_untrimmed_dir"],
           "IRMA with flucut": row["irma_dir"],
-          "post-hoc": ctx.posthoc_summary_path(row),
+          "classifier": ctx.classifier_summary_path(row),
+          "predictions": ctx.predictions_summary_path(row),
           "site analysis": ctx.site_table_path(row),
           "whole genome": os.path.join(ctx.consensus_dir(row),
                                        "segments.tsv")}

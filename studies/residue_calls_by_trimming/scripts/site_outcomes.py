@@ -73,7 +73,7 @@ def outcomes(table, rows, rules):
 def left_out(table, rows):
   """The samples with a step missing: not yet processed."""
   return {sid for sid in table.sample_id
-          if [s for s in missing_steps(rows[sid]) if s != "post-hoc"]}
+          if [s for s in missing_steps(rows[sid]) if s not in ("classifier", "predictions")]}
 
 
 def remarks(row, rules, thresholds, notes_remarks, source_remarks):

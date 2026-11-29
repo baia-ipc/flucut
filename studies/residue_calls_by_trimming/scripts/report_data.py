@@ -25,7 +25,7 @@ def load(summary_dir: str) -> dict:
       "classes": read(f"{summary_dir}/flucut_classes.tsv"),
       "subtypes": read(f"{summary_dir}/subtypes.tsv",
                        keep_default_na=False),
-      "flucut_subtypes": read(ctx.resource("flucut_subtypes"),
+      "flucut_subtypes": read(f"{summary_dir}/flucut_subtypes.tsv",
                               keep_default_na=False),
       "coverage": read(f"{summary_dir}/ha_coverage.tsv.gz"),
       "agreement": read(f"{summary_dir}/coverage_agreement.tsv"),

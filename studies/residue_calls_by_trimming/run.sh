@@ -18,17 +18,17 @@
 #            reports it links to, to send it
 #
 # The dataset gives, per sample: sample, run, barcode, role, host,
-# selection, reads_source, reads_1, flucut_dir, posthoc_dir, irma_dir,
-# irma_untrimmed_dir, log_dir; the resources sample_sheet_manifest,
-# sample_sheet_skipped, classifier_reference_panel (and, optional,
-# flucut_subtypes, run_reports); pipeline.site and processed_with.
+# selection, reads_source, reads_1, processed_dir (the sample folder of
+# sample-runner), irma_dir, irma_untrimmed_dir, log_dir; the resources
+# sample_sheet_manifest, sample_sheet_skipped, classifier_reference_panel
+# (and, optional, run_reports); pipeline.site and processed_with.
 
 source "$(dirname "$0")/../lib/study.sh"
 STEPS=(collect report bundle)
 
 study_requirements() {
   local columns=sample,run,barcode,role,host,selection,reads_source,reads_1
-  columns+=,flucut_dir,posthoc_dir,irma_dir,irma_untrimmed_dir,log_dir
+  columns+=,processed_dir,irma_dir,irma_untrimmed_dir,log_dir
   dataset_require "$columns" \
     sample_sheet_manifest,sample_sheet_skipped,classifier_reference_panel
 }

@@ -10,7 +10,8 @@ group: *artefact* samples (the sample sheet reads the primer's residue)
 and *controls* (it reads the template's). Beside the calls the report
 holds:
 
-- flucut's read classes, the post-hoc coverage of the gene and the
+- flucut's read classes, the coverage of the gene (measured by the
+  classifier's mapping, predicted by flucut, and by each IRMA run) and the
   subtype of each sample, from three sources (sheet, flucut, IRMA);
 - the genome-wide comparison of the two consensus sequences, collected
   from the whole-genome step of sample-runner: the positions that
@@ -52,11 +53,11 @@ code/studies/residue_calls_by_trimming/run.sh \
 | `sample` | `<run>/<barcode>`, also the folders of the sample's logs |
 | `run`, `barcode`, `host`, `selection`, `reads_source`, `reads_1` | the sample and its reads (`reads_source` names how they were demultiplexed) |
 | `role` | `artefact` or `control`: the group of the sample, which the outcomes depend on |
-| `flucut_dir`, `posthoc_dir`, `irma_dir`, `irma_untrimmed_dir`, `log_dir` | the outputs of the processing: flucut (`flucut_summary.json`), the post-hoc mapping (`posthoc_summary.json`), IRMA on the trimmed and on the raw reads, and the logs (`<step>.log` with GNU time) |
+| `processed_dir` | the sample folder of sample-runner: `flucut/flucut_summary.json`, `classifier/classifier_summary.json`, `predictions/predictions_summary.json` (merged with the classifier's by `predictions_eval.summary.merge`), `irma_comparison/irma_summary.json`, `site/` and `consensus/` |
+| `irma_dir`, `irma_untrimmed_dir`, `log_dir` | IRMA on the trimmed and on the raw reads, and the logs (`<step>.log` with GNU time) |
 
 The tables of sample-runner's site and whole-genome steps are read from
-`site/<gene>_site.tsv` and `consensus/` of the directory that holds
-`flucut_dir`. A sample with a step missing is left out and named in the
+`site/<gene>_site.tsv` and `consensus/` of `processed_dir`. A sample with a step missing is left out and named in the
 log of the step.
 
 `dataset.yaml`:
@@ -65,8 +66,7 @@ log of the step.
 |---|---|
 | `resources.sample_sheet_manifest` | the sheet's rows, one per isolate: `sample_id`, `isolate`, `host`, `in_old_analysis`, `baseline_irma_path` (set where the raw-read assembly was made before), `notes`, `selected`, `selection`, `run_dir` |
 | `resources.sample_sheet_skipped` | the rows not analysed, with `reason` |
-| `resources.classifier_reference_panel` | the references of the post-hoc mapping, to place the residue on each sample's reference |
-| `resources.flucut_subtypes` | optional: the subtype flucut names for each sample (`sample_id`, `subtype`, `flucut_version`, `reference_set`) |
+| `resources.classifier_reference_panel` | the references of the classifier's mapping, to place the residue on each sample's reference |
 | `resources.run_reports` | optional: the folder with the combined flucut reports of the runs, `<run>/flucut_batch/flucut_report.html` and `flucut_dashboard.html` |
 | `pipeline.site` | the residue read (as sample-runner reads it): `gene`, `residue`, `motif`, `codons` and `primed_codon`, `record` |
 | `processed_with.flucut_commit` | the flucut commit of the outputs |
@@ -118,6 +118,14 @@ calls, rates with exact binomial intervals, the samples, failures and
 edge cases, the samples of the sheet not analysed, subtypes, read
 classes), `figures/` and `flucut_report.zip`.
 
+The subtype flucut names for each sample is read from its
+`flucut/flucut_summary.json` and written to `flucut_subtypes.tsv` (with
+the flucut version and the reference set), so the dataset needs no table
+for it. Coverage: the predicted depth and its agreement with the measured
+one come from the predictions summary, the IRMA depths from
+`irma_comparison/`; a sample without a predictions summary has measured
+and IRMA coverage only.
+
 ## Scripts
 
 | script | role |
@@ -126,7 +134,7 @@ classes), `figures/` and `flucut_report.zip`.
 | `scripts/outcomes.py`, `scripts/site_outcomes.py` | the outcomes and the remarks, from the residues and thresholds |
 | `scripts/sample_inputs.py` | the samples table, the site calls and the read classes |
 | `scripts/progress.py`, `scripts/step_times.py` | the steps done and their times, from the outputs and the logs |
-| `scripts/subtypes.py`, `scripts/posthoc_coverage.py`, `scripts/consensus_summary.py` | the subtype, coverage and whole-genome tables |
+| `scripts/subtypes.py`, `scripts/coverage.py`, `scripts/consensus_summary.py` | the subtype, coverage and whole-genome tables |
 | `scripts/collect_results.py`, `scripts/collect_consensus.py` | the `collect` step |
 | `scripts/make_report.py`, `scripts/report_*.py` | the `report` step: the data, text, figures, coverage plots, genome-wide section, methods and HTML |
 | `scripts/bundle_report.py` | the `bundle` step |

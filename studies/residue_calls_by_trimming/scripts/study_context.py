@@ -9,20 +9,18 @@ the study takes, besides the samples table:
                                    notes, whether the untrimmed assembly
                                    was made before) and the selection
   resources.sample_sheet_skipped   the rows of the sheet not analysed
-  resources.flucut_subtypes        optional: the subtype flucut names for
-                                   each sample
   resources.run_reports            optional: a directory with
                                    <run>/flucut_batch/flucut_report.html
-  resources.classifier_reference_panel  the references the post-hoc mapping
-                                   chose from
+  resources.classifier_reference_panel  the references the classifier's
+                                   mapping chose from
   pipeline.site                    the residue read (gene, residue, motif,
                                    codons, primed_codon, record)
   processed_with                   the flucut commits of the outputs
 
-Each sample's outputs are those of its row: flucut_dir, posthoc_dir,
-irma_dir, irma_untrimmed_dir and log_dir. The site table and the
-whole-genome tables are in site/ and consensus/ of the directory that
-holds flucut_dir.
+Each sample's outputs are those of its row: processed_dir (the sample
+folder of sample-runner: flucut/, classifier/, predictions/,
+irma_comparison/, site/ and consensus/), irma_dir, irma_untrimmed_dir and
+log_dir.
 """
 
 import functools
@@ -34,8 +32,9 @@ from studylib import settings as study_settings
 from studylib.dataset import Dataset, DatasetError
 
 STEP_LOGS = {"flucut": "flucut", "IRMA wo flucut": "irma_no_flucut",
-             "IRMA with flucut": "irma_flucut", "post-hoc": "posthoc",
-             "site analysis": "ha_site", "whole genome": "consensus_changes"}
+             "IRMA with flucut": "irma_flucut", "classifier": "classifier",
+             "predictions": "predictions", "site analysis": "site",
+             "whole genome": "consensus_changes"}
 
 
 @functools.cache
@@ -75,8 +74,8 @@ def residues():
 
 
 def sample_dir(row):
-  """the directory of a sample's outputs (that of its flucut_dir)"""
-  return os.path.dirname(row["flucut_dir"])
+  """the sample folder of sample-runner"""
+  return row["processed_dir"]
 
 
 def site_table_path(row):
@@ -88,12 +87,23 @@ def consensus_dir(row):
   return os.path.join(sample_dir(row), "consensus")
 
 
-def posthoc_summary_path(row):
-  return os.path.join(row["posthoc_dir"], "posthoc_summary.json")
+def classifier_summary_path(row):
+  return os.path.join(sample_dir(row), "classifier",
+                      "classifier_summary.json")
+
+
+def predictions_summary_path(row):
+  return os.path.join(sample_dir(row), "predictions",
+                      "predictions_summary.json")
+
+
+def irma_summary_path(row):
+  return os.path.join(sample_dir(row), "irma_comparison",
+                      "irma_summary.json")
 
 
 def flucut_summary_path(row):
-  return os.path.join(row["flucut_dir"], "flucut_summary.json")
+  return os.path.join(sample_dir(row), "flucut", "flucut_summary.json")
 
 
 def log_path(row, step):

@@ -120,6 +120,12 @@ def test_bundle_rewrites_links_and_packs_run_reports(tmp_path):
                    "bundle/runs/run1/flucut_report.html"]
   assert 'href="runs/run1/flucut_report.html"' in page
 
+CLASSIFIER = {
+    "references": [{"name": "R1", "gene": "HA", "amplicons": 5}],
+    "coverage": {"R1": {"measured": {"terminal+": [1, 2, 3],
+                                     "internal+": [0, 1, 1],
+                                     "deletion": [0, 0, 2]}}}}
+
 
 @pytest.fixture
 def dataset(tmp_path, monkeypatch):
@@ -128,13 +134,13 @@ def dataset(tmp_path, monkeypatch):
   study_context.dataset.cache_clear()
   study_context.settings.cache_clear()
   header = ["sample", "run", "barcode", "role", "host", "selection",
-            "reads_source", "reads_1", "flucut_dir", "posthoc_dir",
+            "reads_source", "reads_1", "processed_dir",
             "irma_dir", "irma_untrimmed_dir", "log_dir"]
   samples = []
   for name, role in (("run1/barcode01", "artefact"),
                      ("run1/barcode02", "control")):
     base = tmp_path / "out" / name
-    for sub in ("flucut", "posthoc", "irma/a", "irma/b", "site",
+    for sub in ("flucut", "classifier", "irma/a", "irma/b", "site",
                 "consensus"):
       (base / sub).mkdir(parents=True)
     (base / "consensus" / "segments.tsv").write_text("pair\n")
@@ -144,6 +150,8 @@ def dataset(tmp_path, monkeypatch):
                                         "deletion": 1, "other": 1},
                 "sample": {"subtype": "H5N1"},
                 "read_quality": {"input": {"median": 15}}}}))
+    (base / "classifier" / "classifier_summary.json").write_text(
+        json.dumps(CLASSIFIER))
     primed = "K" if role == "artefact" else "I"
     rows = ["sample_id\tlabel\taa\tfraction_K\tfraction_I\treads_at_codon"
             "\tmedian_depth"]
@@ -152,9 +160,14 @@ def dataset(tmp_path, monkeypatch):
                   f"{0 if aa == 'K' else 1}\t30\t100")
     (base / "site" / "ha_site.tsv").write_text("\n".join(rows) + "\n")
     samples.append([name, "run1", name[-9:], role, "", "sel", "src",
-                    "reads.fq", str(base / "flucut"),
-                    str(base / "posthoc"), str(base / "irma/a"),
+                    "reads.fq", str(base),
+                    str(base / "irma/a"),
                     str(base / "irma/b"), str(tmp_path / "logs" / name)])
+  irma = tmp_path / "out" / "run1/barcode01" / "irma_comparison"
+  irma.mkdir()
+  (irma / "irma_summary.json").write_text(json.dumps({"runs": [
+      {"label": "IRMA", "depth": {"R1": [4, 4, 4]}},
+      {"label": "flucut_IRMA", "depth": {"R1": [5, -1, 5]}}]}))
   (tmp_path / "samples.tsv").write_text("\n".join(
       "\t".join(r) for r in [header] + samples) + "\n")
   manifest = ["sample_id\tisolate\thost\tin_old_analysis\t"
@@ -186,7 +199,7 @@ def test_collect_results_from_a_small_dataset(dataset):
   progress = pd.read_csv(out / "progress.tsv", sep="\t",
                          keep_default_na=False)
   assert progress.loc[0, "flucut"] == "✓"
-  assert progress.loc[0, "post-hoc"] == ""
+  assert progress.loc[0, "classifier"] == "✓"
   assert len(pd.read_csv(out / "site_calls.tsv", sep="\t")) == 4
 
 
@@ -196,3 +209,28 @@ def test_a_sample_with_a_missing_step_is_left_out(dataset):
   collect_results.collect_results(str(dataset / "summary"))
   table = pd.read_csv(dataset / "summary" / "samples.tsv", sep="\t")
   assert list(table.sample_id) == ["run1/barcode01"]
+
+
+def test_coverage_is_read_from_the_classifier_and_irma_summaries(dataset):
+  import collect_results
+  out = dataset / "summary"
+  collect_results.collect_results(str(out))
+  cov = pd.read_csv(out / "ha_coverage.tsv.gz", sep="\t")
+  one = cov[cov.sample_id == "run1/barcode01"]
+  assert one.measured_total.tolist() == [1, 3, 6]
+  assert one.measured_internal.tolist() == [0, 1, 1]
+  assert one.irma_no_flucut.tolist() == [4, 4, 4]
+  assert one.irma_flucut.isna().tolist() == [False, True, False]
+  assert set(cov.sample_id) == {"run1/barcode01", "run1/barcode02"}
+
+
+def test_flucut_subtype_is_read_from_the_flucut_summary(dataset):
+  import collect_results
+  out = dataset / "summary"
+  collect_results.collect_results(str(out))
+  named = pd.read_csv(out / "flucut_subtypes.tsv", sep="\t",
+                      keep_default_na=False)
+  assert named.subtype.tolist() == ["H5N1", "H5N1"]
+  subtypes = pd.read_csv(out / "subtypes.tsv", sep="\t",
+                         keep_default_na=False)
+  assert subtypes.flucut.tolist() == ["H5N1", "H5N1"]

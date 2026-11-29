@@ -1,6 +1,6 @@
 """The coverage of the gene of each sample in the report: one plot per sample,
 two per row. The depth measured by mapping every
-read (post-hoc analysis) is stacked by read origin, in the colours of
+read (the classifier's mapping) is stacked by read origin, in the colours of
 flucut's reports; lines show the depth flucut predicts without mapping
 and the depth of the IRMA runs without and with flucut."""
 
@@ -97,7 +97,7 @@ def coverage_html(summary: pd.DataFrame, coverage: pd.DataFrame,
   """The plot of the coverage of each sample of <summary>, in its
     order, under its name and outcome."""
   if coverage.empty:
-    return "<p>No post-hoc coverage.</p>"
+    return "<p>No coverage.</p>"
   os.makedirs(folder, exist_ok=True)
   sites = site_positions(coverage)
   have = set(coverage.sample_id)
@@ -108,7 +108,7 @@ def coverage_html(summary: pd.DataFrame, coverage: pd.DataFrame,
             f"{chip(r.outcome)}")
     if sid not in have:
       boxes.append(f'<div class="cov"><h4>{head}</h4>'
-                   "<p>No post-hoc coverage.</p></div>")
+                   "<p>No coverage.</p></div>")
       continue
     png = save_png(sample_figure(coverage[coverage.sample_id == sid],
                                  sites.get(sid)),
