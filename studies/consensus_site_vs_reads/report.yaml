@@ -1,34 +1,80 @@
 # The report of this study (studies/lib/studylib/report_spec.py)
 title: Consensus site against the reads
 tiles:
-  - label: samples
-    table: results/samples.tsv
-    value: count
-  - label: mean indel rate at the site
-    table: results/samples.tsv
-    value: mean:site_indel_rate
-  - label: mean indel rate beside the site
-    table: results/samples.tsv
-    value: mean:control_indel_rate
-  - label: junction reads that cross the site
-    table: results/samples.tsv
-    value: ratio:junction_reads_over_site:junction_reads
+- label: samples
+  table: results/samples.tsv
+  value: count
+- label: mean indel rate at the site
+  table: results/samples.tsv
+  value: mean:site_indel_rate
+- label: mean indel rate beside the site
+  table: results/samples.tsv
+  value: mean:control_indel_rate
+- label: junction reads that cross the site
+  table: results/samples.tsv
+  value: ratio:junction_reads_over_site:junction_reads
 bar:
   table: results/samples.tsv
   column: reading_a
   label: how the consensus of the first arm reads at the site, by sample
 sections:
-  - title: Consensus motifs
-    figures: [results/figures/motifs_found.png, results/figures/arms_against_reads.png]
-    tables: [results/consensus_motifs.tsv, results/motifs_seen.tsv]
-  - title: Reads at the site
-    figures: [results/figures/error_against.png, results/figures/indel_rate.png, results/figures/depth_by_class.png]
-    tables: [results/read_summary.tsv]
-  - title: flucut at the site
-    figures: [results/figures/flucut_verdicts.png, results/figures/flucut_supports.png]
-    tables: [results/flucut_sites.tsv]
-  - title: Ends and junctions
-    figures: [results/figures/ends_and_junctions.png]
-    tables: [results/junctions.tsv]
-  - title: By sample
-    tables: [results/samples.tsv]
+- title: Consensus motifs
+  tables:
+  - results/consensus_motifs.tsv
+  - results/motifs_seen.tsv
+  table_captions:
+    results/consensus_motifs.tsv: Motif at the site in the consensus of each arm. One row is one sample, arm and form of the consensus, with the nucleotide and amino-acid motif, the frame shift and how the motif reads.
+    results/motifs_seen.tsv: Motifs seen in the reads of the first arm's consensus. One row is one amino-acid motif, with the number of reads and samples.
+  figures:
+  - results/figures/motifs_found.png
+  - results/figures/arms_against_reads.png
+  captions:
+    results/figures/motifs_found.png: Motifs found at the cleavage site in the consensus of the first arm. Each horizontal bar is one amino-acid motif before the anchor, with the number of samples that carry it written beside it; colours give how the motif reads (multibasic, monobasic, frameshifted and others).
+    results/figures/arms_against_reads.png: The consensus of each arm against the reads at the site. Panels show the samples by how the consensus reads against the majority of the reads, by how the motif reads, and by how many bases the consensus is out against the reads.
+- title: Reads at the site
+  tables:
+  - results/read_summary.tsv
+  table_captions:
+    results/read_summary.tsv: Reads at the site by flucut class. One row is one sample and class, with the reads on the gene and over the site, the majority motif and its support, and the indel rates at the site and at the control window.
+  figures:
+  - results/figures/error_against.png
+  - results/figures/indel_rate.png
+  - results/figures/depth_by_class.png
+  captions:
+    results/figures/error_against.png: Frameshifted consensus against properties of the samples. Each point is one sample, placed on the row for a readable or a frameshifted motif and, along the x axis, by the share of reads of another class, the full-template reads over the site, or the indel rate of those reads at the site; colours give the chemistry.
+    results/figures/indel_rate.png: Reads with an insertion or a deletion at the site and in a control window. Each point is one sample; axes are the rate at the site and the rate in a control window of the same width upstream.
+    results/figures/depth_by_class.png: Depth around the site, by flucut class. Each line is one sample, drawn as depth divided by the depth upstream of the site against the bases from the site (dashed line); lines of samples with a frameshifted consensus are highlighted; one panel per read class.
+- title: flucut at the site
+  tables:
+  - results/flucut_sites.tsv
+  table_captions:
+    results/flucut_sites.tsv: Motifs flucut reads at the site. One row is one sample and motif, with the reads and their share.
+  figures:
+  - results/figures/flucut_verdicts.png
+  - results/figures/flucut_supports.png
+  captions:
+    results/figures/flucut_verdicts.png: flucut's verdict on the site, by reading of the consensus. Each horizontal bar is the samples whose consensus can be read or is frameshifted, divided by verdict (firm, confirm, too few reads), with the counts written inside.
+    results/figures/flucut_supports.png: Support at the site against support in the control windows. Each point is one sample; the axes are the share of reads agreeing with the majority at the site and beside it, dashed lines mark the thresholds of the verdict, and the symbol gives whether the consensus can be read or is frameshifted.
+- title: Ends and junctions
+  tables:
+  - results/junctions.tsv
+  table_captions:
+    results/junctions.tsv: Deletion junctions placed on the consensus. One row is one junction of a sample, with its two ends, the reads and whether it removes the site.
+  figures:
+  - results/figures/ends_and_junctions.png
+  captions:
+    results/figures/ends_and_junctions.png: Where reads begin and where deletion junctions fall around the site. The left panel shows the share of the reads of each class that begin at each distance from the site; the right panel the share of junction reads with a breakpoint at each distance.
+- title: By sample
+  tables:
+  - results/samples.tsv
+  table_captions:
+    results/samples.tsv: Summary of each sample. One row is one sample, with its run, chemistry and subtype, the reads of each class, the reading of the consensus of each arm and the reads at the site.
+  plots:
+  - table: results/samples.tsv
+    x: sample_id
+    y:
+    - site_indel_rate
+    - control_indel_rate
+    where: chemistry=R9
+    title: indel rate at the site and beside it
+    caption: Rate of reads with an insertion or a deletion at the site and beside it. Each pair of bars is one R9 sample; the bars are the rates at the site and in the control window upstream.

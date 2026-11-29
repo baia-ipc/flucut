@@ -1,32 +1,70 @@
 # The report of this study (studies/lib/studylib/report_spec.py)
 title: Outcome statistics, with the runs taken into account
 tiles:
-  - label: samples
-    table: results/chemistry_model.tsv
-    value: first:samples
-  - label: runs
-    table: results/chemistry_model.tsv
-    value: first:runs
-  - label: samples with the primer codon in the consensus without flucut (%)
-    table: results/proportion_intervals.tsv
-    value: first:percent
-  - label: positions tested (main family)
-    table: results/fisher_fdr_summary.tsv
-    value: first:positions_tested
-  - label: positions with q below 0.01
-    table: results/fisher_fdr_summary.tsv
-    value: first:bh_q_below_0.01
+- label: samples
+  table: results/chemistry_model.tsv
+  value: first:samples
+- label: runs
+  table: results/chemistry_model.tsv
+  value: first:runs
+- label: samples with the primer codon in the consensus without flucut (%)
+  table: results/proportion_intervals.tsv
+  value: first:percent
+- label: positions tested (main family)
+  table: results/fisher_fdr_summary.tsv
+  value: first:positions_tested
+- label: positions with q below 0.01
+  table: results/fisher_fdr_summary.tsv
+  value: first:bh_q_below_0.01
 bar:
   table: results/fisher_fdr_positions.tsv
   column: kind
   label: the kind of consensus change at each position tested
 sections:
-  - title: Proportions with intervals
-    text: exact and run-resampled 95% intervals
-    tables: [results/proportion_intervals.tsv]
-  - title: Chemistry and the frameshifted consensus
-    text: the logistic models with the runs taken into account, and the samples by chemistry
-    tables: [results/chemistry_model.tsv, results/chemistry_groups.tsv]
-  - title: Minority-allele shifts
-    text: Fisher's exact test at each position, corrected over the families of positions
-    tables: [results/fisher_fdr_summary.tsv, results/fisher_fdr_positions.tsv]
+- title: Proportions with intervals
+  text: exact and run-resampled 95% intervals
+  tables:
+  - results/proportion_intervals.tsv
+  table_captions:
+    results/proportion_intervals.tsv: Proportions of samples with an outcome, with 95 percent intervals. One row is one proportion, with the numerator and denominator, the percent, the exact interval and the interval from resampling runs.
+  plots:
+  - table: results/proportion_intervals.tsv
+    x: proportion
+    y:
+    - percent
+    - ci95_low
+    - ci95_high
+    title: proportions with 95% intervals
+    caption: Proportions of samples with each outcome. Each group of bars is one proportion; the bars are the percent of samples and the lower and upper limits of its exact 95 percent interval.
+- title: Chemistry and the frameshifted consensus
+  text: the logistic models with the runs taken into account, and the samples by chemistry
+  tables:
+  - results/chemistry_model.tsv
+  - results/chemistry_groups.tsv
+  table_captions:
+    results/chemistry_model.tsv: Logistic models of the frameshifted consensus on chemistry. One row is one model and term, with the samples and runs, the log odds, standard error, odds ratio, its interval and p value.
+    results/chemistry_groups.tsv: Samples by chemistry and reading of the consensus. One row is one group, with the samples and runs and the medians of the reads over the site, influenza reads, deletion share and indel rate at the site.
+  plots:
+  - table: results/chemistry_groups.tsv
+    x: chemistry
+    y:
+    - samples
+    - runs
+    title: samples and runs by chemistry
+    caption: Samples and runs by chemistry. Each pair of bars is one row of the table, a chemistry and a reading of the consensus; the bars are the number of samples and of runs.
+- title: Minority-allele shifts
+  text: Fisher's exact test at each position, corrected over the families of positions
+  tables:
+  - results/fisher_fdr_summary.tsv
+  - results/fisher_fdr_positions.tsv
+  table_captions:
+    results/fisher_fdr_summary.tsv: Fisher's exact test at each position, corrected over families of positions. One row is one family, with the positions and samples tested and the positions below each p and q threshold.
+    results/fisher_fdr_positions.tsv: Fisher's exact test at each position. One row is one position of a sample, with the kind of change, the alleles in each arm, the p value and the corrected q value.
+  plots:
+  - table: results/fisher_fdr_summary.tsv
+    x: family
+    y:
+    - positions_tested
+    - bh_q_below_0.01
+    title: positions tested and positions with q below 0.01
+    caption: Positions tested for a shift of the minority allele. Each pair of bars is one family of positions; the bars are the positions tested and those with a Benjamini-Hochberg q value below 0.01.

@@ -1,30 +1,67 @@
 # The report of this study (studies/lib/studylib/report_spec.py)
 title: Deletion junction features
 tiles:
-  - label: samples
-    table: results/samples.tsv
-    value: count
-  - label: pairs of libraries compared
-    table: results/library_pair_summary.tsv
-    value: sum:pairs
-  - label: mean share of junctions shared by two libraries
-    table: results/library_pair_summary.tsv
-    value: mean:mean_shared_junction_share
-  - label: mean share of reads in shared junctions
-    table: results/library_pair_summary.tsv
-    value: mean:mean_shared_read_share
+- label: samples
+  table: results/samples.tsv
+  value: count
+- label: pairs of libraries compared
+  table: results/library_pair_summary.tsv
+  value: sum:pairs
+- label: mean share of junctions shared by two libraries
+  table: results/library_pair_summary.tsv
+  value: mean:mean_shared_junction_share
+- label: mean share of reads in shared junctions
+  table: results/library_pair_summary.tsv
+  value: mean:mean_shared_read_share
 sections:
-  - title: Summary
-    text: each feature of the junctions against its null
-    tables: [results/feature_summary.tsv]
-  - title: Recurrence
-    figures: [results/figures/recurrence.png]
-    tables: [results/recurrence_distribution.tsv, results/library_pair_summary.tsv, results/library_pairs.tsv]
-  - title: Microhomology
-    figures: [results/figures/microhomology.png]
-    tables: [results/microhomology_distribution.tsv]
-  - title: Primer proximity
-    figures: [results/figures/primer_proximity.png]
-    tables: [results/proximity_distribution.tsv]
-  - title: Samples and builds
-    tables: [results/samples.tsv, results/versions.tsv]
+- title: Summary
+  text: each feature of the junctions against its null
+  tables:
+  - results/feature_summary.tsv
+  table_captions:
+    results/feature_summary.tsv: Counts and shares of each feature of the junctions against its null. One row is one item, with its value.
+  plots:
+  - table: results/feature_summary.tsv
+    x: item
+    y:
+    - value
+    title: junction counts
+    caption: Counts of samples, junctions and reads used for the features. Each bar is one item, with its value written beside it and scaled to the largest.
+- title: Recurrence
+  tables:
+  - results/recurrence_distribution.tsv
+  - results/library_pair_summary.tsv
+  - results/library_pairs.tsv
+  table_captions:
+    results/recurrence_distribution.tsv: How often a junction recurs in other libraries, observed and expected under the null. One row is one set of junctions and number of libraries, with the observed and null counts and shares.
+    results/library_pair_summary.tsv: Junctions shared by pairs of libraries, by type of pair. One row is one type, with the pairs and the median and mean share of junctions and of reads that are shared.
+    results/library_pairs.tsv: Junctions shared by each pair of libraries. One row is one pair of samples, with its type, the junctions in each and the shares shared.
+  figures:
+  - results/figures/recurrence.png
+  captions:
+    results/figures/recurrence.png: Recurrence of deletion junctions. The left panel shows the junctions that recur in independent libraries, observed against the null; the right panel the junctions shared by pairs of libraries.
+- title: Microhomology
+  tables:
+  - results/microhomology_distribution.tsv
+  table_captions:
+    results/microhomology_distribution.tsv: Bases shared by the two breakpoints of a junction, observed and under the null. One row is one set of junctions and microhomology length, with the observed and null counts and shares.
+  figures:
+  - results/figures/microhomology.png
+  captions:
+    results/figures/microhomology.png: Microhomology at deletion junctions. Bars give the share of junctions by the number of bases shared by the two breakpoints, observed and under the null.
+- title: Primer proximity
+  tables:
+  - results/proximity_distribution.tsv
+  table_captions:
+    results/proximity_distribution.tsv: Distance from junction breakpoints to priming sites, observed and under the null. One row is one set, reference site and distance bin, with the observed and null counts and shares.
+  figures:
+  - results/figures/primer_proximity.png
+  captions:
+    results/figures/primer_proximity.png: Distance of junction breakpoints to the primers. Bars give the share of junctions by distance, in bases, from the nearer breakpoint to the nearest internal priming site and to the terminal primer, observed and under the null.
+- title: Samples and builds
+  tables:
+  - results/samples.tsv
+  - results/versions.tsv
+  table_captions:
+    results/samples.tsv: The samples evaluated. One row is one sample, with its run, barcode and isolate and the paths of its inputs.
+    results/versions.tsv: Versions of the tools used. One row is one item with its value.

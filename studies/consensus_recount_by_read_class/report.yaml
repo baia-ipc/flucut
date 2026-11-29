@@ -1,22 +1,50 @@
 # The report of this study (studies/lib/studylib/report_spec.py)
 title: Consensus recount by read class
 tiles:
-  - label: changed positions
-    table: results/consensus_recount.tsv
-    value: count
-  - label: deletion reads with a junction near a primer (10 b)
-    table: results/consensus_recount.tsv
-    value: sum:proximal_deletion_reads_10
-  - label: positions where deletion reads and full templates agree
-    table: results/read_class_summary.tsv
-    value: first:share
+- label: changed positions
+  table: results/consensus_recount.tsv
+  value: count
+- label: deletion reads with a junction near a primer (10 b)
+  table: results/consensus_recount.tsv
+  value: sum:proximal_deletion_reads_10
+- label: positions where deletion reads and full templates agree
+  table: results/read_class_summary.tsv
+  value: first:share
 bar:
   table: results/consensus_recount.tsv
   column: outcome_10
   label: the change after the recount, by position
 sections:
-  - title: Recount
-    text: the change survives or is undone when the deletion reads with a junction near a primer are left out
-    tables: [results/consensus_recount_summary.tsv, results/consensus_recount.tsv]
-  - title: Alleles by read class
-    tables: [results/read_class_summary.tsv, results/haplotype_pairs.tsv]
+- title: Recount
+  text: the change survives or is undone when the deletion reads with a junction near a primer are left out
+  tables:
+  - results/consensus_recount_summary.tsv
+  - results/consensus_recount.tsv
+  table_captions:
+    results/consensus_recount_summary.tsv: Fate of the changed positions after the recount. One row is one primer distance and kind of change, with the positions and how many survive, are undone or give another call.
+    results/consensus_recount.tsv: The recount at each changed position. One row is one position of a sample, with the base before and after, the deletion reads and those with a junction near a primer, and the call and outcome of the recount.
+  plots:
+  - table: results/consensus_recount_summary.tsv
+    x: change
+    y:
+    - survives
+    - undone
+    where: proximal_distance=10
+    title: changed positions after the recount
+    caption: Changed positions after the recount without the deletion reads that have a junction near a primer. For each kind of change, bars give the positions at which the change survives and those at which it is undone.
+- title: Alleles by read class
+  tables:
+  - results/read_class_summary.tsv
+  - results/haplotype_pairs.tsv
+  table_captions:
+    results/read_class_summary.tsv: Agreement of the majority allele of the deletion reads with that of the full templates. One row is one comparison and set of positions, with the positions and the number and share that agree.
+    results/haplotype_pairs.tsv: Main two-position haplotype of each read class. One row is one pair of changed positions of a segment, with the reads, the top haplotype and its share for the full templates and the deletion reads.
+  plots:
+  - table: results/read_class_summary.tsv
+    x: what
+    y:
+    - n
+    - same
+    where: set=all
+    title: positions where the deletion reads agree with the full templates
+    caption: Agreement of the deletion reads with the full templates. Each pair of bars is one comparison; the bars are the positions compared and those at which the majority allele of the deletion reads (all, distal or proximal) equals that of the full templates.

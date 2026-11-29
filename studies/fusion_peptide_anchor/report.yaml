@@ -1,27 +1,64 @@
 # The report of this study (studies/lib/studylib/report_spec.py)
 title: Fusion-peptide anchor
 tiles:
-  - label: HA records
-    table: results/anchor_scan.tsv
-    value: sum:records
-  - label: records with an anchor
-    table: results/anchor_scan.tsv
-    value: ratio:anchor_built:records
-  - label: anchor found once
-    table: results/anchor_scan.tsv
-    value: ratio:anchor_once:records
-  - label: anchor bases found elsewhere
-    table: results/anchor_scan.tsv
-    value: sum:bases_found_elsewhere
+- label: HA records
+  table: results/anchor_scan.tsv
+  value: sum:records
+- label: records with an anchor
+  table: results/anchor_scan.tsv
+  value: ratio:anchor_built:records
+- label: anchor found once
+  table: results/anchor_scan.tsv
+  value: ratio:anchor_once:records
+- label: anchor bases found elsewhere
+  table: results/anchor_scan.tsv
+  value: sum:bases_found_elsewhere
 bar:
   table: results/anchor_scan_records.tsv
   column: why_no_site
   label: why a record has no usable anchor
 sections:
-  - title: Anchors by subtype
-    text: how often the anchor is built and found once, by subtype
-    tables: [results/anchor_scan.tsv]
-  - title: Records without an anchor
-    tables: [results/anchor_scan_records.tsv, results/anchor_misses.tsv]
-  - title: Panels
-    tables: [results/ha_panels.tsv, results/versions.tsv]
+- title: Anchors by subtype
+  text: how often the anchor is built and found once, by subtype
+  tables:
+  - results/anchor_scan.tsv
+  table_captions:
+    results/anchor_scan.tsv: Outcome of building the anchor on each haemagglutinin panel. One row is one subtype, with the records, those with an anchor built and found once or several times, and those without a site, without the fusion peptide or with the anchor past the end.
+  plots:
+  - table: results/anchor_scan.tsv
+    x: subtype
+    y:
+    - anchor_once
+    - no_site
+    title: anchors by subtype
+    caption: Records with an anchor found once and records without a site, by subtype. Each pair of bars is one subtype of the panel; the bars are the number of records in each case.
+- title: Records without an anchor
+  tables:
+  - results/anchor_scan_records.tsv
+  - results/anchor_misses.tsv
+  table_captions:
+    results/anchor_scan_records.tsv: The records without a usable anchor. One row is one record, with its subtype, the occurrences of the fusion peptide, the anchor and why no site is found.
+    results/anchor_misses.tsv: Records whose fusion peptide differs from the expected one. One row is one record, with its length, the nearest window, the positions that differ and the reason.
+  plots:
+  - table: results/anchor_misses.tsv
+    x: record
+    y:
+    - positions_differing
+    - ambiguous_bases
+    title: records whose fusion peptide differs
+    caption: Records whose fusion peptide differs from the expected one. Each pair of bars is one record; the bars are the positions that differ from the nearest window and the ambiguous bases in the record.
+- title: Panels
+  tables:
+  - results/ha_panels.tsv
+  - results/versions.tsv
+  table_captions:
+    results/ha_panels.tsv: The haemagglutinin panels downloaded. One row is one subtype, with the query, the database, the date, the records requested and downloaded and their lengths.
+    results/versions.tsv: Versions of the tools used. One row is one item with its value and source.
+  plots:
+  - table: results/ha_panels.tsv
+    x: subtype
+    y:
+    - records_downloaded
+    - median_length
+    title: haemagglutinin panels
+    caption: Records and length of each haemagglutinin panel. Each pair of bars is one subtype; the bars are the records downloaded and their median length, each scaled to its own maximum.

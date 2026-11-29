@@ -1,32 +1,107 @@
 # The report of this study (studies/lib/studylib/report_spec.py)
 title: Consensus by deletion handling
 tiles:
-  - label: consensus sequences scored
-    table: results/tables/scores.tsv
-    value: count
-  - label: assembled
-    table: results/tables/scores_summary.tsv
-    value: sum:assembled
-  - label: errors in the consensus
-    table: results/tables/scores_summary.tsv
-    value: sum:errors
-  - label: errors at a junction
-    table: results/tables/scores_summary.tsv
-    value: sum:junction_errors
+- label: consensus sequences scored
+  table: results/tables/scores.tsv
+  value: count
+- label: assembled
+  table: results/tables/scores_summary.tsv
+  value: sum:assembled
+- label: errors in the consensus
+  table: results/tables/scores_summary.tsv
+  value: sum:errors
+- label: errors at a junction
+  table: results/tables/scores_summary.tsv
+  value: sum:junction_errors
 bar:
   table: results/tables/scores.tsv
   column: frame
   label: reading frame of each consensus
 sections:
-  - title: Scores by arm
-    text: errors against the simulated genome, by arm, deletion share and variant
-    tables: [results/tables/scores_summary.tsv, results/summary.tsv]
-  - title: Depth of the full templates
-    figures: [results/figures/full_template_depth.png]
-    tables: [results/tables/full_template_depth.tsv]
-  - title: Consensus differences between arms
-    tables: [results/tables/samples_b.tsv, results/tables/samples_c.tsv, results/tables/samples_d.tsv, results/tables/segments_b.tsv, results/tables/differences_b.tsv, results/tables/ranges_b.tsv]
-  - title: Correction by read class
-    tables: [results/tables/correction_summary.tsv, results/tables/correction_bias.tsv, results/tables/correction_judge.tsv]
-  - title: Junctions and positions
-    tables: [results/tables/junction_signature_summary.tsv, results/tables/positions.tsv, results/tables/orfs.tsv, results/tables/judge_a_c.tsv]
+- title: Scores by arm
+  text: errors against the simulated genome, by arm, deletion share and variant
+  tables:
+  - results/tables/scores_summary.tsv
+  - results/summary.tsv
+  table_captions:
+    results/tables/scores_summary.tsv: Errors of the consensus of each arm against the simulated genome, summed by arm, deletion share and variant. One row is one group, with the samples, the assembled consensus sequences and the errors by type (other base, deleted, inserted, N, at a junction) and the reading frames.
+    results/summary.tsv: Summary of the comparison between arms. One row is one item, with its section, arm, group and value.
+  plots:
+  - table: results/tables/scores_summary.tsv
+    x: arm
+    y:
+    - errors
+    - junction_errors
+    where: mixtures=10-40%,variant=di
+    title: consensus errors by arm
+    caption: Consensus errors of each deletion handling, by arm. Bars are the errors against the simulated genome, all and those at a deletion junction, summed over the assembled consensus sequences of the mixtures with a deletion genome.
+- title: Depth of the full templates
+  tables:
+  - results/tables/full_template_depth.tsv
+  table_captions:
+    results/tables/full_template_depth.tsv: Wrong or tied majorities among columns drawn from full templates at a given depth. One row is one depth, with the columns, the draws, and the draws in which the majority is wrong or tied.
+  figures:
+  - results/figures/full_template_depth.png
+  captions:
+    results/figures/full_template_depth.png: Wrong or tied majorities among columns drawn from full templates. Each line is one group of columns (clean or mixed, with or without a homopolymer); the y axis, on a log scale, is the share of draws whose majority is not the call of arm B, against the number of full templates drawn at the column.
+- title: Consensus differences between arms
+  tables:
+  - results/tables/samples_b.tsv
+  - results/tables/samples_c.tsv
+  - results/tables/samples_d.tsv
+  - results/tables/segments_b.tsv
+  - results/tables/differences_b.tsv
+  - results/tables/ranges_b.tsv
+  table_captions:
+    results/tables/samples_b.tsv: Consensus differences between arms A and B by sample. One row is one sample, with its read classes and the counts of each kind of difference (substitution, indel, long indel, ambiguity, support).
+    results/tables/samples_c.tsv: Consensus differences between arms A and C by sample. One row is one sample, with the counts of each kind of difference.
+    results/tables/samples_d.tsv: Consensus differences between arms A and D by sample. One row is one sample, with the counts of each kind of difference.
+    results/tables/segments_b.tsv: Consensus differences between arms A and B by segment. One row is one sample and segment, with its status, the lengths and IRMA reads in each arm and the counts of each kind of difference.
+    results/tables/differences_b.tsv: Each position where the consensus of arm A differs from that of arm B. One row is one position, with its kind, the bases in each arm, the depth and support, the allele counts and the class assigned.
+    results/tables/ranges_b.tsv: Runs of adjacent differences between arms A and B. One row is one range of columns, with its kind and class, the extent in each arm and the depth and support.
+  plots:
+  - table: results/tables/samples_b.tsv
+    x: sample_id
+    y:
+    - substitution
+    - indel
+    - long_indel
+    title: differences between arms A and B
+    caption: Differences between the consensus of arms A and B. Each group of bars is one sample; the bars are the number of positions that differ by substitution, indel or long indel.
+- title: Correction by read class
+  tables:
+  - results/tables/correction_summary.tsv
+  - results/tables/correction_bias.tsv
+  - results/tables/correction_judge.tsv
+  table_captions:
+    results/tables/correction_summary.tsv: Correction of the consensus of arm C from the read classes. One row is one segment of a sample, with the region corrected, the columns changed or flagged and the N before and after.
+    results/tables/correction_bias.tsv: Corrected positions in which the judge arms disagree with arm A. One row is one position, with the bases of A, of the judge and of C and E and their outcome.
+    results/tables/correction_judge.tsv: Each corrected position judged by the two arms without deletion reads. One row is one position, with the decision, the bases of C and E, the reference and DI bases and the verdict of each judge.
+  plots:
+  - table: results/tables/correction_summary.tsv
+    x: sample_id
+    y:
+    - changed
+    - flagged
+    where: gene=PA
+    title: columns corrected and flagged, segment PA
+    caption: Columns corrected from the read classes. Each pair of bars is one sample, for the PA segment; the bars are the columns of the consensus of arm C that are changed or flagged by the correction.
+- title: Junctions and positions
+  tables:
+  - results/tables/junction_signature_summary.tsv
+  - results/tables/positions.tsv
+  - results/tables/orfs.tsv
+  - results/tables/judge_a_c.tsv
+  table_captions:
+    results/tables/junction_signature_summary.tsv: Whether the differences between arms fit the junction of a deletion genome. One row is one group of columns, with the columns tested, those that fit the signature and the reads tested.
+    results/tables/positions.tsv: Positions where the consensus carries the base of the full genome or of the deletion genome. One row is one position of one sample and arm, with both bases and the outcome.
+    results/tables/orfs.tsv: Open reading frames of each consensus. One row is one sample, gene and arm, with the length, the start, the protein length against the usual one and how the frame ends.
+    results/tables/judge_a_c.tsv: Differences between A and C judged by the arms without deletion reads. One row is one difference, with its class and kind, the bases of A and C, the judge's sequence and the verdict.
+  plots:
+  - table: results/tables/junction_signature_summary.tsv
+    x: group
+    y:
+    - tested
+    - fit
+    title: differences that fit a junction signature
+    caption: Differences between arms tested against the junction of a deletion genome. Each pair of bars is one group of columns; the bars are the columns tested and those that fit the signature.

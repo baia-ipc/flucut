@@ -1,20 +1,32 @@
 # The report of this study (studies/lib/studylib/report_spec.py)
 title: Identity of the reference flucut chooses
 tiles:
-  - label: segments compared
-    table: results/identity.tsv
-    value: count
-  - label: mean identity of the chosen reference
-    table: results/identity.tsv
-    value: mean:chosen_identity
-  - label: mean identity of the closest reference
-    table: results/identity.tsv
-    value: mean:closest_identity
+- label: segments compared
+  table: results/identity.tsv
+  value: count
+- label: mean identity of the chosen reference
+  table: results/identity.tsv
+  value: mean:chosen_identity
+- label: mean identity of the closest reference
+  table: results/identity.tsv
+  value: mean:closest_identity
 bar:
   table: results/identity.tsv
   column: chosen_is_closest
   label: is the chosen reference the closest one, by segment
 sections:
-  - title: Chosen against closest
-    text: per sample and segment, the identity of the chosen reference and of the closest of the set
-    tables: [results/identity.tsv]
+- title: Chosen against closest
+  text: per sample and segment, the identity of the chosen reference and of the closest of the set
+  tables:
+  - results/identity.tsv
+  table_captions:
+    results/identity.tsv: Identity of the reference flucut chose and of the closest reference of its set, for each segment of each simulated sample. One row is one sample and segment; the identity columns are 1 minus edits over segment length, and chosen_is_closest says whether the chosen reference is the closest one.
+  plots:
+  - table: results/identity.tsv
+    x: sample
+    y:
+    - closest_identity
+    - chosen_identity
+    where: segment=1
+    title: identity of the chosen and the closest reference, segment 1
+    caption: Identity of the reference chosen by flucut against that of the closest reference of the set. Each pair of bars is one simulated sample, for segment 1; the bars are the identity (1 minus edits over segment length, from a global alignment) of the closest reference and of the reference flucut chose to the segment of the simulated genome.

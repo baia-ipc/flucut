@@ -1,32 +1,120 @@
 # The report of this study (studies/lib/studylib/report_spec.py)
 title: Cleavage-site verdicts
 tiles:
-  - label: samples
-    table: results/samples.tsv
-    value: count
-  - label: sensitivity of the fitted thresholds
-    table: results/thresholds_fit.tsv
-    value: first:sensitivity
-  - label: firm rate among correct readings
-    table: results/thresholds_fit.tsv
-    value: first:firm_rate
-  - label: sensitivity on held-out runs
-    table: results/holdout.tsv
-    value: first:shipped_sensitivity
+- label: samples
+  table: results/samples.tsv
+  value: count
+- label: sensitivity of the fitted thresholds
+  table: results/thresholds_fit.tsv
+  value: first:sensitivity
+- label: firm rate among correct readings
+  table: results/thresholds_fit.tsv
+  value: first:firm_rate
+- label: sensitivity on held-out runs
+  table: results/holdout.tsv
+  value: first:shipped_sensitivity
 bar:
   table: results/samples.tsv
   column: fc_verdict
   label: verdict of each sample
 sections:
-  - title: Verdicts by group
-    text: verdict rates by chemistry and subtype
-    tables: [results/verdict_rates.tsv, results/public_verdict_rates.tsv]
-  - title: Thresholds
-    text: the three thresholds fitted on all samples, on held-out runs and by cross-validation
-    tables: [results/thresholds_fit.tsv, results/holdout.tsv, results/cross_validation.tsv, results/threshold_spread.tsv, results/threshold_roles.tsv, results/out_of_fold.tsv]
-  - title: By sample
-    tables: [results/samples.tsv, results/sample_sites.tsv, results/public_runs.tsv, results/h7_runs.tsv, results/h7_sites.tsv]
-  - title: Against deposited sequences
-    tables: [results/h7_comparison.tsv, results/public_consensus.tsv, results/public_consensus_comparison.tsv]
-  - title: Reference tables
-    tables: [results/documented_medians.tsv, results/documented_counts.tsv, results/build_comparison.tsv, results/versions.tsv]
+- title: Verdicts by group
+  text: verdict rates by chemistry and subtype
+  tables:
+  - results/verdict_rates.tsv
+  - results/public_verdict_rates.tsv
+  table_captions:
+    results/verdict_rates.tsv: Cleavage-site verdicts by group. One row is one group (all samples, a chemistry or a subtype) with the number of samples, how many are frameshifted in the consensus, and the count and rate of firm, to-confirm and too-few-reads verdicts with the fitted thresholds and on held-out runs.
+    results/public_verdict_rates.tsv: Cleavage-site verdicts of the public runs by group. One row is one group, with the number of runs and the count and rate of each verdict.
+  plots:
+  - table: results/verdict_rates.tsv
+    x: group
+    y:
+    - fitted_firm
+    - fitted_confirm
+    - fitted_too_few
+    where: grouping=chemistry
+    title: verdicts by chemistry
+    caption: Cleavage-site verdicts by sequencing chemistry. Bars are the number of samples with a firm, to-confirm or too-few-reads verdict under the thresholds fitted on all samples, one group per chemistry.
+- title: Thresholds
+  text: the three thresholds fitted on all samples, on held-out runs and by cross-validation
+  tables:
+  - results/thresholds_fit.tsv
+  - results/holdout.tsv
+  - results/cross_validation.tsv
+  - results/threshold_spread.tsv
+  - results/threshold_roles.tsv
+  - results/out_of_fold.tsv
+  table_captions:
+    results/thresholds_fit.tsv: The three thresholds fitted on all samples, for each reference label. One row is one rule and label; min_reads, min_support and min_control_support are the thresholds, with the sensitivity, the firm rate among correct readings and the counts of each verdict.
+    results/holdout.tsv: Thresholds fitted on part of the runs and applied to held-out runs. One row is one split, with the sizes of the training and test sets, the fitted thresholds and the sensitivity and firm rate on the held-out samples, for the fitted and the shipped thresholds.
+    results/cross_validation.tsv: Cross-validation of the thresholds, splitting whole runs. One row is one fold of one scheme, with the fitted thresholds and their sensitivity and firm rate on the samples of the fold.
+    results/threshold_spread.tsv: Spread of each fitted threshold over the folds. One row is one scheme and threshold, with the minimum, median and maximum over folds and the number of distinct values.
+    results/threshold_roles.tsv: Which of the three conditions keeps a sample from a firm verdict. One row is one condition, with the number of samples it holds back and how many of them are frameshifted.
+    results/out_of_fold.tsv: Verdict of each sample when its fold is held out. One row is one sample, with the verdict of the shipped thresholds, the out-of-fold verdict and the thresholds fitted without it.
+  plots:
+  - table: results/thresholds_fit.tsv
+    x: label
+    y:
+    - sensitivity
+    - firm_rate
+    title: 'fitted thresholds: sensitivity and firm rate'
+    caption: Sensitivity and firm rate of the fitted thresholds. For each reference label, bars give the share of wrong or frameshifted readings the thresholds catch (sensitivity) and the share of correct readings that receive a firm verdict (firm rate).
+- title: By sample
+  tables:
+  - results/samples.tsv
+  - results/sample_sites.tsv
+  - results/public_runs.tsv
+  - results/h7_runs.tsv
+  - results/h7_sites.tsv
+  table_captions:
+    results/samples.tsv: Cleavage-site result of each sample. One row is one sample, with its run, chemistry and subtype, the reading of the consensus, the reads at the site and flucut's verdict, support and motif.
+    results/sample_sites.tsv: Site motifs read by flucut in each sample. One row is one sample and motif, ranked by reads, with the protein, the number of reads and their share.
+    results/public_runs.tsv: The public runs evaluated. One row is one run, with its project, platform, subtype and the metadata of the sample.
+    results/h7_runs.tsv: The H7 runs evaluated. One row is one run, with its project, platform, subtype, pathotype and sample metadata.
+    results/h7_sites.tsv: flucut's reading of the cleavage site in each H7 run. One row is one run, with the verdict, the reads and support at the site and in the control windows, the motif and the fusion peptide.
+  plots:
+  - table: results/samples.tsv
+    x: sample_id
+    y:
+    - fc_support
+    - fc_control_support
+    where: chemistry=R9
+    title: support at the site and in the control windows
+    caption: Support at the cleavage site and in the control windows, by sample. Each pair of bars is one R9 sample; the bars are the share of reads agreeing with the majority at the site and in the two windows beside it.
+- title: Against deposited sequences
+  tables:
+  - results/h7_comparison.tsv
+  - results/public_consensus.tsv
+  - results/public_consensus_comparison.tsv
+  table_captions:
+    results/h7_comparison.tsv: flucut's reading of the cleavage site against the deposited H7 haemagglutinin. One row is one run, with the deposited site and fusion peptide, the basic residues in its last positions, and flucut's site, reads, support and verdict.
+    results/public_consensus.tsv: Consensus reading of the cleavage site in the public runs. One row is one run, with the motif and reading of its consensus.
+    results/public_consensus_comparison.tsv: Consensus reading against flucut's reading of the site in the public runs. One row is one run, with both readings and whether they agree.
+  plots:
+  - table: results/h7_comparison.tsv
+    x: run
+    y:
+    - flucut_reads
+    - flucut_support
+    title: flucut reads and support at the site, H7 runs
+    caption: Reads and support at the cleavage site in the H7 runs. Each pair of bars is one run; the bars are the number of reads over the site and the share of them that agree with the majority reading, each scaled to its own maximum.
+- title: Reference tables
+  tables:
+  - results/documented_medians.tsv
+  - results/documented_counts.tsv
+  - results/build_comparison.tsv
+  - results/versions.tsv
+  table_captions:
+    results/documented_medians.tsv: Support at the site and in the control windows, by group of samples. One row is one group, with the median, minimum and maximum support at the site and in the control windows and the median of their ratio.
+    results/documented_counts.tsv: Verdict counts for the thresholds written in the manual. One row is one rule, with its thresholds, the sensitivity, the firm rate and the counts of each verdict.
+    results/build_comparison.tsv: Fields of the site reading that differ between two builds of flucut. One row is one sample and field, with its value in each build.
+    results/versions.tsv: Versions of the tools used. One row is one item with its value and source.
+  plots:
+  - table: results/documented_medians.tsv
+    x: group
+    y:
+    - support_at_the_site_median
+    - control_support_median
+    title: median support at the site and in the control windows
+    caption: Median support at the site and in the control windows, by group of samples. Each pair of bars is one group (chemistry and whether the site reads correctly); the bars are the median share of reads agreeing with the majority at the site and in the windows beside it.

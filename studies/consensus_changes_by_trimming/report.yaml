@@ -1,30 +1,92 @@
 # The report of this study (studies/lib/studylib/report_spec.py)
 title: Consensus changes by trimming
 tiles:
-  - label: positions where the consensus differs
-    table: results/consensus_differences.tsv
-    value: count
-  - label: residues that change
-    table: results/protein_differences.tsv
-    value: count
-  - label: primer sites flucut reports
-    table: results/flucut_reported_sites.tsv
-    value: count
-  - label: untrimmed reads starting at the site
-    table: results/summary_by_position.tsv
-    value: ratio:start_W10:reads_covering
+- label: positions where the consensus differs
+  table: results/consensus_differences.tsv
+  value: count
+- label: residues that change
+  table: results/protein_differences.tsv
+  value: count
+- label: primer sites flucut reports
+  table: results/flucut_reported_sites.tsv
+  value: count
+- label: untrimmed reads starting at the site
+  table: results/summary_by_position.tsv
+  value: ratio:start_W10:reads_covering
 bar:
   table: results/consensus_differences.tsv
   column: type
   label: type of each difference
 sections:
-  - title: The differences
-    text: every position where trimming changes the consensus, and the residue it changes
-    tables: [results/consensus_differences.tsv, results/protein_differences.tsv, results/consensus_vs_record.tsv]
-  - title: Evidence of internal priming
-    text: reads that start at the position against reads that run through it
-    tables: [results/summary_by_position.tsv, results/read_groups.tsv, results/start_offsets.tsv]
-  - title: flucut and the primer
-    tables: [results/flucut_reported_sites.tsv, results/flucut_site_reads.tsv, results/site_primer_similarity.tsv, results/read_prefix_primer_errors.tsv]
-  - title: Other genomes and the pileup
-    tables: [results/other_isolates.tsv, results/pileup_changes.tsv, results/read_groups_pileup_positions.tsv]
+- title: The differences
+  text: every position where trimming changes the consensus, and the residue it changes
+  tables:
+  - results/consensus_differences.tsv
+  - results/protein_differences.tsv
+  - results/consensus_vs_record.tsv
+  table_captions:
+    results/consensus_differences.tsv: Positions where the consensus of the trimmed reads differs from that of the untrimmed reads. One row is one position of one run and segment, with its type (substitution or indel), the residue, and the base in the record, the untrimmed consensus and the trimmed consensus.
+    results/protein_differences.tsv: Residues that change between the untrimmed and the trimmed consensus. One row is one residue, with the amino acid in each consensus and the number of trimming tools whose consensus differs.
+    results/consensus_vs_record.tsv: Edit distance of each consensus to the record of the isolate. One row is one run and segment, with the record length and the edits of the untrimmed, flucut and cutadapt consensus.
+  plots:
+  - table: results/protein_differences.tsv
+    x: residue
+    y:
+    - tools_differing
+    - tools_total
+    title: trimming tools whose consensus differs, by residue
+    caption: Trimming tools whose consensus differs at each changed residue. Each pair of bars is one residue; the bars are the number of tools that differ from the untrimmed consensus and the number of tools compared.
+- title: Evidence of internal priming
+  text: reads that start at the position against reads that run through it
+  tables:
+  - results/summary_by_position.tsv
+  - results/read_groups.tsv
+  - results/start_offsets.tsv
+  table_captions:
+    results/summary_by_position.tsv: Reads over each changed position, split into those that start there and those that run through. One row is one position, with the counts of each group in windows of several widths and the base each group carries.
+    results/read_groups.tsv: Untrimmed reads at each changed position by where their amplicon starts. One row is one position and window, with the reads that start and run through and the base counts of each group.
+    results/start_offsets.tsv: Start positions of the reads near each changed position. One row is one position, offset and strand, with the number of reads and the base counts.
+  plots:
+  - table: results/summary_by_position.tsv
+    x: position
+    y:
+    - start_W10
+    - through_W10
+    title: reads that start at a position and reads that run through it
+    caption: Untrimmed reads that start at each changed position and reads that run through it. Each pair of bars is one position; the bars are the reads that start within 10 bases of it and the reads that cover it from further upstream.
+- title: flucut and the primer
+  tables:
+  - results/flucut_reported_sites.tsv
+  - results/flucut_site_reads.tsv
+  - results/site_primer_similarity.tsv
+  - results/read_prefix_primer_errors.tsv
+  table_captions:
+    results/flucut_reported_sites.tsv: Internal priming sites reported by flucut near the changed positions. One row is one site, with its position, the distance to the changed position, the reads and the primer concerned.
+    results/flucut_site_reads.tsv: How flucut classes the reads at each changed position. One row is one position and read class, with the reads and the counts of each base.
+    results/site_primer_similarity.tsv: Edits between the primer and the sequence at each changed position. One row is one position, with the edits for the untrimmed and the trimmed base and whether each equals the primer's.
+    results/read_prefix_primer_errors.tsv: Edits between the first bases of the reads and the primer. One row is one site and group of reads, with the reads by number of edits and the median bases before the primer.
+  plots:
+  - table: results/site_primer_similarity.tsv
+    x: position
+    y:
+    - errors_untrimmed
+    - errors_trimmed
+    title: edits to the primer at each changed position
+    caption: Edits between the primer and the sequence at each changed position. Each pair of bars is one position; the bars are the edits when the position carries the untrimmed base and when it carries the trimmed base.
+- title: Other genomes and the pileup
+  tables:
+  - results/other_isolates.tsv
+  - results/pileup_changes.tsv
+  - results/read_groups_pileup_positions.tsv
+  table_captions:
+    results/other_isolates.tsv: Bases at each changed position in other genomes. One row is one position, with the base of the record, of the consensus before and after trimming and of other isolates.
+    results/pileup_changes.tsv: Pileup at each changed position before and after trimming. One row is one position, with the depth, the top base and its share in each case and whether the majority changes.
+    results/read_groups_pileup_positions.tsv: Reads that start and run through the positions where the pileup majority changes. One row is one position and window, with the counts of each group and the base counts.
+  plots:
+  - table: results/pileup_changes.tsv
+    x: position
+    y:
+    - share_top_untrimmed
+    - share_top_trimmed
+    title: share of the top base, untrimmed and trimmed
+    caption: Share of the most frequent base at each changed position in the pileup. Each pair of bars is one position; the bars are the share of reads with the top base before and after trimming.

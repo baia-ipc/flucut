@@ -1,23 +1,35 @@
 # The report of this study (studies/lib/studylib/report_spec.py)
 title: Deletion share against labels
 tiles:
-  - label: segments
-    table: results/deletion_reads.tsv
-    value: count
-  - label: segments flagged by the curators
-    table: results/deletion_reads.tsv
-    value: sum:curators_flag
-  - label: breakpoints found by the caller
-    table: results/deletion_reads.tsv
-    value: sum:dipscan_breakpoints
-  - label: mean share of deletion reads (read 1)
-    table: results/deletion_reads.tsv
-    value: mean:flucut_deletion_share_r1
+- label: segments
+  table: results/deletion_reads.tsv
+  value: count
+- label: segments flagged by the curators
+  table: results/deletion_reads.tsv
+  value: sum:curators_flag
+- label: breakpoints found by the caller
+  table: results/deletion_reads.tsv
+  value: sum:dipscan_breakpoints
+- label: mean share of deletion reads (read 1)
+  table: results/deletion_reads.tsv
+  value: mean:flucut_deletion_share_r1
 bar:
   table: results/deletion_reads.tsv
   column: curators_flag
   label: curators' flag, by segment
 sections:
-  - title: Share against labels
-    text: flucut's share of deletion reads beside the curators' flag and the caller's breakpoints
-    tables: [results/deletion_reads.tsv]
+- title: Share against labels
+  text: flucut's share of deletion reads beside the curators' flag and the caller's breakpoints
+  tables:
+  - results/deletion_reads.tsv
+  table_captions:
+    results/deletion_reads.tsv: Share of deletion reads beside the labels of each segment. One row is one sample and segment, with flucut's share of deletion reads in read 1 and read 2, the mean depth, the curators' flag and the caller's breakpoints, share of deletion genomes and deletions.
+  plots:
+  - table: results/deletion_reads.tsv
+    x: sample
+    y:
+    - flucut_deletion_share_r1
+    - dipscan_breakpoints
+    where: curators_flag=1
+    title: segments flagged by the curators
+    caption: Deletion reads and breakpoints in the segments flagged by the curators. Each pair of bars is one flagged segment; the bars are flucut's share of deletion reads in read 1 and the number of breakpoints the caller finds, each scaled to its own maximum.

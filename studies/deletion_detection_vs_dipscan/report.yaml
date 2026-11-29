@@ -1,33 +1,78 @@
 # The report of this study (studies/lib/studylib/report_spec.py)
 title: Deletion detection against DIPScan
 tiles:
-  - label: samples
-    table: results/depths/by_share.tsv
-    value: sum:samples
-  - label: deletions DIPScan detects
-    table: results/depths/by_share.tsv
-    value: ratio:dipscan_detected:samples
-  - label: samples with 10 or more flucut deletion reads
-    table: results/depths/by_share.tsv
-    value: ratio:flucut_10_or_more_reads:samples
-  - label: flucut deletion reads away from the junction
-    table: results/depths/by_share.tsv
-    value: sum:flucut_deletion_reads_elsewhere_sum
+- label: samples
+  table: results/depths/by_share.tsv
+  value: sum:samples
+- label: deletions DIPScan detects
+  table: results/depths/by_share.tsv
+  value: ratio:dipscan_detected:samples
+- label: samples with 10 or more flucut deletion reads
+  table: results/depths/by_share.tsv
+  value: ratio:flucut_10_or_more_reads:samples
+- label: flucut deletion reads away from the junction
+  table: results/depths/by_share.tsv
+  value: sum:flucut_deletion_reads_elsewhere_sum
 bar:
   table: results/depths/samples.tsv
   column: dipscan_detected_simulated_10pc
   label: does DIPScan detect the simulated deletion, by sample
 sections:
-  - title: Detection
-    text: detection by simulated share of deletion reads
-    figures: [results/report/figures/deletion_detected.png, results/report/figures/junction_reads_by_class.png]
-    tables: [results/depths/by_share.tsv]
-  - title: Position and share
-    figures: [results/report/figures/junction_position.png, results/report/figures/deletion_share.png]
-    tables: [results/depths/samples.tsv]
-  - title: Depth and primers
-    figures: [results/report/figures/depth_effect.png, results/report/figures/primers_on_primer_free_reads.png]
-  - title: By subset
-    tables: [results/subsets/simulated_10pc/by_share.tsv, results/subsets/simulated_1pc/by_share.tsv, results/subsets/bundled/by_share.tsv, results/subsets/simulated_10pc/by_deletion.tsv, results/subsets/simulated_1pc/by_deletion.tsv, results/subsets/bundled/by_deletion.tsv]
-  - title: Tools
-    tables: [results/tools.tsv]
+- title: Detection
+  text: detection by simulated share of deletion reads
+  tables:
+  - results/depths/by_share.tsv
+  table_captions:
+    results/depths/by_share.tsv: Detection of the simulated deletion by simulated share of deletion reads. One row is one share, with the samples, those in which DIPScan selects the deletion, those with at least 1, 10 or 100 deletion reads in flucut, and the medians of the reads and shares reported.
+  figures:
+  - results/report/figures/deletion_detected.png
+  - results/report/figures/junction_reads_by_class.png
+  captions:
+    results/report/figures/deletion_detected.png: Reads with the simulated deletion junction, for each tool, by genome and simulated share. Rows are genomes and columns the simulated share of deletion reads; the three panels give DIPScan's junction reads, flucut's deletion reads at the junction and flucut's deletion reads elsewhere, a frame marking where DIPScan selects the deletion and a dot where it selects another breakpoint.
+    results/report/figures/junction_reads_by_class.png: Class given by flucut to the reads that DIPScan aligns across the junction. Each horizontal bar is one genome, split into the percent of reads in each flucut class, with the number of reads written beside it.
+- title: Position and share
+  tables:
+  - results/depths/samples.tsv
+  table_captions:
+    results/depths/samples.tsv: Detection in each sample. One row is one sample, with the simulated deletion and share, whether DIPScan detects it and the deletion reads and shares each tool reports.
+  figures:
+  - results/report/figures/junction_position.png
+  - results/report/figures/deletion_share.png
+  captions:
+    results/report/figures/junction_position.png: Position of the deletion reported by each tool against the simulation. Each point is one sample; the x axis is the reported minus the simulated position in nucleotides, one row per tool and end of the deletion, with the number of samples written beside it.
+    results/report/figures/deletion_share.png: Share of deletion reads estimated by each tool against the simulated share. Each point is one sample; the top row gives DIPScan's DelVG proportion where the deletion is selected and the bottom row flucut's share of the depth from deletion reads, against the simulated share of deletion reads.
+- title: Depth and primers
+  figures:
+  - results/report/figures/depth_effect.png
+  - results/report/figures/primers_on_primer_free_reads.png
+  captions:
+    results/report/figures/depth_effect.png: Genomes in which each tool finds the deletion, by simulated share. Lines give, for each simulated dataset, the genomes in which DIPScan selects the deletion (left) and in which flucut has at least ten deletion reads at the junction (right).
+    results/report/figures/primers_on_primer_free_reads.png: Primers reported by flucut on reads that contain none. Each point is one sample, by subtype; black points are the percent of reads written in which a primer is reported and coloured points the percent classed as internal.
+- title: By subset
+  tables:
+  - results/subsets/simulated_10pc/by_share.tsv
+  - results/subsets/simulated_1pc/by_share.tsv
+  - results/subsets/bundled/by_share.tsv
+  - results/subsets/simulated_10pc/by_deletion.tsv
+  - results/subsets/simulated_1pc/by_deletion.tsv
+  - results/subsets/bundled/by_deletion.tsv
+  table_captions:
+    results/subsets/simulated_10pc/by_share.tsv: Detection by simulated share, for the mixtures with 10 percent deletion reads. One row is one share, with the samples and the detection counts of both tools.
+    results/subsets/simulated_1pc/by_share.tsv: Detection by simulated share, for the mixtures with 1 percent deletion reads. One row is one share, with the samples and the detection counts of both tools.
+    results/subsets/bundled/by_share.tsv: Detection by simulated share, for the bundled mixtures. One row is one share, with the samples and the detection counts of both tools.
+    results/subsets/simulated_10pc/by_deletion.tsv: Detection by simulated deletion, for the mixtures with 10 percent deletion reads. One row is one genome and deletion, with the samples and the detection counts of both tools.
+    results/subsets/simulated_1pc/by_deletion.tsv: Detection by simulated deletion, for the mixtures with 1 percent deletion reads. One row is one genome and deletion, with the samples and the detection counts of both tools.
+    results/subsets/bundled/by_deletion.tsv: Detection by simulated deletion, for the bundled mixtures. One row is one genome and deletion, with the samples and the detection counts of both tools.
+  plots:
+  - table: results/subsets/simulated_10pc/by_share.tsv
+    x: delvg_read_share
+    y:
+    - dipscan_detected
+    - flucut_10_or_more_reads
+    title: detection by simulated share, 10 percent mixtures
+    caption: Detection of the simulated deletion by simulated share of deletion reads. Each pair of bars is one share; the bars are the samples in which DIPScan selects the deletion and those with at least 10 flucut deletion reads.
+- title: Tools
+  tables:
+  - results/tools.tsv
+  table_captions:
+    results/tools.tsv: Versions of the tools run. One row is one tool with its version.
