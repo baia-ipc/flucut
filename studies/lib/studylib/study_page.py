@@ -84,27 +84,61 @@ def reports_html(out: str, final: bool) -> str:
     return f"<ul>{''.join(lines)}</ul>"
 
 
-def table_html(path: str, rel: str) -> str:
+SHOWN = 12           # rows of a table shown before folding the rest
+NUM = re.compile(r"-?\d+(\.\d+)?([eE][-+]?\d+)?%?")
+
+
+def _number(text: str):
+    t = (text or "").replace(",", "")
+    return float(t.rstrip("%")) if NUM.fullmatch(t) else None
+
+
+def _rows_html(head: list, body: list) -> str:
+    """Rows with each numeric column drawn as bars inside its cells."""
+    cols = list(zip(*body)) if body else []
+    scale = []
+    for col in cols:
+        vals = [v for v in (_number(c) for c in col) if v is not None]
+        top = max((abs(v) for v in vals), default=0)
+        numeric = vals and len(vals) >= 0.8 * len(col) and top > 0
+        scale.append(top if numeric else None)
+
+    def td(c, k):
+        top = scale[k] if k < len(scale) else None
+        v = _number(c)
+        if top is None or v is None:
+            return f"<td>{esc(c)}</td>"
+        w = int(100 * abs(v) / top)
+        colour = "var(--primary)" if v >= 0 else "var(--accent)"
+        return (f"<td class='num' style='background:linear-gradient(90deg,"
+                f"color-mix(in srgb,{colour} 24%,transparent) {w}%,transparent {w}%)'>"
+                f"{esc(c)}</td>")
+    return "".join("<tr>" + "".join(td(c, k) for k, c in enumerate(r)) + "</tr>"
+                   for r in body)
+
+
+def table_html(path: str, rel: str, title: str = "") -> str:
     try:
         with open(path, errors="replace") as handle:
-            lines = handle.readlines()
+            lines = [l.rstrip("\r\n") for l in handle.readlines()]
     except OSError:
         return ""
-    if not lines:
-        return f"<details><summary>{esc(rel)}: empty</summary></details>"
-    head = lines[0].rstrip("\n").split("\t")
-    body = [l.rstrip("\n").split("\t") for l in lines[1:ROWS + 1]]
+    name = f"<h3>{esc(title or rel)} <span class='sub'>· <a href='{esc(rel)}'>file</a></span></h3>"
+    if len(lines) < 2:
+        return f"<div class='card'>{name}<p class='sub'>empty</p></div>"
+    head = lines[0].split("\t")
+    body = [l.split("\t") for l in lines[1:301]]
     n = len(lines) - 1
-
-    def td(c):
-        return f"<td class='num'>{esc(c)}</td>" if re.fullmatch(r"-?[\d.,e+%-]+", c or "x") \
-            else f"<td>{esc(c)}</td>"
-    table = ("<div class='scroll'><table><tr>" + "".join(f"<th>{esc(h)}</th>" for h in head)
-             + "</tr>" + "".join("<tr>" + "".join(td(c) for c in r) + "</tr>" for r in body)
-             + "</table></div>")
-    more = f" · first {len(body)} shown" if n > len(body) else ""
-    return (f"<details><summary><b>{esc(rel)}</b> · {n} rows{more} · "
-            f"<a href='{esc(rel)}'>file</a></summary>{table}</details>")
+    th = "<tr>" + "".join(f"<th>{esc(h)}</th>" for h in head) + "</tr>"
+    first = f"<div class='scroll'><table>{th}{_rows_html(head, body[:SHOWN])}</table></div>"
+    rest = ""
+    if n > SHOWN:
+        shown = min(n, 300)
+        rest = (f"<details><summary>all {n} rows"
+                + (f" (first {shown} here, the rest in the file)" if n > shown else "")
+                + f"</summary><div class='scroll'><table>{th}{_rows_html(head, body)}"
+                  "</table></div></details>")
+    return f"<div class='card'>{name}{first}{rest}</div>"
 
 
 def folded(group: list, name: str, what: str) -> str:
@@ -116,8 +150,8 @@ def folded(group: list, name: str, what: str) -> str:
 
 
 def tables_html(out: str) -> tuple:
-    """The summary tables shown (first rows); a table repeated per
-    sample as one folded line of links."""
+    """The summary tables, open (the first ones), each with bars in its
+    numeric columns; a table repeated per sample as one folded line."""
     tables = [p for p, _ in files_of(out, (".tsv",))]
     if not tables:
         return "<p class='sub'>no result tables yet</p>", 0
@@ -128,7 +162,11 @@ def tables_html(out: str) -> tuple:
             repeated.append(folded(group, name, "one"))
         else:
             shown += [table_html(os.path.join(out, g), g) for g in group]
-    return "".join(shown) + "".join(repeated), len(tables)
+    body = "".join(shown[:10])
+    if len(shown) > 10:
+        body += (f"<details><summary>{len(shown) - 10} more tables</summary>"
+                 + "".join(shown[10:]) + "</details>")
+    return body + "".join(repeated), len(tables)
 
 
 def figures_html(out: str) -> tuple:
@@ -158,6 +196,18 @@ def figures_html(out: str) -> tuple:
     return body, len(figs)
 
 
+def _about(readme: str) -> str:
+    """The README: its first paragraph, the rest folded."""
+    if not os.path.exists(readme):
+        return "<p class='sub'>no README</p>"
+    text = open(readme).read()
+    paras = re.split(r"\n\s*\n", text.strip())
+    lead = [p for p in paras if not p.lstrip().startswith("#")][:1]
+    first = markdown(lead[0]) if lead else ""
+    return (first + "<details><summary>the whole README</summary>"
+            + markdown(text) + "</details>")
+
+
 def page(out: str, study_dir: str, study: str, dataset: str, running: str,
          steps: list, final: bool) -> str:
     done = finished_steps(out)
@@ -166,8 +216,7 @@ def page(out: str, study_dir: str, study: str, dataset: str, running: str,
     tables, n_tables = tables_html(out)
     figures, n_figs = figures_html(out)
     readme = os.path.join(study_dir, "README.md")
-    about = markdown(open(readme).read()) if os.path.exists(readme) else \
-        "<p class='sub'>no README</p>"
+    about = _about(readme)
     state = "finished" if final else (f"running: {running}" if running != "-"
                                       else "between steps")
     head = ("<!doctype html><html><head><meta charset='utf-8'>"
@@ -182,9 +231,9 @@ def page(out: str, study_dir: str, study: str, dataset: str, running: str,
                    ("result tables", n_tables), ("figures", n_figs)])
             + section("Progress", steps_html(out, steps, running), open_=not final)
             + section("Reports", reports)
-            + section("Results", tables, sub="every table, its first rows")
+            + section("What the study does", about)
             + (section("Figures", figures) if figures else "")
-            + section("What the study does", about, open_=False))
+            + section("Results", tables, sub="numbers drawn as bars; long tables folded"))
     if running != "-" and not final:
         tail = log_tail(out, running, 25)
         if tail:
