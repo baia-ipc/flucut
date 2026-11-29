@@ -261,12 +261,23 @@ def page(out: str, study_dir: str, study: str, dataset: str, running: str,
     sections.append(("Progress", progress_bars(out, steps, running), False))
     for sec in spec.get("sections", []):
         figs = "".join(figure_card(out, f) for f in sec.get("figures", []))
+        figs += "".join(report_spec.plot_html(out, pl, esc) for pl in sec.get("plots", []))
+        if not figs:            # every section with tables has a chart
+            first = next((t for t in sec.get("tables", [])
+                          if os.path.exists(os.path.join(out, t))), None)
+            if first:
+                figs = report_spec.plot_html(out, {"table": first}, esc)
         tabs = "".join(table_html(os.path.join(out, t), t) for t in sec.get("tables", [])
                        if os.path.exists(os.path.join(out, t)))
         claimed.update(sec.get("figures", []) + sec.get("tables", []))
         text = f"<p class='sub'>{esc(sec['text'])}</p>" if sec.get("text") else ""
         body = text + (f"<div class='cols'>{figs}</div>" if figs else "") + tabs
         sections.append((sec["title"], body or "<p class='sub'>not written yet</p>", False))
+    if not spec:                # charts of the summary tables
+        auto = [p for p, _ in files_of(out, (".tsv",)) if p.count("/") <= 1][:6]
+        charts = "".join(report_spec.plot_html(out, {"table": t}, esc) for t in auto)
+        if charts:
+            sections.append(("Charts", f"<div class='cols'>{charts}</div>", False))
     figs = [p for p, _ in files_of(out, (".png", ".svg")) if p not in claimed]
     single = [p for name, g in grouped(figs).items() if len(g) <= 5 for p in g][:12]
     repeated = [folded(g, name, "one") for name, g in grouped(figs).items() if len(g) > 5]

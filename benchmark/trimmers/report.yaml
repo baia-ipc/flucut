@@ -29,11 +29,34 @@ sections:
   - title: Consensus quality
     text: IRMA consensus against the true genome, per trimmer (median and range over seeds)
     tables: [results/consensus_summary.tsv]
+    plots:
+      - table: results/consensus_summary.tsv
+        where: condition=near_flanks,consensus=amended
+        x: config
+        y: [differences, missing, beyond]
+        title: consensus against the true genome, main set (median over seeds)
+      - table: results/consensus_summary.tsv
+        where: condition=far_flanks,consensus=amended
+        x: config
+        y: [differences, missing, beyond]
+        title: consensus against the true genome, far genome
   - title: Read accuracy
     text: bases kept and removed at the read ends, per trimmer
     tables: [results/reads_summary.tsv, results/error_summary.tsv]
+    plots:
+      - table: results/reads_summary.tsv
+        where: condition=near_flanks
+        x: config
+        y: [template_lost, primer_kept, reads_lost]
+        title: read accuracy, main set (median over seeds)
   - title: Time and memory
     tables: [results/timings_summary.tsv, results/timings/measurements.tsv, results/timings/machine.tsv]
+    plots:
+      - table: results/timings_summary.tsv
+        where: set=near_flanks
+        x: config
+        y: [wall_s, cpu_s, peak_mb]
+        title: time and memory per trimmer, main set (median of the rounds)
   - title: Tuning
     text: the settings chosen for each comparator
     tables: [results/tuning/chosen.tsv, results/tuning/scores.tsv]
