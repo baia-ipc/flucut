@@ -56,7 +56,7 @@ code/studies/consensus_by_deletion_handling/run.sh my_subset/dataset.yaml \
     my_output trim assemble correct truth
 ```
 
-`benchmark/deletion_reads/run-dip-simulation-arms.sh` makes such a
+`run-subset.sh` (beside `run.sh`) makes such a
 subset of `simulated_nanopore_di_mixtures` and runs these steps.
 
 ## What the dataset must give

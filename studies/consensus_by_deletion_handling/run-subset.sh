@@ -5,7 +5,7 @@
 # on arms A to D, the correction E, the scores against the truth) for
 # some of its samples, with another flucut, into a folder of their own.
 #
-# Usage: run-dip-simulation-arms.sh <flucut> <dataset.yaml> <outdir>
+# Usage: run-subset.sh <flucut> <dataset.yaml> <outdir>
 #            <jobs> <sample>...
 #
 # <dataset.yaml>: the dataset file of simulated_nanopore_di_mixtures.
@@ -17,7 +17,7 @@
 set -euo pipefail
 flucut=$(realpath "$1") dataset=$(realpath "$2") out=$3 jobs=$4
 shift 4
-repo=$(cd "$(dirname "$0")/../.." && pwd)
+here=$(cd "$(dirname "$0")" && pwd)
 dir=$(dirname "$dataset")
 mkdir -p "$out/dataset"
 out=$(realpath "$out")
@@ -34,5 +34,5 @@ awk -F'\t' -v OFS='\t' -v d="$dir" -v keep="$*" '
 [ "$(tail -n +2 "$out/dataset/samples.tsv" | wc -l)" -eq $# ] || {
   echo "not every sample given is in $dir/samples.tsv" >&2; exit 1; }
 FLUCUT=$flucut JOBS=$jobs THREADS=2 nice -n 19 \
-  "$repo/studies/consensus_by_deletion_handling/run.sh" \
+  "$here/run.sh" \
   "$out/dataset/dataset.yaml" "$out/run" trim assemble correct truth
