@@ -47,7 +47,8 @@ run.sh [--settings <settings.yaml>] <dataset.yaml> <output-dir> [step ...]
 - The output directory must be new or empty, or one this evaluation has
   already written for the same dataset and settings (to run further steps
   or run a step again). A directory holding anything else is refused, so
-  no result is overwritten.
+  no result is overwritten. A folder `previous_results/` in it is allowed:
+  an earlier run moved aside to be compared with the new one.
 - flucut is `bin/flucut` of this repository (build it with `make`), unless
   `FLUCUT` names another program. The Python is that of the environment
   (`STUDIES_PYTHON` overrides it). `THREADS` and `JOBS` set the

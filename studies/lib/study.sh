@@ -15,7 +15,9 @@
 # The output directory must be new or empty, or a directory this
 # evaluation has already written for the same dataset and settings (to
 # run further steps or run a step again): a directory holding anything
-# else is refused, so that no result is overwritten.
+# else is refused, so that no result is overwritten. A folder
+# previous_results/ beside the run is allowed: an earlier run moved
+# aside, to compare the new one with.
 #
 # Set for the steps:
 #   STUDY_DIR   the directory of the evaluation (its run.sh)
@@ -93,8 +95,14 @@ sorted_table() {
   mv "$tmp" "$1"
 }
 
+# the files of <dir> other than previous_results/, the earlier run a
+# rerun moved aside to compare with
+study_output_files() {
+  ls -A "$1" | grep -vx previous_results
+}
+
 study_output() {
-  if [ -d "$OUT" ] && [ -n "$(ls -A "$OUT")" ]; then
+  if [ -d "$OUT" ] && [ -n "$(study_output_files "$OUT")" ]; then
     [ -f "$OUT/run_info/run.tsv" ] ||
       die "$OUT holds files not written by an evaluation: give a new directory"
     grep -qx "evaluation"$'\t'"$STUDY_NAME" "$OUT/run_info/run.tsv" ||
