@@ -1,0 +1,5 @@
+# The HA cleavage site is read from the reads of each HA subtype with at
+# least site_min_reads reads: the residues before the first exact match
+# of fusion_peptide in a frame of the read (read_sites.py).
+fusion_peptide: GLFGAIAG
+site_min_reads: 100

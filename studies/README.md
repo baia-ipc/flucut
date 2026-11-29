@@ -74,6 +74,7 @@ versions, copies of the dataset and settings files, and the steps run.
 | [`run_time`](run_time/README.md) | wall-clock time and peak memory of each processing step, from the processing logs |
 | [`scheme_detection`](scheme_detection/README.md) | the primer scheme flucut chooses (`-s auto`) against the protocol's |
 | [`subtype_reads`](subtype_reads/README.md) | what flucut reports about the HA and NA subtypes of the first reads: reads of a second subtype, scattered reads and the distant reference, against the truth on simulated mixes and against the consensus identity on sequenced samples |
+| [`subtype_support_by_read_class`](subtype_support_by_read_class/README.md) | which HA and NA subtype the reads of each flucut read class support, aligned to a panel of every subtype; for a few samples whose subtype is in doubt |
 | [`trimming_comparison`](trimming_comparison/README.md) | the trimmed reads of two or more ways of running flucut, read by read, and against the truth on simulated reads (by kind of read, and over the seeds of a simulation) |
 
 The comparison of flucut with other trimmers on simulated reads runs the
