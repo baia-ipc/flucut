@@ -22,6 +22,8 @@ import subprocess
 import sys
 
 from studylib.dataset import Dataset
+from Bio import SeqIO
+from Bio.SeqRecord import SeqRecord
 
 CONSENSUS = re.compile(r"A_(HA|NA)_\w+\.fasta$")
 
@@ -44,12 +46,11 @@ def collect(files, out):
   lengths = {}
   with open(out, "w") as f:
     for sample, gene, path in files:
-      with open(path) as c:
-        head = c.readline()
-        sequence = "".join(line.strip() for line in c)
-      name = "%s|%s|%s" % (sample, gene, head[1:].strip())
-      lengths[name] = len(sequence)
-      f.write(">%s\n%s\n" % (name, sequence))
+      (record,) = SeqIO.parse(path, "fasta")
+      name = "%s|%s|%s" % (sample, gene, record.description)
+      lengths[name] = len(record.seq)
+      SeqIO.write(SeqRecord(record.seq, id=name, description=""), f,
+                  "fasta-2line")
   return lengths
 
 
@@ -57,18 +58,15 @@ def record_subtypes(references):
   """The HA or NA subtype of each record of segment 4 or 6, from its
   title (e.g. "... segment 4 ... (H5N1)"), by name; "" for others."""
   subtypes = {}
-  with open(references) as f:
-    for line in f:
-      if not line.startswith(">"):
-        continue
-      found = re.findall(r"\((H\d+)(N\d+)\)", line)
-      segment = re.search(r"segment (\d)", line)
-      name = line[1:].split()[0]
-      subtypes[name] = ""
-      if found and segment and segment.group(1) == "4":
-        subtypes[name] = found[-1][0]
-      elif found and segment and segment.group(1) == "6":
-        subtypes[name] = found[-1][1]
+  for record in SeqIO.parse(references, "fasta"):
+    name, title = record.id, record.description
+    found = re.findall(r"\((H\d+)(N\d+)\)", title)
+    segment = re.search(r"segment (\d)", title)
+    subtypes[name] = ""
+    if found and segment and segment.group(1) == "4":
+      subtypes[name] = found[-1][0]
+    elif found and segment and segment.group(1) == "6":
+      subtypes[name] = found[-1][1]
   return subtypes
 
 

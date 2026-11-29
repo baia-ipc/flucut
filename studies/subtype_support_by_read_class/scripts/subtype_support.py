@@ -23,11 +23,16 @@ covered_10x.
 """
 
 import csv
-import gzip
 import os
 import statistics
 import subprocess
 import sys
+
+from Bio import SeqIO
+from Bio import SeqIO
+from Bio.Seq import Seq
+from Bio.SeqRecord import SeqRecord
+from studylib.sequences import fastq_pairs, read_name
 
 MIN_DEPTH = 10
 
@@ -41,16 +46,11 @@ def read_names(best, gene):
 def write_reads(fastq, names, out):
   """The records of <fastq> whose name is in <names>, as FASTA."""
   kept = 0
-  opener = gzip.open if fastq.endswith(".gz") else open
-  with opener(fastq, "rt") as f, open(out, "w") as o:
-    while True:
-      head = f.readline()
-      if not head:
-        break
-      seq, _, _ = f.readline(), f.readline(), f.readline()
-      name = head[1:].split()[0]
+  with open(out, "w") as o:
+    for title, seq in fastq_pairs(fastq):
+      name = read_name(title)
       if name in names:
-        o.write(">%s\n%s" % (name, seq))
+        SeqIO.write(SeqRecord(Seq(seq), id=name, description=""), o, "fasta-2line")
         kept += 1
   return kept
 

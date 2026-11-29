@@ -26,6 +26,8 @@ import sys
 
 import edlib
 
+from Bio import SeqIO
+
 # the gene of each segment number, by type
 GENES = {
     "A": {1: "PB2", 2: "PB1", 3: "PA", 4: "HA", 5: "NP", 6: "NA", 7: "M",
@@ -38,19 +40,6 @@ GENE_NAMES = {"MP": "M"}
 COLUMNS = ["sample", "segment", "gene", "accession", "closest_reference",
            "closest_identity", "chosen_reference", "chosen_identity",
            "chosen_is_closest"]
-
-
-def read_fasta(path):
-  """(first word of the header, header, sequence) of each record"""
-  records = []
-  with open(path) as f:
-    for line in f:
-      line = line.strip()
-      if line.startswith(">"):
-        records.append([line[1:].split()[0], line[1:], []])
-      elif records:
-        records[-1][2].append(line.upper())
-  return [(name, header, "".join(s)) for name, header, s in records]
 
 
 def gene_name(gene):
@@ -67,7 +56,8 @@ def reference_set(summary, virus):
   """gene -> {name: sequence} of the records of <virus> flucut used"""
   meta = {s["name"]: s for s in summary["references"]["sequences"]}
   genes = {}
-  for name, _, seq in read_fasta(summary["references"]["file"]):
+  for record in SeqIO.parse(summary["references"]["file"], "fasta"):
+    name, seq = record.id, str(record.seq).upper()
     m = meta.get(name)
     if m is not None and m["virus"] == virus:
       genes.setdefault(gene_name(m["gene"]), {})[name] = seq
@@ -89,7 +79,9 @@ def sample_rows(sample, genome, summary, virus, cache):
   references = reference_set(summary, virus)
   chosen = chosen_references(summary)
   rows = []
-  for accession, header, seq in read_fasta(genome):
+  for record in SeqIO.parse(genome, "fasta"):
+    accession, header = record.id, record.description
+    seq = str(record.seq).upper()
     found = re.search(r"segment (\d)", header)
     if not found:
       sys.exit(f"{genome}: {accession} does not say which segment it is")

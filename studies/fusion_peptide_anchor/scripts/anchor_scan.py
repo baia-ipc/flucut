@@ -34,6 +34,7 @@ import shutil
 import subprocess
 import sys
 
+from Bio import SeqIO
 from studylib.tables import write_tsv
 
 SEVERAL = re.compile(r"The fusion peptide occurs (\d+) times in the HA "
@@ -50,16 +51,6 @@ NO_PEPTIDE = "the fusion peptide is not in it"
 REASONS = {"no_fusion_peptide": NO_PEPTIDE,
            "anchor_past_the_end": "the anchor reaches past its end",
            "site_before_the_start": "the site would lie before its start"}
-
-
-def records_of(panel: str) -> list[str]:
-  """The accessions of a FASTA, in the order they appear."""
-  names = []
-  with open(panel) as f:
-    for line in f:
-      if line.startswith(">"):
-        names.append(line[1:].split()[0])
-  return names
 
 
 def scan(panel: str, binary: str, reads: str, work: str,
@@ -135,7 +126,7 @@ def main() -> None:
 
   summary, per_record = [], []
   for name, path in panels:
-    names = records_of(path)
+    names = [r.id for r in SeqIO.parse(path, "fasta")]
     occurrences, no_site, elsewhere, with_peptide = scan(
         path, binary, reads, os.path.join(work, name),
         os.path.join(logs, name + ".log"))

@@ -19,6 +19,7 @@ import re
 import sys
 
 import site_lib
+from Bio import SeqIO
 
 COLUMNS = ["sample", "assembly", "record", "residue", "codon", "window",
            "found_by"]
@@ -41,7 +42,8 @@ def find_codon(site, irma_dir):
     return ["no assembly", "-", "-", "-", "-"]
   files = segment_files(irma_dir, site.segment)
   for f in files:
-    for name, seq in site_lib.read_fasta(f):
+    for record in SeqIO.parse(f, "fasta"):
+      name, seq = record.id, str(record.seq).upper().replace("-", "")
       hit = site.by_motif(seq)
       if hit:
         return [name, *hit, "protein motif"]

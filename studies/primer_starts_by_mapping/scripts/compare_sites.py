@@ -26,24 +26,13 @@ import os
 import sys
 
 from primer_starts import read_primers
-from studylib.orf import CODE, longest_orf
+from studylib.sequences import fasta_by_name, longest_orf, residue
 
 TOLERANCE = 3
 
 
 def rows(path):
   return list(csv.DictReader(open(path), delimiter="\t"))
-
-
-def read_refs(path):
-  seqs, name = {}, None
-  for line in open(path):
-    if line.startswith(">"):
-      name = line[1:].split()[0]
-      seqs[name] = []
-    else:
-      seqs[name].append(line.strip().upper())
-  return {k: "".join(v) for k, v in seqs.items()}
 
 
 def residues(ref, derived):
@@ -64,8 +53,8 @@ def residues(ref, derived):
     c = list(ref[start + 3 * n:start + 3 * n + 3])
     for i, base in codons[n].items():
       c[i - start - 3 * n] = base
-    before = CODE.get(ref[start + 3 * n:start + 3 * n + 3], "X")
-    after = CODE.get("".join(c), "X")
+    before = residue(ref[start + 3 * n:start + 3 * n + 3])
+    after = residue("".join(c))
     out.append("%d%s>%s" % (n + 1, before, after))
   if "UTR" in codons:
     out.append("UTR")
@@ -99,7 +88,7 @@ def main(tables, primers_yaml, mapped_dir):
         and int(f["from"]) - TOLERANCE <= expected
         <= int(f["to"]) + TOLERANCE]
     if s["run"] not in refs:
-      refs[s["run"]] = read_refs(os.path.join(mapped_dir,
+      refs[s["run"]] = fasta_by_name(os.path.join(mapped_dir,
                           s["run"] + ".refs.fasta"))
     effect = residues(refs[s["run"]][s["gene"]],
              {int(b["position"]): b["start_base"]

@@ -10,6 +10,7 @@ import best_match  # noqa: E402
 import read_sites  # noqa: E402
 import split_panel  # noqa: E402
 import subtype_support  # noqa: E402
+from Bio.Seq import reverse_complement  # noqa: E402
 
 
 def test_gene_and_subtype():
@@ -53,6 +54,6 @@ def test_site_of():
             "G": "GGA", "L": "CTA", "F": "TTT", "A": "GCA", "I": "ATA"}
   seq = "T" + "".join(codons[a] for a in "PEQRERRRKRGLFGAIAG")
   assert read_sites.site_of(seq, "GLFGAIAG") == "QRERRRKR"
-  other = seq.translate(read_sites.COMPLEMENT)[::-1]
+  other = reverse_complement(seq)
   assert read_sites.site_of(other, "GLFGAIAG") == "QRERRRKR"
   assert read_sites.site_of(seq[:40], "GLFGAIAG") is None

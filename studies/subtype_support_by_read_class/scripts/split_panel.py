@@ -16,23 +16,11 @@ import os
 import re
 import sys
 
+from Bio import SeqIO
+from Bio.Seq import Seq
+from Bio.SeqRecord import SeqRecord
+
 GENES = {"4": "HA", "6": "NA"}
-
-
-def records(path):
-  """(accession, title, sequence) of each record of a FASTA file."""
-  name, title, seq = None, "", []
-  with open(path) as f:
-    for line in f:
-      if line.startswith(">"):
-        if name:
-          yield name, title, "".join(seq)
-        title = line[1:].strip()
-        name, seq = title.split()[0], []
-      else:
-        seq.append(line.strip())
-  if name:
-    yield name, title, "".join(seq)
 
 
 def gene_and_subtype(title):
@@ -52,14 +40,15 @@ def gene_and_subtype(title):
 def main(panel, outdir):
   os.makedirs(outdir, exist_ok=True)
   rows, groups = [], {}
-  for name, title, seq in records(panel):
+  for record in SeqIO.parse(panel, "fasta"):
+    name, title, seq = record.id, record.description, str(record.seq)
     number, gene, subtype = gene_and_subtype(title)
     rows.append((name, number, gene, subtype, str(len(seq)), title))
-    groups.setdefault(subtype or "internal", []).append((title, seq))
+    groups.setdefault(subtype or "internal", []).append(
+        SeqRecord(Seq(seq), id=name, description=title))
   for subtype, group in groups.items():
     with open(os.path.join(outdir, subtype + ".fasta"), "w") as out:
-      for title, seq in group:
-        out.write(">%s\n%s\n" % (title, seq))
+      SeqIO.write(group, out, "fasta-2line")
   with open(os.path.join(outdir, "records.tsv"), "w") as out:
     out.write("accession\tsegment\tgene\tsubtype\tlength\ttitle\n")
     for row in sorted(rows, key=lambda r: (r[1], r[3], r[0])):

@@ -44,6 +44,9 @@ import statistics
 import subprocess
 import sys
 
+from Bio import SeqIO
+from Bio.Seq import reverse_complement
+
 MAX_MISMATCHES = 2
 MAX_OFFSET = 3
 TERMINAL = 20
@@ -51,12 +54,7 @@ MIN_SITE_READS = 10
 SPAN_FLANK = 10
 TOP_BASES = 3
 SAMTOOLS = os.environ.get("SAMTOOLS", "samtools")
-COMP = str.maketrans("ACGTN", "TGCAN")
 CIGAR = re.compile(r"(\d+)([MIDNSHP=X])")
-
-
-def revcomp(s):
-  return s.translate(COMP)[::-1]
 
 
 def read_primers(path):
@@ -140,17 +138,6 @@ def alignments(bam, region=None):
   p.wait()
 
 
-def read_lengths(fasta):
-  lengths, name = {}, None
-  for line in open(fasta):
-    if line.startswith(">"):
-      name = line[1:].split()[0]
-      lengths[name] = 0
-    else:
-      lengths[name] += len(line.strip())
-  return lengths
-
-
 def scan(bam, lengths, primers):
   """Primer starts and 5' read ends of every primary alignment."""
   by_end = {"left": [p for p in primers if p["end"] == "left"],
@@ -165,7 +152,7 @@ def scan(bam, lengths, primers):
     ops, lead, trail, span = cigar_parts(cigar)
     total[gene] += 1
     if flag & 16:
-      end, s, p5 = "right", revcomp(seq), pos + span - 1 + trail
+      end, s, p5 = "right", reverse_complement(seq), pos + span - 1 + trail
     else:
       end, s, p5 = "left", seq, pos - lead
     five[(gene, end, p5)] += 1
@@ -185,7 +172,7 @@ def scan(bam, lengths, primers):
       # strand of the reference, from the read itself (the mapping
       # clips the primer bases which differ from the template)
       n = len(p["bases"])
-      carried = s[o:o + n] if end == "left" else revcomp(s[o:o + n])
+      carried = s[o:o + n] if end == "left" else reverse_complement(s[o:o + n])
       sites[(gene, end, at)].append((name, flag, p, carried))
   return starts, sites, five, total, carried_ends
 
@@ -197,7 +184,7 @@ def site_bases(bam, gene, end, at, primer, starts):
   n = len(primer["bases"])
   span = range(at, at + n) if end == "left" else range(at - n + 1, at + 1)
   lo, hi = span[0] - SPAN_FLANK, span[-1] + SPAN_FLANK
-  expected = primer["bases"] if end == "left" else revcomp(primer["bases"])
+  expected = primer["bases"] if end == "left" else reverse_complement(primer["bases"])
   groups = {"start": collections.defaultdict(collections.Counter),
        "spanning": collections.defaultdict(collections.Counter)}
   for _, _, carried in starts:
@@ -248,7 +235,9 @@ def main(primers_yaml, mapped_dir, out_dir, runs):
         "spanning_base", "spanning_count", "spanning_reads"])
   for run in runs:
     bam = os.path.join(mapped_dir, run + ".bam")
-    lengths = read_lengths(os.path.join(mapped_dir, run + ".refs.fasta"))
+    lengths = {r.id: len(r.seq) for r in
+               SeqIO.parse(os.path.join(mapped_dir, run + ".refs.fasta"),
+                           "fasta")}
     starts, sites, five, total, carried_ends = scan(bam, lengths,
                             primers)
     by_end = collections.defaultdict(list)

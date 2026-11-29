@@ -18,6 +18,8 @@ Usage:
 import os
 import sys
 
+from Bio import SeqIO
+from studylib.sequences import translate_acgt as translate
 from studylib.tables import read_tsv, write_tsv
 
 # the peptide flucut looks for, as a pattern: a dot matches any residue
@@ -26,20 +28,6 @@ NO_PEPTIDE = "the fusion peptide is not in it"
 # the substitution that marks an amplicon begun at the internal priming
 # site: a lysine spelled AAA at the sixth position of the peptide
 PRIMING = "6I>K:AAA"
-
-CODONS = {}
-for _i, _first in enumerate("TCAG"):
-  for _j, _second in enumerate("TCAG"):
-    for _k, _third in enumerate("TCAG"):
-      CODONS[_first + _second + _third] = (
-          "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAA"
-          "DDEEGGGG")[_i * 16 + _j * 4 + _k]
-
-
-def translate(seq: str) -> str:
-  return "".join(CODONS.get(seq[i:i + 3], "X")
-                 for i in range(0, len(seq) - len(seq) % 3, 3))
-
 
 def best_near_match(aa: str) -> tuple:
   """The place in <aa> nearest to the pattern, and how many of its fixed
@@ -70,20 +58,6 @@ def differences(window: str, seq: str, frame: int, start: int) -> str:
     at = frame + 3 * (start + k)
     out.append(f"{k + 1}{p}>{window[k]}:{seq[at:at + 3]}")
   return " ".join(out)
-
-
-def records_of(path: str):
-  name, parts = None, []
-  with open(path) as f:
-    for line in f:
-      if line.startswith(">"):
-        if name:
-          yield name, "".join(parts)
-        name, parts = line[1:].split()[0], []
-      else:
-        parts.append(line.strip().upper())
-  if name:
-    yield name, "".join(parts)
 
 
 def reason(window: str, differs: str, wrong: int) -> str:
@@ -126,7 +100,8 @@ def main() -> None:
   rows = []
   for panel in sorted(missing):
     wanted = missing[panel]
-    for name, seq in records_of(paths[panel]):
+    for record in SeqIO.parse(paths[panel], "fasta"):
+      name, seq = record.id, str(record.seq).upper()
       if name not in wanted:
         continue
       wrong, start, window, frame = nearest(seq)

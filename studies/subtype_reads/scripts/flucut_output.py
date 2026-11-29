@@ -16,6 +16,8 @@ the probes voted independently of their read).
 
 import re
 
+from Bio import SeqIO
+
 GENES = ["HA", "NA"]
 SUBTYPE_COLUMNS = ["leading", "second", "reads", "leading_reads",
                    "leading_share", "second_reads", "second_expected",
@@ -117,11 +119,10 @@ USED_REFERENCES = re.compile(r"\d+ reference sequences read from (\S+)")
 def reference_subtypes(path):
   """The subtype in the description of each record, by name."""
   subtypes = {}
-  with open(path) as f:
-    for line in f:
-      if line.startswith(">"):
-        m = SUBTYPE.search(line)
-        subtypes[line[1:].split()[0]] = m.group(0) if m else "unknown"
+  for record in SeqIO.parse(path, "fasta"):
+    name, title = record.id, record.description
+    m = SUBTYPE.search(title)
+    subtypes[name] = m.group(0) if m else "unknown"
   return subtypes
 
 

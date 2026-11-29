@@ -30,6 +30,7 @@ import sys
 
 import peptide
 import run_files
+from studylib.sequences import one_sequence
 from studylib.tables import read_tsv, write_tsv
 
 # columns of the dataset that say what the deposited record is
@@ -53,7 +54,7 @@ def main() -> None:
     if not os.path.exists(path):
       print(f"{name}: no deposited record at {path}")
       continue
-    seq = peptide.sequence_of(path)
+    seq = one_sequence(path)
     deposited = peptide.site_of(seq)
     before = deposited["before"]
     site = before[-peptide.SITE_AA:] if before else ""

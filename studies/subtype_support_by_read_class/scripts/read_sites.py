@@ -23,26 +23,17 @@ Usage:
 import collections
 import csv
 import glob
-import gzip
 import os
 import sys
 
-COMPLEMENT = str.maketrans("ACGTacgtNn", "TGCAtgcaNn")
-BASES = "TCAG"
-AMINO = "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG"
-CODONS = {a + b + c: AMINO[16 * i + 4 * j + k]
-          for i, a in enumerate(BASES) for j, b in enumerate(BASES)
-          for k, c in enumerate(BASES)}
+from Bio.Seq import reverse_complement
+from studylib.sequences import fastq_pairs, read_name, translate_acgt as translate
+
 SITE_LENGTH = 8
 
 
-def translate(seq):
-  return "".join(CODONS.get(seq[i:i + 3].upper(), "X")
-                 for i in range(0, len(seq) - 2, 3))
-
-
 def frames(seq):
-  other = seq.translate(COMPLEMENT)[::-1]
+  other = reverse_complement(seq)
   for strand in (seq, other):
     for offset in range(3):
       yield translate(strand[offset:])
@@ -56,19 +47,6 @@ def site_of(seq, peptide):
     if position >= SITE_LENGTH:
       return protein[position - SITE_LENGTH:position]
   return None
-
-
-def read_fastq(path):
-  """(name, sequence) of each record."""
-  with gzip.open(path, "rt") as f:
-    while True:
-      head = f.readline()
-      if not head:
-        return
-      seq = f.readline().strip()
-      f.readline()
-      f.readline()
-      yield head[1:].split()[0], seq
 
 
 def ha_subtypes(best):
@@ -89,7 +67,8 @@ def sample_sites(mapdir, flucutdir, sample, peptide):
     subtype_of = ha_subtypes(best)
     for fastq in glob.glob(os.path.join(flucutdir, sample,
                                         "*.%s.fastq.gz" % read_class)):
-      for name, seq in read_fastq(fastq):
+      for title, seq in fastq_pairs(fastq):
+        name = read_name(title)
         subtype = subtype_of.get(name)
         if not subtype:
           continue

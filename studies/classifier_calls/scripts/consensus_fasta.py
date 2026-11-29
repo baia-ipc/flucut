@@ -25,25 +25,13 @@ import os
 import sys
 
 from call_tables import read_tsv, write_tsv
+from Bio import SeqIO
+from Bio.Seq import Seq
+from Bio.SeqRecord import SeqRecord
 
 AMBIGUOUS = set("NRYSWKMBDHVn")
 SEGMENT_FIELDS = ["pair", "sample_key", "sample_id", "arm", "segment",
                   "reference", "length", "called", "called_fraction"]
-
-
-def read_fasta(path):
-  name, seq = None, []
-  with open(path) as handle:
-    for line in handle:
-      line = line.strip()
-      if line.startswith(">"):
-        if name is not None:
-          yield name, "".join(seq)
-        name, seq = line[1:], []
-      elif line:
-        seq.append(line)
-  if name is not None:
-    yield name, "".join(seq)
 
 
 def segment_of(reference):
@@ -72,8 +60,8 @@ def plain_consensus(irma):
   out = {}
   for entry in sorted(os.listdir(irma)):
     if entry.endswith(".fasta"):
-      for name, seq in read_fasta(os.path.join(irma, entry)):
-        out[name] = seq
+      for record in SeqIO.parse(os.path.join(irma, entry), "fasta"):
+        out[record.description] = str(record.seq)
   return out
 
 
@@ -82,8 +70,8 @@ def amended_consensus(irma):
   folder = os.path.join(irma, "amended_consensus")
   entries = sorted(os.listdir(folder),
                    key=lambda e: int(e.rsplit("_", 1)[1].split(".")[0]))
-  return [(entry, seq) for entry in entries
-          for _, seq in read_fasta(os.path.join(folder, entry))]
+  return [(entry, str(record.seq)) for entry in entries
+          for record in SeqIO.parse(os.path.join(folder, entry), "fasta")]
 
 
 def name_segments(irma, notes, consensus="amended"):
@@ -128,10 +116,11 @@ def main(arms_path, fasta_dir, segments_path, *options):
     every, ha_only = handles[name]
     for reference, segment, seq in name_segments(arm["irma"], notes,
                                                  consensus):
-      record = f">{arm['sample_key']}_{segment}\n{seq}\n"
-      every.write(record)
+      record = SeqRecord(Seq(seq), id=f"{arm['sample_key']}_{segment}",
+                         description="")
+      SeqIO.write(record, every, "fasta-2line")
       if segment == "HA":
-        ha_only.write(record)
+        SeqIO.write(record, ha_only, "fasta-2line")
       called = sum(1 for c in seq if is_called(c))
       rows.append(dict(pair=arm["pair"], sample_key=arm["sample_key"],
                        sample_id=arm["sample_id"], arm=arm["arm"],

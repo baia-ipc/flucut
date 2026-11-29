@@ -7,20 +7,20 @@ Usage: python chosen_references.py <flucut_summary.json>
 import json
 import sys
 
+from Bio import SeqIO
+from Bio.Seq import Seq
+from Bio.SeqRecord import SeqRecord
+from studylib.sequences import fasta_by_name
+
 
 def main(path):
   d = json.load(open(path))
   group = sorted(d["groups"], key=lambda g: g["name"])[0]
   wanted = {x["reference"]: x["gene"] for x in group["sample"]["segments"]}
-  seqs, name = {}, None
-  for line in open(d["references"]["file"]):
-    if line.startswith(">"):
-      name = line[1:].split()[0]
-      seqs[name] = []
-    elif name in wanted:
-      seqs[name].append(line.strip())
-  for ref, gene in sorted(wanted.items(), key=lambda x: x[1]):
-    print(">%s %s\n%s" % (gene, ref, "".join(seqs[ref])))
+  seqs = fasta_by_name(d["references"]["file"], upper=False)
+  SeqIO.write((SeqRecord(Seq(seqs[ref]), id=gene, description=f"{gene} {ref}")
+               for ref, gene in sorted(wanted.items(), key=lambda x: x[1])),
+              sys.stdout, "fasta-2line")
 
 
 if __name__ == "__main__":

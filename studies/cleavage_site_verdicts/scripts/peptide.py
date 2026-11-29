@@ -12,6 +12,8 @@ the point is to compare the residues in front of it even when the record
 is damaged there, and to say that it is.
 """
 
+from studylib.sequences import translate_acgt as translate
+
 PATTERN = "G..GAIAG"
 TOLERANT = "G..GA.AG"
 # the residues of the site flucut prints
@@ -19,29 +21,6 @@ SITE_AA = 8
 # how far in front of the peptide the residues are read, to see whether
 # a basic run reaches further back than the residues printed
 LOOK_BACK = 24
-
-CODONS = {}
-for _i, _first in enumerate("TCAG"):
-  for _j, _second in enumerate("TCAG"):
-    for _k, _third in enumerate("TCAG"):
-      CODONS[_first + _second + _third] = (
-          "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAA"
-          "DDEEGGGG")[_i * 16 + _j * 4 + _k]
-
-
-def translate(seq: str) -> str:
-  return "".join(CODONS.get(seq[i:i + 3], "X")
-                 for i in range(0, len(seq) - len(seq) % 3, 3))
-
-
-def sequence_of(path: str) -> str:
-  """The bases of a FASTA file, in upper case."""
-  parts = []
-  with open(path) as f:
-    for line in f:
-      if not line.startswith(">"):
-        parts.append(line.strip().upper())
-  return "".join(parts)
 
 
 def find(aa: str, pattern: str) -> int:

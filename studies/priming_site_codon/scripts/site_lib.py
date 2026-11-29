@@ -20,40 +20,11 @@ import yaml
 
 from studylib import settings as study_settings
 from studylib.dataset import Dataset
+from Bio import SeqIO
+from studylib.sequences import residue, translate_acgt as translate
 
-BASES = "TCAG"
-AMINO_ACIDS = "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG"
-CODE = {a + b + c: AMINO_ACIDS[16 * i + 4 * j + k]
-        for i, a in enumerate(BASES) for j, b in enumerate(BASES)
-        for k, c in enumerate(BASES)}
 # the reads mapped: as sequenced, and as written by flucut
 READ_SETS = ("untrimmed", "trimmed")
-
-
-def residue(codon):
-  """the amino acid of a codon (X: not a codon of ACGT)"""
-  return CODE.get(codon, "X")
-
-
-def translate(seq):
-  return "".join(residue(seq[i:i + 3]) for i in range(0, len(seq) - 2, 3))
-
-
-def read_fasta(path):
-  """(name, sequence) of each record, upper case, without gaps"""
-  records, name, parts = [], None, []
-  with open(path) as f:
-    for line in f:
-      line = line.strip()
-      if line.startswith(">"):
-        if name is not None:
-          records.append((name, "".join(parts)))
-        name, parts = line[1:].split()[0], []
-      elif name is not None:
-        parts.append(line.upper().replace("-", ""))
-  if name is not None:
-    records.append((name, "".join(parts)))
-  return records
 
 
 def read_tsv(path):
@@ -159,7 +130,8 @@ def priming_site():
   """the PrimingSite of the dataset, with the settings"""
   ds = dataset()
   path = ds.get("resources.site_reference")
-  records = read_fasta(path)
+  records = [(r.id, str(r.seq).upper().replace("-", ""))
+             for r in SeqIO.parse(path, "fasta")]
   if len(records) != 1:
     raise SystemExit(f"{path}: one record expected")
   with open(ds.get("resources.priming_site")) as f:
