@@ -64,6 +64,7 @@ versions, copies of the dataset and settings files, and the steps run.
 | evaluation | measures |
 |---|---|
 | [`chosen_reference_identity`](chosen_reference_identity/README.md) | on simulated reads, the identity of the reference flucut chooses for each segment to the true genome, against the closest reference of its set |
+| [`cleavage_site_verdicts`](cleavage_site_verdicts/README.md) | what flucut reads at the haemagglutinin cleavage site and how far its verdict rule holds up: the thresholds refitted and evaluated on samples they were not fitted on, and the residues read against a deposited haemagglutinin |
 | [`consensus_changes_by_trimming`](consensus_changes_by_trimming/README.md) | the positions where trimming changes the IRMA consensus of a run, and the read evidence at each that internal priming causes the change |
 | [`deletion_junction_features`](deletion_junction_features/README.md) | the junctions of the reads with an internal deletion: recurrence across samples and libraries, microhomology, and distance to the priming sites, each against a null |
 | [`read_classification_vs_mapping`](read_classification_vs_mapping/README.md) | flucut's read-end origins and read classes against those of a mapping (flucut-posthoc), from the stored outputs of a processed dataset |
@@ -108,6 +109,8 @@ evaluation's README says which it needs:
 | `trimmings_dir` | the reads, mappings and IRMA runs of each way the sample was trimmed |
 | `label`, `role`, `host`, `subset` | labels for tables and groupings |
 | `mixed_with` | another virus the sample holds, if any (empty: one virus) |
+| `chemistry`, `subtype`, `pathotype` | what the sample is, where it is known independently of flucut |
+| `deposited_ha_path` | a record deposited for the same virus, to compare a call with |
 
 Paths are absolute or relative to the dataset file; the reads stay where
 they are. The programs an evaluation runs that are not in its conda

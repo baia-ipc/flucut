@@ -1,11 +1,12 @@
-"""Tests of the shared code: dataset files, settings, written pieces."""
+"""Tests of the shared code: dataset files, settings, written
+pieces, tables."""
 
 import os
 import textwrap
 
 import pytest
 
-from studylib import dataset, pieces, settings
+from studylib import dataset, pieces, settings, tables
 
 
 def write(path, text):
@@ -103,3 +104,17 @@ def test_pieces(tmp_path):
   write(tmp_path / "r.fastq", "@r1_1 x\nACG\n+\nIII\n@r1_2\nTT\n+\nII\n")
   assert pieces.kept_sets(str(tmp_path / "r.fastq")) == {"r1": ["ACG", "TT"]}
   assert os.path.exists(tmp_path / "r.fastq")
+
+
+def test_tables(tmp_path):
+  path = str(tmp_path / "t.tsv")
+  tables.write_tsv(path, [{"a": 1, "b": True, "c": 0.123456},
+                          {"a": 2, "b": False, "c": 1.0}])
+  assert open(path).read() == "a\tb\tc\n1\tyes\t0.1235\n2\tno\t1\n"
+  rows = tables.read_tsv(path)
+  assert rows[0] == {"a": "1", "b": "yes", "c": "0.1235"}
+  # a row missing a column gets an empty field, and the columns given win
+  tables.write_tsv(path, [{"a": 1}], ["a", "b"])
+  assert open(path).read() == "a\tb\n1\t\n"
+  assert tables.as_float("x") == 0.0 and tables.as_float("1.5") == 1.5
+  assert tables.as_int("2.0") == 2 and tables.as_int("") == 0

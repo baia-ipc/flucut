@@ -1,0 +1,41 @@
+# What is measured: the rule flucut applies at the cleavage site, the
+# grid its thresholds are refitted on, how the samples are split, and the
+# columns the consensus readings of a dataset are read from.
+
+# The three numbers of the rule, as the program applies them
+# (src/analysis/cleavage-counts.h): reads over the site, support at the
+# site, support in the two control windows beside it. A run that
+# measures other thresholds gives another settings file.
+thresholds:
+  min_reads: 20
+  min_support: 0.45
+  min_control_support: 0.60
+
+# The grid the thresholds are refitted on: coarse in the read count,
+# where the samples lie far apart, fine in the two supports.
+grid:
+  min_reads: [5, 10, 15, 20, 25, 30, 40, 50, 75, 100]
+  min_support: {first: 0.00, last: 0.90, step: 0.01}
+  min_control_support: {first: 0.00, last: 0.95, step: 0.01}
+
+# Every split keeps a sequencing run whole (samples of one run are not
+# independent). The hold-out and leave-one-run-out use no random number;
+# the folds of whole runs shuffle with this seed.
+splits:
+  folds: 5
+  seed: 20261128
+  holdout_every: 3
+
+# The columns read from the consensus readings table of the dataset
+# (resources.consensus_readings): which column names the sample, which
+# two carry the labels, and which are copied into results/sites.tsv.
+consensus_readings:
+  sample: sample_id
+  # the consensus reads HA1 and HA2 in different frames at the site
+  frameshift: shift_a
+  # the consensus carries bases the reads do not
+  extra_bases: reads_minus_consensus_nt
+  copy: [run, barcode, chemistry, subtype, reads_written, full,
+         deletion_share, reading_a, shift_a, spanning_full,
+         site_indel_rate, control_indel_rate, reads_minus_consensus_nt,
+         agrees_a, truth, truth_state, motif_a, nt_a]
