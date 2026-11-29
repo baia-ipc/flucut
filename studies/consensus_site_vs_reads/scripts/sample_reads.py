@@ -30,7 +30,7 @@ import sys
 
 import pysam
 import run_files
-from irma_run import IrmaRun
+from irma_before_after.irma_output import IrmaRun
 from Bio import SeqIO
 from Bio.Seq import Seq
 from Bio.SeqRecord import SeqRecord
@@ -253,8 +253,8 @@ def main():
   threads = int(os.environ.get("THREADS", "8"))
   first_arm = run_files.arms(conf)[0][1]
   irma = IrmaRun(sample[first_arm])
-  name = irma.segment_name(site.gene)
-  sequence = irma.plain(site.gene)
+  name = irma.segment_name(site.segment)
+  sequence = irma.plain(site.segment)
   start = site.anchor_start(sequence) if sequence else None
   if start is None:
     write_empty(sid)

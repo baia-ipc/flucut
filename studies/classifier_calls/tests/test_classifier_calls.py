@@ -27,29 +27,36 @@ def test_pathotype():
 
 
 def write_irma(folder, plain, amended):
+  """An IRMA output; <amended>: segment number -> sequence."""
   os.makedirs(os.path.join(folder, "amended_consensus"))
   for name, seq in plain.items():
     with open(os.path.join(folder, f"{name}.fasta"), "w") as f:
       f.write(f">{name}\n{seq}\n")
-  for i, seq in enumerate(amended, start=1):
-    path = os.path.join(folder, "amended_consensus", f"run_{i}.fa")
+  for n, seq in amended.items():
+    path = os.path.join(folder, "amended_consensus", f"run_{n}.fa")
     with open(path, "w") as f:
-      f.write(f">run_{i}\n{seq}\n")
+      f.write(f">run_{n}\n{seq}\n")
 
 
 def test_name_segments(tmp_path):
   irma = str(tmp_path / "irma")
-  # PB2 and PB1 have the same length: named by identity
+  # segments 1, 2 and 4 assembled; PB2 and PB1 have the same length
   write_irma(irma, {"A_PB2": "ACGTACGT", "A_PB1": "TTTTACGA",
                     "A_HA_H5": "ACGTAC"},
-             ["ACGTNNGT", "TTTTNCGA", "ACGNAC"])
-  notes = []
-  named = consensus_fasta.name_segments(irma, notes)
+             {1: "ACGTNNGT", 2: "TTTTNCGA", 4: "ACGNAC"})
+  named = consensus_fasta.name_segments(irma)
   assert [(r, s) for r, s, _ in named] == [
       ("A_PB2", "PB2"), ("A_PB1", "PB1"), ("A_HA_H5", "HA")]
-  assert len(notes) == 1
-  plain = consensus_fasta.name_segments(irma, [], "plain")
+  plain = consensus_fasta.name_segments(irma, "plain")
   assert [s for _, s, _ in plain] == ["HA", "PB1", "PB2"]
+
+
+def test_name_segments_of_an_incomplete_run(tmp_path):
+  irma = str(tmp_path / "irma")
+  write_irma(irma, {"A_PB1": "TTTTACGA", "A_HA_H5": "ACGTAC"},
+             {2: "TTTTNCGA", 4: "ACGNAC"})
+  assert [s for _, s, _ in consensus_fasta.name_segments(irma)] == [
+      "PB1", "HA"]
 
 
 def test_arm_rows():

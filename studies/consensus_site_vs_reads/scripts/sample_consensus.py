@@ -22,7 +22,7 @@ import sys
 import junctions as jc
 import run_files
 import site_motif as sm
-from irma_run import IrmaRun
+from irma_before_after.irma_output import IrmaRun
 from studylib.tables import write_tsv
 
 MOTIF_COLUMNS = ["sample_id", "arm", "form", "length", "orf_start",
@@ -40,7 +40,7 @@ def motif_rows(sid, arm, run, site):
   """One row per form of the consensus of an arm, and where the anchor
   begins in its plain consensus."""
   rows = []
-  plain = run.plain(site.gene)
+  plain = run.plain(site.segment)
   start = site.anchor_start(plain)
   for form, seq in (("plain", plain),
                     ("amended", run.amended(site.segment))):
@@ -68,10 +68,10 @@ def site_rows(sid, arm, run, site, start, window):
   """IRMA's tables in a window around the site."""
   if start is None:
     return []
-  cov = run.coverage(site.gene)
-  var = run.variants(site.gene)
-  ins = {p: f"{s}:{f:.3f}" for p, s, f in run.insertions(site.gene)}
-  dele = {p: f"{n}:{f:.3f}" for p, n, f in run.deletions(site.gene)}
+  cov = run.coverage(site.segment)
+  var = run.variants(site.segment)
+  ins = {p: f"{s}:{f:.3f}" for p, s, f in run.insertions(site.segment)}
+  dele = {p: f"{n}:{f:.3f}" for p, n, f in run.deletions(site.segment)}
   rows = []
   for pos in range(start - window, start + window + 1):
     if pos not in cov:
@@ -97,7 +97,7 @@ def junction_rows(sid, sample, run, site, start, conf, panel):
   if start is None or not os.path.exists(summary) \
      or not os.path.exists(panel):
     return []
-  found = jc.load(summary, panel, lambda n: run.plain(site.gene)
+  found = jc.load(summary, panel, lambda n: run.plain(site.segment)
                   if n == site.segment else None,
                   int(conf["junctions"]["min_reads"])).get(site.segment, [])
   rows = []

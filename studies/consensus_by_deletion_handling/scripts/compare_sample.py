@@ -40,7 +40,7 @@ from studylib.align import position_map  # noqa: E402
 from attribution import (attribute, classify_long_indels,
                          classify_other_reference)  # noqa: E402
 from compare import compare_segment, count_plain  # noqa: E402
-from irma_arms import GENES, IrmaRun  # noqa: E402
+from irma_before_after.irma_output import GENES, IrmaRun  # noqa: E402
 
 KINDS = ["support_lost", "support_gained", "ambiguity_appeared",
          "ambiguity_gone", "ambiguity_changed", "substitution", "indel",

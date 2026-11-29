@@ -67,10 +67,8 @@ VADR is the slow step.
 | `figure` | `results/<kind>/classifier_changes.pdf` and `.png`: per pair and call, the samples whose call differs |
 | `versions` | `results/versions.tsv`: the version of each classifier, the Nextclade dataset and its tag, the VADR models and options, FluMut and FluMutDB; `results/classifiers_environment.txt`: the exact packages of the classifier environment |
 
-`<kind>` is `amended` or `plain`. The IRMA numbering of the amended
-consensus files is matched to the segments by the plain consensus of
-the same length (and by identity where two segments have that length;
-each such case is in `logs/sequences.log`).
+`<kind>` is `amended` or `plain`. The number of an amended consensus file
+is its segment number; a segment IRMA did not assemble has no file.
 
 ## Result tables (`results/<kind>/tables/`)
 

@@ -23,11 +23,12 @@ from amplicon_classifier.references import GENES, Reference
 from amplicon_classifier.seqio import read_fasta, revcomp, write_fasta
 from amplicon_classifier.subtype import join
 
+from .irma_output import IrmaRun as IrmaOutput
+
 _CIGAR = re.compile(r"(\d+)([MIDN=X])")
 _PART = re.compile(r"_\d+$")
 # the gene of each segment in IRMA's names (A_HA_H5, A_MP, ...)
 IRMA_GENES = {n: "MP" if gene == "M" else gene for n, gene in GENES.items()}
-_AMENDED = re.compile(r"_(\d)\.fa$")
 _STEP = re.compile(r"^4-A_(HA|NA)_([HN]\d+)$")
 
 
@@ -93,14 +94,11 @@ def load_irma(path: str, samtools: str, label: str | None = None
 
 def read_amended(path: str) -> dict[str, str]:
     """The amended consensus of each segment of an IRMA run, by gene
-    (amended_consensus/<sample>_<n>.fa: n is the number of the segment,
-    with no file for a segment IRMA did not assemble)."""
-    out = {}
-    for fasta in glob.glob(os.path.join(path, "amended_consensus", "*.fa")):
-        found = _AMENDED.search(fasta)
-        if found and int(found.group(1)) in GENES:
-            out[GENES[int(found.group(1))]] = read_fasta(fasta)[0][2]
-    return out
+    (see irma_output: n is the number of the segment, with no file for a
+    segment IRMA did not assemble)."""
+    return {GENES[n]: seq
+            for n, seq in IrmaOutput(path).amended_segments().items()
+            if n in GENES}
 
 
 def irma_subtype(read_counts: list) -> str | None:

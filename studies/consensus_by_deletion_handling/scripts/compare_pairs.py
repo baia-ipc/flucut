@@ -24,7 +24,7 @@ from multiprocessing import Pool
 
 import layout as arms  # noqa: E402
 from compare import compare_segment  # noqa: E402
-from irma_arms import GENES, IrmaRun  # noqa: E402
+from irma_before_after.irma_output import GENES, IrmaRun  # noqa: E402
 
 RUNS = ["a", "b", "c", "d"]
 KINDS = ["substitution", "indel", "long_indel", "length", "support_lost",

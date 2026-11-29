@@ -31,7 +31,7 @@ import pandas as pd
 import layout as arms
 from attribution import correct_shifts
 from compare_sample import CLASSES, KINDS
-from irma_arms import IrmaRun
+from irma_before_after.irma_output import IrmaRun
 from site_codon import codons
 
 

@@ -5,10 +5,8 @@ IRMA writes two consensus sequences of each segment. The plain one
 (<segment>.fasta, e.g. A_HA_H5.fasta) is the assembly as called; the
 amended one (amended_consensus/<run>_<n>.fa) is the sequence a
 laboratory deposits, with the positions below IRMA's depth threshold
-masked. The amended files are numbered, not named, so the segment of
-each is that of the plain consensus of the same length, and the one it
-agrees with best over the called positions where several segments have
-that length (each such naming is reported on stderr).
+masked. The number of an amended file is its segment number
+(irma_before_after.irma_output).
 
 Headers are <sample key>_<segment>, the form FluMut reads.
 
@@ -25,6 +23,7 @@ import os
 import sys
 
 from call_tables import read_tsv, write_tsv
+from irma_before_after.irma_output import GENES, IrmaRun
 from Bio import SeqIO
 from Bio.Seq import Seq
 from Bio.SeqRecord import SeqRecord
@@ -42,17 +41,6 @@ def segment_of(reference):
 
 def is_called(base):
   return base not in AMBIGUOUS and base != "-"
-
-
-def identity(a, b):
-  """the fraction of agreeing bases over the positions called in both"""
-  both = same = 0
-  for x, y in zip(a, b):
-    if not (is_called(x) and is_called(y)):
-      continue
-    both += 1
-    same += x.upper() == y.upper()
-  return same / both if both else 0.0
 
 
 def plain_consensus(irma):
@@ -74,27 +62,14 @@ def amended_consensus(irma):
           for record in SeqIO.parse(os.path.join(folder, entry), "fasta")]
 
 
-def name_segments(irma, notes, consensus="amended"):
-  """[(reference, segment, sequence)] of the consensus asked for; the
-  amended sequences named by identity are added to <notes>"""
-  plain = plain_consensus(irma)
+def name_segments(irma, consensus="amended"):
+  """[(reference, segment, sequence)] of the consensus asked for"""
+  run = IrmaRun(irma)
   if consensus == "plain":
-    return [(ref, segment_of(ref), seq) for ref, seq in sorted(plain.items())]
-  out, taken = [], set()
-  for entry, seq in amended_consensus(irma):
-    same_length = [r for r, s in plain.items()
-                   if len(s) == len(seq) and r not in taken]
-    if len(same_length) == 1:
-      reference = same_length[0]
-    else:
-      free = [r for r in plain if r not in taken]
-      score, reference = max((identity(seq, plain[r]), r)
-                             for r in (same_length or free))
-      notes.append(f"{irma}: {entry} named {reference} by identity "
-                   f"{score:.3f}")
-    taken.add(reference)
-    out.append((reference, segment_of(reference), seq))
-  return out
+    return [(ref, segment_of(ref), seq)
+            for ref, seq in sorted(plain_consensus(irma).items())]
+  return [(run.segment_name(n), GENES[n], seq)
+          for n, seq in sorted(run.amended_segments().items())]
 
 
 def main(arms_path, fasta_dir, segments_path, *options):
@@ -104,7 +79,7 @@ def main(arms_path, fasta_dir, segments_path, *options):
   if consensus not in ("amended", "plain"):
     raise SystemExit(f"unknown consensus: {consensus}")
   os.makedirs(fasta_dir, exist_ok=True)
-  notes, rows, handles = [], [], {}
+  rows, handles = [], {}
   for arm in read_tsv(arms_path):
     if not arm["irma"]:
       continue
@@ -114,8 +89,7 @@ def main(arms_path, fasta_dir, segments_path, *options):
                        open(os.path.join(fasta_dir, f"{name}.ha.fasta"),
                             "w"))
     every, ha_only = handles[name]
-    for reference, segment, seq in name_segments(arm["irma"], notes,
-                                                 consensus):
+    for reference, segment, seq in name_segments(arm["irma"], consensus):
       record = SeqRecord(Seq(seq), id=f"{arm['sample_key']}_{segment}",
                          description="")
       SeqIO.write(record, every, "fasta-2line")
@@ -134,10 +108,8 @@ def main(arms_path, fasta_dir, segments_path, *options):
   write_tsv(segments_path, SEGMENT_FIELDS,
             sorted(rows, key=lambda r: (r["pair"], r["sample_key"],
                                         r["arm"], r["segment"])))
-  for line in notes:
-    print(line, file=sys.stderr)
   print(f"{fasta_dir}: {len(rows)} {consensus} sequences in "
-        f"{len(handles)} arms; {len(notes)} named by identity",
+        f"{len(handles)} arms",
         file=sys.stderr)
 
 

@@ -31,7 +31,7 @@ import pysam
 import read_class_correction as rcc  # noqa: E402
 from layout import corrected_dir, flucut_dir, irma_dir  # noqa: E402
 from compare import _amended_at  # noqa: E402
-from irma_arms import GENES, IrmaRun  # noqa: E402
+from irma_before_after.irma_output import GENES, IrmaRun  # noqa: E402
 
 SEGMENT_FIELDS = ["gene", "name", "length", "region_end_left",
                   "region_start_right", "columns_in_region",

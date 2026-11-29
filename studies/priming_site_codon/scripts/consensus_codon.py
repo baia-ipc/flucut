@@ -28,8 +28,7 @@ ASSEMBLIES = {"untrimmed": "irma_untrimmed_dir", "trimmed": "irma_dir"}
 
 def segment_files(irma_dir, segment):
   """the consensus files of <segment> in an IRMA output (A_HA_H5.fasta
-  and the like; those of amended_consensus/ are numbered in the order of
-  assembly, not by segment, and are not read)"""
+  and the like; the amended consensus is not read)"""
   name = re.compile(r"(^|_)" + re.escape(segment) + r"(_|\.)")
   return [f for f in sorted(glob.glob(os.path.join(irma_dir, "*.fasta")))
           if name.search(os.path.basename(f))]

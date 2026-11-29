@@ -36,7 +36,7 @@ import numpy as np
 import pandas as pd
 
 from layout import figures_dir, irma_dir, samples, tables_dir  # noqa
-from irma_arms import GENES, IrmaRun  # noqa: E402
+from irma_before_after.irma_output import GENES, IrmaRun  # noqa: E402
 
 MIN_DEPTH = 500
 MIN_AMBIG = 0.20

@@ -11,7 +11,7 @@ import os
 
 from studylib.align import IUPAC, columns  # noqa: E402
 from check_orfs import main_orf  # noqa: E402
-from irma_arms import IrmaRun  # noqa: E402
+from irma_before_after.irma_output import IrmaRun  # noqa: E402
 
 LEFT, RIGHT = 12, 13   # bases under the primers
 JUNCTION_WINDOW = 60   # columns inside the deleted stretch, from its ends

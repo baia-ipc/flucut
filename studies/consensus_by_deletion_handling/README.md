@@ -157,7 +157,7 @@ a mixed-base code or the DI genome's base (`scoring.py`).
 
 ## Scripts
 
-`scripts/layout.py` says where every file is; `irma_arms.py` reads an
+`scripts/layout.py` says where every file is; `irma-before-after`’s `irma_output.py` reads an
 IRMA run; `compare.py`, `attribution.py`, `posthoc_junctions.py` compare
 two consensus sequences; `across_reads.py`, `signature.py` test the
 junction signature; `read_class_correction.py` holds the rule of arm E;

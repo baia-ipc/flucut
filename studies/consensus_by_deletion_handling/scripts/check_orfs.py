@@ -33,7 +33,7 @@ from multiprocessing import Pool
 
 
 import layout as arms  # noqa: E402
-from irma_arms import GENES, IrmaRun  # noqa: E402
+from irma_before_after.irma_output import GENES, IrmaRun  # noqa: E402
 from studylib.sequences import translate_acgt  # noqa: E402
 
 START_WINDOW = 100
