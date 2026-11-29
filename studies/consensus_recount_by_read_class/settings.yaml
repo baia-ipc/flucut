@@ -1,0 +1,16 @@
+# The consensus recount without the primer-proximal deletion reads.
+
+# the pair of the consensus_changes table: all reads against the full
+# templates only
+pair: deletion_reads
+# a deletion read is primer-proximal if one of its junctions has a
+# breakpoint within this many bases of an internal priming site of its
+# sample or of a terminal primer; the recount is also made at the other
+# distances
+proximal_distance: 20
+proximal_distances: [10, 20, 50]
+# IRMA's thresholds for the amended consensus, as the dataset's IRMA runs
+# used them: N below min_support reads of the majority base; an ambiguity
+# code for a called minority allele at min_ambig of the reads or more
+min_support: 50
+min_ambig: 0.20
