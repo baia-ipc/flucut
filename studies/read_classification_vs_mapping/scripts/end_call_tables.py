@@ -18,7 +18,8 @@ import os
 import numpy as np
 import pandas as pd
 
-from summaries import read_table, sample_rows
+from summaries import sample_rows
+from studylib.tables import read_frame
 
 COMPARED = ("terminal", "internal", "no primer")
 CLASSES = ("terminal", "internal")
@@ -50,14 +51,16 @@ def table_path(results: str, sample_id: str, kind: str) -> str:
 
 
 def load_ends(results: str, sample_id: str) -> pd.DataFrame:
-  table = read_table(table_path(results, sample_id, "ends"))
+  table = read_frame(table_path(results, sample_id, "ends"),
+                     empty_is_missing=True)
   for column in ("flucut_distance", "mapping_distance"):
     table[column] = pd.to_numeric(table[column].replace(".", np.nan))
   return table
 
 
 def load_sites(results: str, sample_id: str) -> pd.DataFrame:
-  table = read_table(table_path(results, sample_id, "sites"))
+  table = read_frame(table_path(results, sample_id, "sites"),
+                     empty_is_missing=True)
   for column in ("flucut_distance", "mapping_distance",
                  "mapping_position", "flucut_position"):
     table[column] = pd.to_numeric(table[column].replace(".", np.nan))

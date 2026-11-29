@@ -26,7 +26,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from figures import BLUE, GREY, INK, ORANGE, save
-from summaries import read_table
+from studylib.tables import read_frame
 
 FLUCUT_DEFAULT = (46, 59)   # template bases reached by --terminal-window 60
 PANELS = [("5'", "internal_recall", "Internal 5′ ends found (recall)"),
@@ -76,7 +76,8 @@ def sweep_panels(axes, sweep, letters: str = "") -> None:
 
 
 def window_sweep(results: str) -> None:
-  sweep = read_table(f"{results}/window_sweep/sweep.tsv")
+  sweep = read_frame(f"{results}/window_sweep/sweep.tsv",
+                     empty_is_missing=True)
   figure, axes = plt.subplots(2, 2, figsize=(7.2, 5.6))
   sweep_panels(axes.ravel(), sweep)
   handles, labels = axes[0, 0].get_legend_handles_labels()
@@ -87,8 +88,10 @@ def window_sweep(results: str) -> None:
 
 
 def site_panels(left, right, results: str, letters: str = "AB") -> None:
-  sites = read_table(f"{results}/sites/sites_read_by_read.tsv")
-  listed = read_table(f"{results}/sites/listed_sites.tsv")
+  sites = read_frame(f"{results}/sites/sites_read_by_read.tsv",
+                     empty_is_missing=True)
+  listed = read_frame(f"{results}/sites/listed_sites.tsv",
+                      empty_is_missing=True)
 
   # (A) the measure of site_agreement.tsv, by distance class
   big = listed[listed.reads_mapping >= 50]
@@ -141,7 +144,8 @@ def site_agreement(results: str) -> None:
 def disagreement(results: str) -> None:
   """Both figures in one, for the supplement: the sweep (A-D) and the
   sites (E, F)."""
-  sweep = read_table(f"{results}/window_sweep/sweep.tsv")
+  sweep = read_frame(f"{results}/window_sweep/sweep.tsv",
+                     empty_is_missing=True)
   figure, axes = plt.subplots(3, 2, figsize=(7.2, 9.4))
   sweep_panels(axes[:2].ravel(), sweep, "ABCD")
   site_panels(axes[2, 0], axes[2, 1], results, "EF")

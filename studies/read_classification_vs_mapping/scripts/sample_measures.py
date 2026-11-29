@@ -19,7 +19,7 @@ import sys
 import pandas as pd
 
 from end_call_tables import end_call_measures
-from summaries import read_table
+from studylib.tables import read_frame
 
 # name: (numerator column(s), denominator column(s), meaning)
 END_MEASURES = {
@@ -101,7 +101,7 @@ ORIGINS = ["full", "internal", "deletion", "other"]
 def class_counts(path: str) -> pd.DataFrame:
   """Per sample: the 4 x 4 counts of the amplicons compared, and the
   amplicons that are not influenza by the origin flucut gives them."""
-  counts = read_table(path)
+  counts = read_frame(path, empty_is_missing=True)
   compared = counts[counts.mapping_origin.isin(ORIGINS)]
   wide = compared.pivot_table(index="sample_id",
                               columns=["flucut_origin", "mapping_origin"],
@@ -167,7 +167,7 @@ CLASS_MEASURES = {
 
 
 def segment_measures(path: str) -> pd.DataFrame:
-  seg = read_table(path)
+  seg = read_frame(path, empty_is_missing=True)
   seg["state_compared"] = seg.flucut_state.notna().astype(int)
   seg["segments_same_state"] = (
       seg.flucut_state == seg.measured_state).astype(int)
@@ -228,12 +228,12 @@ MEASURES = END_MEASURES | CLASS_MEASURES | SEGMENT_MEASURES
 
 
 def main(out: str) -> None:
-  table = read_table(f"{out}/samples.tsv")
+  table = read_frame(f"{out}/samples.tsv", empty_is_missing=True)
   table = table.merge(class_counts(f"{out}/read_class_counts.tsv"),
                       on="sample_id", how="left")
   table = table.merge(segment_measures(f"{out}/segments.tsv"),
                       on="sample_id", how="left")
-  sites = read_table(f"{out}/site_agreement.tsv")
+  sites = read_frame(f"{out}/site_agreement.tsv", empty_is_missing=True)
   table = table.merge(sites.rename(columns={
       "flucut_over_mapping": "site_reads_flucut_over_mapping",
       "log_correlation": "site_log_correlation"}), on="sample_id",

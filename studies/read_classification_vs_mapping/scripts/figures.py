@@ -19,7 +19,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from summaries import read_table
+from studylib.tables import read_frame
 
 BLUE, ORANGE = "#257de0", "#f47230"
 INK, GREY = "#222222", "#8a8a8a"
@@ -119,8 +119,9 @@ def priming_site_reads(sites, out: str) -> None:
 
 
 def main(out: str) -> None:
-  agreement_by_sample(read_table(f"{out}/sample_measures.tsv"), out)
-  sites = read_table(f"{out}/internal_sites.tsv")
+  agreement_by_sample(read_frame(f"{out}/sample_measures.tsv",
+                                 empty_is_missing=True), out)
+  sites = read_frame(f"{out}/internal_sites.tsv", empty_is_missing=True)
   priming_site_reads(sites[sites.reads_mapping >= 10], out)
   print(f"figures written to {out}/figures")
 

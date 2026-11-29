@@ -21,13 +21,13 @@ import sys
 import pandas as pd
 
 from end_call_tables import COMPARED, load_ends, sample_ids
-from summaries import read_table
+from studylib.tables import read_frame
 
 JOINED = ("split differently", "joined amplicon, not influenza")
 
 
 def stored_counts(results: str) -> pd.DataFrame:
-  table = read_table(f"{results}/end_origin_counts.tsv")
+  table = read_frame(f"{results}/end_origin_counts.tsv", empty_is_missing=True)
   table["mapping"] = table.mapping.where(
       ~table.mapping.isin(JOINED), "not compared: parts and amplicons differ")
   return table.groupby(["sample_id", "end", "flucut", "mapping"],
@@ -56,7 +56,8 @@ def main(results: str) -> None:
   table = pd.DataFrame(rows)
   table["moved_share"] = (table.cells_moved
                           / table.compared_stored).round(6)
-  consistency = read_table(f"{results}/end_calls/consistency.tsv")
+  consistency = read_frame(f"{results}/end_calls/consistency.tsv",
+                           empty_is_missing=True)
   table = table.merge(consistency, on="sample_id")
   table.to_csv(f"{results}/window_sweep/end_calls_check.tsv", sep="\t",
                index=False)

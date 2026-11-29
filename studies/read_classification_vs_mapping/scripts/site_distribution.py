@@ -34,7 +34,8 @@ import numpy as np
 import pandas as pd
 
 from end_call_tables import load_sites, sample_ids
-from summaries import ENDS, load_summaries, read_table
+from summaries import ENDS, load_summaries
+from studylib.tables import read_frame
 
 MIN_READS = 50
 NEAR = 60          # the harmonised window
@@ -53,7 +54,8 @@ def reference_table(results: str) -> tuple[dict, dict]:
     mapping[row["sample_id"]] = {
         r["name"]: (r["length"], r["terminus_12_bases"],
                     r["terminus_13_bases"]) for r in s["references"]}
-  flucut = read_table(f"{results}/window_sweep/flucut_references.tsv")
+  flucut = read_frame(f"{results}/window_sweep/flucut_references.tsv",
+                      empty_is_missing=True)
   return mapping, {r.reference: (r.segment, r.terminus_12_bases)
                    for r in flucut.itertuples()}
 
@@ -67,7 +69,7 @@ def harmonised(results: str, refs: dict) -> tuple[pd.DataFrame,
                                                   pd.DataFrame]:
   """The measure of site_agreement.tsv by distance class; and the
   listed sites with their distance from the terminus."""
-  sites = read_table(f"{results}/internal_sites.tsv")
+  sites = read_frame(f"{results}/internal_sites.tsv", empty_is_missing=True)
   sites["distance"] = [distance(refs, s, r, e, p) for s, r, e, p in zip(
       sites.sample_id, sites.reference, sites.end, sites.position)]
   sites["place"] = np.where(sites.distance <= NEAR,

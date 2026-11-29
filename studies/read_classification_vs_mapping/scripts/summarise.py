@@ -17,7 +17,8 @@ import sys
 
 import pandas as pd
 
-from summaries import read_table, sample_rows
+from summaries import sample_rows
+from studylib.tables import read_frame
 
 MIN_CASES = 20     # a share over fewer cases is not judged ...
 # ... except the measures counted over the eight segments of a sample
@@ -141,8 +142,8 @@ def write(table: pd.DataFrame, path: str) -> None:
 
 
 def main(out: str) -> None:
-  table = read_table(f"{out}/sample_measures.tsv")
-  listed = read_table(f"{out}/measures.tsv")
+  table = read_frame(f"{out}/sample_measures.tsv", empty_is_missing=True)
+  listed = read_frame(f"{out}/measures.tsv", empty_is_missing=True)
   # the measures whose values are in sample_measures.tsv (those of
   # the end calls are summarised by precision_recall.py)
   listed = listed[listed["values"] == "sample_measures.tsv"]

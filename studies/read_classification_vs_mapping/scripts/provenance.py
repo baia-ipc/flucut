@@ -16,7 +16,8 @@ import sys
 from collections import Counter
 
 from end_call_tables import REPLICATES, SEED
-from summaries import load_summaries, read_table
+from summaries import load_summaries
+from studylib.tables import read_frame
 
 
 def sha256(path: str) -> str:
@@ -27,7 +28,7 @@ def sha256(path: str) -> str:
 def main(results: str, builtin: str) -> None:
   rows = []
   add = lambda item, value, source: rows.append((item, str(value), source))
-  samples = read_table(f"{results}/samples.tsv")
+  samples = read_frame(f"{results}/samples.tsv", empty_is_missing=True)
   add("flucut build of the reads on disk",
       dict(sorted(Counter(samples.flucut_build_on_disk).items())),
       "samples.tsv")

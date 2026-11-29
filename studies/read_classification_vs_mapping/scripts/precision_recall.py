@@ -37,7 +37,7 @@ from end_call_tables import (CLASSES, COMPARED, END_NAMES, MIN_CASES,
                              REPLICATES, SEED, class_counts, load_ends,
                              run_bootstrap, run_of, sample_ids, scores,
                              wilson)
-from summaries import read_table
+from studylib.tables import read_frame
 
 COUNTS = ["tp", "fp_other_origin", "fp_no_primer", "fn", "fn_other_origin",
           "fn_not_located", "fn_no_primer"]
@@ -47,7 +47,7 @@ FLUCUT_CALLS = ["terminal", "internal", "not located", "no primer"]
 
 
 def stored_table(results: str) -> pd.DataFrame:
-  table = read_table(f"{results}/end_origin_counts.tsv")
+  table = read_frame(f"{results}/end_origin_counts.tsv", empty_is_missing=True)
   table["segment"] = "all"
   return table
 
@@ -215,7 +215,7 @@ def confusion_matrix(stored: pd.DataFrame) -> pd.DataFrame:
 def main(results: str) -> None:
   out = f"{results}/precision_recall"
   os.makedirs(out, exist_ok=True)
-  samples = read_table(f"{results}/samples.tsv")
+  samples = read_frame(f"{results}/samples.tsv", empty_is_missing=True)
   chemistry = dict(zip(samples.sample_id, samples.chemistry))
   stored = stored_table(results)
   recomputed = recomputed_table(results)

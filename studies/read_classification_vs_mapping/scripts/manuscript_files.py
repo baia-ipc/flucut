@@ -31,7 +31,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from summaries import read_table
+from studylib.tables import read_frame
 
 COLUMNS = ["terminal", "internal", "no primer",
            "parts and amplicons differ", "not influenza"]
@@ -69,12 +69,14 @@ def with_interval(row: pd.Series, name: str) -> str:
 
 
 def sample_count(results: str) -> int:
-  return len(read_table(f"{results}/samples.tsv"))
+  return len(read_frame(f"{results}/samples.tsv", empty_is_missing=True))
 
 
 def end_calls_table(results: str) -> str:
-  matrix = read_table(f"{results}/precision_recall/confusion_matrix.tsv")
-  pooled = read_table(f"{results}/precision_recall/pooled.tsv")
+  matrix = read_frame(f"{results}/precision_recall/confusion_matrix.tsv",
+                      empty_is_missing=True)
+  pooled = read_frame(f"{results}/precision_recall/pooled.tsv",
+                      empty_is_missing=True)
   pooled = pooled[pooled.stratum == "all samples"]
   runs = pooled.runs.max()
   samples = sample_count(results)
@@ -145,7 +147,7 @@ def end_calls_table(results: str) -> str:
 
 
 def read_end_rows(results: str) -> str:
-  s = read_table(f"{results}/summary_measures.tsv")
+  s = read_frame(f"{results}/summary_measures.tsv", empty_is_missing=True)
   s = s[s.set == "all samples"].set_index("measure")
   lines = []
   for measure, label in READ_END_ROWS:
@@ -156,10 +158,12 @@ def read_end_rows(results: str) -> str:
 
 
 def sites_table(results: str) -> str:
-  harmonised = read_table(f"{results}/sites/harmonised_window.tsv") \
+  harmonised = read_frame(f"{results}/sites/harmonised_window.tsv",
+                          empty_is_missing=True) \
       .set_index("sites")
-  dist = read_table(f"{results}/sites/distribution.tsv")
-  recurrent = read_table(f"{results}/sites/recurrent_read_by_read.tsv")
+  dist = read_frame(f"{results}/sites/distribution.tsv", empty_is_missing=True)
+  recurrent = read_frame(f"{results}/sites/recurrent_read_by_read.tsv",
+                         empty_is_missing=True)
   near, far = "within 60 bases of the terminus", "beyond 60 bases"
   samples = sample_count(results)
   lines = [
@@ -238,7 +242,7 @@ def sites_table(results: str) -> str:
 
 def measures_table(results: str) -> str:
   """The definition of every measure of measures.tsv."""
-  measures = read_table(f"{results}/measures.tsv")
+  measures = read_frame(f"{results}/measures.tsv", empty_is_missing=True)
   lines = [
       "\\begin{table}[htbp]",
       "\\caption{Definition of each measure of agreement between flucut "
@@ -261,13 +265,16 @@ def measures_table(results: str) -> str:
 
 
 def data_file(results: str) -> pd.DataFrame:
-  pooled = read_table(f"{results}/precision_recall/pooled.tsv")
+  pooled = read_frame(f"{results}/precision_recall/pooled.tsv",
+                      empty_is_missing=True)
   pooled.insert(0, "level", "pooled")
-  runs = read_table(f"{results}/precision_recall/per_run.tsv")
+  runs = read_frame(f"{results}/precision_recall/per_run.tsv",
+                    empty_is_missing=True)
   runs.insert(0, "level", "run")
   runs.insert(1, "stratum", "run")
   runs = runs.rename(columns={"run": "group"})
-  samples = read_table(f"{results}/precision_recall/per_sample.tsv")
+  samples = read_frame(f"{results}/precision_recall/per_sample.tsv",
+                       empty_is_missing=True)
   samples.insert(0, "level", "sample")
   samples.insert(1, "stratum", "sample")
   samples = samples.rename(columns={"sample_id": "group"})

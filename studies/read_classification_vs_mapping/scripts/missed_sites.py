@@ -29,33 +29,20 @@ import sys
 import edlib
 import pandas as pd
 
-from summaries import read_table, sample_rows
+from summaries import sample_rows
+from Bio import SeqIO
+from studylib.sequences import fasta_by_name, first_sequence
+from studylib.tables import read_frame
+from Bio.Seq import reverse_complement
 
 MIN_ENDS = 5000
 MIN_SAMPLE_ENDS = 100
 NEAR = 60
 PROBE = 32
-COMPLEMENT = str.maketrans("ACGTN", "TGCAN")
 GENES = {"PB2": "(PB2)", "PB1": "(PB1)", "PA": "(PA)", "HA": "(HA)",
          "NP": "(NP)", "NA": "(NA)", "M": "segment 7", "NS": "segment 8"}
 IRMA_FILES = {"PB2": "A_PB2", "PB1": "A_PB1", "PA": "A_PA", "HA": "A_HA*",
               "NP": "A_NP", "NA": "A_NA*", "M": "A_MP", "NS": "A_NS"}
-
-
-def fasta(path: str) -> list[tuple[str, str, str]]:
-  records, name, desc, seq = [], None, "", []
-  with open(path) as handle:
-    for line in handle:
-      line = line.strip()
-      if line.startswith(">"):
-        if name:
-          records.append((name, desc, "".join(seq).upper()))
-        name, desc, seq = line[1:].split()[0], line[1:], []
-      else:
-        seq.append(line)
-  if name:
-    records.append((name, desc, "".join(seq).upper()))
-  return records
 
 
 def segment_of(desc: str) -> str | None:
@@ -72,7 +59,7 @@ def consensus(irma_dir: str, gene: str) -> str | None:
     return None
   pattern = os.path.join(irma_dir, IRMA_FILES[gene] + ".fasta")
   paths = sorted(glob.glob(pattern))
-  return fasta(paths[0])[0][2] if paths else None
+  return first_sequence(paths[0]) if paths else None
 
 
 def position_map(ref: str, seq: str) -> list[int | None]:
@@ -100,15 +87,14 @@ def probe_at(cons: str, ref: str, end: str, position: int) -> str | None:
   if end == "5'":
     probe = cons[at:at + PROBE]
   else:
-    probe = cons[max(0, at - PROBE + 1):at + 1][::-1].translate(
-        COMPLEMENT)
+    probe = reverse_complement(cons[max(0, at - PROBE + 1):at + 1])
   return probe if len(probe) == PROBE else None
 
 
 def best_match(probe: str, refs: list, end: str) -> tuple:
   """(differences, reference) of the best of `refs` for a probe; a 3'
   probe is aligned to the minus strand."""
-  target = probe if end == "5'" else probe[::-1].translate(COMPLEMENT)
+  target = probe if end == "5'" else reverse_complement(probe)
   best = (PROBE, ".")
   for name, seq in refs:
     d = edlib.align(target, seq, mode="HW", task="distance")[
@@ -123,7 +109,9 @@ def main(results: str, sets: list[str]) -> None:
   for item in sets:
     name, path = item.split("=", 1)
     by_gene: dict[str, list] = {}
-    for rname, desc, seq in fasta(path):
+    for record in SeqIO.parse(path, "fasta"):
+      rname, desc = record.id, record.description
+      seq = str(record.seq).upper()
       gene = segment_of(desc)
       if gene:
         by_gene.setdefault(gene, []).append((rname, seq))
@@ -131,13 +119,16 @@ def main(results: str, sets: list[str]) -> None:
   untrimmed = {row["sample_id"]: row.get("irma_untrimmed_dir", "")
                for row in sample_rows()}
   # the mapping's references are records of the set the summaries name
-  mapping_refs = {name: seq for name, _, seq in fasta(read_table(
-      f"{results}/window_sweep/flucut_references.tsv").fasta.iloc[0])}
-  recurrent = read_table(f"{results}/sites/recurrent_read_by_read.tsv")
+  mapping_refs = fasta_by_name(read_frame(
+      f"{results}/window_sweep/flucut_references.tsv",
+      empty_is_missing=True).fasta.iloc[0])
+  recurrent = read_frame(f"{results}/sites/recurrent_read_by_read.tsv",
+                         empty_is_missing=True)
   missed = recurrent[(recurrent.mapping_distance > NEAR)
                      & (recurrent.ends_mapping >= MIN_ENDS)
                      & (recurrent.found_share < 0.5)]
-  per_sample = read_table(f"{results}/sites/sites_read_by_read.tsv")
+  per_sample = read_frame(f"{results}/sites/sites_read_by_read.tsv",
+                          empty_is_missing=True)
   rows = []
   for site in missed.itertuples():
     here = per_sample[(per_sample.end == site.end)

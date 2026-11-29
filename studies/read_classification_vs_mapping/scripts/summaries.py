@@ -10,8 +10,6 @@ sample_id (the sample).
 import json
 import os
 
-import pandas as pd
-
 from studylib.dataset import Dataset
 
 ENDS = {"left": "5'", "right": "3'"}
@@ -58,13 +56,6 @@ def load_summaries():
       continue
     with open(path) as handle:
       yield row, json.load(handle)
-
-
-def read_table(path: str) -> pd.DataFrame:
-  """A result table; only an empty field is a missing value (the gene
-  name NA is not)."""
-  return pd.read_csv(path, sep="\t", keep_default_na=False,
-                     na_values=[""])
 
 
 def ratio(part: float, total: float) -> float | None:
