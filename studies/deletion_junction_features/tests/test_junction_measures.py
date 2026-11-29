@@ -31,9 +31,10 @@ class InternalIntervals(unittest.TestCase):
 
 class InsideSequence(unittest.TestCase):
   def test_intervals_past_an_end_are_dropped(self):
-    counts = Counter({(10, 20): 3, (-1, 50): 1, (90, 101): 2, (1, 100): 4})
-    self.assertEqual(inside_sequence(counts, 100),
-                     Counter({(10, 20): 3, (1, 100): 4}))
+    start = np.array([10, -1, 90, 1, 0])
+    end = np.array([20, 50, 101, 100, 30])
+    self.assertEqual(inside_sequence(start, end, 100).tolist(),
+                     [True, False, False, True, False])
 
 
 class Microhomology(unittest.TestCase):

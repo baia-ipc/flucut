@@ -167,10 +167,10 @@ def process(row: dict) -> str:
     ref = refs[ref_name]
     seq = adapted[ref_name][0]
     sub = reads[reads["reference"] == ref_name]
-    counts = inside_sequence(
-        Counter(zip(sub["s"].tolist(), sub["e"].tolist())), len(seq))
-    if not counts:
+    sub = sub[inside_sequence(sub["s"].values, sub["e"].values, len(seq))]
+    if sub.empty:
       continue
+    counts = Counter(zip(sub["s"].tolist(), sub["e"].tolist()))
     junctions, assigned = cluster_junctions(counts, a.cluster_tolerance)
     sites = SITES.get((sample, ref_name), np.array([], dtype=np.int64))
     recurrent = RECURRENT.get(ref_name, np.array([], dtype=np.int64))

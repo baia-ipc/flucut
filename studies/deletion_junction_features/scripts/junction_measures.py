@@ -96,9 +96,9 @@ def internal_intervals(field: str) -> list[tuple[int, int]]:
   return out
 
 
-def inside_sequence(counts: Counter, length: int) -> Counter:
-  """The deleted intervals lying within a sequence of the given length
-  (1 <= start <= end <= length); the others reach past an end of the
-  reference and have no junction."""
-  return Counter({iv: n for iv, n in counts.items()
-                  if 1 <= iv[0] <= iv[1] <= length})
+def inside_sequence(start: np.ndarray, end: np.ndarray,
+                    length: int) -> np.ndarray:
+  """Mask of the deleted intervals lying within a sequence of the given
+  length (1 <= start <= end <= length); the others reach past an end of
+  the reference and have no junction."""
+  return (start >= 1) & (start <= end) & (end <= length)
