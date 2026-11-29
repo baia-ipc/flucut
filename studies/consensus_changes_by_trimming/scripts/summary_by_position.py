@@ -45,6 +45,11 @@ def key(r):
   return (r["run"], r["segment"], int(r["position"]))
 
 
+def share(n, total, digits):
+  """n / total rounded, NA when there is nothing to divide by."""
+  return round(n / total, digits) if total else "NA"
+
+
 def main():
   results = sys.argv[1]
   windows = list(tr.setting("windows"))
@@ -99,7 +104,7 @@ def main():
     if colname:
       n = sum(int(g[m][f"{grp}_{colname}"]) for grp in ("start", "through"))
     out["reads_covering"] = total
-    out["untrimmed_base_share"] = round(n / total, 3) if colname else "NA"
+    out["untrimmed_base_share"] = share(n, total, 3) if colname else "NA"
     for w in windows:
       out[f"start_W{w}"] = g[w]["n_start"]
       out[f"through_W{w}"] = g[w]["n_through"]
@@ -109,10 +114,10 @@ def main():
       out[f"through_W{m}_{b}"] = g[m][f"through_{b}"]
     if d["type"] == "sub":
       st, th = int(g[m]["n_start"]), int(g[m]["n_through"])
-      out[f"start_has_untrimmed_base_W{m}"] = round(
-          int(g[m][f"start_{d['untrimmed_base']}"]) / st, 4)
-      out[f"through_has_trimmed_base_W{m}"] = round(
-          int(g[m][f"through_{d['trimmed_base']}"]) / th, 4)
+      out[f"start_has_untrimmed_base_W{m}"] = share(
+          int(g[m][f"start_{d['untrimmed_base']}"]), st, 4)
+      out[f"through_has_trimmed_base_W{m}"] = share(
+          int(g[m][f"through_{d['trimmed_base']}"]), th, 4)
     s = sites.get(k)
     if s:
       out.update(flucut_site_position=s["site_reference_position"],

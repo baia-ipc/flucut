@@ -10,6 +10,7 @@ import consensus_differences as cd  # noqa: E402
 import flucut_site_reads  # noqa: E402
 import other_isolates  # noqa: E402
 import site_primer_similarity as sps  # noqa: E402
+import summary_by_position  # noqa: E402
 import trimmed_runs as tr  # noqa: E402
 
 PRIMER = {"uni12A": "AGCAAAAGCAGG", "uni12G": "AGCGAAAGCAGG"}
@@ -72,3 +73,8 @@ def test_tags():
   t = tr.parse_tags(["fs:Z:+", "fl:Z:uni12r", "ol:Z:internal",
                      "ml:Z:PZ1.1:120:+"])
   assert t["fl"] == "uni12r" and t["ml"] == ("PZ1.1", 120)
+
+
+def test_share_with_zero_total_is_na():
+  assert summary_by_position.share(3, 4, 3) == 0.75
+  assert summary_by_position.share(0, 0, 3) == "NA"
