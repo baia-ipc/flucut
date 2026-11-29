@@ -10,11 +10,11 @@ tiles:
   - label: flucut, highest peak memory (GB)
     table: results/run_times_summary.tsv
     value: first:highest_peak_memory_gb
-  - label: IRMA on the flucut reads, total hours
+  - label: IRMA on the flucut reads, total hours (from the logs, approximate)
     table: results/run_times_summary.tsv
     value: first:total_hours
     where: step=IRMA on the reads written by flucut
-  - label: IRMA on the raw reads, total hours
+  - label: IRMA on the raw reads, total hours (from the logs, approximate)
     table: results/run_times_summary.tsv
     value: first:total_hours
     where: step=IRMA on the raw reads
