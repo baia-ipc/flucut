@@ -1,8 +1,10 @@
 """The progress page: one row per unit, a summary on top, reloading
 itself every minute (no server: a <meta http-equiv="refresh">)."""
 
+import json
 import os
 import re
+import socket
 import subprocess
 import time
 
@@ -58,6 +60,11 @@ tr.detail td { white-space:normal; padding-top:4px; padding-bottom:8px;
 .failed, .interrupted { color:var(--failed); }
 .waiting, .skipped { color:var(--waiting); }
 a { color:var(--reused); }
+.hosts { display:flex; flex-wrap:wrap; gap:12px; margin:0 0 16px; }
+.host { background:var(--card); border:1px solid var(--line);
+  border-radius:8px; padding:8px 14px; min-width:16em; }
+.host span { display:block; font-size:13px; }
+.host span.node { padding-left:10px; color:var(--muted); }
 """
 
 # the short fields of a unit, one line each; the long ones (outcome,
@@ -100,6 +107,146 @@ def cost_hours(cost: str) -> float:
 
 def _start_epoch(start: str) -> float:
     return time.mktime(time.strptime(start, "%Y-%m-%d %H:%M:%S"))
+
+
+def _cpu_counters() -> tuple[int, int]:
+    """busy and total jiffies of all processors (/proc/stat)."""
+    with open("/proc/stat") as handle:
+        f = [int(x) for x in handle.readline().split()[1:]]
+    idle = f[3] + (f[4] if len(f) > 4 else 0)
+    return sum(f) - idle, sum(f)
+
+
+def _cpulist(text: str) -> list[int]:
+    out = []
+    for part in text.strip().split(","):
+        a, _, b = part.partition("-")
+        out += list(range(int(a), int(b or a) + 1))
+    return out
+
+
+def _numa_nodes() -> dict:
+    """node -> busy and total jiffies of its processors, and its free
+    memory in GB (/proc/stat, /sys/devices/system/node)."""
+    per_cpu = {}
+    with open("/proc/stat") as handle:
+        for line in handle:
+            f = line.split()
+            if f[0].startswith("cpu") and f[0] != "cpu":
+                v = [int(x) for x in f[1:]]
+                idle = v[3] + (v[4] if len(v) > 4 else 0)
+                per_cpu[int(f[0][3:])] = (sum(v) - idle, sum(v))
+    base = "/sys/devices/system/node"
+    nodes = {}
+    for name in sorted(os.listdir(base)) if os.path.isdir(base) else []:
+        if not re.fullmatch(r"node\d+", name):
+            continue
+        with open(os.path.join(base, name, "cpulist")) as handle:
+            cpus = [c for c in _cpulist(handle.read()) if c in per_cpu]
+        free = 0.0            # free and reclaimable, as MemAvailable
+        with open(os.path.join(base, name, "meminfo")) as handle:
+            for line in handle:
+                if any(k in line for k in ("MemFree:", "Active(file):",
+                                           "Inactive(file):", "SReclaimable:")):
+                    free += int(line.split()[-2]) / 2**20
+        nodes[name] = {"busy": sum(per_cpu[c][0] for c in cpus),
+                       "total": sum(per_cpu[c][1] for c in cpus),
+                       "cpus": f"{cpus[0]}-{cpus[-1]}" if cpus else "",
+                       "free": round(free)}
+    return nodes
+
+
+def _users() -> str:
+    """the users taking more than half a processor now (top)."""
+    try:
+        out = subprocess.run(["top", "-bn1", "-w", "200"], capture_output=True,
+                             text=True, timeout=10).stdout.splitlines()
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    use = {}
+    for line in out[7:]:
+        f = line.split()
+        if len(f) > 8:
+            try:
+                use[f[1]] = use.get(f[1], 0) + float(f[8])
+            except ValueError:
+                pass
+    return ", ".join(f"{u} {v / 100:.0f}" for u, v in
+                     sorted(use.items(), key=lambda x: -x[1]) if v > 50)
+
+
+def host_status(folder: str) -> list[dict]:
+    """Write this host's status to <folder>/<host>.json (the processors'
+    load and use since the last render, memory, /dev/shm, the users
+    taking the processors), and return those of all hosts."""
+    os.makedirs(folder, exist_ok=True)
+    host = socket.gethostname().split(".")[0]
+    path = os.path.join(folder, f"{host}.json")
+    try:
+        with open(path) as handle:
+            prev = json.load(handle)
+    except (OSError, ValueError):
+        prev = {}
+    busy, total = _cpu_counters()
+    d_busy, d_total = busy - prev.get("busy", 0), total - prev.get("total", 0)
+    info = {}
+    with open("/proc/meminfo") as handle:
+        for line in handle:
+            k, v = line.split(":", 1)
+            info[k] = int(v.split()[0]) / 2**20
+    shm = os.statvfs("/dev/shm")
+    status = {
+        "host": host, "time": time.time(), "busy": busy, "total": total,
+        "use": round(100 * d_busy / d_total) if prev and d_total > 0 else None,
+        "load": [round(x, 1) for x in os.getloadavg()],
+        "cpus": os.cpu_count(), "mem_free": round(info["MemAvailable"]),
+        "mem_total": round(info["MemTotal"]),
+        "shm_used": round((shm.f_blocks - shm.f_bfree) * shm.f_frsize / 2**30),
+        "users": _users(), "nodes": {}}
+    for name, n in _numa_nodes().items():
+        p = prev.get("nodes", {}).get(name, {})
+        db, dt = n["busy"] - p.get("busy", 0), n["total"] - p.get("total", 0)
+        n["use"] = round(100 * db / dt) if p and dt > 0 else None
+        status["nodes"][name] = n
+    tmp = f"{path}.{os.getpid()}.tmp"
+    with open(tmp, "w") as handle:
+        json.dump(status, handle)
+    os.replace(tmp, path)
+    hosts = []
+    for name in sorted(os.listdir(folder)):
+        if name.endswith(".json"):
+            try:
+                with open(os.path.join(folder, name)) as handle:
+                    hosts.append(json.load(handle))
+            except (OSError, ValueError):
+                pass
+    return hosts
+
+
+def node_lines(h: dict, esc) -> str:
+    return "".join(
+        f"<span class='node'>{esc(k)} ({esc(n['cpus'])}): "
+        f"{'' if n.get('use') is None else str(n['use']) + '% busy · '}"
+        f"{n['free']} GB free</span>"
+        for k, n in sorted((h.get("nodes") or {}).items()))
+
+
+def hosts_html(hosts: list[dict], esc) -> str:
+    cards = []
+    for h in hosts:
+        old = time.time() - h["time"] > 300
+        use = "" if h.get("use") is None else f" · {h['use']}% busy"
+        cards.append(
+            f"<div class='host'><b>{esc(h['host'])}</b>"
+            f"{' <span class=failed>stale</span>' if old else ''}"
+            f"<span>load {h['load'][0]:g} / {h['cpus']} processors{use}</span>"
+            f"<span>memory {h['mem_free']} of {h['mem_total']} GB free · "
+            f"/dev/shm {h['shm_used']} GB</span>"
+
+            f"{node_lines(h, esc)}"
+            f"<span class='muted'>{esc(h.get('users') or 'no user above half a processor')}"
+            f"</span></div>")
+    return f"<div class='hosts'>{''.join(cards)}</div>" if cards else ""
 
 
 def probe(unit: str) -> str:
@@ -253,6 +400,11 @@ def page(rows: list[dict], rendered: str, esc, drivers=()) -> str:
     for r in rows:
         if r["state"] == "running":
             r["progress"] = probe(r["unit"])
+    try:
+        hosts = host_status(os.environ.get("RUN_PROGRESS_HOSTS",
+                                           os.path.join("state", "hosts")))
+    except OSError:
+        hosts = []
     s = summary(rows)
     ends = projected_ends(rows, drivers)
     for r in rows:
@@ -280,6 +432,7 @@ def page(rows: list[dict], rendered: str, esc, drivers=()) -> str:
            f"<div><b>{len(s['running'])}</b>running: "
            f"{running or 'nothing'}</div>",
            f"<div><b>{len(drivers)}</b>drivers: {', '.join(alive) or 'none'}</div></div>",
+           hosts_html(hosts, esc),
            "<div class='wrap'><table><tr>"]
     out += [f"<th>{esc(title)}</th>" for _, title in COLUMNS]
     out.append("</tr>")

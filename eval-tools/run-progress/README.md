@@ -97,6 +97,16 @@ heartbeat is `state/drivers/<host>.json`; the page shows a driver silent
 for five minutes as DEAD. A failed or interrupted unit is not retried:
 `mark state/ <unit> waiting` releases it for the next driver.
 
+## The machines
+
+At every render the page writes the status of its own host to
+`state/hosts/<host>.json` (or `RUN_PROGRESS_HOSTS`) and shows all hosts
+on top: the load against the processors, how busy they were since the
+last render, free memory and `/dev/shm`, the users taking more than half
+a processor (so other people's work is visible), and the same per NUMA
+node (its processors busy, its free and reclaimable memory). A host not
+heard from for five minutes is marked stale.
+
 ## Rough ETAs
 
 The page gives every unit not finished a rough end time, and the end of
