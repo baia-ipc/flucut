@@ -45,6 +45,7 @@ tbody.unit.s-failed td:first-child,
 tbody.unit.s-interrupted td:first-child { border-left-color:var(--failed); }
 td.unit { white-space:normal; min-width:16em; max-width:28em; }
 td.unit small, td.build small { display:block; color:var(--muted); }
+a.rep { font-size:12px; font-weight:600; margin-left:6px; }
 .num { display:inline-block; min-width:2.6em; font-weight:700;
   color:var(--muted); font-variant-numeric:tabular-nums; }
 tr.main td { padding-bottom:0; }
@@ -372,6 +373,10 @@ def report_index(rows: list[dict], folder: str, every: float = 600) -> None:
                                                     "irma", "logs", "reads")]
     os.makedirs(folder, exist_ok=True)
     here = os.path.abspath(folder)
+    tmp_map = os.path.join(folder, f"outputs.json.{os.getpid()}")
+    with open(tmp_map, "w") as handle:      # for the page's report links
+        json.dump(found, handle)
+    os.replace(tmp_map, os.path.join(folder, "outputs.json"))
     parts = []
     for unit in sorted(found, key=lambda u: float(states.get(u, {}).get("order") or 0)):
         r = states.get(unit, {})
@@ -379,7 +384,7 @@ def report_index(rows: list[dict], folder: str, every: float = 600) -> None:
         os.makedirs(os.path.join(folder, unit), exist_ok=True)
         items = []
         for out in sorted(found[unit]):
-            if state == "done" and not os.path.exists(
+            if state == "done" and "/datasets/" not in out + "/" and not os.path.exists(
                     os.path.join(out, "study_report.html")):
                 try:                       # every finished unit has one
                     make_study_report(out, r)
@@ -416,7 +421,7 @@ def report_index(rows: list[dict], folder: str, every: float = 600) -> None:
                          f" · <a href='{os.path.relpath(os.path.join(out, 'results'), here)}'>results/</a>"
                          f" · <a href='{os.path.relpath(os.path.join(out, 'previous_results'), here)}'>previous_results/</a>"
                          f"</div></div>")
-        parts.append(f"<section><h2><span class='num'>{r.get('order', '')}</span> {unit}"
+        parts.append(f"<section id='{unit}'><h2><span class='num'>{r.get('order', '')}</span> {unit}"
                      f" <span class='st {state}'>{state}</span></h2>{''.join(items)}</section>")
     page = ("<!doctype html><html><head><meta charset='utf-8'>"
             "<meta http-equiv='refresh' content='300'><title>Rerun reports</title><style>"
@@ -564,6 +569,22 @@ def reuse_cell(row: dict, esc) -> str:
     return total + "<br>".join(parts)
 
 
+def report_link(row: dict, outputs: dict, esc) -> str:
+    """The unit's report: its study report (or live report) where it has
+    one output, its section of the reports index where it has several."""
+    outs = outputs.get(row["unit"], [])
+    if len(outs) > 1:
+        return f" <a class='rep' href='reports/index.html#{esc(row['unit'])}'>reports</a>"
+    for out in outs:
+        for name, label in (("study_report.html", "report"),
+                            ("live_report.html", "live report")):
+            path = os.path.join(out, name)
+            if os.path.exists(path):
+                rel = os.path.relpath(path, os.path.abspath("state"))
+                return f" <a class='rep' href='{esc(rel)}'>{label}</a>"
+    return ""
+
+
 def links_cell(row: dict, esc) -> str:
     """Links to a unit's reports and tables as soon as they exist, each
     marked with the unit's state until it is done; a file not written
@@ -601,6 +622,11 @@ def driver_text(d: dict, esc) -> str:
 
 
 def page(rows: list[dict], rendered: str, esc, drivers=()) -> str:
+    try:
+        with open(os.path.join("state", "reports", "outputs.json")) as handle:
+            outputs = json.load(handle)
+    except (OSError, ValueError):
+        outputs = {}
     for r in rows:
         if r["state"] == "running":
             r["progress"] = probe(r["unit"])
@@ -665,6 +691,7 @@ def page(rows: list[dict], rendered: str, esc, drivers=()) -> str:
                                  ("study", "arm") if r.get(k))
                 num = esc(str(r.get("order", "")))
                 cells.append(f"<td class='unit'><span class='num'>{num}</span> <b>{value}</b>"
+                             f"{report_link(r, outputs, esc)}"
                              f"<small>{sub}</small></td>")
                 continue
             if key == "build":
