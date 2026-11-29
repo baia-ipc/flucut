@@ -11,7 +11,7 @@ two ends (junction sides) on the consensus.
 import json
 
 from studylib.align import columns
-from irma_arms import read_fasta
+from studylib.sequences import fasta_by_name
 
 MIN_READS = 20  # clusters with fewer reads are left out
 
@@ -22,7 +22,7 @@ def load(posthoc_json, references_fasta, run, min_reads=MIN_READS):
   with open(posthoc_json) as f:
     d = json.load(f)
   segment_of = {r["name"]: r["segment"] for r in d["references"]}
-  seqs = dict(read_fasta(references_fasta))
+  seqs = fasta_by_name(references_fasta)
   maps = {}
   out = {}
   for c in d["deletions"]:

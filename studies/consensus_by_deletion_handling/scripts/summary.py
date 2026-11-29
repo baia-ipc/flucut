@@ -25,6 +25,7 @@ import os
 
 import pandas as pd
 
+from studylib.tables import read_frame
 from layout import ARMS, read_arm_table, tables_dir
 
 
@@ -32,7 +33,7 @@ def read(name, **kw):
   path = f"{tables_dir()}/{name}"
   if not os.path.exists(path):
     return None
-  return pd.read_csv(path, sep="\t", keep_default_na=False, **kw)
+  return read_frame(path, **kw)
 
 
 def arm_rows(arm):

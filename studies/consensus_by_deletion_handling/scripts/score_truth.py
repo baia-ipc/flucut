@@ -34,6 +34,7 @@ import sys
 from multiprocessing import Pool
 
 import pandas as pd
+from Bio import SeqIO
 
 from layout import samples, sample_dir, tables_dir  # noqa: E402
 from scoring import score  # noqa: E402
@@ -46,19 +47,6 @@ SCORE_COLUMNS = ["sample", "genome", "mixture", "variant", "arm", "assembled",
                  "protein_aa", "second_deletion_in_consensus"]
 
 
-def read_fasta(path):
-  out, name = {}, None
-  with open(path) as f:
-    for line in f:
-      line = line.strip()
-      if line.startswith(">"):
-        name = line[1:]
-        out[name] = []
-      else:
-        out[name].append(line)
-  return {k: "".join(v) for k, v in out.items()}
-
-
 def stretch(text):
   a, b = text.split("-")
   return int(a), int(b)
@@ -67,7 +55,8 @@ def stretch(text):
 def score_sample(args):
   s, g, folder = args
   number = int(g["segment_number"])
-  genome = read_fasta(f"{folder}/{g['genome']}.full.fasta")
+  genome = {r.description: str(r.seq) for r in SeqIO.parse(
+      f"{folder}/{g['genome']}.full.fasta", "fasta")}
   truth = next(v for k, v in genome.items()
                if k.endswith(f"segment {number}"))
   subs = []

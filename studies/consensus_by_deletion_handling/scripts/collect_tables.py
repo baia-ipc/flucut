@@ -156,13 +156,13 @@ def collect(arm, samples, site):
     if not os.path.exists(f"{base}/segments.tsv"):
       continue
     sg = arms.read_arm_table(f"{base}/segments.tsv", arm,
-                             keep_default_na=False)
+                             empty_is_missing=False)
     for c in CLASSES:  # a class no column of the sample fell in
       if f"class_{c}" not in sg:
         sg[f"class_{c}"] = 0
     segs.append(sg)
     diffs.append(arms.read_arm_table(f"{base}/differences.tsv", arm,
-                                     keep_default_na=False))
+                                     empty_is_missing=False))
     rows.append(sample_row(s, sg, arm, site))
   sfx = arms.suffix(arm)
   out = arms.tables_dir()

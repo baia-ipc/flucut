@@ -33,6 +33,7 @@ from multiprocessing import Pool
 import pandas as pd
 
 from studylib.align import position_map  # noqa: E402
+from studylib.tables import read_frame  # noqa: E402
 from layout import (corrected_dir, irma_dir, read_arm_table, samples,
                     tables_dir)  # noqa: E402
 from compare import _amended_at  # noqa: E402
@@ -55,9 +56,8 @@ class Segment:
                    if self.plain[a] and r.amended(n) else {})
                for a, r in self.runs.items()}
     self.maps = {}
-    c = pd.read_csv(f"{corrected_dir(sid, variant)}/corrections.tsv",
-                    sep="\t",
-                    keep_default_na=False, na_values=[""])
+    c = read_frame(f"{corrected_dir(sid, variant)}/corrections.tsv",
+                   empty_is_missing=True)
     self.changes = c[c.gene == gene]
     self.e_at = dict(self.am["C"])
     for r in self.changes.itertuples():
@@ -141,9 +141,8 @@ def score_sample(args):
   sid = row["sample_id"]
   judged, bias, tabs = [], [], []
   for variant in VARIANTS:
-    seg_tab = pd.read_csv(f"{corrected_dir(sid, variant)}/segments.tsv",
-                          sep="\t", keep_default_na=False,
-                          na_values=[""])
+    seg_tab = read_frame(f"{corrected_dir(sid, variant)}/segments.tsv",
+                         empty_is_missing=True)
     for gene in seg_tab.gene:
       seg = Segment(row, gene, variant)
       judged += [{"variant": variant, **x}

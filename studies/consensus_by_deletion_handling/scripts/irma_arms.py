@@ -11,23 +11,12 @@ import csv
 import glob
 import os
 
+from studylib.sequences import first_sequence
+
 # segment number -> gene, as in the names of the IRMA files
 GENES = {1: "PB2", 2: "PB1", 3: "PA", 4: "HA", 5: "NP", 6: "NA", 7: "MP",
          8: "NS"}
 SEGMENT = {g: n for n, g in GENES.items()}
-
-
-def read_fasta(path):
-  """The records of a FASTA file as (name, sequence) pairs."""
-  records = []
-  with open(path) as f:
-    for line in f:
-      line = line.strip()
-      if line.startswith(">"):
-        records.append([line[1:].split()[0], []])
-      elif records:
-        records[-1][1].append(line.upper())
-  return [(n, "".join(s)) for n, s in records]
 
 
 class IrmaRun:
@@ -46,11 +35,11 @@ class IrmaRun:
 
   def plain(self, n):
     name = self.segment_name(n)
-    return read_fasta(f"{self.path}/{name}.fasta")[0][1] if name else None
+    return first_sequence(f"{self.path}/{name}.fasta") if name else None
 
   def amended(self, n):
     files = glob.glob(f"{self.path}/amended_consensus/*_{n}.fa")
-    return read_fasta(files[0])[0][1] if files else None
+    return first_sequence(files[0]) if files else None
 
   def _table(self, n, kind):
     name = self.segment_name(n)

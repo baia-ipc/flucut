@@ -58,8 +58,10 @@ import pysam
 
 import across_reads  # noqa: E402
 from studylib.align import position_map  # noqa: E402
+from studylib.tables import read_frame  # noqa: E402
 from layout import irma_dir, read_arm_table, samples, tables_dir  # noqa
-from irma_arms import SEGMENT, IrmaRun, read_fasta  # noqa: E402
+from irma_arms import SEGMENT, IrmaRun  # noqa: E402
+from studylib.sequences import fasta_by_name  # noqa: E402
 from signature import test_column  # noqa: E402
 
 CLASSES = ["majority", "breakpoint", "threshold"]
@@ -178,8 +180,7 @@ def run(diffs, junctions, records, jobs):
 
 def with_verdicts(t):
   """The verdicts of B and D on the same column (judge_a_c.tsv)."""
-  j = pd.read_csv(f"{tables_dir()}/judge_a_c.tsv", sep="\t",
-                  keep_default_na=False)
+  j = read_frame(f"{tables_dir()}/judge_a_c.tsv")
   j = j[j.kind != "long_indel"].copy()
   j["pos_a"] = pd.to_numeric(j.pos_a, errors="coerce")
   j = j[j.pos_a.notna()]
@@ -262,9 +263,8 @@ def main():
     del args[i:i + 2]
   fields = ["sample_id", "gene", "reference", "start", "end", "reads"]
   if len(args) == 2:
-    records = dict(read_fasta(args[1]))
-    junctions = pd.read_csv(args[0], sep="\t", keep_default_na=False,
-                            usecols=fields)
+    records = fasta_by_name(args[1])
+    junctions = read_frame(args[0], usecols=fields)
   elif not args:
     records, junctions = {}, pd.DataFrame(columns=fields)
   else:

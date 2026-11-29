@@ -3,18 +3,14 @@ consensus, found by translating the plain consensus in its three frames:
 for example the codon after the fusion peptide motif GLFGA of the
 haemagglutinin."""
 
-from studylib.orf import translate as codon_aa
-
-
-def translate(seq):
-  return "".join(codon_aa(seq[i:i + 3]) for i in range(0, len(seq) - 2, 3))
+from studylib.sequences import translate_acgt
 
 
 def site(plain, anchor):
   """1-based position of the first base of the codon after the anchor,
   or None."""
   for frame in range(3):
-    protein = translate(plain[frame:])
+    protein = translate_acgt(plain[frame:])
     k = protein.find(anchor)
     if k >= 0:
       return frame + 3 * (k + len(anchor)) + 1

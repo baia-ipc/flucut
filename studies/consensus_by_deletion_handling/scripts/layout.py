@@ -132,13 +132,12 @@ def from_arm(name, arm):
   return re.sub(rf"(?<=_){arm}(?=_|$)", "b", name)
 
 
-def read_arm_table(path, arm, **kwargs):
+def read_arm_table(path, arm, empty_is_missing=True, **kwargs):
   """Read a table of an arm with pandas, its columns named as for B.
-  Only an empty cell is missing: the segment NA stays "NA"."""
-  import pandas as pd
-  if "keep_default_na" not in kwargs:
-    kwargs.update(keep_default_na=False, na_values=[""])
-  t = pd.read_csv(path, sep="\t", **kwargs)
+  The segment NA stays "NA"; an empty cell is missing (NaN) unless
+  <empty_is_missing> is False (then it is "")."""
+  from studylib.tables import read_frame
+  t = read_frame(path, empty_is_missing, **kwargs)
   t = t.rename(columns=lambda c: from_arm(c, arm))
   if "status" in t:
     t["status"] = t.status.map(lambda v: from_arm(v, arm))

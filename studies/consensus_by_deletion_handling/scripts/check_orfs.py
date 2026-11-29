@@ -34,24 +34,20 @@ from multiprocessing import Pool
 
 import layout as arms  # noqa: E402
 from irma_arms import GENES, IrmaRun  # noqa: E402
+from studylib.sequences import translate_acgt  # noqa: E402
 
 START_WINDOW = 100
 SLACK_AA = 10
-CODE = {a + b + c: aa for (a, b, c), aa in zip(
-    ((x, y, z) for x in "TCAG" for y in "TCAG" for z in "TCAG"),
-    "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG")}
 
 
 def translate(seq, start):
   """The protein from start to the first stop, and whether a stop ends
   it (False: the sequence ends first)."""
-  aa = []
-  for i in range(start, len(seq) - 2, 3):
-    a = CODE.get(seq[i:i + 3], "X")
-    if a == "*":
-      return "".join(aa), True
-    aa.append(a)
-  return "".join(aa), False
+  protein = translate_acgt(seq[start:])
+  stop = protein.find("*")
+  if stop >= 0:
+    return protein[:stop], True
+  return protein, False
 
 
 def main_orf(seq):

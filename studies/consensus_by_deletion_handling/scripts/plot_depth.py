@@ -26,6 +26,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
 import layout as arms  # noqa: E402
+from studylib.tables import read_frame  # noqa: E402
 from style import (CLASS_COLOURS, CLASS_LABELS, COLOURS,  # noqa: E402
                    save_figure)
 
@@ -52,10 +53,10 @@ def read_arm(sid, arm):
   arm b (layout.py)."""
   base = arms.comparison_dir(arm, sid)
   out = []
-  for name, kw in (("depth.tsv.gz", {}), ("segments.tsv",
-                   {"keep_default_na": False}), ("differences.tsv",
-                   {"keep_default_na": False})):
-    t = pd.read_csv(f"{base}/{name}", sep="\t", **kw)
+  for name in ("depth.tsv.gz", "segments.tsv", "differences.tsv"):
+    path = f"{base}/{name}"
+    t = pd.read_csv(path, sep="\t") if name.startswith("depth") \
+        else read_frame(path)
     out.append(t.rename(columns=lambda c: arms.from_arm(c, arm)))
   out[2]["pos_a"] = pd.to_numeric(out[2].pos_a, errors="coerce").fillna(
       pd.to_numeric(out[2].near_a, errors="coerce"))
