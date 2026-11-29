@@ -73,6 +73,7 @@ versions, copies of the dataset and settings files, and the steps run.
 | [`read_classification_vs_mapping`](read_classification_vs_mapping/README.md) | flucut's read-end origins and read classes against those of a mapping (flucut-posthoc), from the stored outputs of a processed dataset |
 | [`run_time`](run_time/README.md) | wall-clock time and peak memory of each processing step, from the processing logs |
 | [`scheme_detection`](scheme_detection/README.md) | the primer scheme flucut chooses (`-s auto`) against the protocol's |
+| [`subtype_reads`](subtype_reads/README.md) | what flucut reports about the HA and NA subtypes of the first reads: reads of a second subtype, scattered reads and the distant reference, against the truth on simulated mixes and against the consensus identity on sequenced samples |
 | [`trimming_comparison`](trimming_comparison/README.md) | the trimmed reads of two or more ways of running flucut, read by read, and against the truth on simulated reads (by kind of read, and over the seeds of a simulation) |
 
 The comparison of flucut with other trimmers on simulated reads runs the
@@ -116,6 +117,8 @@ evaluation's README says which it needs:
 | `chemistry`, `subtype`, `pathotype` | what the sample is, where it is known independently of flucut |
 | `deposited_ha_path` | a record deposited for the same virus, to compare a call with |
 | `panel_path` | a panel of reference sequences, where the samples of a dataset are sequence sets rather than reads |
+| `series` | samples tabled apart and never pooled with those of another series (e.g. simulations of different depth) |
+| `genome`, `minor_genome`, `minor_share`, `error_rate`, `seed`, `minor_seed`, `mix_seed`, `reads_per_segment`, `na_reads` | a sample simulated by the evaluation instead of read from a file (see `subtype_reads`) |
 
 Paths are absolute or relative to the dataset file; the reads stay where
 they are. The programs an evaluation runs that are not in its conda

@@ -1,0 +1,12 @@
+# The rules compared on samples whose second subtype is known
+# (threshold_scan.py): the excess of the second subtype must be at least
+# min_excess reads and at least min_share of the reads counted; every
+# combination is counted.
+min_excess: [0.5, 1.5, 2.5, 3.5, 4.5]
+min_share: [0, 0.005, 0.01, 0.02]
+
+# The bands of the tables of the distant reference
+# (reference_distance.py): bounds of the identity of the consensus to
+# its closest reference, and of the share of scattered reads.
+identity_bands: [0.8, 0.85, 0.88, 0.9, 0.95]
+scattered_bands: [0.05, 0.15, 0.3, 0.5]

@@ -846,7 +846,7 @@ up to 7 reads of another one among about 2700, with an excess of up to
 2.4), and the background of a sequenced run alone would give more than
 3. With both, the rule means the same at either depth.
 
-What was measured (`benchmark/reference_choice/mixed_samples.py`), on simulated
+What was measured (the evaluation `studies/subtype_reads`), on simulated
 reads of 17 genomes outside the built-in set and of mixes of two of
 them, at mean error rates of 4, 8 and 12%, in four series (800, 3200
 and 32,000 reads, and 32,000 reads with a scarce NA, of which 20,000
@@ -877,7 +877,7 @@ one read of a second subtype.
 Limits. Two viruses of the same subtype are not told apart. The other
 six segments are not looked at: with the per-reference form of the
 statistic, their excess in samples of one strain is as large as in
-mixes (`benchmark/reference_choice/mixed_samples.py`). The reads are those the references are
+mixes (`studies/subtype_reads`). The reads are those the references are
 chosen from, the first 2000 of the first file of a sample (20,000 if a
 segment has too few votes), so the smallest fraction seen depends on
 how many reads of the HA and of the NA that file begins with. The

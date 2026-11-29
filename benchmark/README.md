@@ -11,7 +11,7 @@ script gives its usage in its first lines.
 | `scoring/` | the measures: the trimmed reads against the truth (`score_reads.py`), the IRMA consensus against the true genome (`compare_consensus.py`), time and memory (`measure.py`) |
 | `trimmers/` | flucut and the other primer trimmers on the same simulated reads, tuned, over several seeds, genomes and kinds of reads, with IRMA and the timings: `run.sh <dataset> <output>` (`README.md`), every configuration (`trimmers.py`), the tools (`TOOLS.md`) |
 | `public_runs/` | flucut and the other trimmers on public sequencing runs: the codon of the internal priming site and the consensus |
-| `reference_choice/` | how flucut chooses the reference of each segment, names the subtype of a sample and sees a second subtype, on simulated genomes at graded distances from the built-in references |
+| `reference_choice/` | how flucut chooses the reference of each segment and names the subtype of a sample, on simulated genomes at graded distances from the built-in references |
 
 The results are not kept here: each script writes its tables where it
 is told to, and the numbers quoted in the manual and the methods name

@@ -251,7 +251,7 @@ does not mean that the reference is close.
 
 How small a second virus it sees was measured on simulated reads of 17
 genomes outside the built-in set and of mixes of two of them, at mean
-error rates of 4, 8 and 12% (``benchmark/reference_choice/mixed_samples.py``):
+error rates of 4, 8 and 12% (the evaluation ``studies/subtype_reads``):
 
 - no sample with one subtype in the gene was remarked, in 528 samples
   for the HA and 648 for the NA; such a sample had at most 1 read of

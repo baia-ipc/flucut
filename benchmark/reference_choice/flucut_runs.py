@@ -11,8 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SIMULATION = os.path.join(HERE, "..", "simulation")
 
 
-def simulate(genome, outdir, seed, error_rate, reads=400, segment_reads="",
-             prefix=""):
+def simulate(genome, outdir, seed, error_rate, reads=400, segment_reads=""):
   """Simulate shuffled reads of a genome (benchmark/simulation/simulate.py)."""
   command = [sys.executable, "-I", os.path.join(SIMULATION, "simulate.py"),
              genome, outdir, "--seed", str(seed), "--shuffle",
@@ -21,16 +20,7 @@ def simulate(genome, outdir, seed, error_rate, reads=400, segment_reads="",
              "--reads-per-segment", str(reads)]
   if segment_reads:
     command += ["--segment-reads", segment_reads]
-  if prefix:
-    command += ["--read-prefix", prefix]
   subprocess.run(command, check=True)
-
-
-def mix(outdir, seed, simdirs):
-  """Join simulations (benchmark/simulation/mix_reads.py)."""
-  subprocess.run([sys.executable, "-I",
-                  os.path.join(SIMULATION, "mix_reads.py"),
-                  outdir, str(seed)] + simdirs, check=True)
 
 
 def first_reads(reads, n, path):

@@ -68,7 +68,7 @@ enum { SUBTYPE_READS_HA, SUBTYPE_READS_NA, SUBTYPE_READS_N_SEGMENTS };
 
 /*
    The thresholds of the excess of the second subtype
-   (measured by benchmark/reference_choice/mixed_samples.py).
+   (measured by the evaluation studies/subtype_reads).
 
    The fewest reads: 3 where none is expected. Simulated samples of one
    subtype had at most 1 read of another one, and in sequenced runs
