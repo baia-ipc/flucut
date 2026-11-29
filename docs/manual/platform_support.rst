@@ -11,7 +11,9 @@ categories are ``full``, ``internal``, ``internal_3p``, ``deletion``,
 two are the complete amplicons of the length of a segment which the
 references place on no segment, and all other reads placed on no
 segment (:ref:`reads-by-category`).
-The matrix is generated from the companion support audit records.
+The table is written by ``write_support_table.py`` from the records of
+``platform_support.yaml``, both in the folder ``platform_support_table/``
+next to the repository.
 
 .. MATRIX START
 .. list-table::
