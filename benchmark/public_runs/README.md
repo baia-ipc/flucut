@@ -11,8 +11,8 @@ an output directory and, optionally, a directory for the downloads:
 They download the reads (ENA) and the segments (NCBI), trim the reads
 with each tool (timed), map them to the segments of the isolate and
 count the codon of the internal priming site by where the reads start
-(`site_reads.py`), and assemble the reads of each tool with IRMA; the
-consensus sequences are compared with that of the untrimmed reads.
+(`site-codon` of eval-tools/amplicon-classifier), and assemble the reads
+of each tool with IRMA; the consensus sequences are compared with that of the untrimmed reads.
 flucut is run with its default options, with `-r off` and with the
 segments of the isolate as references; for the Nanopore runs also
 with the file given in `REFERENCES` (complete segments, with the

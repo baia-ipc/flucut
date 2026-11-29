@@ -72,6 +72,27 @@ In the output directory:
 The first three are the contract with the other packages; their columns
 and members are described in [the output reference](docs/output.md).
 
+## The codon at a site: `site-codon`
+
+A second command counts the codon at one site (for example the internal
+priming site of HA) in any reads, by where the reads come from. The
+reads are mapped to the reference with the codon masked (NNN), so that
+the aligner favours neither the template codon nor the primer's; a read
+whose amplicon begins at the site, on either strand, is `primed`, and a
+read that came through the site from upstream is `spanning` and carries
+the template:
+
+    site-codon -r ha.fasta --codon 1080 --site 1076 --preset map-ont \
+        --sample s1 reads.fastq.gz
+
+The positions are 0-based. The output (TSV: sample, read set, class,
+codon, strand, reads) counts each class by the bases at the codon, by
+strand (the two strands should give the same shares), and ends with
+`background` rows: the reads mapped, the alignment starts in the window
+of the site and the median of the windows tiled over the reference, to
+say whether starts at the site are more frequent than elsewhere. Run
+`site-codon -h` for the options.
+
 ## Documentation
 
 - [Tutorial](docs/tutorial.md): one sample, a whole run, your own

@@ -9,7 +9,6 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 import consensus_codon  # noqa: E402
 import irma_subtype  # noqa: E402
 import site_lib  # noqa: E402
-import site_reads  # noqa: E402
 import site_summary  # noqa: E402
 import site_table  # noqa: E402
 
@@ -63,33 +62,6 @@ def test_find_codon(tmp_path):
       ["A_HA_H5", "I", "ATA", "GGCGATAGCAGG", "protein motif"]
   assert irma_subtype.subtype(str(tmp_path)) == "H5N1"
   assert irma_subtype.subtype(str(tmp_path / "none")) == "-"
-
-
-def sam(flag, pos, cigar, seq):
-  return "\t".join(["r", str(flag), "ref", str(pos), "60", cigar, "*",
-                    "0", "0", seq, "*"]) + "\n"
-
-
-def test_read_classes():
-  # codon at 0-based 100, site at 96, window 10, flank 30
-  primed = sam(0, 97, "20M", "A" * 4 + "AAA" + "A" * 13)
-  spanning = sam(0, 61, "80M", "C" * 40 + "ATA" + "C" * 37)
-  reverse_primed = sam(16, 41, "66M", "G" * 66)   # 5' end at 105
-  short = sam(0, 81, "30M", "T" * 30)             # neither
-  deleted = sam(0, 61, "40M1D40M", "C" * 80)
-  lines = ["@SQ\tSN:ref\tLN:300\n", primed, spanning, reverse_primed,
-           short, deleted, sam(4, 0, "*", "*"), sam(256, 61, "80M", "C" * 80)]
-  counts, starts, reflen, mapped = site_reads.count(lines, 100, 96, 10, 30)
-  assert counts == {("primed", "AAA"): 1, ("spanning", "ATA"): 1,
-                    ("primed", "GGG"): 1, ("spanning", "indel"): 1}
-  assert reflen == 300 and mapped == 5
-  assert starts == {96: 1, 60: 2, 105: 1, 80: 1}
-
-
-def test_median_window():
-  starts = {0: 3, 25: 1, 100: 7}
-  assert site_reads.median_window(starts, 105, 21) == 1
-  assert site_reads.median_window({}, 0, 21) == 0
 
 
 def test_measures():

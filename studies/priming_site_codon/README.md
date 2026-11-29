@@ -34,7 +34,7 @@ code/studies/priming_site_codon/run.sh \
 
 | step | what it does |
 |---|---|
-| `map` | the reference of the site with its codon masked (`work/reference_masked.fasta`); the untrimmed and the trimmed reads of each sample mapped to it, the codon counted by read class (`work/counts/`, `results/site_reads.tsv`) |
+| `map` | the untrimmed and the trimmed reads of each sample mapped to the reference of the site with its codon masked, the codon counted by read class and strand (`site-codon` of amplicon-classifier; `work/counts/`, `results/site_reads.tsv`) |
 | `consensus` | the codon in the consensus of both IRMA runs (`results/consensus_codon.tsv`), and IRMA's subtype (`results/irma_subtype.tsv`) |
 | `tables` | `results/site_codon_by_run.tsv`, `results/site_codon_summary.tsv` |
 | `figure` | `results/site_codon_by_run.svg` |
@@ -97,7 +97,7 @@ does not reach, provided the bases in the gap are the reference's.
 
 | file | content |
 |---|---|
-| `site_reads.tsv` | per sample and read set (`untrimmed`, `trimmed`): the reads of each class by codon; rows of class `background`: the mapped reads, the read starts in the window of the site and the median window |
+| `site_reads.tsv` | per sample and read set (`untrimmed`, `trimmed`): the reads of each class by codon and strand; rows of class `background`: the mapped reads, the read starts in the window of the site and the median window |
 | `consensus_codon.tsv` | per sample and assembly: the consensus record, residue, codon and bases over the site, and how the codon was found (`protein motif`, `downstream template`); where none was found, the record column says why |
 | `irma_subtype.tsv` | the subtype in the names of the consensus files of the untrimmed assembly (`-`: no HA or NA consensus) |
 | `site_codon_by_run.tsv` | one row per run: the labels, the primed reads and those with the primer's codon, the spanning reads and those with the template's codon (with the shares in percent), the primed reads left after trimming, the read starts at the site, the median window and their ratio, and the consensus codon before and after trimming |
@@ -109,8 +109,7 @@ does not reach, provided the bases in the gap are the reference's.
 | script | role |
 |---|---|
 | `scripts/site_lib.py` | the dataset, the settings, the site and how its codon is found |
-| `scripts/mask_reference.py` | the reference with the codon masked |
-| `scripts/site_reads.py` | the read classes and codons of one mapping |
+| `scripts/site_positions.py` | the reference of the site and its positions, for `site-codon` |
 | `scripts/consensus_codon.py`, `scripts/irma_subtype.py` | the `consensus` step |
 | `scripts/site_table.py`, `scripts/site_summary.py` | the `tables` step |
 | `scripts/site_figure.py` | the figure |

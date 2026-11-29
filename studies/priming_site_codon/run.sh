@@ -32,6 +32,7 @@ study_requirements() {
 }
 
 # the scripts' directory, with minimap2 of the environment on the PATH
+# (for site-codon of amplicon-classifier)
 scripts() {
   cd "$STUDY_DIR/scripts"
   PATH=$(dirname "$PYTHON"):$PATH
@@ -42,12 +43,10 @@ map_one() {
   local sample=$1 set=$2 preset=$3 out
   shift 3
   out=$OUT/work/counts/$sample.$set.tsv
-  minimap2 -ax "$preset" -t "$THREADS" --secondary=no \
-      "$OUT/work/reference_masked.fasta" "$@" 2> /dev/null |
-    "$PYTHON" site_reads.py --codon "$CODON" --site "$SITE" \
-      --window "$(settings_get primed_window)" \
-      --flank "$(settings_get spanning_flank)" \
-      --sample "$sample" --read-set "$set" > "$out.part"
+  "$SITE_CODON" -r "$REFERENCE" --codon "$CODON" --site "$SITE" \
+    --window "$(settings_get primed_window)" \
+    --flank "$(settings_get spanning_flank)" --preset "$preset" \
+    -t "$THREADS" --sample "$sample" --read-set "$set" "$@" > "$out.part"
   mv "$out.part" "$out"
   echo "mapped: $sample $set"
 }
@@ -56,8 +55,8 @@ step_map() {
   local sample platform r1 r2 fdir preset
   scripts
   mkdir -p "$OUT/work/counts"
-  "$PYTHON" mask_reference.py > "$OUT/work/reference_masked.fasta"
-  read -r CODON SITE < <("$PYTHON" mask_reference.py --positions)
+  SITE_CODON=$REPO/eval-tools/amplicon-classifier/site-codon
+  read -r REFERENCE CODON SITE < <("$PYTHON" site_positions.py)
   while IFS=$'\t' read -r sample platform r1 fdir r2; do
     preset=$(settings_get "minimap2_preset.$platform")
     map_one "$sample" untrimmed "$preset" "$r1" ${r2:+"$r2"} &
@@ -68,7 +67,7 @@ step_map() {
   wait
   # one table, by sample and read set
   {
-    echo -e "sample\tread_set\tclass\tcodon\treads"
+    echo -e "sample\tread_set\tclass\tcodon\tstrand\treads"
     while read -r sample; do
       for set in untrimmed trimmed; do
         [ -s "$OUT/work/counts/$sample.$set.tsv" ] ||

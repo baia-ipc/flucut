@@ -20,8 +20,8 @@
 #    - the trimmer of IRMA-core, the primers as k-mers in the first 30
 #      bases;
 # 3. the codon is counted in the reads of each tool by where they start
-#    (site_reads.py): the reads starting upstream of the site come from
-#    amplicons started before it, and show the template;
+#    (site-codon of eval-tools/amplicon-classifier): the reads of
+#    amplicons started before the site (spanning) show the template;
 # 4. IRMA FLU assembles the reads of each tool, and the consensus
 #    sequences are compared with that of the untrimmed reads (the codon,
 #    and the differences in the 8 segments).
@@ -155,18 +155,17 @@ if [ -n "${IRMA_CORE:-}" ]; then
 fi
 
 # 3. the codon in the reads of each tool, and the bases written
-printf 'run\treads\tclass\tcodon\tcount\n' > codons.tsv
+printf 'run\treads\tclass\tcodon\tstrand\tcount\n' > codons.tsv
+site_codon=${SITE_CODON:-$here/../../eval-tools/amplicon-classifier/site-codon}
+"$SAMTOOLS" faidx "$isolate" "$ha" > ha.fasta
 printf 'run\ttool\treads\tbases\n' > bases.tsv
 for t in $tools; do
   printf '%s\t%s\t%s\n' $run $t "$(gzip -dc ${t}_1.fastq.gz \
     ${t}_2.fastq.gz | awk 'NR % 4 == 2 { n++; b += length($0) }
     END { print n "\t" b }')" >> bases.tsv
-  "$MINIMAP2" -ax sr -t 4 "$isolate" ${t}_1.fastq.gz ${t}_2.fastq.gz \
-    2> /dev/null | "$SAMTOOLS" sort -o $t.bam -
-  "$SAMTOOLS" index $t.bam
-  "$SAMTOOLS" view $t.bam $ha:$codon-$((codon + 2)) \
-    | python3 -I "$here/site_reads.py" $ha $site $codon $t \
-    | sed "s/^/$run\t/" >> codons.tsv
+  "$site_codon" -r ha.fasta --codon $((codon - 1)) --site $((site - 1)) \
+    --preset sr -t 4 --sample $run --read-set $t \
+    ${t}_1.fastq.gz ${t}_2.fastq.gz | tail -n +2 >> codons.tsv
 done
 
 # 4. the consensus of IRMA
