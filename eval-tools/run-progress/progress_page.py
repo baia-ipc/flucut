@@ -1,6 +1,7 @@
 """The progress page: one row per unit, a summary on top, reloading
 itself every minute (no server: a <meta http-equiv="refresh">)."""
 
+import glob
 import json
 import os
 import re
@@ -306,6 +307,45 @@ def _fold_long(items: str, what: str, keep: int = 5) -> str:
             "</details></li>")
 
 
+def section_reports(folder: str) -> str:
+    """The reports of the paper's sections (code/studies/sections/*.yaml),
+    made again into <folder>/sections/; their list, linked."""
+    code = os.path.abspath("../code")
+    specs = sorted(glob.glob(os.path.join(code, "studies", "sections", "*.yaml")))
+    if not specs:
+        return ""
+    python = os.path.abspath("../.conda/studies/bin/python")
+    env = dict(os.environ, PYTHONPATH=os.path.join(code, "studies", "lib"))
+    items = []
+    for spec in specs:
+        name = os.path.basename(spec)[:-5]
+        out = os.path.join(folder, "sections", f"{name}.html")
+        try:
+            subprocess.run([python, "-m", "studylib.section_report", spec,
+                            os.path.dirname(code), out], env=env,
+                           capture_output=True, timeout=300)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+        title = name
+        try:
+            with open(spec) as handle:
+                for line in handle:
+                    if line.startswith("title:"):
+                        title = line.split(":", 1)[1].strip()
+                        break
+        except OSError:
+            pass
+        if os.path.exists(out):
+            items.append(f"<li><a href='sections/{name}.html'>{html_escape(title)}</a></li>")
+    return ("<section><h2>Sections of the paper</h2><p class='m'>the most "
+            "important results of the studies, by Results section</p>"
+            f"<ol>{''.join(items)}</ol></section>") if items else ""
+
+
+def html_escape(text: str) -> str:
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
 def _summaries(folder: str) -> str:
     """The pages kept in the reports folder itself (an index of reports,
     a preview of a study's report): listed first."""
@@ -442,6 +482,7 @@ def report_index(rows: list[dict], folder: str, every: float = 600) -> None:
             f"<p class='m'>Every output folder of a unit, found by its previous_results/ mark; "
             f"links to its folder in this directory ({unit_count(found)} units). Made {time.strftime('%Y-%m-%d %H:%M')}, "
             "again every 10 minutes. Reports of a unit not done are not final.</p>"
+            + section_reports(folder)
             + (f"<section><h2>Summary reports</h2><ul>{_summaries(folder)}</ul></section>"
                if _summaries(folder) else "")
             + "".join(parts) + "</body></html>")
@@ -671,7 +712,8 @@ def page(rows: list[dict], rendered: str, esc, drivers=()) -> str:
            f"<div><b>{len(s['running'])}</b>running: "
            f"{running or 'nothing'}</div>",
            f"<div><b>{len(drivers)}</b>drivers: {', '.join(alive) or 'none'}</div>"
-           f"<div><b><a href='reports/index.html'>reports</a></b>every study's reports</div></div>",
+           f"<div><b><a href='reports/index.html'>reports</a></b>every study's reports, "
+           f"and the <a href='reports/index.html'>sections of the paper</a></div></div>",
            hosts_html(hosts, esc),
            "<div class='wrap'><table><tr>"]
     out += [f"<th>{esc(title)}</th>" for _, title in COLUMNS]

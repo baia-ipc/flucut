@@ -1,0 +1,26 @@
+title: What flucut computes, and what it reports
+claim: flucut trims primers and classifies reads accurately and fast, against the other trimmers on reads whose truth is known, and costs little.
+studies:
+  - study: benchmark/trimmers
+    output: results/trimmers/simulated_far_near_genomes
+    unit: trimmers_benchmark
+    tiles: ["flucut, consensus bases that differ from the truth", "no trimming, consensus bases that differ from the truth", "flucut, template bases lost", "flucut, mean wall seconds"]
+    sections: [Consensus quality, Read accuracy, Time and memory]
+  - study: benchmark/run_time
+    output: results/run_time/inhouse_nanopore
+    unit: run_time
+    tiles: ["flucut, median seconds per sample", "flucut, highest peak memory (GB)"]
+    sections: [By step]
+  - study: studies/scheme_detection
+    output: results/scheme_detection/public_protocol_runs
+    unit: scheme_detection_public
+    tiles: [scheme chosen correctly, scheme chosen wrongly]
+    sections: [Choice by protocol]
+  - study: benchmark/marker_cost
+    output: results/marker_cost
+    unit: marker_cost
+    mention: the cost of reading the amino-acid markers (median wall seconds with and without)
+  - study: studies/primer_error_allowance
+    output: results/primer_error_allowance/illumina_amplicon_runs
+    unit: cheap_flucut_studies
+    mention: the errors allowed in the primer search, swept on Illumina runs

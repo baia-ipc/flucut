@@ -1,0 +1,29 @@
+title: Reads with an internal deletion change the consensus
+claim: reads of templates with an internal deletion shift the consensus; handling them (cut, kept apart, corrected) decides what the consensus reads.
+studies:
+  - study: studies/consensus_by_deletion_handling
+    output: results/consensus_by_deletion_handling/simulated_nanopore_di_mixtures
+    unit: deletion_handling_simulated
+    tiles: [consensus sequences scored, errors in the consensus, errors at a junction]
+    sections: [Scores by arm]
+  - study: studies/consensus_by_deletion_handling
+    output: results/consensus_by_deletion_handling/inhouse_nanopore
+    unit: deletion_handling_inhouse
+    sections: [Consensus differences between arms, Correction by read class]
+  - study: studies/deletion_junction_features
+    output: results/deletion_junction_features/inhouse_nanopore
+    unit: deletion_junction_features
+    tiles: [mean share of junctions shared by two libraries]
+    sections: [Recurrence]
+  - study: studies/consensus_recount_by_read_class
+    output: results/consensus_recount_by_read_class/inhouse_nanopore
+    unit: consensus_recount_by_read_class
+    mention: the consensus recounted by read class
+  - study: studies/deletion_detection_vs_dipscan
+    output: results/deletion_detection_vs_dipscan/dipscan_simulated_mixtures
+    unit: cheap_flucut_studies
+    mention: deletion detection against DIPScan on simulated mixtures
+  - study: studies/deletion_share_vs_labels
+    output: results/deletion_share_vs_labels/dipscan_surveillance_runs
+    unit: cheap_flucut_studies
+    mention: the share of deletion reads against the curators' labels

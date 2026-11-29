@@ -1,0 +1,21 @@
+title: Trimming removes primer-derived bases from the consensus
+claim: the residue the internal primer writes at HA 351 leaves the consensus when the reads are trimmed with flucut, and the controls keep their true residue.
+studies:
+  - study: studies/residue_calls_by_trimming
+    output: results/residue_calls_by_trimming/inhouse_nanopore
+    unit: residue_calls_by_trimming
+    tiles: [samples, "fix rate (called K or I/K without flucut, I with it)", "preservation rate (controls called I, still I)"]
+    sections: [Key results]
+  - study: studies/outcome_statistics
+    output: results/outcome_statistics/inhouse_nanopore
+    unit: outcome_statistics
+    tiles: [samples with the primer codon in the consensus without flucut (%), runs]
+    sections: [Proportions with intervals]
+  - study: studies/trimmed_consensus
+    output: results/trimmed_consensus/dipscan_surveillance_runs
+    unit: trimmed_consensus
+    mention: the consensus of raw and trimmed reads of four Illumina surveillance runs
+  - study: studies/trimming_comparison
+    output: results/trimming_comparison/public_protocol_runs
+    unit: cheap_flucut_studies
+    mention: trimming with a fixed scheme against the scheme chosen from the reads

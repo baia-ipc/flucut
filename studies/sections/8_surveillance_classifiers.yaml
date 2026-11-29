@@ -1,0 +1,13 @@
+title: What the surveillance classifiers make of each consensus
+claim: the classifiers used in surveillance call the same on the consensus without and with flucut, except where trimming corrects a primer residue.
+studies:
+  - study: studies/classifier_calls
+    output: results/classifier_calls/inhouse_nanopore
+    unit: classifier_calls_inhouse
+    tiles: [samples per arm, calls compared, calls that changed]
+    sections: [Calls that changed, Totals by arm]
+  - study: studies/classifier_calls
+    output: results/classifier_calls/public_runs_irma
+    unit: classifier_calls_public
+    tiles: [calls that changed]
+    sections: [Calls that changed]

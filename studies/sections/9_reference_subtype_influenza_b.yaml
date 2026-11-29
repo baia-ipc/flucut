@@ -1,0 +1,21 @@
+title: Reference choice, subtype and influenza B
+claim: flucut chooses a close reference for each segment, names the subtype from the reads, and works on influenza B.
+studies:
+  - study: studies/chosen_reference_identity
+    output: results/chosen_reference_identity/simulated_influenza_b
+    unit: cheap_flucut_studies
+    tiles: [mean identity of the chosen reference, mean identity of the closest reference]
+    sections: [Chosen against closest]
+  - study: studies/subtype_reads
+    output: results/subtype_reads/inhouse_nanopore
+    unit: cheap_flucut_studies
+    tiles: [samples, HA and NA with a second subtype remarked]
+    sections: [By gene and run, Second subtypes]
+  - study: studies/subtype_support_by_read_class
+    output: results/subtype_support_by_read_class/inhouse_conflicting_subtype_calls
+    unit: cheap_flucut_studies
+    mention: the subtype support of each read class in samples with conflicting calls
+  - study: studies/trimming_comparison
+    output: results/trimming_comparison/simulated_influenza_b
+    unit: cheap_flucut_studies
+    mention: trimming of simulated influenza B reads
