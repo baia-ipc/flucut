@@ -5,25 +5,15 @@ a piece of its input read, named after it (<read>, <read>_<part> for a
 part of a split read, <read>_j<flank> for a flank cut at a junction).
 """
 
-import gzip
 import re
 
-
-def open_text(path):
-  return gzip.open(path, "rt") if path.endswith(".gz") else open(path)
+from studylib.sequences import fastq_pairs, read_name
 
 
 def read_fastq(path):
   """(name, sequence) of each record"""
-  with open_text(path) as f:
-    while True:
-      title = f.readline()
-      if not title:
-        return
-      seq = f.readline().strip()
-      f.readline()
-      f.readline()
-      yield title[1:].split()[0], seq
+  for title, seq in fastq_pairs(path):
+    yield read_name(title), seq
 
 
 def base_name(name):

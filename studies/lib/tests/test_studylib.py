@@ -118,3 +118,17 @@ def test_tables(tmp_path):
   assert open(path).read() == "a\tb\n1\t\n"
   assert tables.as_float("x") == 0.0 and tables.as_float("1.5") == 1.5
   assert tables.as_int("2.0") == 2 and tables.as_int("") == 0
+
+
+def test_read_frame_keeps_na(tmp_path):
+  path = tmp_path / "t.tsv"
+  path.write_text("segment\tn\tnote\nNA\t1\tnan\nHA\t\tN/A\n")
+  t = tables.read_frame(str(path))
+  assert list(t["segment"]) == ["NA", "HA"]
+  assert list(t["note"]) == ["nan", "N/A"]
+  assert list(t["n"]) == ["1", ""]
+  t = tables.read_frame(str(path), empty_is_missing=True)
+  assert list(t["segment"]) == ["NA", "HA"]
+  assert t["n"].iloc[0] == 1 and t["n"].isna().iloc[1]
+  t = tables.read_frame(str(path), dtype=str)
+  assert list(t["n"]) == ["1", ""]

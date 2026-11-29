@@ -15,6 +15,17 @@ def read_tsv(path: str) -> list[dict]:
     return list(csv.DictReader(f, delimiter="\t"))
 
 
+def read_frame(path: str, empty_is_missing: bool = False, **options):
+  """A tab-separated table as a pandas DataFrame with every text kept as
+  written: pandas would read NA, the influenza segment name, as missing.
+  An empty field is "" or, with <empty_is_missing>, NaN (so that a numeric
+  column with empty fields stays numeric). Options go to read_csv."""
+  import pandas as pd
+  if empty_is_missing:
+    options["na_values"] = [""]
+  return pd.read_csv(path, sep="\t", keep_default_na=False, **options)
+
+
 def write_tsv(path: str, rows: list[dict], columns=None) -> None:
   """Write <rows> to <path>; the columns are those of the first row
   unless given, and a row missing one gets an empty field."""

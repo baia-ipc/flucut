@@ -154,10 +154,16 @@ evaluation.
    `dataset_get`, the settings with `settings_get` and `settings_list`
    (see `lib/study.sh`), the programs with `dataset_tool`, and writes
    into `$OUT/results` and `$OUT/work`.
-3. Scripts import shared code from `lib/studylib/` (the dataset file,
-   the pieces flucut writes, the tables of flucut's summaries) and write
-   tables sorted. `lib/fetch/` downloads the data of a dataset (ENA runs
-   and their table, Zenodo files) with MD5 checks.
+3. Scripts import what is about running an evaluation from
+   `lib/studylib/` (the dataset file, the settings, the pieces flucut
+   writes, the tables of flucut's summaries, writing tables sorted, and
+   a few helpers: `read_frame`, which reads a table into pandas without
+   turning the segment `NA` into a missing value, and the
+   one-sequence and no-duplicate-name checks, FASTQ reading and
+   translation with codons that are not three of ACGT read as `X`). All
+   other sequence work uses Biopython (`Bio.SeqIO`, `Bio.Seq`), which is
+   in the environment. `lib/fetch/` downloads the data of a dataset (ENA
+   runs and their table, Zenodo files) with MD5 checks.
 4. A report states what was measured: numbers, tables and figures come
    from the result files, and a condition ("no sample exceeded ...") is
    computed, not written. What the results mean goes into the README of
