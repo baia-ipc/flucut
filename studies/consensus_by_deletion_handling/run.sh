@@ -181,9 +181,11 @@ irma_one() {
   echo "assembled: $sid $arm"
 }
 
+# (ARMS: the arms assembled, default all; e.g. "A B D" while arm C is
+# being assembled elsewhere, as the dataset's irma_deletions_cut_dir)
 assemble_one() {
   local sid=$1 arm
-  for arm in A B C D; do
+  for arm in ${ARMS:-A B C D}; do
     irma_one "$sid" "$arm" || return 1
   done
 }
