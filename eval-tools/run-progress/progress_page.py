@@ -28,15 +28,23 @@ tr.group td { font-weight:600; padding-top:14px; }
 .failed, .interrupted { color:var(--failed); }
 .waiting, .skipped { color:var(--waiting); }
 .wrap { overflow-x:auto; }
+td { white-space:nowrap; }
+td.unit { white-space:normal; min-width:16em; max-width:28em; }
+td.unit small, td.build small { display:block; color:var(--muted); }
+tr.main td { border-bottom:none; padding-bottom:0; }
+tr.detail td { white-space:normal; padding-top:2px; font-size:13px; }
+.detail-grid { display:grid; gap:4px 24px;
+  grid-template-columns:repeat(auto-fit, minmax(18em, 1fr)); }
+.detail-grid h4 { margin:0; font-size:11px; color:var(--muted);
+  text-transform:uppercase; font-weight:600; }
 """
 
-COLUMNS = [("unit", "unit"), ("study", "study"), ("arm", "arm"),
-           ("mode", "reused / rerun"), ("machine", "machine"),
+# the short fields of a unit, one line each; the long ones (outcome,
+# reuse, links) go in a full-width line below it
+COLUMNS = [("unit", "unit"), ("mode", "mode"), ("machine", "machine"),
            ("state", "state"), ("start", "start"), ("end", "end"),
-           ("hours", "hours"), ("cpu_hours", "CPU h"), ("nice", "nice"),
-           ("build", "build"), ("commit", "commit"),
-           ("outcome", "what came of it"),
-           ("reuse", "IRMA arms reused / rerun"), ("links", "results")]
+           ("hours", "wall h"), ("cpu_hours", "CPU h"), ("nice", "nice"),
+           ("build", "build / commit")]
 
 
 def _hours_since(start: str) -> float:
@@ -156,19 +164,37 @@ def page(rows: list[dict], rendered: str, esc, drivers=()) -> str:
                        f"{esc(group or '')}</td></tr>")
         cells = []
         for key, _ in COLUMNS:
-            if key == "reuse":
-                cells.append(f"<td>{reuse_cell(r, esc)}</td>")
-                continue
-            if key == "links":
-                cells.append(f"<td>{links_cell(r, esc)}</td>")
-                continue
             value = esc(str(r.get(key, "")))
+            if key == "unit":
+                sub = " · ".join(esc(str(r.get(k, ""))) for k in
+                                 ("study", "arm") if r.get(k))
+                cells.append(f"<td class='unit'><b>{value}</b>"
+                             f"<small>{sub}</small></td>")
+                continue
+            if key == "build":
+                cells.append(f"<td class='build'>{value}<small>"
+                             f"{esc(str(r.get('commit', '')))}</small></td>")
+                continue
+            if key in ("start", "end"):
+                value = esc(str(r.get(key, ""))[5:16])
+            if key == "machine" and r.get("host") and \
+                    r.get("host") != r.get("machine"):
+                value += f" <span class='muted'>({esc(r['host'])})</span>"
             if key in ("mode", "state"):
                 value = f"<span class='badge {value}'>{value}</span>"
             if key == "state" and r["state"] == "running" and r.get("start"):
                 value += (f" <span class='muted'>"
                           f"{_hours_since(r['start']):.1f} h</span>")
             cells.append(f"<td>{value}</td>")
-        out.append("<tr>" + "".join(cells) + "</tr>")
+        out.append("<tr class='main'>" + "".join(cells) + "</tr>")
+        parts = []
+        for title, body in (("what came of it", esc(str(r.get("outcome", "")))),
+                            ("expected", esc(str(r.get("expected", "")))),
+                            ("IRMA arms reused / rerun", reuse_cell(r, esc)),
+                            ("results", links_cell(r, esc))):
+            if body:
+                parts.append(f"<div><h4>{title}</h4>{body}</div>")
+        out.append(f"<tr class='detail'><td colspan='{len(COLUMNS)}'>"
+                   f"<div class='detail-grid'>{''.join(parts)}</div></td></tr>")
     out.append("</table></div></body></html>\n")
     return "\n".join(out)

@@ -290,7 +290,10 @@ def cell(value) -> str:
 
 
 def render(state_dir: str) -> None:
-    from progress_page import page        # next to this script
+    import importlib
+    import progress_page                  # next to this script; read
+    page = importlib.reload(progress_page).page   # anew: a change to the
+    #                                       page shows without a restart
     rows = records(state_dir)
     here = os.path.abspath(state_dir)
     for r in rows:               # links relative to the page
