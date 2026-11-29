@@ -55,6 +55,13 @@
 #                parameters), trimmers_all.tex (every set, and the error
 #                series)
 #   versions     results/versions.tsv: the programs and their versions
+#   reuse        (not run by default) the work of an earlier output
+#                directory, REUSE_FROM, that does not depend on flucut:
+#                the simulations, the tuning, and the trimmings and IRMA
+#                runs of the other configurations (untrimmed among them),
+#                copied with their times, so that trim and consensus
+#                redo only what a new build of flucut changes; the
+#                copied runs are listed in results/reused.tsv
 #
 # Without steps, every step is run but timings and compression.
 #
@@ -68,7 +75,8 @@
 source "$(dirname "$0")/../../studies/lib/study.sh"
 source "$(dirname "$0")/scripts/jobs.sh"
 STEPS=(env bin genomes simulate tune trim score consensus flucut errors
-       irma_modes coverage timings compression tables manuscript versions)
+       irma_modes coverage timings compression tables manuscript versions
+       reuse)
 DEFAULT_STEPS=(env bin genomes simulate tune trim score consensus flucut
                errors irma_modes coverage tables manuscript versions)
 
@@ -292,6 +300,37 @@ step_compression() {
     bash "$SCRIPTS/compression.sh"
 }
 
+step_reuse() {
+  local from=${REUSE_FROM:?reuse: set REUSE_FROM to an earlier output directory}
+  local fw=$from/work path config
+  [ -d "$fw/sim" ] || { echo "reuse: no $fw/sim" >&2; return 1; }
+  mkdir -p "$W"
+  cp -a "$fw/sim" "$fw/tuning" "$W/"
+  # the configurations of other tools, as path prefixes of the work
+  local others
+  others=$(awk -F'\t' '!/^#/ && $1 != "name" && $2 != "flucut" { print $1 }' \
+           "$CONFIGS")
+  {
+    printf 'kind\tpath\n'
+    for config in $others; do
+      (cd "$fw" && find trim irma irma_modes coverage -mindepth 1 -maxdepth 3 \
+         \( -name "$config" -o -name "$config.*" -o -name "irma_$config" \
+            -o -name "irma_$config.*" \) -prune -print 2>/dev/null)
+    done | sort | while read -r path; do
+      mkdir -p "$W/$(dirname "$path")"
+      cp -a "$fw/$path" "$W/$path"
+      printf '%s\t%s\n' "$(cut -d/ -f1 <<< "$path")" "$path"
+    done
+    # the simulations of the coverage series
+    (cd "$fw" && find coverage -mindepth 3 -maxdepth 3 -name sim 2>/dev/null) |
+      sort | while read -r path; do
+        mkdir -p "$W/$(dirname "$path")"
+        cp -a "$fw/$path" "$W/$path"
+        printf 'sim\t%s\n' "$path"
+      done
+  } > "$OUT/results/reused.tsv"
+  echo "reused from $from: $(($(wc -l < "$OUT/results/reused.tsv") - 1)) paths"
+}
 step_tables() {
   "$PYTHON" -I "$SCRIPTS/summarise.py" "$OUT/results"
 }

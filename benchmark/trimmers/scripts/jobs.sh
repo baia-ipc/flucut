@@ -44,15 +44,28 @@ simulate_one() {
 }
 
 # the script of one trimming: write_script <script> <outdir> <simdir>
-# <family> <params> <threads>; its second line names the build of
-# flucut, so that a trimming is made again with another one
+# <family> <params> <threads>; the second line of a script of flucut
+# names its build, so that a trimming is made again with another one
+# (and only those of flucut)
 write_script() {
   local script=$1 out=$2 sim=$3 family=$4 params=$5 threads=$6 barcodes=
+  local build=
   [ -e "$sim/barcodes.fasta" ] && barcodes=$sim/barcodes.fasta
+  [ "$family" = flucut ] && build="1a # flucut $(cat "$W/bin/flucut.commit")"
   "$PYTHON" -I "$STUDY_DIR/trimmers.py" script "$family" "$out" \
     "$sim/reads.fastq.gz" --genome "$sim/genome.fasta" \
     --barcodes "$barcodes" --threads "$threads" --params "$params" |
-    sed "1a # flucut $(cat "$W/bin/flucut.commit")" > "$script"
+    sed "$build" > "$script"
+}
+# whether two scripts of a trimming run the same commands: same_script
+# <a> <b> <family>; for the other tools, a line naming the build of
+# flucut (written into their scripts by earlier runs) does not count
+same_script() {
+  if [ "$3" = flucut ]; then
+    cmp -s "$1" "$2"
+  else
+    cmp -s <(grep -v '^# flucut ' "$1") <(grep -v '^# flucut ' "$2" 2>/dev/null)
+  fi
 }
 
 # the family and parameters of a configuration for reads of a kind,
@@ -95,7 +108,7 @@ trim_one() {
   write_script "$dir/$config.sh.new" "$dir/$config" "$W/sim/$set/seed$seed" \
     "${fp%%$'\t'*}" "${fp#*$'\t'}" "$THREADS"
   # (done already, with the same commands)
-  if cmp -s "$dir/$config.sh.new" "$dir/$config.sh" &&
+  if same_script "$dir/$config.sh.new" "$dir/$config.sh" "${fp%%$'\t'*}" &&
       [ -s "$dir/$config/trimmed.fastq.gz" ]; then
     rm "$dir/$config.sh.new"
     return
@@ -220,6 +233,7 @@ coverage_one() {
     as_is "$set"$'\t'"$n"$'\t'"$seed"$'\t'"$config"
 }
 
-export -f write_launchers simulate_one write_script config_params score \
+export -f write_launchers simulate_one write_script same_script config_params \
+  score \
   tune_one trim_one score_one irma_consensus consensus_one platform_one \
   error_one irma_mode_trim irma_mode_one coverage_one

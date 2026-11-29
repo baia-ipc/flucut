@@ -123,6 +123,7 @@ primer, flank and internal-site bases kept, each counted once
 | `tables` | `results/reads_summary.tsv`, `consensus_summary.tsv`, `error_summary.tsv`, `timings_summary.tsv`: median and range over the seeds (`scripts/summarise.py` defines each measure) |
 | `manuscript` | `results/manuscript/trimmers.tex` (every configuration on the main set), `trimmer_commands.tex` (the commands as run, the parameters chosen, the versions), `trimmers_all.tex` (every set, and the error series) |
 | `versions` | `results/versions.tsv`: the programs and their versions, the genomes, the seeds |
+| `reuse` | not run by default: copies from an earlier output directory (`REUSE_FROM=<dir>`) what does not depend on flucut, keeping its times: the simulations, the tuning, and the trimmings and IRMA runs of the untrimmed reads and the other tools. `trim` and `consensus` then redo only flucut's configurations (the other tools' scripts are compared without the line naming flucut's build). The copied paths are listed in `results/reused.tsv`. Example: `REUSE_FROM=old/ run.sh dataset.yaml new/ reuse env bin genomes simulate tune trim score consensus` |
 
 The timings: for each timed set, the reads of seed 1 repeated several
 times (the read names made unique) are trimmed by every configuration in
