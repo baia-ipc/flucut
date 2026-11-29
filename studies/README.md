@@ -67,6 +67,7 @@ versions, copies of the dataset and settings files, and the steps run.
 | [`cleavage_site_verdicts`](cleavage_site_verdicts/README.md) | what flucut reads at the haemagglutinin cleavage site and how far its verdict rule holds up: the thresholds refitted and evaluated on samples they were not fitted on, and the residues read against a deposited haemagglutinin |
 | [`consensus_changes_by_trimming`](consensus_changes_by_trimming/README.md) | the positions where trimming changes the IRMA consensus of a run, and the read evidence at each that internal priming causes the change |
 | [`consensus_recount_by_read_class`](consensus_recount_by_read_class/README.md) | the consensus changes the deletion reads cause, recounted without the deletion reads whose junction lies near a primer, and the alleles of each read class at them |
+| [`deletion_detection_vs_dipscan`](deletion_detection_vs_dipscan/README.md) | flucut's deletion reads against DIPScan's breakpoints and the simulated deletions, on the same paired Illumina reads |
 | [`deletion_junction_features`](deletion_junction_features/README.md) | the junctions of the reads with an internal deletion: recurrence across samples and libraries, microhomology, and distance to the priming sites, each against a null |
 | [`fusion_peptide_anchor`](fusion_peptide_anchor/README.md) | how uniquely the fusion-peptide anchor sits in panels of haemagglutinin records, and what the records without the peptide carry in its place |
 | [`primer_error_allowance`](primer_error_allowance/README.md) | what flucut finds with each error rate allowed in a primer (`-e`), and the primers it keeps finding at segment termini |
@@ -146,7 +147,9 @@ evaluation.
    (see `lib/study.sh`), the programs with `dataset_tool`, and writes
    into `$OUT/results` and `$OUT/work`.
 3. Scripts import shared code from `lib/studylib/` (the dataset file,
-   the pieces flucut writes) and write tables sorted.
+   the pieces flucut writes, the tables of flucut's summaries) and write
+   tables sorted. `lib/fetch/` downloads the data of a dataset (ENA runs
+   and their table, Zenodo files) with MD5 checks.
 4. A report states what was measured: numbers, tables and figures come
    from the result files, and a condition ("no sample exceeded ...") is
    computed, not written. What the results mean goes into the README of
