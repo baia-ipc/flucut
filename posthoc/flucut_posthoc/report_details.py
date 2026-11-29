@@ -15,11 +15,6 @@ CATEGORY_LABELS = {
     "noprimer_fragment": "no primer at the 5′ end, starts inside",
     "deletion": "internal deletion"}
 SITES_LISTED = 40
-# a site whose template differs from the primer terminus at more bases is
-# not a site where the primer annealed: in the 104 samples of the HA I351K
-# validation the Uni12 sites with 2 to 5 mismatches carry 96% of the site
-# reads, and most sites with more lie at a breakpoint of a large junction
-ANNEALING_MISMATCHES = 5
 
 
 def _references(s: dict) -> str:
@@ -116,6 +111,18 @@ def _primer_search(s: dict) -> str:
         hint="errors, chance matches, bases before the primers")
 
 
+def _unlisted(u: dict) -> str:
+    """What the sites left out of the table are, as a sentence."""
+    if u["max_mismatches"] is None:
+        return "Every site is listed, including those where the primer " \
+               "cannot have annealed."
+    return (f"{u['sites']:,} further sites ({u['reads']:,} reads) are not "
+            f"listed: their template differs from the primer at more than "
+            f"{u['max_mismatches']} bases, so the primer cannot have "
+            "annealed there (often a deletion junction, one flank too "
+            "short to align).")
+
+
 def _sites(s: dict) -> str:
     sites = s["internal_sites"]
     if not sites:
@@ -137,10 +144,7 @@ def _sites(s: dict) -> str:
         note("Ends with a primer inside a segment, at most 5 bases apart. "
              "Template: the reference where the primer annealed; "
              "mismatches: with the conserved terminus of the primer. "
-             f"Where the template differs from the primer at more than "
-             f"{ANNEALING_MISMATCHES} bases, the primer cannot have annealed "
-             "there: it is joined to the segment, often at the junction of "
-             "a deleted genome whose other flank is too short to align."),
+             + _unlisted(s["internal_sites_unlisted"])),
         hint=f"the largest of {s['internal_sites_total']:,}, with the "
              f"template under the primer")
 

@@ -77,6 +77,7 @@ def _footprint(ref: Reference, side: str, position: int, terminus: str
 
 def _sites(counts: Counter, references: list[Reference], oligos
            ) -> list[dict]:
+    """Every place where amplicons begin with a primer inside a segment."""
     termini = {o.kind: o.seq[-o.terminus_len:] for o in oligos}
     groups: dict[tuple, dict[int, int]] = {}
     for (ref, side, kind, pos), n in _select(counts, "site").items():
@@ -102,6 +103,21 @@ def _sites(counts: Counter, references: list[Reference], oligos
             sites.append(site)
     sites.sort(key=lambda s: -s["reads"])
     return sites
+
+
+def _split_impossible(sites: list[dict], max_mismatches: int | None
+                      ) -> tuple[list[dict], dict]:
+    """The sites to list, and what was left out: the sites whose template
+    differs from the primer terminus at more than `max_mismatches` bases,
+    where the primer cannot have annealed. None lists them all. A site
+    whose template is shorter than the primer (mismatches -1, at the end
+    of a reference) cannot be judged and is kept."""
+    if max_mismatches is None:
+        return sites, {"max_mismatches": None, "sites": 0, "reads": 0}
+    dropped = [s for s in sites if s["mismatches"] > max_mismatches]
+    kept = [s for s in sites if s["mismatches"] <= max_mismatches]
+    return kept, {"max_mismatches": max_mismatches, "sites": len(dropped),
+                  "reads": sum(s["reads"] for s in dropped)}
 
 
 def _flucut_only_sites(counts: Counter, sites: list[dict]) -> list[dict]:
@@ -249,7 +265,9 @@ def build_summary(config, params, references, evidence, counts, measured,
     None); `shown`: the coverage of its summary (or None), which is
     preferred; `lift`: the position maps of the other references;
     `subtypes`: the subtype named by each reference of the set."""
-    sites = _sites(counts, references, params.oligos)
+    all_sites = _sites(counts, references, params.oligos)
+    sites, unlisted = _split_impossible(all_sites,
+                                        config.max_site_mismatches)
     ref_entries = []
     for ref in references:
         aligned = counts["segment_bases", ref.name, "aligned"]
@@ -318,6 +336,7 @@ def build_summary(config, params, references, evidence, counts, measured,
         "terminal_offsets": _nested(counts, "terminal_offset"),
         "internal_sites": sites[:MAX_SITES],
         "internal_sites_total": len(sites),
+        "internal_sites_unlisted": unlisted,
         "fragment_ends": _top(counts, "fragment_end",
                               ("reference", "side", "position"), 30),
         "deletions": _top(counts, "deletion",
@@ -335,6 +354,6 @@ def build_summary(config, params, references, evidence, counts, measured,
                   "same_segment": _nested(counts, "irma_segment").get(
                       run.label, {})}
                  for run in irma],
-        "flucut": _flucut(counts, sites, group, trimmed_input)
+        "flucut": _flucut(counts, all_sites, group, trimmed_input)
         if has_flucut else None,
     }

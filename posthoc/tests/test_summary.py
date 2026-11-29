@@ -1,6 +1,7 @@
 from flucut_posthoc.irma import _deletions, _primers_inside, gene_of
 from flucut_posthoc.offtarget import cluster_offtarget
-from flucut_posthoc.summary import _footprint, cluster_sites
+from flucut_posthoc.summary import (_footprint, _split_impossible,
+                                    cluster_sites)
 
 from conftest import UNI12, random_seq
 
@@ -20,6 +21,18 @@ def test_template_under_the_primer(reference):
     # the terminus itself has no mismatch with the primer
     assert _footprint(reference, "left", 13, "AGCRAAAGCAGG") == (UNI12, 0)
     assert _footprint(reference, "right", 587, "AGTAGAAACAAGG")[1] == 0
+
+
+def test_sites_where_the_primer_cannot_anneal_are_not_listed():
+    sites = [{"mismatches": m, "reads": 10 * (m + 2)}
+             for m in (-1, 2, 5, 6, 9)]
+    # at the threshold the site is listed, one mismatch past it it is not
+    kept, unlisted = _split_impossible(sites, 5)
+    assert [s["mismatches"] for s in kept] == [-1, 2, 5]
+    assert unlisted == {"max_mismatches": 5, "sites": 2, "reads": 80 + 110}
+    # every site on request, and none counted as left out
+    kept, unlisted = _split_impossible(sites, None)
+    assert len(kept) == 5 and unlisted["sites"] == 0
 
 
 def test_irma_names_and_consensus_checks():

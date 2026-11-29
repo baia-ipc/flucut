@@ -53,6 +53,7 @@ class Config:
     error_rate: float = 0.2
     terminal_window: int = 10
     min_deletion: int = 80
+    max_site_mismatches: int | None = 5   # None: list every site
     command: str = ""
 
 

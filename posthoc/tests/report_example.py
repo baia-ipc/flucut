@@ -105,6 +105,8 @@ def example_summary(scale: float = 1.0, name: str = "one") -> dict:
             "template": "AGCTATAGCAGG", "mismatches": 2,
             "flucut_reads": 90}],
         "internal_sites_total": 1,
+        "internal_sites_unlisted": {"max_mismatches": 5, "sites": 3,
+                                    "reads": 120},
         "fragment_ends": [{"reference": "r", "side": "left",
                            "position": 77, "reads": 20}],
         "deletions": [{"reference": "r", "from": 100, "to": 300,
