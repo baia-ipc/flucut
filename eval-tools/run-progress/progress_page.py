@@ -114,10 +114,19 @@ def links_cell(row: dict, esc) -> str:
     return "<br>".join(parts)
 
 
+def driver_text(d: dict, esc) -> str:
+    if time.time() - d["heartbeat"] >= 300:
+        return f"{esc(d['host'])}: <b class=failed>DEAD</b>"
+    units = d.get("units", [d["unit"]] if d.get("unit") else [])
+    text = f"{esc(d['host'])}: {len(units)} of {d.get('slots', 1)} units"
+    if d.get("waiting"):
+        text += f" <span class='muted'>(holding: {esc(d['waiting'])})</span>"
+    return text
+
+
 def page(rows: list[dict], rendered: str, esc, drivers=()) -> str:
     s = summary(rows)
-    alive = [f"{esc(d['host'])}: {'alive' if time.time() - d['heartbeat'] < 300 else '<b class=failed>DEAD</b>'}"
-             for d in drivers]
+    alive = [driver_text(d, esc) for d in drivers]
     running = ", ".join(f"{esc(r['unit'])} ({esc(r.get('host', ''))}, since "
                         f"{esc(r['start'][11:16])})" for r in s["running"])
     out = ["<!doctype html><html><head><meta charset='utf-8'>",

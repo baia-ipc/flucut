@@ -137,7 +137,7 @@ def test_driver_runs_ready_units_in_order_and_survives_its_death(tmp_path):
     tool("render", folder)
     assert state(folder)["slow"]["state"] == "interrupted"
     page = open(os.path.join(folder, "progress.html")).read()
-    assert "DEAD" in page or "alive" in page
+    assert "DEAD" in page or "units" in page
 
 
 def test_reuse_links_and_cpu_on_the_page(tmp_path):
@@ -159,3 +159,33 @@ def test_reuse_links_and_cpu_on_the_page(tmp_path):
     assert "href='../out/report.html'" in page       # relative to the page
     assert "written when the unit ends" in page      # t.tsv does not exist
     assert "not final" not in page                   # done: no mark
+
+
+def test_driver_runs_units_side_by_side_but_a_timing_alone(tmp_path):
+    host = __import__("socket").gethostname().split(".")[0]
+    plan = tmp_path / "plan.tsv"
+    plan.write_text(
+        "order\tgroup\tunit\tstudy\tarm\tmode\tmachine\tdepends\t"
+        "expected\tcost\n"
+        f"1\t2 long\ta\ts\tx\trerun\t{host}\t\t\t\n"
+        f"2\t2 long\tb\ts\tx\trerun\t{host}\t\t\t\n"
+        f"3\t1 timings\tt\ts\tx\trerun\t{host}\t\t\t\n")
+    folder = str(tmp_path / "state")
+    units = tmp_path / "units"
+    units.mkdir()
+    for name in "abt":
+        (units / f"{name}.sh").write_text("sleep 4\n")
+    tool("init", folder, str(plan))
+    env = dict(ENV, RUN_PROGRESS_HEARTBEAT="0.1")   # settle 0.4 s
+    driver = subprocess.Popen([sys.executable, TOOL, "drive", "--slots", "3",
+                               "--reserve", "0", folder, str(units)],
+                              env=env, start_new_session=True)
+    try:
+        time.sleep(2)
+        tool("render", folder)
+        rows = state(folder)
+        assert rows["a"]["state"] == rows["b"]["state"] == "running"
+        assert rows["t"]["state"] == "waiting"          # not beside them
+        assert int(rows["a"]["nice"]) == 19 and rows["t"]["nice"] == ""
+    finally:
+        os.killpg(driver.pid, signal.SIGKILL)

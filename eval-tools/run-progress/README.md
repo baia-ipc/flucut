@@ -83,7 +83,16 @@ same unit), runs it, and goes on; with nothing ready it renders the page
 each minute. `--quiet` applies to the units of group `1...`, the timings. Start the
 driver at normal priority: it runs the timings so (a niced timing
 measures the scheduler as much as the program) and every other unit at
-niceness 19, giving way to anyone else's work. Its
+niceness 19, giving way to anyone else's work.
+
+`--slots <n>` lets a driver run up to n units at once (default 1). It
+starts another only while the available memory stays above
+`--reserve` of the total (default 0.25), the load stays below 3/4 of
+the processors (ours and anyone else's), and the last unit started has
+had four heartbeats to settle. A timing unit (group `1...`) starts only
+when nothing else of the batch runs on the host, and nothing starts
+beside it. The page shows, for each driver, how many units it runs and
+why it holds back a new one. Its
 heartbeat is `state/drivers/<host>.json`; the page shows a driver silent
 for five minutes as DEAD. A failed or interrupted unit is not retried:
 `mark state/ <unit> waiting` releases it for the next driver.
