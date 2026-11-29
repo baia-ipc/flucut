@@ -1,0 +1,1 @@
+{"host": "srvlxhpc4", "time": 1795954125.4592621, "busy": 201278596, "total": 2143640145, "use": null, "load": [178.2, 197.3, 200.6], "cpus": 64, "mem_free": 217, "mem_total": 252, "shm_used": 23, "users": "giorgio 63", "nodes": {"node0": {"busy": 201281416, "total": 2143642906, "cpus": "0-63", "free": 219, "use": null}}}

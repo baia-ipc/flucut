@@ -16,7 +16,7 @@ PLAN = ("order\tgroup\tunit\tstudy\tarm\tmode\tmachine\tdepends\t"
         "2\ttimings\tbroken\tbench\tall\trerun\thostA\t\tnothing\t1 s\n"
         "3\tchecks\tslow\tstudy\tuntrimmed\treused\thostB\t\tnothing\t1 h\n")
 ENV = dict(os.environ, RUN_PROGRESS_HEARTBEAT="0.5",
-           RUN_PROGRESS_BUILD="test-build")
+           RUN_PROGRESS_BUILD="test-build", RUN_PROGRESS_HOSTS="off")
 
 
 def tool(*args, **kw):

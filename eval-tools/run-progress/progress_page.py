@@ -400,9 +400,9 @@ def page(rows: list[dict], rendered: str, esc, drivers=()) -> str:
     for r in rows:
         if r["state"] == "running":
             r["progress"] = probe(r["unit"])
-    try:
-        hosts = host_status(os.environ.get("RUN_PROGRESS_HOSTS",
-                                           os.path.join("state", "hosts")))
+    folder = os.environ.get("RUN_PROGRESS_HOSTS", os.path.join("state", "hosts"))
+    try:                         # (RUN_PROGRESS_HOSTS=off: no host status)
+        hosts = host_status(folder) if folder != "off" else []
     except OSError:
         hosts = []
     s = summary(rows)
