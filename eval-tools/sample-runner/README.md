@@ -52,6 +52,7 @@ the steps still to do without running anything:
 | command | what it does |
 |---|---|
 | `run [--jobs n] [--only a,b] dataset.yaml out` | processes the samples (all, or some), `--jobs` at a time |
+| `run --steps raw_reads,flucut --no-nice --jobs 1 dataset.yaml out` | only those steps of each sample (the raw reads are kept for the others), at normal priority: the timing of flucut on every sample, read from `logs/<sample>/flucut.log` |
 | `run --on host1,host2 dataset.yaml out` | starts a runner in the background on each host (ssh); they share the samples, so `out` must be on a file system all of them see |
 | `stop [--on hosts] dataset.yaml out` | stops the runners of this machine (or of the hosts); the steps they were running finish, and the next runner continues those samples |
 | `collect dataset.yaml out` | the tables over the samples, in `out/tables/` |
