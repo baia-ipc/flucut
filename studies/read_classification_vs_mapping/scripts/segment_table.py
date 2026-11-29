@@ -40,6 +40,11 @@ def state(total: np.ndarray, min_depth: int, complete: float) -> str:
       "low" if well < LOW_FRACTION else "partial"
 
 
+def internal(bands_of: dict):
+  """The depth of the reads primed internally, at either end."""
+  return bands_of["internal_5p"] + bands_of["internal_3p"]
+
+
 def coverage_measures(cover: dict, min_depth: int, complete: float) -> dict:
   measured = bands(cover["measured"], MEASURED_ORIGIN)
   m_total = sum(measured.values())
@@ -50,7 +55,11 @@ def coverage_measures(cover: dict, min_depth: int, complete: float) -> dict:
          "measured_deletion_share":
              ratio(measured["deletion"].sum(), m_total.sum()),
          "measured_internal_share":
-             ratio(measured["internal"].sum(), m_total.sum())}
+             ratio(internal(measured).sum(), m_total.sum()),
+         "measured_internal_5p_share":
+             ratio(measured["internal_5p"].sum(), m_total.sum()),
+         "measured_internal_3p_share":
+             ratio(measured["internal_3p"].sum(), m_total.sum())}
   if not cover.get("predicted"):
     return out
   predicted = bands(cover["predicted"], FLUCUT_ORIGIN)
@@ -70,8 +79,12 @@ def coverage_measures(cover: dict, min_depth: int, complete: float) -> dict:
           ratio((band_difference - total_difference) / 2, m_total.sum()),
       "deletion_depth_ratio": ratio(predicted["deletion"].sum(),
                                     measured["deletion"].sum()),
-      "internal_depth_ratio": ratio(predicted["internal"].sum(),
-                                    measured["internal"].sum())})
+      "internal_depth_ratio": ratio(internal(predicted).sum(),
+                                    internal(measured).sum()),
+      "internal_5p_depth_ratio": ratio(predicted["internal_5p"].sum(),
+                                       measured["internal_5p"].sum()),
+      "internal_3p_depth_ratio": ratio(predicted["internal_3p"].sum(),
+                                       measured["internal_3p"].sum())})
   return out
 
 
