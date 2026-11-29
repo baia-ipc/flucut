@@ -385,7 +385,8 @@ def room_for_another(reserve: float, settled: bool) -> str:
     available, total = memory_gb()
     if available < reserve * total:
         return f"memory: {available:.0f} of {total:.0f} GB available"
-    if os.getloadavg()[0] > 0.75 * os.cpu_count():
+    if os.getloadavg()[0] > float(os.environ.get("RUN_PROGRESS_BUSY", "0.75")) \
+            * os.cpu_count():
         return f"load {load()} of {os.cpu_count()} processors"
     if not settled:
         return "the last unit started is settling"

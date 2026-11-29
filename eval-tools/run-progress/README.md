@@ -104,7 +104,15 @@ the whole batch on top. A unit's duration is the plan's `cost` (the wall
 time where it says `wall ~1.5 days`, else the sum of the times it
 gives, 1 h if none): a running unit ends at its start plus that, a
 waiting one is queued on its hosts (with the slots of their drivers) in
-plan order, after its dependencies. They are as good as the costs.
+plan order, after its dependencies. A running unit with a probe,
+`units/<unit>.progress.sh` (the units folder of the drivers' working
+folder, or `RUN_PROGRESS_UNITS`), is timed by its measured progress
+instead: the probe prints "done total" (e.g. samples finished of 104),
+and the end is its start plus its elapsed time divided by the fraction
+done; the page shows "done of total" beside its state. A running unit
+without a probe that has passed its cost gets a quarter of its elapsed
+time more. The page module is read anew at every render, so probes and
+page changes apply without restarting the drivers.
 
 ## Interruptions
 

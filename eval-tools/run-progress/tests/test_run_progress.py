@@ -176,7 +176,8 @@ def test_driver_runs_units_side_by_side_but_a_timing_alone(tmp_path):
     for name in "abt":
         (units / f"{name}.sh").write_text("sleep 4\n")
     tool("init", folder, str(plan))
-    env = dict(ENV, RUN_PROGRESS_HEARTBEAT="0.1")   # settle 0.4 s
+    env = dict(ENV, RUN_PROGRESS_HEARTBEAT="0.1",   # settle 0.4 s
+               RUN_PROGRESS_BUSY="1000")         # whatever the host's load
     driver = subprocess.Popen([sys.executable, TOOL, "drive", "--slots", "3",
                                "--reserve", "0", folder, str(units)],
                               env=env, start_new_session=True)

@@ -1,7 +1,9 @@
 """The progress page: one row per unit, a summary on top, reloading
 itself every minute (no server: a <meta http-equiv="refresh">)."""
 
+import os
 import re
+import subprocess
 import time
 
 STYLE = """
@@ -100,6 +102,41 @@ def _start_epoch(start: str) -> float:
     return time.mktime(time.strptime(start, "%Y-%m-%d %H:%M:%S"))
 
 
+def probe(unit: str) -> str:
+    """"done total" printed by units/<unit>.progress.sh (the units folder
+    of the drivers' working folder, or RUN_PROGRESS_UNITS), a probe
+    counting the unit's finished outputs; "" without one."""
+    script = os.path.join(os.environ.get("RUN_PROGRESS_UNITS", "units"),
+                          f"{unit}.progress.sh")
+    if not os.path.exists(script):
+        return ""
+    try:
+        out = subprocess.run(["bash", script], capture_output=True,
+                             text=True, timeout=20).stdout.split()
+        done, total = float(out[0]), float(out[1])
+        return f"{done:g} {total:g}" if total > 0 else ""
+    except (OSError, ValueError, IndexError, subprocess.TimeoutExpired):
+        return ""
+
+
+def running_end(r: dict, now: float) -> float:
+    """A running unit's rough end: from its measured progress where a
+    probe gives it (start + elapsed / fraction done), else the plan's
+    cost, or, past that, a quarter of its elapsed time more."""
+    start = _start_epoch(r["start"])
+    elapsed = now - start
+    try:
+        done, total = (float(x) for x in r.get("progress", "").split())
+    except ValueError:
+        done = total = 0
+    if total and 0 < done < total and elapsed > 300:
+        return start + elapsed * total / done
+    if total and done >= total:
+        return now + 300
+    planned = start + cost_hours(r.get("cost", "")) * 3600
+    return planned if planned > now + 600 else now + max(600, elapsed / 4)
+
+
 def projected_ends(rows: list[dict], drivers=()) -> dict:
     """Rough end time (epoch) of every unit not finished: the plan's cost
     from the start of a running unit; a waiting one queued on its hosts
@@ -114,8 +151,7 @@ def projected_ends(rows: list[dict], drivers=()) -> dict:
             ends[r["unit"]] = _start_epoch(r["end"])
     for r in rows:                       # running units hold their lanes
         if r["state"] == "running" and r.get("start"):
-            end = max(_start_epoch(r["start"]) + cost_hours(r.get("cost", ""))
-                      * 3600, now + 600)
+            end = running_end(r, now)
             ends[r["unit"]] = end
             lanes.setdefault(r.get("host", ""), []).append(end)
     for r in rows:
@@ -214,6 +250,9 @@ def driver_text(d: dict, esc) -> str:
 
 
 def page(rows: list[dict], rendered: str, esc, drivers=()) -> str:
+    for r in rows:
+        if r["state"] == "running":
+            r["progress"] = probe(r["unit"])
     s = summary(rows)
     ends = projected_ends(rows, drivers)
     for r in rows:
@@ -233,7 +272,7 @@ def page(rows: list[dict], rendered: str, esc, drivers=()) -> str:
            f"<div><b>{s['done']} / {s['total']}</b>units done</div>",
            f"<div><b>{s['failed']}</b>failed or interrupted</div>",
            f"<div><b>~{_when(finish) if finish else '-'}</b>rough end of "
-           f"everything (plan costs)</div>",
+           f"everything (measured progress, else plan costs)</div>",
            f"<div><b>{s['elapsed']:.1f} h</b>since the first start</div>",
            f"<div><b>{s['saved']:.1f} h</b>saved by reuse, of "
            f"{s['spent'] + s['saved']:.1f} h the finished units would have "
@@ -274,6 +313,9 @@ def page(rows: list[dict], rendered: str, esc, drivers=()) -> str:
             if key == "state" and r["state"] == "running" and r.get("start"):
                 value += (f" <span class='muted'>"
                           f"{_hours_since(r['start']):.1f} h</span>")
+                if r.get("progress"):
+                    d, t = r["progress"].split()
+                    value += f" <span class='muted'>{d} of {t}</span>"
             cells.append(f"<td>{value}</td>")
         out.append(f"<tbody class='unit {'odd' if n_unit % 2 else 'even'} "
                    f"s-{esc(r.get('state', ''))}'>"
