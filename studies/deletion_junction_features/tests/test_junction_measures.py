@@ -8,7 +8,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 from junction_measures import (breakpoints, cluster_junctions,  # noqa: E402
-                               internal_intervals,
+                               inside_sequence, internal_intervals,
                                microhomology, nearest_distance,
                                terminal_distances)
 from deletion_reads.junctions import (matched_samples,  # noqa: E402
@@ -27,6 +27,13 @@ class InternalIntervals(unittest.TestCase):
 
   def test_empty(self):
     self.assertEqual(internal_intervals(""), [])
+
+
+class InsideSequence(unittest.TestCase):
+  def test_intervals_past_an_end_are_dropped(self):
+    counts = Counter({(10, 20): 3, (-1, 50): 1, (90, 101): 2, (1, 100): 4})
+    self.assertEqual(inside_sequence(counts, 100),
+                     Counter({(10, 20): 3, (1, 100): 4}))
 
 
 class Microhomology(unittest.TestCase):

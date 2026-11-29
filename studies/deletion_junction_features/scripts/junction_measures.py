@@ -83,9 +83,9 @@ def terminal_distances(L: int, R: int, length: int, t12: int, t13: int
 def internal_intervals(field: str) -> list[tuple[int, int]]:
   """Deleted intervals (start, end) of a comma-separated deletions field.
 
-  An interval that starts before the first reference base ("-1-893": the
-  read lacks the start of the reference, so nothing is flanked on the left)
-  has no junction and is left out; so is an empty field.
+  An empty field has none. An interval whose start is before the first
+  reference base ("-1-893": the read lacks the start of the reference) is
+  not a junction and is left out.
   """
   out = []
   for item in field.split(","):
@@ -94,3 +94,11 @@ def internal_intervals(field: str) -> list[tuple[int, int]]:
       continue
     out.append((int(parts[0]), int(parts[1])))
   return out
+
+
+def inside_sequence(counts: Counter, length: int) -> Counter:
+  """The deleted intervals lying within a sequence of the given length
+  (1 <= start <= end <= length); the others reach past an end of the
+  reference and have no junction."""
+  return Counter({iv: n for iv, n in counts.items()
+                  if 1 <= iv[0] <= iv[1] <= length})

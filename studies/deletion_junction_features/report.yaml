@@ -1,0 +1,30 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+title: Deletion junction features
+tiles:
+  - label: samples
+    table: results/samples.tsv
+    value: count
+  - label: pairs of libraries compared
+    table: results/library_pair_summary.tsv
+    value: sum:pairs
+  - label: mean share of junctions shared by two libraries
+    table: results/library_pair_summary.tsv
+    value: mean:mean_shared_junction_share
+  - label: mean share of reads in shared junctions
+    table: results/library_pair_summary.tsv
+    value: mean:mean_shared_read_share
+sections:
+  - title: Summary
+    text: each feature of the junctions against its null
+    tables: [results/feature_summary.tsv]
+  - title: Recurrence
+    figures: [results/figures/recurrence.png]
+    tables: [results/recurrence_distribution.tsv, results/library_pair_summary.tsv, results/library_pairs.tsv]
+  - title: Microhomology
+    figures: [results/figures/microhomology.png]
+    tables: [results/microhomology_distribution.tsv]
+  - title: Primer proximity
+    figures: [results/figures/primer_proximity.png]
+    tables: [results/proximity_distribution.tsv]
+  - title: Samples and builds
+    tables: [results/samples.tsv, results/versions.tsv]

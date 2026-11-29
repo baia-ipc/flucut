@@ -60,7 +60,7 @@ import numpy as np
 import pandas as pd
 
 from junction_measures import (breakpoints, cluster_junctions,  # noqa: E402
-                               internal_intervals,
+                               inside_sequence, internal_intervals,
                                microhomology, nearest_distance,
                                terminal_distances)
 from junction_sequences import adapted_sequence  # noqa: E402
@@ -167,7 +167,10 @@ def process(row: dict) -> str:
     ref = refs[ref_name]
     seq = adapted[ref_name][0]
     sub = reads[reads["reference"] == ref_name]
-    counts = Counter(zip(sub["s"].tolist(), sub["e"].tolist()))
+    counts = inside_sequence(
+        Counter(zip(sub["s"].tolist(), sub["e"].tolist())), len(seq))
+    if not counts:
+      continue
     junctions, assigned = cluster_junctions(counts, a.cluster_tolerance)
     sites = SITES.get((sample, ref_name), np.array([], dtype=np.int64))
     recurrent = RECURRENT.get(ref_name, np.array([], dtype=np.int64))
