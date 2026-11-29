@@ -25,7 +25,7 @@ def example_comparison(flucut: str | None = "H5N1", ha_reads: int = 500,
 def _coverage(scale: float) -> dict:
     predicted = {"terminal+": [100 * scale] * LENGTH,
                  "terminal-": [10 * scale] * LENGTH,
-                 "internal+": [0] * 200 + [40 * scale] * 200,
+                 "internal_5p+": [0] * 200 + [40 * scale] * 200,
                  "deletion": [30 * scale] * 100 + [0] * 200
                  + [30 * scale] * 100, "not_located": [1.0] * LENGTH}
     total = [sum(v) for v in zip(*MEASURED.values())]
@@ -53,7 +53,7 @@ def example_predictions(scale: float = 1.0, name: str = "one") -> dict:
         "scores": {},
         "position": {"left": {"0": 990, "1-2": 5, ">20": 1}},
         "category": {"terminal+": {"terminal+": 790, "deletion": 20},
-                     "internal+": {"internal+": 95},
+                     "internal_5p+": {"internal+": 95},
                      "deletion": {"deletion": 105},
                      "not_located": {"terminal+": 10,
                                      "unmapped: offtarget": 80}},
@@ -81,6 +81,7 @@ def example_predictions(scale: float = 1.0, name: str = "one") -> dict:
                 "segment": 4, "gene": "HA", "state": "complete",
                 "median_depth": 141 * scale, "mean_depth": 146 * scale,
                 "covered": 1.0, "well_covered": 1.0, "internal": 0.14,
+                "internal_5p": 0.14, "internal_3p": 0.0,
                 "deletion": 0.1, "minus_strand": 0.07}]}}}
     flucut["summary"]["sample"]["subtype"] = "H5N1"
     return {

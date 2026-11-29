@@ -49,8 +49,8 @@ def test_read_without_located_end():
 
 def test_category_tag_is_used_when_present():
     # no end located: the category is known only from the tag
-    part = parse_part("300\tfs:Z:-\tfl:Z:u\tol:Z:unknown\tct:Z:internal")
-    assert predicted_spans(part, LENGTHS) == ("internal-", None, [])
+    part = parse_part("300\tfs:Z:-\tfl:Z:u\tol:Z:unknown\tct:Z:internal_5p")
+    assert predicted_spans(part, LENGTHS) == ("internal_5p-", None, [])
     for unplaced in ("unplaced_amplicon", "unplaced_fragment"):
         part = parse_part(f"300\tfs:Z:.\tct:Z:{unplaced}")
         assert predicted_spans(part, LENGTHS) == ("not_located", None, [])
@@ -113,7 +113,7 @@ def test_coverage_of_the_summary_of_flucut(tmp_path, reference):
     assert len(profiles["ref"]["terminal+"]) == 600
     assert profiles["ref"]["terminal+"][0] == 10
     assert profiles["ref"]["terminal+"][300] == 15
-    assert profiles["ref"]["internal+"][599] == 10
+    assert profiles["ref"]["internal_5p+"][599] == 10
     assert read_coverage({"coverage": None}) == {}
 
 
@@ -188,3 +188,30 @@ def test_uni12_primer_at_the_right_end(reference, params):
     assert counts["flucut_site", "ref", "right", "12", 400] == 1
     # the Uni13 end: flucut found none, nor did the mapping
     assert counts["origin", "right", "no primer", "no primer"] == 1
+
+
+def test_outputs_with_the_names_before_the_rename(tmp_path):
+    """flucut's outputs written before its categories were renamed are
+    read with the present names (flucut_names.STORED_NAMES)."""
+    stored = parse_part("300\tfs:Z:+\tfl:Z:u\tol:Z:unknown\tct:Z:internal")
+    present = parse_part("300\tfs:Z:+\tfl:Z:u\tol:Z:unknown"
+                         "\tct:Z:internal_5p")
+    assert predicted_spans(stored, LENGTHS) == \
+        predicted_spans(present, LENGTHS) == ("internal_5p+", None, [])
+    for old, new in (("unknown", "unplaced_fragment"),
+                     ("unplaced", "unplaced_amplicon")):
+        assert parse_part(f"300\tct:Z:{old}")["ct"] == new
+    path = tmp_path / "flucut_summary.json"
+    path.write_text(json.dumps({"groups": [{
+        "name": "s", "processed": True,
+        "written_by_category": {"internal": 5, "unknown": 2},
+        "sample": {"segments": [{"segment": 4, "internal": 0.1}]},
+        "coverage": [{"reference": "ref", "positions": [0, 599],
+                      "depth": {"internal_minus": [3, 3]}}]}]}))
+    section = load_group(str(path), None, "s")
+    assert section["written_by_category"] == {"internal_5p": 5,
+                                              "unplaced_fragment": 2}
+    assert section["sample"]["segments"][0] == {
+        "segment": 4, "internal_5p": 0.1, "internal": 0.1}
+    assert list(read_coverage(section)["ref"]) == ["internal_5p-",
+                                                   "positions"]

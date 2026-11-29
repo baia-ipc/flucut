@@ -11,7 +11,8 @@ import json
 
 import numpy as np
 
-from .flucut_names import COVERAGE_CLASSES
+from .flucut_names import (COVERAGE_CLASSES, SEGMENT_INTERNAL_SHARES,
+                           STORED_NAMES, present_name)
 
 # what the summary says about the sample and its reads, shown next to
 # the values measured
@@ -31,7 +32,25 @@ def load_group(path: str, group: str | None, name: str) -> dict:
     for key in ("min_depth", "complete_fraction"):
         if key in data:
             section[key] = data[key]
+    _present_names(section)
     return section
+
+
+def _present_names(section: dict) -> None:
+    """Give the counts by category and the shares of each segment their
+    present names (flucut_names.STORED_NAMES), and each segment the share
+    `internal` the mapping is compared with: internally primed at either
+    end."""
+    for key in ("written_by_category", "filtered_by_category"):
+        if section.get(key):
+            section[key] = {present_name(k): v
+                            for k, v in section[key].items()}
+    for segment in (section.get("sample") or {}).get("segments", []):
+        for key in [k for k in segment if k in STORED_NAMES]:
+            segment[present_name(key)] = segment.pop(key)
+        shares = [segment[k] for k in SEGMENT_INTERNAL_SHARES
+                  if segment.get(k) is not None]
+        segment["internal"] = sum(shares) if shares else None
 
 
 def _find_group(data: dict, group: str | None, name: str, path: str) -> dict:
@@ -68,9 +87,10 @@ def read_coverage(section: dict) -> dict[str, dict[str, np.ndarray]]:
         positions = np.array(entry["positions"], dtype=float)
         if len(positions) < 2:
             continue
-        profiles = {COVERAGE_CLASSES[key]: np.array(depth, dtype=float)
+        profiles = {COVERAGE_CLASSES[present_name(key)]:
+                    np.array(depth, dtype=float)
                     for key, depth in entry["depth"].items()
-                    if key in COVERAGE_CLASSES}
+                    if present_name(key) in COVERAGE_CLASSES}
         profiles["positions"] = positions
         out[entry["reference"]] = profiles
     return out

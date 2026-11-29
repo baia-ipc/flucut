@@ -11,8 +11,8 @@ mapping of the same read).
 from amplicon_classifier.seqio import fastq_records, read_name
 
 from .flucut_names import (CT_CATEGORIES, CT_DELETION, CT_UNPLACED,
-                           DELETION, NO_PRIMER, NOT_LOCATED, OL_INTERNAL,
-                           OL_TERMINAL, stranded)
+                           DELETION, KIND_OF_ORIGIN, NO_PRIMER, NOT_LOCATED,
+                           OL_INTERNAL, OL_TERMINAL, present_name, stranded)
 
 # each end flucut calls: its name, its side, the terminus of its primer,
 # and the tags of the primer found, of its origin and of where its probe
@@ -51,7 +51,8 @@ def read_categories(path: str) -> dict[str, str | None]:
     for title, _ in fastq_records(path):
         tags = title.partition("\t")[2]
         found = ("\t" + tags).partition("\tct:Z:")[2]
-        out[read_name(title)] = found.split("\t")[0] if found else None
+        out[read_name(title)] = present_name(found.split("\t")[0]) \
+            if found else None
     return out
 
 
@@ -82,6 +83,8 @@ def parse_part(text: str, lift: dict | None = None) -> dict:
             part[tag] = (ref, at, strand == "-")
         elif tag in ("tl", "tr", "ni"):
             part[tag] = int(value)
+        elif tag == "ct":
+            part[tag] = present_name(value)
         else:
             part[tag] = value
     return part
@@ -149,5 +152,6 @@ def _spans_from_tags(part: dict, ref_lengths: dict[str, int]
         half = span // 2
         return DELETION, ref, [(start, start + half),
                                (end - (span - half), end)]
-    return stranded(OL_INTERNAL if internal else OL_TERMINAL, minus), ref, \
+    kind = KIND_OF_ORIGIN[OL_INTERNAL if internal else OL_TERMINAL]
+    return stranded(kind, minus), ref, \
         [(start, end)]

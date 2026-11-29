@@ -9,6 +9,14 @@ coverage in `flucut_summary.json`, the categories of
 are drawn here. When flucut renames or adds a class, that module is the
 one to change.
 
+Outputs of flucut written before its categories were renamed say
+`internal` (now `internal_5p`), `unplaced` (`unplaced_amplicon`),
+`unknown` (`unplaced_fragment`), `internal_plus`/`internal_minus`
+(`internal_5p_plus`/`minus`). `STORED_NAMES` in the same module maps
+them, and the readers translate through it, so outputs of both
+spellings are compared alike: a stored result and a rerun of the same
+sample give the same comparison.
+
 ## Read by read
 
 The reads flucut wrote carry its call in their titles: the primers found
@@ -20,8 +28,8 @@ Uni13-side primer, has its own tags (`ff`, `of`, `mf`) and is compared as
 a third end with the right end of the mapping when that carries Uni12.
 
 flucut's categories (`ct`) are drawn into cover classes: a full template
-and a read internally primed at its 5′ end or at its 3′ end
-(`internal_3p`) with the strand, a deletion, a fragment (no primer at
+and a read internally primed at its 5′ end (`internal_5p`) or at its 3′
+end (`internal_3p`) with the strand, a deletion, a fragment (no primer at
 the 5′ end), and the reads placed on no segment (`unplaced_amplicon`,
 `unplaced_fragment`), which have no position. `internal_3p` has the
 origin "internally primed", as the classifier's `internal3`. Each read is matched by name with its lines of the classifier's
