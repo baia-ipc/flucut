@@ -65,6 +65,7 @@ versions, copies of the dataset and settings files, and the steps run.
 |---|---|
 | [`chosen_reference_identity`](chosen_reference_identity/README.md) | on simulated reads, the identity of the reference flucut chooses for each segment to the true genome, against the closest reference of its set |
 | [`consensus_changes_by_trimming`](consensus_changes_by_trimming/README.md) | the positions where trimming changes the IRMA consensus of a run, and the read evidence at each that internal priming causes the change |
+| [`deletion_junction_features`](deletion_junction_features/README.md) | the junctions of the reads with an internal deletion: recurrence across samples and libraries, microhomology, and distance to the priming sites, each against a null |
 | [`read_classification_vs_mapping`](read_classification_vs_mapping/README.md) | flucut's read-end origins and read classes against those of a mapping (flucut-posthoc), from the stored outputs of a processed dataset |
 | [`run_time`](run_time/README.md) | wall-clock time and peak memory of each processing step, from the processing logs |
 | [`scheme_detection`](scheme_detection/README.md) | the primer scheme flucut chooses (`-s auto`) against the protocol's |
@@ -102,6 +103,7 @@ evaluation's README says which it needs:
 | `isolate_path` | the GenBank records of the sample's isolate |
 | `trimmings_dir` | the reads, mappings and IRMA runs of each way the sample was trimmed |
 | `label`, `role`, `host`, `subset` | labels for tables and groupings |
+| `mixed_with` | another virus the sample holds, if any (empty: one virus) |
 
 Paths are absolute or relative to the dataset file; the reads stay where
 they are. The programs an evaluation runs that are not in its conda

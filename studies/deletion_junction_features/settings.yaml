@@ -1,0 +1,28 @@
+# What is measured on the deletion junctions.
+
+# read junctions whose two ends are both within this many bases of a more
+# frequent one are the same junction (within a sample and reference)
+cluster_tolerance: 5
+# junctions of two samples are the same if both breakpoints are within
+# this many bases, on one record per segment; the recurrence is also
+# given at the other tolerances
+recurrence_tolerance: 2
+recurrence_tolerances: [0, 2, 5, 10]
+# a junction enters the recurrence counts, on either side, with at least
+# this many reads
+recurrence_min_reads: 3
+# junctions.tsv.gz holds the junctions with at least this many reads
+table_min_reads: 2
+# an internal priming site of a sample: at least this many reads in the
+# mapping, and a template that differs from the primer at no more than
+# site_max_mismatches bases; a merged site: found in at least
+# recurrent_site_min_samples samples
+site_min_reads: 20
+site_max_mismatches: 5
+recurrent_site_min_samples: 10
+# a junction is primer-proximal if a breakpoint lies within this many
+# bases of an internal priming site of its sample or of a terminal primer
+proximal_distance: 20
+# nulls: random draws per junction, and the seed of the generator
+null_draws: 10
+seed: 20261128
