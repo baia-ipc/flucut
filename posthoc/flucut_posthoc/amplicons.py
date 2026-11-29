@@ -39,7 +39,7 @@ class Params:
     tail_len: int = 10           # bases before a primer which are reported
     short_flank: tuple = (6, 60)   # bases of a flank too short to map
     min_aligned: int = 30        # shorter alignments are ignored
-    min_deletion: int = 100      # shorter deletions are indels of a read
+    min_deletion: int = 80       # as flucut (JUNCTION_MIN_DELETION)
     read_window: int = 100       # primer search in a read not mapped
 
 

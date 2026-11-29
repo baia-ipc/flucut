@@ -52,7 +52,7 @@ class Config:
     samtools: str = "samtools"
     error_rate: float = 0.2
     terminal_window: int = 10
-    min_deletion: int = 100
+    min_deletion: int = 80
     command: str = ""
 
 

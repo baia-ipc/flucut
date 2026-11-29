@@ -37,7 +37,7 @@ Options:
     --terminal-window <n>    An end within this many bases of a segment
                              terminus is terminal [default: 10].
     --min-deletion <n>       Smallest deletion reported as an internal
-                             deletion [default: 100].
+                             deletion [default: 80].
     -j --threads <n>         Threads [default: 8].
     --minimap2 <path>        minimap2 program [default: minimap2].
     --samtools <path>        samtools program [default: samtools].

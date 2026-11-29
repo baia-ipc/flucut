@@ -34,8 +34,11 @@ alignment:
 3. **Amplicons** (`amplicons.py`). The alignments of a read are grouped
    into amplicons. Consecutive alignments on the same segment and
    strand, in order, with no primer between them, are one template; if
-   the reference between them has at least 100 bases more than the
-   read, that is a deletion. Bases of the read which fit both flanks of
+   the reference between them has at least 80 bases more than the
+   read, that is a deletion (`--min-deletion`; the smallest junction
+   flucut accepts, above the deletions a sample can have with respect
+   to its reference, such as 60 bases in the stalk of an avian
+   neuraminidase). Bases of the read which fit both flanks of
    a deletion are counted once, with the second flank. A flank of
    fewer than 30 bases cannot be mapped: a primer 6 to 60 bases before
    an alignment, with the bases between them those of the segment next
