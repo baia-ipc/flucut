@@ -33,6 +33,10 @@ report.yaml (in the study's folder; paths relative to the output folder):
     progress:                   # optional: progress inside each step
       trim: {done: "work/trim/*/seed*/*/trimmed.fastq.gz", total: "work/trim/*/seed*/*.sh"}
       timings: {lines: results/timings/measurements.tsv, total: 265}
+    captions: {results/x.svg: legend of a figure}      # of a section
+    table_captions: {results/x.tsv: legend of a table} # of a section
+    (a plot's legend is its caption:; without one, legends are made from
+    what is drawn; the dataset and the file are always added)
     A section without figures or plots gets a chart of its first table's
     numbers; every report has plots.
 

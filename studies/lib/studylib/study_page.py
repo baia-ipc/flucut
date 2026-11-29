@@ -117,7 +117,26 @@ def _rows_html(head: list, body: list) -> str:
                    for r in body)
 
 
-def table_html(path: str, rel: str, title: str = "") -> str:
+def table_legend(out: str, rel: str, n: int, head: list, caption: str = "") -> str:
+    """The legend of a table: its caption (report.yaml table_captions),
+    else its name, rows and first columns; the dataset and the file."""
+    from studylib import report_spec
+    if not caption:
+        name = os.path.splitext(os.path.basename(rel))[0].replace("_", " ")
+        cols = ", ".join(head[:6]) + (", ..." if len(head) > 6 else "")
+        caption = f"{name[:1].upper()}{name[1:]}: {n} rows; columns {cols}."
+    return f"{caption} Dataset: {report_spec.dataset_text(out)}. File: {rel}."
+
+
+def number_tables(text: str) -> str:
+    """Table 1, 2, ... before each table legend of a page."""
+    parts = text.split("<p class='tlegend'>")
+    return parts[0] + "".join(f"<p class='tlegend'><b>Table {i}.</b> {part}"
+                              for i, part in enumerate(parts[1:], 1))
+
+
+def table_html(path: str, rel: str, title: str = "", caption: str = "",
+               out: str = "") -> str:
     try:
         with open(path, errors="replace") as handle:
             lines = [l.rstrip("\r\n") for l in handle.readlines()]
@@ -138,7 +157,9 @@ def table_html(path: str, rel: str, title: str = "") -> str:
                 + (f" (first {shown} here, the rest in the file)" if n > shown else "")
                 + f"</summary><div class='scroll'><table>{th}{_rows_html(head, body)}"
                   "</table></div></details>")
-    return f"<div class='card'>{name}{first}{rest}</div>"
+    legend = (f"<p class='tlegend'>{esc(table_legend(out, title or rel, n, head, caption))}</p>"
+              if out else "")
+    return f"<div class='card'>{name}{legend}{first}{rest}</div>"
 
 
 def folded(group: list, name: str, what: str) -> str:
@@ -161,7 +182,7 @@ def tables_html(out: str, skip=()) -> tuple:
         if len(group) > 5:
             repeated.append(folded(group, name, "one"))
         else:
-            shown += [table_html(os.path.join(out, g), g) for g in group]
+            shown += [table_html(os.path.join(out, g), g, out=out) for g in group]
     body = "".join(shown[:10])
     if len(shown) > 10:
         body += (f"<details><summary>{len(shown) - 10} more tables</summary>"
@@ -311,8 +332,9 @@ def page(out: str, study_dir: str, study: str, dataset: str, running: str,
                           if os.path.exists(os.path.join(out, t))), None)
             if first:
                 figs = report_spec.plot_html(out, {"table": first}, esc)
-        tabs = "".join(table_html(os.path.join(out, t), t) for t in sec.get("tables", [])
-                       if os.path.exists(os.path.join(out, t)))
+        tcaps = sec.get("table_captions") or {}
+        tabs = "".join(table_html(os.path.join(out, t), t, caption=tcaps.get(t, ""), out=out)
+                       for t in sec.get("tables", []) if os.path.exists(os.path.join(out, t)))
         claimed.update(sec.get("figures", []) + sec.get("tables", []))
         text = f"<p class='sub'>{esc(sec['text'])}</p>" if sec.get("text") else ""
         body = text + (f"<div class='cols'>{figs}</div>" if figs else "") + tabs
@@ -359,14 +381,15 @@ def page(out: str, study_dir: str, study: str, dataset: str, running: str,
     return ("<!doctype html><html><head><meta charset='utf-8'>"
             + ("" if final else "<meta http-equiv='refresh' content='60'>")
             + "<meta name='viewport' content='width=device-width'>"
-            f"<title>{esc(title)}</title><style>{STYLE}{report_spec.STYLE_EXTRA}</style>"
+            f"<title>{esc(title)}</title><style>{STYLE}{report_spec.STYLE_EXTRA}"
+            ".tlegend{color:var(--ink2);font-size:.85em;margin:2px 0 6px}</style>"
             "</head><body><main>"
             f"<h1>{esc(title)}</h1>"
             f"<p class='sub'>{esc(study)} · {esc(dataset)} · {esc(state)} · written "
             f"{_when(time.time())}{'' if final else ' · reloads every minute; the numbers are not final'}</p>"
             + (f"<p class='sub'>{esc(_lead(readme))}</p>" if _lead(readme) else "")
             + f"<p class='toc'>{toc}</p>"
-            + tiles(tiles_) + bar + number_figures(body) + "</main></body></html>\n")
+            + tiles(tiles_) + bar + number_tables(number_figures(body)) + "</main></body></html>\n")
 
 
 def write(out: str, name: str, text: str) -> None:

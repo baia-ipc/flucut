@@ -33,7 +33,8 @@ import time
 import yaml
 
 from studylib import report_spec
-from studylib.study_page import STYLE, figure_card, number_figures, table_html
+from studylib.study_page import (STYLE, figure_card, number_figures,
+                                 number_tables, table_html)
 
 esc = html.escape
 
@@ -82,9 +83,10 @@ def chapter(entry: dict, prj: str, here: str, state_dir: str) -> tuple:
                           if os.path.exists(os.path.join(out, t))), None)
             if first:
                 figs = report_spec.plot_html(out, {"table": first}, esc)
+        tcaps = sec.get("table_captions") or {}
         tabs = "".join(
             table_html(os.path.join(out, t), os.path.relpath(os.path.join(out, t), here),
-                       title=t)
+                       title=t, caption=tcaps.get(t, ""), out=out)
             for t in sec.get("tables", []) if os.path.exists(os.path.join(out, t)))
         text = f"<p class='sub'>{esc(sec['text'])}</p>" if sec.get("text") else ""
         parts.append(f"<h3>{esc(sec['title'])}</h3>{text}"
@@ -122,13 +124,14 @@ def page(spec: dict, prj: str, here: str, state_dir: str) -> str:
             "<meta http-equiv='refresh' content='300'>"
             "<meta name='viewport' content='width=device-width'>"
             f"<title>{esc(spec.get('title', ''))}</title><style>{STYLE}"
-            f"{report_spec.STYLE_EXTRA}</style></head><body><main>"
+            f"{report_spec.STYLE_EXTRA}.tlegend{{color:var(--ink2);font-size:.85em;margin:2px 0 6px}}"
+            "</style></head><body><main>"
             f"<h1>{esc(spec.get('title', ''))}</h1>"
             f"<p class='sub'>a section of the paper · written "
             f"{time.strftime('%Y-%m-%d %H:%M')} · reloads every 5 minutes; "
             "numbers of studies not done are not final</p>"
             + (f"<p>{esc(spec['claim'])}</p>" if spec.get("claim") else "")
-            + f"<p class='toc'>{toc}</p>{tile_html}{number_figures(sections)}</main></body></html>\n")
+            + f"<p class='toc'>{toc}</p>{tile_html}{number_tables(number_figures(sections))}</main></body></html>\n")
 
 
 def main(argv: list) -> int:
