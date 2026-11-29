@@ -1,0 +1,43 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+title: Trimming compared by arm
+tiles:
+  - label: arms
+    table: results/arms.tsv
+    value: count
+  - label: reads scored against the truth
+    table: results/scores.tsv
+    value: sum:reads_in
+  - label: reads lost
+    table: results/scores.tsv
+    value: sum:reads_lost
+  - label: template bases lost
+    table: results/scores.tsv
+    value: sum:template_lost
+  - label: reads written differently (fixed scheme against auto)
+    table: results/fixed_scheme_vs_auto_scheme/by_group.tsv
+    value: ratio:reads_differ:reads_in
+bar:
+  table: results/kept_by_kind.tsv
+  column: kind
+  label: kinds of read in the comparison
+sections:
+  - title: Arms
+    tables: [results/arms.tsv]
+  - title: Scores against the truth
+    text: simulated reads; each arm scored on its own
+    tables: [results/summary.tsv, results/summary_by_condition.tsv, results/scores.tsv, results/kept_by_kind.tsv]
+  - title: Arm against arm
+    text: the bases one arm keeps and the other removes, by group
+    tables:
+      - results/fixed_scheme_vs_auto_scheme/by_group.tsv
+      - results/default_vs_no_references/by_group.tsv
+      - results/default_vs_true_genome/by_group.tsv
+      - results/primer_only_vs_virus_b/by_group.tsv
+      - results/primer_only_vs_virus_both/by_group.tsv
+  - title: By file
+    tables:
+      - results/fixed_scheme_vs_auto_scheme/files.tsv
+      - results/default_vs_no_references/files.tsv
+      - results/default_vs_true_genome/files.tsv
+      - results/primer_only_vs_virus_b/files.tsv
+      - results/primer_only_vs_virus_both/files.tsv

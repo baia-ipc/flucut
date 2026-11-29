@@ -1,0 +1,30 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+title: Run time of each processing step
+tiles:
+  - label: samples timed in flucut
+    table: results/run_times_summary.tsv
+    value: first:samples
+  - label: flucut, median seconds per sample
+    table: results/run_times_summary.tsv
+    value: first:median_seconds
+  - label: flucut, highest peak memory (GB)
+    table: results/run_times_summary.tsv
+    value: first:highest_peak_memory_gb
+  - label: IRMA on the flucut reads, total hours
+    table: results/run_times_summary.tsv
+    value: first:total_hours
+    where: step=IRMA on the reads written by flucut
+  - label: IRMA on the raw reads, total hours
+    table: results/run_times_summary.tsv
+    value: first:total_hours
+    where: step=IRMA on the raw reads
+bar:
+  table: results/run_times.tsv
+  column: step
+  label: timed steps
+sections:
+  - title: By step
+    text: samples timed, total hours, median and range of seconds, peak memory
+    tables: [results/run_times_summary.tsv]
+  - title: By sample
+    tables: [results/run_times.tsv]

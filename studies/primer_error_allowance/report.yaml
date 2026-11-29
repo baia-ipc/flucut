@@ -1,0 +1,26 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+title: Errors allowed in the primer search
+tiles:
+  - label: runs by value of -e
+    table: results/error_sweep.tsv
+    value: count
+  - label: reads searched
+    table: results/error_sweep.tsv
+    value: sum:reads
+  - label: reads at a segment terminus with their primer found
+    table: results/error_sweep.tsv
+    value: ratio:terminus_reads_primer_found:terminus_reads
+  - label: reads with a primer found
+    table: results/error_sweep.tsv
+    value: ratio:primer_found:reads
+  - label: reads at a terminus
+    table: results/error_sweep.tsv
+    value: sum:terminus_reads
+bar:
+  table: results/error_sweep.tsv
+  column: errors_allowed
+  label: rows of the sweep by errors allowed
+sections:
+  - title: The sweep
+    text: what flucut finds at each value of -e, run by run
+    tables: [results/error_sweep.tsv]

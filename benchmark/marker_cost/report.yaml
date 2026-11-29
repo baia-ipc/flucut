@@ -1,0 +1,28 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+title: What the marker reading costs
+tiles:
+  - label: timed runs
+    table: times.tsv
+    value: count
+  - label: markers on, mean wall seconds
+    table: times.tsv
+    value: mean:wall_s
+    where: config=default
+  - label: markers off, mean wall seconds
+    table: times.tsv
+    value: mean:wall_s
+    where: config=markers_off
+  - label: markers on, mean processor seconds
+    table: times.tsv
+    value: mean:cpu_s
+    where: config=default
+bar:
+  table: times.tsv
+  column: set
+  label: timed runs by data set
+sections:
+  - title: Median wall time
+    text: markers on and off, by data set
+    tables: [medians.tsv]
+  - title: Every timed run
+    tables: [times.tsv, machine.txt]

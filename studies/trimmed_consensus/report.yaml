@@ -1,0 +1,32 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+title: The consensus of raw and trimmed reads
+tiles:
+  - label: segments compared
+    table: results/consensus_segments.tsv
+    value: count
+  - label: consensus differences
+    table: results/consensus_segments.tsv
+    value: sum:differences
+  - label: reads
+    table: results/flucut_runs.tsv
+    value: sum:reads_in
+  - label: bases read
+    table: results/flucut_runs.tsv
+    value: sum:bases_in
+  - label: segments complete
+    table: results/flucut_runs.tsv
+    value: sum:segments_complete
+bar:
+  table: results/flucut_runs.tsv
+  column: state
+  label: state of each sample as flucut reports it
+sections:
+  - title: Consensus differences
+    text: the consensus of the trimmed reads against that of the raw reads, and of the deletion-free reads against the trimmed ones
+    tables: [results/consensus_segments.tsv, results/consensus_differences.tsv]
+  - title: What flucut reports
+    tables: [results/flucut_runs.tsv, results/flucut_segments.tsv]
+  - title: Internal priming sites
+    tables: [results/flucut_internal_sites.tsv]
+  - title: Reused IRMA runs
+    tables: [results/irma_raw_reused.tsv]

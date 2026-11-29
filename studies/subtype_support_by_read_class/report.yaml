@@ -1,0 +1,31 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+title: Subtype support of each read class
+tiles:
+  - label: HA and NA calls by flucut
+    table: results/flucut_calls.tsv
+    value: count
+  - label: calls with a second subtype remarked
+    table: results/flucut_calls.tsv
+    value: sum:second_above_threshold
+  - label: reads aligned to the panel
+    table: results/best_match_by_class.tsv
+    value: sum:reads
+  - label: scattered reads
+    table: results/flucut_calls.tsv
+    value: sum:scattered_reads
+bar:
+  table: results/flucut_calls.tsv
+  column: leading
+  label: leading subtype by sample and gene
+sections:
+  - title: Best match by read class
+    text: the subtype of the best alignment of each read, by class
+    tables: [results/best_match_by_class.tsv]
+  - title: Support of each subtype
+    text: the reads of a class aligned to one subtype at a time
+    tables: [results/subtype_support.tsv]
+  - title: What flucut names
+    tables: [results/flucut_calls.tsv]
+  - title: Cleavage site
+    text: the site read from the reads of each HA subtype
+    tables: [results/cleavage_sites.tsv]

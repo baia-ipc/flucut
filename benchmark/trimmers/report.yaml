@@ -1,0 +1,43 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+title: flucut and other trimmers on simulated reads
+tiles:
+  - label: flucut, consensus bases that differ from the truth
+    table: results/consensus_summary.tsv
+    value: sum:differences
+    where: config=flucut
+  - label: no trimming, consensus bases that differ from the truth
+    table: results/consensus_summary.tsv
+    value: sum:differences
+    where: config=untrimmed
+  - label: flucut, consensus bases beyond the segment ends
+    table: results/consensus_summary.tsv
+    value: sum:beyond
+    where: config=flucut
+  - label: flucut, template bases lost
+    table: results/reads_summary.tsv
+    value: sum:template_lost
+    where: config=flucut
+  - label: flucut, mean wall seconds
+    table: results/timings/measurements.tsv
+    value: mean:wall_s
+    where: config=flucut
+bar:
+  table: results/tuning/chosen.tsv
+  column: family
+  label: tool family of the tuned comparators
+sections:
+  - title: Consensus quality
+    text: IRMA consensus against the true genome, per trimmer (median and range over seeds)
+    tables: [results/consensus_summary.tsv]
+  - title: Read accuracy
+    text: bases kept and removed at the read ends, per trimmer
+    tables: [results/reads_summary.tsv, results/error_summary.tsv]
+  - title: Time and memory
+    tables: [results/timings_summary.tsv, results/timings/measurements.tsv, results/timings/machine.tsv]
+  - title: Tuning
+    text: the settings chosen for each comparator
+    tables: [results/tuning/chosen.tsv, results/tuning/scores.tsv]
+  - title: What flucut chose
+    tables: [results/flucut_choices.tsv, results/platform_check.tsv, results/error_rates.tsv]
+  - title: Genomes and coverage
+    tables: [results/genome_identity.tsv, results/coverage.tsv, results/irma_modes.tsv, results/versions.tsv]

@@ -13,6 +13,7 @@ report.yaml (in the study's folder; paths relative to the output folder):
       - label: primed reads with the primer codon
         table: results/summary.tsv
         value: ratio:primer_codon:primed     # sum(A) / sum(B), a percent
+        where: group=all        # optional: only the rows with column=value
     bar:                        # one coloured bar: the rows by a column
       table: results/by_run.tsv
       column: outcome
@@ -60,6 +61,9 @@ def _num(v) -> float:
 def tile_value(out: str, tile: dict) -> str:
     """The number a tile shows ("–" while its table is not written)."""
     rows = _rows(out, tile.get("table", ""))
+    if tile.get("where"):  # "column=value": only those rows
+        col, _, val = str(tile["where"]).partition("=")
+        rows = [r for r in rows if r.get(col) == val]
     if not rows:
         return "–"
     kind, *cols = str(tile.get("value", "count")).split(":")

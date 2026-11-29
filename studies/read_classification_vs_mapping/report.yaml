@@ -1,0 +1,38 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+title: flucut's read classes against the mapping
+tiles:
+  - label: samples
+    table: results/samples.tsv
+    value: count
+  - label: reads
+    table: results/samples.tsv
+    value: sum:reads
+  - label: ends with the same origin in both methods
+    table: results/summary_measures.tsv
+    value: first:pooled
+  - label: precision of terminal 5' calls
+    table: results/precision_recall/pooled.tsv
+    value: first:precision
+  - label: recall of terminal 5' calls
+    table: results/precision_recall/pooled.tsv
+    value: first:recall
+bar:
+  table: results/samples.tsv
+  column: subtype_status
+  label: subtype of flucut against the mapping, by sample
+sections:
+  - title: Agreement and precision
+    text: agreement per measure, then precision and recall by end and class
+    figures: [results/figures/agreement_by_sample.png, results/figures/end_and_site_agreement.png]
+    tables: [results/summary_measures.tsv, results/precision_recall/pooled.tsv, results/summary_by_group.tsv]
+  - title: Read classes
+    text: flucut's class of each read against what the mapping shows
+    tables: [results/read_class_pooled.tsv, results/end_origin_pooled.tsv, results/precision_recall/confusion_matrix.tsv]
+  - title: Internal priming sites
+    figures: [results/figures/site_agreement.png, results/figures/priming_site_reads.png]
+    tables: [results/site_agreement.tsv, results/sites/distribution.tsv, results/sites_only_flucut.tsv, results/recurrent_sites.tsv]
+  - title: Terminal window
+    figures: [results/figures/window_sweep.png]
+    tables: [results/window_sweep/sweep.tsv]
+  - title: By sample
+    tables: [results/samples.tsv, results/precision_recall/per_sample.tsv, results/end_calls/consistency.tsv]

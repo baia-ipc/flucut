@@ -1,0 +1,32 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+title: Subtype votes in the reads
+tiles:
+  - label: samples
+    table: results/samples.tsv
+    value: count
+  - label: HA and NA with a second subtype remarked
+    table: results/by_gene.tsv
+    value: sum:above_threshold
+  - label: HA and NA with a distant reference remarked
+    table: results/by_gene.tsv
+    value: sum:distant_reference
+  - label: median reads counted (HA)
+    table: results/by_gene.tsv
+    value: first:reads_median
+bar:
+  table: results/subtype_reads.tsv
+  column: above_threshold
+  label: second subtype remarked (1) or not (0), by sample and gene
+sections:
+  - title: By gene and run
+    text: second subtypes and distant references per gene and per run
+    tables: [results/by_gene.tsv, results/by_run.tsv]
+  - title: Second subtypes
+    tables: [results/second_subtype_samples.tsv, results/subtype_reads.tsv]
+  - title: Truth and thresholds
+    text: simulated samples only; the remarks against the known second subtype
+    tables: [results/one_subtype.tsv, results/remarked.tsv, results/by_fraction.tsv, results/threshold_scan.tsv]
+  - title: Distance to the references
+    tables: [results/reference_distance_by_identity.tsv, results/reference_distance_by_share.tsv, results/reference_distance.tsv]
+  - title: Agreement of the probes
+    tables: [results/read_agreement.tsv, results/consensus_identity.tsv]

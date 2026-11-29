@@ -1,0 +1,32 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+title: Outcome statistics, with the runs taken into account
+tiles:
+  - label: samples
+    table: results/chemistry_model.tsv
+    value: first:samples
+  - label: runs
+    table: results/chemistry_model.tsv
+    value: first:runs
+  - label: samples with the primer codon in the consensus without flucut (%)
+    table: results/proportion_intervals.tsv
+    value: first:percent
+  - label: positions tested (main family)
+    table: results/fisher_fdr_summary.tsv
+    value: first:positions_tested
+  - label: positions with q below 0.01
+    table: results/fisher_fdr_summary.tsv
+    value: first:bh_q_below_0.01
+bar:
+  table: results/fisher_fdr_positions.tsv
+  column: kind
+  label: the kind of consensus change at each position tested
+sections:
+  - title: Proportions with intervals
+    text: exact and run-resampled 95% intervals
+    tables: [results/proportion_intervals.tsv]
+  - title: Chemistry and the frameshifted consensus
+    text: the logistic models with the runs taken into account, and the samples by chemistry
+    tables: [results/chemistry_model.tsv, results/chemistry_groups.tsv]
+  - title: Minority-allele shifts
+    text: Fisher's exact test at each position, corrected over the families of positions
+    tables: [results/fisher_fdr_summary.tsv, results/fisher_fdr_positions.tsv]

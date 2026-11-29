@@ -1,0 +1,31 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+title: Where the reads that begin with a primer were primed
+tiles:
+  - label: segment ends
+    table: results/terminal_pairs.tsv
+    value: count
+  - label: reads at a segment end
+    table: results/terminal_pairs.tsv
+    value: sum:reads
+  - label: reads starting with the primer of the own pair
+    table: results/terminal_pairs.tsv
+    value: ratio:own_pair:reads
+  - label: internal priming sites
+    table: results/internal_sites.tsv
+    value: count
+  - label: reads starting at those sites
+    table: results/internal_sites.tsv
+    value: sum:primer_reads
+bar:
+  table: results/primer_starts.tsv
+  column: class
+  label: primer starts by where the read begins (terminal or internal)
+sections:
+  - title: Segment ends primed by another pair
+    text: the reads at each terminus by the pair whose primer they start with
+    tables: [results/terminal_pairs.tsv, results/primer_terminal_bases.tsv]
+  - title: Internal priming sites
+    text: sites where reads start with a primer, beside flucut's sites
+    tables: [results/internal_sites.tsv, results/primer_internal_sites.tsv, results/primer_site_bases.tsv]
+  - title: Primer starts
+    tables: [results/primer_starts.tsv]

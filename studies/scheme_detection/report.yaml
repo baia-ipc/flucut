@@ -1,0 +1,28 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+title: Primer scheme chosen from the reads
+tiles:
+  - label: samples
+    table: results/choice.tsv
+    value: count
+  - label: scheme chosen correctly
+    table: results/choice_by_protocol.tsv
+    value: sum:correct
+  - label: scheme chosen wrongly
+    table: results/choice_by_protocol.tsv
+    value: sum:wrong
+  - label: protocol not known
+    table: results/choice_by_protocol.tsv
+    value: sum:not_known
+bar:
+  table: results/choice.tsv
+  column: outcome
+  label: outcome of the scheme choice, by sample
+sections:
+  - title: Choice by protocol
+    text: the scheme chosen against the scheme of the protocol
+    tables: [results/choice_by_protocol.tsv]
+  - title: Choice by sample
+    tables: [results/choice.tsv]
+  - title: Time of the choice
+    text: processor and wall seconds, with the scheme chosen and with a fixed one
+    tables: [results/timing_runs.tsv, results/timing_choice.tsv, results/timing_machine.tsv]

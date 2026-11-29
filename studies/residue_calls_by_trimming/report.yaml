@@ -1,0 +1,36 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+# Short version; the full report is results/report/flucut_report.html
+title: The residue at the internal priming site, with and without flucut
+tiles:
+  - label: samples
+    table: results/summary/samples.tsv
+    value: count
+  - label: fix rate (called K or I/K without flucut, I with it)
+    table: results/report/tables/performance.tsv
+    value: ratio:successes:samples
+    where: measure=fix rate
+  - label: preservation rate (controls called I, still I)
+    table: results/report/tables/performance.tsv
+    value: ratio:successes:samples
+    where: measure=preservation rate
+  - label: samples analysed both ways
+    table: results/report/tables/performance.tsv
+    value: ratio:successes:samples
+    where: measure=samples analysed
+bar:
+  table: results/summary/samples.tsv
+  column: outcome
+  label: outcome of each sample
+sections:
+  - title: Key results
+    text: outcomes and the rates behind the tiles; the full report holds the rest
+    figures: [results/report/figures/outcome_counts.png, results/report/figures/primed_fraction_before_after.png]
+    tables: [results/report/tables/performance.tsv, results/report/tables/outcome_counts.tsv, results/report/tables/confusion.tsv]
+  - title: Consensus changes
+    figures: [results/report/figures/consensus_changes_by_segment.png]
+    tables: [results/summary/consensus_changes.tsv, results/summary/consensus_by_segment.tsv]
+  - title: Read classes and subtypes
+    figures: [results/report/figures/read_classes.png, results/report/figures/subtype_counts.png]
+    tables: [results/summary/flucut_classes.tsv, results/summary/flucut_subtypes.tsv]
+  - title: Edge cases
+    tables: [results/report/tables/failures_and_edge_cases.tsv, results/report/tables/not_analysed.tsv]
