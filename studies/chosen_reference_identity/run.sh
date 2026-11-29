@@ -14,7 +14,7 @@
 #             with their identity to the segment of the genome
 #
 # The dataset gives sample, reads_1 (reads_2 optional) and truth (the
-# directory of benchmark/simulation/simulate.py, whose genome.fasta is
+# directory of read-simulation simulate, whose genome.fasta is
 # the genome the reads were simulated from).
 
 source "$(dirname "$0")/../lib/study.sh"

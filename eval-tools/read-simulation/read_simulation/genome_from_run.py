@@ -14,7 +14,7 @@ As a check, the same run trimmed by flucut with its defaults (which
 keeps the termini at the terminal ends) is assembled the same way: the
 two consensus sequences must agree between the termini.
 
-Usage: genome_from_run.py <name> <IRMA dir, cutadapt> <IRMA dir, flucut>
+Usage: read-simulation genome-from-run <name> <IRMA dir, cutadapt> <IRMA dir, flucut>
     <out.fasta> <check.tsv>
 Writes the genome (headers "<name>_<gene> segment <n>", as simulate.py
 needs) and the check table: segment, length, the bases of the flucut
@@ -44,10 +44,11 @@ def consensus(irma, gene):
     return "".join(l.strip() for l in f if not l.startswith(">")).upper()
 
 
-def main():
-  if len(sys.argv) != 6:
+def main(argv=None):
+  argv = argv if argv is None else argv
+  if len(argv) != 5:
     sys.exit(__doc__)
-  name, cut_dir, flucut_dir, out, check = sys.argv[1:]
+  name, cut_dir, flucut_dir, out, check = argv
   with open(out, "w") as fasta, open(check, "w") as table:
     table.write("segment\tgene\tlength\tflucut_before\tflucut_after\t"
                 "differences\tambiguous\n")

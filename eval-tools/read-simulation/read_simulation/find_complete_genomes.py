@@ -9,7 +9,7 @@ eight are found and none is in the built-in reference set.
 
 The requests carry no name or email, only a generic client name.
 
-Usage: find_complete_genomes.py <subtype> <first year> <last year>
+Usage: read-simulation find-genomes <subtype> <first year> <last year>
     <builtin references.fasta> [<max HA records>]
 Output: a TSV table on the standard output: strain, the accessions of
 segments 1 to 8 (comma-separated), publication years; one line per
@@ -78,11 +78,12 @@ def segment(desc):
   return int(m.group(1)) if m else None
 
 
-def main():
-  if len(sys.argv) not in (5, 6):
+def main(argv=None):
+  argv = argv if argv is None else argv
+  if len(argv) not in (4, 5):
     sys.exit(__doc__)
-  subtype, first, last, builtin = sys.argv[1:5]
-  max_ha = int(sys.argv[5]) if len(sys.argv) == 6 else 2000
+  subtype, first, last, builtin = argv[:4]
+  max_ha = int(argv[4]) if len(argv) == 5 else 2000
   known = set()
   with open(builtin) as f:
     for line in f:

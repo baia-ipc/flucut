@@ -28,7 +28,7 @@ import yaml
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import configs  # noqa: E402
 
-# the kinds of reads of the benchmark (simulate.py: flanks are its
+# the kinds of reads of the benchmark (read-simulation simulate: flanks are its
 # default, 0-40 random bases at each read end; barcoded: --barcodes;
 # plain: --flank-max 0)
 KIND_NAMES = {"flanks": "random flanks", "barcoded": "barcoded",

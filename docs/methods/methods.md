@@ -3277,7 +3277,7 @@ segment (lines 6–7). It adds what real libraries have: primer dimers
 19), and sequencing errors at a rate drawn for each read (lines 20–22).
 Each base is written with a label that says what it is (line 23).
 
-> **Source:** `simulate.py`
+> **Source:** `read-simulation simulate`
 
 ![The label of each base of a simulated read](figures/simulated_labels.svg)
 
@@ -3349,7 +3349,7 @@ removed, i.e. primer, flank and, above all, primer at the internal site,
 which carries the artefact (lines 10–12). Reads of which nothing is left
 are counted as well (line 13).
 
-> **Source:** `score_reads.py`, `trimmers/run.sh` (steps `trim`, `score`)
+> **Source:** `read-simulation score-reads`, `trimmers/run.sh` (steps `trim`, `score`)
 
 ```
 SCORE_READS(inputs, labels, outputs)
@@ -3396,7 +3396,7 @@ substitutions, insertions, deletions and ambiguous bases (lines 6–16)
 and, separately, the differences at the internal priming site, where the
 artefact would show (line 17).
 
-> **Source:** `compare_consensus.py`, `trimmers/run.sh` (steps `consensus`,
+> **Source:** `read-simulation score-consensus`, `trimmers/run.sh` (steps `consensus`,
 > `irma_modes`)
 
 ```

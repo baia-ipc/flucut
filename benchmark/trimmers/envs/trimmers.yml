@@ -10,6 +10,7 @@ channels:
 dependencies:
   - python=3.12
   - python-edlib
+  - biopython
   - numpy
   - cutadapt=5.2
   - bbmap=40.05

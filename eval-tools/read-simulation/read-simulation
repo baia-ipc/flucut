@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""
+Simulate amplicon reads with the origin of every base, and score the
+results of a tool against that truth.
+
+Usage:
+    read-simulation <command> [<arguments>...]
+
+Commands (each gives its usage with `read-simulation <command> -h`
+or, for those without options, when run without arguments):
+    simulate            amplicon reads of a genome, with a truth
+    mix                 join simulations into samples of several strains
+    make-genome-set     download the genomes of a table of accessions
+    find-genomes        recent isolates whose records carry both termini
+    genome-from-run     a genome read from a sequencing run
+    score-reads         the reads a tool wrote against the truth
+    score-consensus     an IRMA consensus against the true genome
+    score-read-ends     the read ends flucut classified against the truth
+"""
+
+import importlib
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+COMMANDS = {"simulate": "simulate", "mix": "mix",
+            "make-genome-set": "fetch_genomes",
+            "find-genomes": "find_complete_genomes",
+            "genome-from-run": "genome_from_run",
+            "score-reads": "score_reads",
+            "score-consensus": "score_consensus",
+            "score-read-ends": "score_read_ends"}
+
+
+def main():
+  if len(sys.argv) < 2 or sys.argv[1] not in COMMANDS:
+    sys.exit(__doc__)
+  module = importlib.import_module("read_simulation." + COMMANDS[sys.argv[1]])
+  module.main(sys.argv[2:])
+
+
+if __name__ == "__main__":
+  main()

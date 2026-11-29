@@ -2,14 +2,14 @@
 """Score the read ends classified by flucut against a simulation.
 
 For each simulated read end with a primer, the truth is known
-(benchmark/simulation/simulate.py): the Uni12 end of an amplicon is
+(read-simulation simulate): the Uni12 end of an amplicon is
 terminal (the start of the segment) or internal (the internal priming
 site of HA), the Uni13 end is terminal (the end of the segment). flucut
 reports the origin of each end and where it lies on the reference (the
 tags ol, ml, or, mr of the trimmed reads; run flucut with --no-split).
 The true
 position is carried over to the reference by a global alignment of the
-simulated segment with it (benchmark/reference_choice/pairwise.py).
+simulated segment with it (pairwise.py).
 
 An end is counted if the simulated read has a primer there and flucut
 found it (what happens before the classification does not depend on
@@ -24,7 +24,7 @@ the segment is the one with the highest identity to the simulated
 segment, and the identity is its own.
 
 Usage:
-  python3 -I benchmark/reference_choice/score_read_ends.py <simulation dir> \\
+  read-simulation score-read-ends <simulation dir> \\
       <trimmed reads> <references.fasta>
 Output: a TSV line for each segment (segment number, reference, its
 identity to the simulated segment, ends, ends with the right origin,
@@ -35,24 +35,17 @@ import gzip
 import re
 import sys
 
-import pairwise
+from . import pairwise
+from .fasta import read_fasta, segment_number
 
 TOLERANCE = 5
 UNI12_LEN = 12
 UNI13_LEN = 13
 
 
-def read_fasta(path):
-  """(name, sequence, segment number or 0) of each record."""
-  records = []
-  for line in open(path):
-    line = line.strip()
-    if line.startswith(">"):
-      m = re.search(r"segment (\d)", line)
-      records.append([line[1:].split()[0], [], int(m.group(1)) if m else 0])
-    elif records:
-      records[-1][1].append(line.upper())
-  return [(name, "".join(seq), number) for name, seq, number in records]
+def read_segments(path):
+  """(name, sequence, segment number or 0) of each record of a FASTA file."""
+  return [(n, s, segment_number(h) or 0) for n, s, h in read_fasta(path)]
 
 
 def true_ends(simdir, genome):
@@ -103,8 +96,8 @@ def score(simdir, trimmed, references, alignments=None):
   """The scores by segment number: a dictionary with reference,
   identity, ends, origin_ok, correct, unknown. <alignments> caches the
   alignments, by (simulated segment, reference)."""
-  genome = read_fasta(simdir + "/genome.fasta")
-  refs = read_fasta(references)
+  genome = read_segments(simdir + "/genome.fasta")
+  refs = read_segments(references)
   if alignments is None:
     alignments = {}
   result, maps = {}, {}
@@ -149,10 +142,11 @@ COLUMNS = ["reference", "identity", "ends", "origin_ok", "correct",
            "unknown"]
 
 
-def main():
-  if len(sys.argv) != 4:
+def main(argv=None):
+  argv = argv if argv is None else argv
+  if len(argv) != 3:
     sys.exit(__doc__)
-  result = score(*sys.argv[1:])
+  result = score(*argv)
   print("\t".join(["segment"] + COLUMNS))
   for n in sorted(result):
     r = dict(result[n], identity="%.4f" % result[n]["identity"])

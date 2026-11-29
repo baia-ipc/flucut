@@ -8,12 +8,14 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SIMULATION = os.path.join(HERE, "..", "simulation")
+PACKAGE = os.path.join(HERE, "..", "..", "eval-tools", "read-simulation")
+READ_SIMULATION = os.path.join(PACKAGE, "read-simulation")
+sys.path.insert(0, PACKAGE)
 
 
 def simulate(genome, outdir, seed, error_rate, reads=400, segment_reads=""):
-  """Simulate shuffled reads of a genome (benchmark/simulation/simulate.py)."""
-  command = [sys.executable, "-I", os.path.join(SIMULATION, "simulate.py"),
+  """Simulate shuffled reads of a genome (read-simulation simulate)."""
+  command = [sys.executable, "-I", READ_SIMULATION, "simulate",
              genome, outdir, "--seed", str(seed), "--shuffle",
              "--first-site",
              "--error-rate", str(error_rate),

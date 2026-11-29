@@ -5,7 +5,7 @@ located in it (every written read is a piece of its input read), and the
 bases kept by one and not the other are classed by what they are:
 
 - with a truth (simulated reads, truth.tsv.gz of
-  benchmark/simulation/simulate.py): by their label there: f flank,
+  read-simulation simulate): by their label there: f flank,
   t primer tail, p primer terminus, i primer bases at the internal
   priming site, T template;
 - without one (sequenced reads): by where they lie against the conserved

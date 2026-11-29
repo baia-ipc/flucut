@@ -1,0 +1,12 @@
+# Environment of read-simulation:
+#   mamba env create -f environment.yml && conda activate read-simulation
+name: read-simulation
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - biopython
+  - python-edlib
+  - numpy
+  - pytest

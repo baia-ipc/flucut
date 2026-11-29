@@ -44,7 +44,7 @@ settings_csv() { settings_get "$1" | tr ' ' ','; }
 
 step_flucut() {
   scripts
-  "$PYTHON" run_samples.py "$DATASET" "$FLUCUT" "$REPO/benchmark/simulation" \
+  "$PYTHON" run_samples.py "$DATASET" "$FLUCUT" "$REPO/eval-tools/read-simulation/read-simulation" \
     "$OUT/work/flucut" "$JOBS"
 }
 

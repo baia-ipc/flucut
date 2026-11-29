@@ -6,7 +6,7 @@
 # genome_from_run.py adds the conserved termini to the cutadapt
 # consensus and compares it with the flucut one.
 #
-# Usage: benchmark/simulation/genome-from-run.sh <reads.fastq.gz> <name>
+# Usage: genome-from-run.sh <reads.fastq.gz> <name>
 #          <outdir> <IRMA> [<threads>]
 # cutadapt, flucut and a python3 with edlib in the PATH.
 # Output: <outdir>/genome.fasta, <outdir>/check.tsv (see
@@ -32,5 +32,5 @@ for arm in cutadapt flucut; do
       -c "$out/irma_elongation.sh" > "$out/irma_$arm.log" 2>&1
   fi
 done
-python3 -I "$here/genome_from_run.py" "$name" "$out/irma_cutadapt" \
+python3 -I "$here/read-simulation" genome-from-run "$name" "$out/irma_cutadapt" \
   "$out/irma_flucut" "$out/genome.fasta" "$out/check.tsv"

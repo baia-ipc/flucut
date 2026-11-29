@@ -36,10 +36,10 @@ import csv
 import re
 import sys
 
-import flucut_runs
-import pairwise
+import flucut_runs  # puts read_simulation on the path
 import reference_rule
-import score_read_ends
+
+from read_simulation import pairwise, score_read_ends  # noqa: E402
 
 GENES = [None, "PB2", "PB1", "PA", "HA", "NP", "NA", "M", "NS"]
 SUBTYPES = ["H1N1", "H3N2", "H5N1", "H7N9", "H9N2"]
@@ -283,7 +283,7 @@ def reference_termini(references):
   """The bases each reference lacks at its start and at its end, by
   reference name: against the first reference of its segment with both
   conserved termini."""
-  refs = score_read_ends.read_fasta(references)
+  refs = score_read_ends.read_segments(references)
   lacking = {}
   for s in range(1, 9):
     same = [(name, seq) for name, seq, n in refs if n == s]

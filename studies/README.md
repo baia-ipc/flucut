@@ -117,7 +117,7 @@ evaluation's README says which it needs:
 | `run` | the sequencing run (samples of a run are not independent) |
 | `protocol`, `primer_scheme` | the amplification protocol, and its scheme as flucut names it |
 | `flucut_options` | options of flucut for this sample (e.g. `-p illumina`) |
-| `truth` | simulated reads: the directory of `benchmark/simulation/simulate.py` |
+| `truth` | simulated reads: the directory of `read-simulation simulate` |
 | `flucut_dir`, `posthoc_dir`, `irma_dir`, `irma_untrimmed_dir`, `log_dir` | the outputs of a processed sample |
 | `irma_full_templates_dir`, `flucut_classes_dir` | IRMA on the full templates only; flucut's reads written by class (`--by-category`) |
 | `isolate_path` | the GenBank records of the sample's isolate |

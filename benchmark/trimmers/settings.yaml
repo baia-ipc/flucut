@@ -21,7 +21,7 @@ main_set: near_flanks
 
 # the error series: reads simulated like those of error_set (its genome
 # and options) at these mean error rates, and the reads of error_set
-# itself at the rate they were simulated with (simulate.py's default)
+# itself at the rate they were simulated with (read-simulation simulate's default)
 error_set: far_flanks
 error_set_rate: 0.04
 error_rates: [0.01, 0.02, 0.08, 0.12]

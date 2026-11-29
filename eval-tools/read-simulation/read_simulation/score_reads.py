@@ -5,7 +5,7 @@ Each output read is found by its name (the first word of its title) in
 the simulated reads, and located in its input read (an exact substring,
 on either strand: the tools cut, they do not change the bases). The
 origin of each base of the input read (truth.tsv.gz of
-benchmark/simulation/simulate.py) then tells what was kept and what was removed:
+read-simulation simulate) then tells what was kept and what was removed:
 
   reads_in, reads_out   reads simulated, reads written
   reads_lost            reads with template bases which were not written
@@ -33,9 +33,9 @@ benchmark/simulation/simulate.py) then tells what was kept and what was removed:
   not_split             reads of joined amplicons written in one piece
 
 Usage:
-  python3 -I benchmark/scoring/score_reads.py <simulation dir> <trimmed reads>
+  read-simulation score-reads <simulation dir> <trimmed reads>
       <label> [--no-header]
-  python3 -I benchmark/scoring/score_reads.py --columns
+  read-simulation score-reads --columns
 Output: a TSV line on the standard output (with a header); --columns
 prints the header without the label.
 """
@@ -44,12 +44,7 @@ import gzip
 import re
 import sys
 
-COMPLEMENT = str.maketrans("ACGTN", "TGCAN")
-
-
-def revcomp(seq):
-  return seq.translate(COMPLEMENT)[::-1]
-
+from Bio.Seq import reverse_complement
 
 def open_text(path):
   return gzip.open(path, "rt") if path.endswith(".gz") else open(path)
@@ -74,11 +69,12 @@ COLUMNS = ["reads_in", "reads_out", "reads_lost", "template_removed",
            "terminus_kept", "template_lost"]
 
 
-def main():
-  if sys.argv[1:] == ["--columns"]:
+def main(argv=None):
+  argv = argv if argv is None else argv
+  if argv == ["--columns"]:
     print("\t".join(COLUMNS))
     return
-  args = [a for a in sys.argv[1:] if a != "--no-header"]
+  args = [a for a in argv if a != "--no-header"]
   if len(args) != 3:
     sys.exit(__doc__)
   simdir, trimmed, label = args
@@ -107,7 +103,7 @@ def main():
     read = inputs[name]
     start = read.find(seq)
     if start < 0:
-      start = read.find(revcomp(seq))
+      start = read.find(reverse_complement(seq))
     if start < 0:
       c["not_found"] += 1
       continue
@@ -131,7 +127,7 @@ def main():
     c["split_wrongly"] += len(parts) > amplicons
     c["not_split"] += 0 < len(parts) < amplicons
   c["primer_kept"] = c["tail_kept"] + c["terminus_kept"]
-  if "--no-header" not in sys.argv:
+  if "--no-header" not in argv:
     print("\t".join(["label"] + COLUMNS))
   print("\t".join([label] + [str(c[k]) for k in COLUMNS]))
 

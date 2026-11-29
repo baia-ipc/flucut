@@ -154,7 +154,7 @@ support the trimming; they are not the purpose of the program.
   in the HA, at the Uni12-like site (nt 1070-1094, the I351K codon), the
   same site in all three Nanopore runs; the other segments show only a few
   percent. So on this material it is essentially HA, and the simulation
-  (`benchmark/simulation/simulate.py`, HA-only internal site) matches. Still possible:
+  (`read-simulation simulate`, HA-only internal site) matches. Still possible:
   a per-segment, per-primer (Uni12 and Uni13) table to back the claim with
   numbers rather than prose, and other subtypes (so far only H5N1).
 - **Choice of the references for a run**: done. A built-in set of

@@ -278,7 +278,7 @@ code of four kinds:
 
 Two simulators must not be confused: `scripts/simulate-reads.py` makes the
 fixtures of the program's tests (the situations the trimmer has to handle),
-`benchmark/simulation/simulate.py` simulates amplicons with a per-base truth
+`read-simulation simulate` simulates amplicons with a per-base truth
 for measuring. `benchmark/` still holds measurements of results (the
 simulator and its scorers, the trimmer comparison, the junction
 diagnostics); `todo_prompts/31` of the project lists what moves to

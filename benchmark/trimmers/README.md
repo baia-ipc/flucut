@@ -1,9 +1,9 @@
 # flucut and other primer trimmers on the same reads
 
 flucut and the other primer and adapter trimmers trim the same simulated
-reads, whose origin is known for every base (`../simulation/`); the
+reads, whose origin is known for every base (`read-simulation`, in `eval-tools/`); the
 trimmed reads are scored against that truth and assembled by IRMA, and
-the consensus is compared with the true genome (`../scoring/`). The
+the consensus is compared with the true genome (`read-simulation score-consensus`). The
 measure which decides is the IRMA consensus: whether a base of the
 consensus comes from a primer, at the segment ends or at the internal
 priming site. The reads lost and the bases left or removed at the read
@@ -57,9 +57,9 @@ A dataset gives the sets of reads to simulate, one per row of its
 | column | meaning |
 |---|---|
 | `sample` | the name of the set of reads (e.g. `near_flanks`) |
-| `genome`, `genome_path` | the label and the FASTA of the genome (segments end to end, with the conserved termini, as `simulate.py` needs) |
-| `kind` | `flanks` (simulate.py's default: 0-40 random bases at each read end), `barcoded` (native barcoding adapters, then the random bases) or `plain` (no flanks: the reads begin with the primer) |
-| `simulate_options` | the options of `simulate.py` that make this kind (`--barcodes 4`, `--flank-max 0`) |
+| `genome`, `genome_path` | the label and the FASTA of the genome (segments end to end, with the conserved termini, as `read-simulation simulate` needs) |
+| `kind` | `flanks` (read-simulation simulate's default: 0-40 random bases at each read end), `barcoded` (native barcoding adapters, then the random bases) or `plain` (no flanks: the reads begin with the primer) |
+| `simulate_options` | the options of `read-simulation simulate` that make this kind (`--barcodes 4`, `--flank-max 0`) |
 
 and, under `resources: genomes:`, a table of the genomes (`label`,
 `source`, `caption`: the words naming it in the table captions), and

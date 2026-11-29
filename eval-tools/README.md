@@ -10,6 +10,7 @@ need a particular set of datasets are in [`../studies/`](../studies/README.md).)
 |---|---|
 | [amplicon-classifier](amplicon-classifier/README.md) | maps every read to complete segment references and classifies each amplicon end and each amplicon from the alignment; writes the per-read table the others read |
 | [predictions-eval](predictions-eval/README.md) | compares flucut's predictions (the tags of its reads, its summary) with the classification, and flucut's subtype with IRMA's |
+| [read-simulation](read-simulation/README.md) | simulates amplicon reads with the origin of every base known, and scores the trimmed reads, an IRMA consensus and the read ends flucut classified against that truth |
 | [irma-before-after](irma-before-after/README.md) | compares IRMA runs before and after flucut by the classes of the reads they assembled; corrects a consensus by read class |
 
 Each package is a directory with its command, its Python package, an

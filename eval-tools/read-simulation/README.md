@@ -1,0 +1,47 @@
+# read-simulation
+
+Simulates amplicon reads of the influenza multisegment RT-PCR with the
+origin of every base known, and scores the result of a tool against that
+truth: the trimmed reads, the consensus of an IRMA run, the read ends
+flucut classified. It needs no dataset of ours: the genome is yours
+(`make-genome.sh` builds one, `find-genomes` and `make-genome-set` fetch
+others).
+
+## Install
+
+    mamba env create -f environment.yml
+    conda activate read-simulation
+
+## Quick start
+
+    read-simulation simulate genome.fasta work/sim --reads-per-segment 400
+    flucut -o work/flucut work/sim/reads.fastq.gz
+    read-simulation score-reads work/sim work/flucut/reads.fastq.gz flucut
+
+`work/sim` holds `reads.fastq.gz`, `truth.tsv.gz` (the origin of every
+base) and `site.tsv` (the internal priming site found in HA). The last
+command prints the reads written and lost, the template bases removed
+and the primer bases kept.
+
+## Commands
+
+| command | what it does |
+|---|---|
+| `simulate` | amplicons of a genome as reads: sequencing errors, flanks, barcodes, joined amplicons, internal priming |
+| `mix` | joins simulations into samples of two strains |
+| `score-reads` | what a trimmer kept and removed, against the truth |
+| `score-consensus` | an IRMA consensus against the true genome: missing and extra ends, substitutions, indels, the codon of the internal priming site |
+| `score-read-ends` | the origin and position of the read ends flucut reports (module `read_simulation.score_read_ends`) |
+| `make-genome-set`, `find-genomes`, `genome-from-run` | choose or build the genomes to simulate from |
+
+`read-simulation <command> -h` shows the usage of each. More in
+[docs/genome.md](docs/genome.md) (the genome and how reads are simulated)
+and [docs/scoring.md](docs/scoring.md) (what each scorer counts).
+
+`score-consensus` compares one consensus with the true genome. Comparing
+the consensus of two runs with each other is
+[irma-before-after](../irma-before-after/README.md).
+
+## Tests
+
+    python -m pytest tests

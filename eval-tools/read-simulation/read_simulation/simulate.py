@@ -2,7 +2,7 @@
 """Simulate reads of the influenza multisegment RT-PCR, with a truth.
 
 The reads are simulated from a complete genome (the eight segments with
-their conserved termini; see benchmark/simulation/README.md for the one
+their conserved termini; see README.md for the one
 used), as amplicons of the default scheme of flucut for the type of the
 genome (--virus).
 
@@ -40,7 +40,7 @@ With --joined-share, a share of the reads is two amplicons joined end to
 end, as a ligation library also gives: the second one is of any segment,
 each has its own orientation, and 0 to 20 other bases lie between them.
 These are modelling choices, documented here and in
-benchmark/simulation/README.md, not measured properties of a run.
+README.md, not measured properties of a run.
 
 Outputs, in <outdir>:
   reads.fastq.gz   the reads
@@ -68,10 +68,10 @@ reads (e.g. 1:8,2:20: 8 reads of segment 1, 20 of segment 2), for
 samples with uneven coverage. --first-site accepts an HA with several
 positions equally similar to the primer. --read-prefix names the reads
 <prefix>r00001, ..., so that the reads of several simulations can be
-put together (benchmark/simulation/mix_reads.py).
+put together (read-simulation mix).
 
 Usage:
-  python3 -I benchmark/simulation/simulate.py <genome.fasta> <outdir> \\
+  read-simulation simulate <genome.fasta> <outdir> \\
       [--reads-per-segment N] [--internal-share X] [--seed S]
 """
 
@@ -80,6 +80,10 @@ import gzip
 import os
 import random
 import re
+
+from Bio.Seq import reverse_complement
+
+from .fasta import read_fasta
 
 UNI12 = "AGCRAAAGCAGG"
 MBT_TAIL = "ACGCGTGATC"
@@ -145,26 +149,7 @@ NB_FRONT = "ATTGCTAAGGTTAA"
 NB_REAR = "CAGCACCT"
 NB_BARCODES = ["CACAAAGACACCGACAACTTTCTT", "ACAGACGACTACAAACGGAATCGA",
                "CCTGGTAACTGGGACACAAGACTC", "TAGGGAAACACGATAGAATCCGAA"]
-
-COMPLEMENT = str.maketrans("ACGTRN", "TGCAYN")
 IUPAC = {"R": "AG", "N": "ACGT"}
-
-
-def revcomp(seq):
-  """Reverse complement (A, C, G, T, R, N)."""
-  return seq.translate(COMPLEMENT)[::-1]
-
-
-def read_fasta(path):
-  """The records of a FASTA file, as (name, sequence, header) tuples."""
-  records = []
-  for line in open(path):
-    line = line.strip()
-    if line.startswith(">"):
-      records.append([line[1:].split()[0], [], line[1:]])
-    elif records:
-      records[-1][1].append(line.upper())
-  return [(n, "".join(s), h) for n, s, h in records]
 
 
 def matches(p, b):
@@ -229,7 +214,7 @@ def pair_of(primers, number):
   # the right primer as it is found at the end of a read: its tail is
   # then at the end, its segment bases at the start
   right_labels = "p" * (len(right) - right_tail) + "t" * right_tail
-  return (left, left_labels, revcomp(right), right_labels,
+  return (left, left_labels, reverse_complement(right), right_labels,
           len(left) - left_tail, len(right) - right_tail)
 
 
@@ -289,7 +274,8 @@ def amplicon(name, seq, is_ha, site, internal_share, pair, rng,
   return amp, labels, kind
 
 
-def main():
+def main(argv=None):
+  argv = argv if argv is None else argv
   parser = argparse.ArgumentParser(
       description="Simulate amplicon reads of influenza with a truth.")
   parser.add_argument("genome")
@@ -349,13 +335,13 @@ def main():
   parser.add_argument(
       "--read-prefix", default="",
       help="a prefix of the read names (default: none)")
-  args = parser.parse_args()
+  args = parser.parse_args(argv)
   rng = random.Random(args.seed)
   segment_reads = {}
   for item in filter(None, args.segment_reads.split(",")):
     number, _, reads = item.partition(":")
     segment_reads[int(number)] = int(reads)
-  genome = read_fasta(args.genome)
+  genome = [(n, s, h) for n, s, h in read_fasta(args.genome)]
   os.makedirs(args.outdir, exist_ok=True)
 
   # the segments, named by their number (segment 4 is HA)
@@ -435,9 +421,9 @@ def main():
         amp2, labels2, _ = amplicon(other, other_seq, False, site, 0.0,
                                     pairs[other], rng)
         if rng.random() < 0.5:
-          amp, labels = revcomp(amp), labels[::-1]
+          amp, labels = reverse_complement(amp), labels[::-1]
         if rng.random() < 0.5:
-          amp2, labels2 = revcomp(amp2), labels2[::-1]
+          amp2, labels2 = reverse_complement(amp2), labels2[::-1]
         gap = rng.randint(0, 20)
         amp += "".join(rng.choice("ACGT") for _ in range(gap)) + amp2
         labels += "f" * gap + labels2
@@ -448,11 +434,11 @@ def main():
         b = rng.randrange(args.barcodes)
         barcode = "NB%02d" % (b + 1)
         adapter = NB_FRONT + NB_BARCODES[b] + NB_REAR
-        amp = adapter + amp + revcomp(adapter)
+        amp = adapter + amp + reverse_complement(adapter)
         labels = "f" * len(adapter) + labels + "f" * len(adapter)
       strand = "+"
       if rng.random() < 0.5:
-        amp, labels = revcomp(amp), labels[::-1]
+        amp, labels = reverse_complement(amp), labels[::-1]
         strand = "-"
       lf = rng.randint(0, args.flank_max)
       rf = rng.randint(0, args.flank_max)

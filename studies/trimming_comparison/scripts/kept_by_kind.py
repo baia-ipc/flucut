@@ -1,9 +1,9 @@
 """The primer bases which are not the template, by kind of read.
 
-score_reads.py counts, over a whole sample, the primer bases kept which
+read-simulation score-reads counts, over a whole sample, the primer bases kept which
 are not the sequence of the segment at that position (label i of the
 truth: the primer bases of an internally primed read, and those of a
-primer of other segments, simulate.py --wrong-pair-share). This script
+primer of other segments, read-simulation simulate --wrong-pair-share). This script
 says which reads they come from: for each kind of read of the truth
 (full, internal, wrong_pair, broken, ...), the reads, those which carry
 such bases, the bases in the reads and the bases still there after the

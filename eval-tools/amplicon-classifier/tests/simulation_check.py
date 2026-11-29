@@ -2,7 +2,7 @@
 """
 Compare the classification of simulated reads with their truth.
 
-The reads come from benchmark/simulation/simulate.py, which writes for
+The reads come from read-simulation simulate, which writes for
 each read where each of its bases comes from (flank, primer tail, primer at a
 terminus, primer at the internal site, template). The table of reads
 written by amplicon-classifier (reads.tsv.gz) is checked against it: which
@@ -14,7 +14,7 @@ Usage:
     simulation_check.py [options] <truth.tsv.gz> <reads.tsv.gz>
 
 Arguments:
-    <truth.tsv.gz>  Truth written by benchmark/simulation/simulate.py.
+    <truth.tsv.gz>  Truth written by read-simulation simulate.
     <reads.tsv.gz>  Per-read table written by amplicon-classifier.
 
 Options:

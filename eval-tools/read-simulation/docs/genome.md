@@ -1,18 +1,18 @@
-# Simulated reads
+# Simulated reads and their genomes
 
 Most measures of the benchmark use simulated reads, so that the truth
 is known for every base. The scripts:
 
-| script | what it does |
+| command | what it does |
 |---|---|
-| `make-genome.sh <outdir>` | downloads the constructed genome far from the built-in references ("The genome" below) |
-| `genome-from-run.sh <reads> <name> <outdir> <IRMA>` | a genome read from a sequencing run: its reads trimmed and assembled by IRMA with the elongation, the conserved termini added (`genome_from_run.py`), for viruses whose GenBank records lack the termini |
-| `find_complete_genomes.py <subtype> <first year> <last year> <references>` | the recent isolates of a subtype whose eight GenBank records all carry both termini |
-| `fetch_genomes.py [--virus b] <table.tsv> <outdir>` | downloads the genomes of a table of accessions, and refuses a genome whose segments lack a conserved terminus |
-| `simulate.py <genome.fasta> <outdir> [options]` | amplicon reads of a genome, with the origin of every base (`truth.tsv.gz`) |
-| `mix_reads.py <outdir> <seed> <simulation dir>...` | joins simulations, for samples of two strains |
+| `simulate` | amplicon reads of a genome, with the origin of every base (`truth.tsv.gz`) |
+| `mix` | joins simulations, for samples of two strains |
+| `make-genome-set <table.tsv> <outdir>` | downloads the genomes of a table of accessions, and refuses a genome whose segments lack a conserved terminus |
+| `find-genomes <subtype> <first year> <last year> <references>` | the recent isolates of a subtype whose eight GenBank records all carry both termini |
+| `genome-from-run` (`genome-from-run.sh`) | a genome read from a sequencing run: its reads trimmed and assembled by IRMA with the elongation, the conserved termini added, for viruses whose GenBank records lack the termini |
+| `make-genome.sh <outdir>` | downloads the constructed genome described below |
 
-Each script gives its usage in its first lines.
+Each command is run as `read-simulation <command>`; `-h` or no arguments shows its usage.
 
 ## The genome
 
@@ -40,7 +40,7 @@ KF918483.1 it is the only position with as few mismatches (2), at
 
 ## The reads
 
-`simulate.py` simulates amplicons of the default scheme of flucut for
+`simulate` simulates amplicons of the default scheme of flucut for
 the type of the genome (`--virus`): for influenza A the degenerate
 untailed Uni12 primer and the tailed Uni13 primer, the same in every
 segment; for influenza B the pair of the IBV-GA2 cocktail designed for
@@ -67,4 +67,4 @@ With `--joined-share`, a share of the reads is two amplicons joined end
 to end (the second one of any segment, each in its own orientation,
 0-20 other bases between them): a tool which splits reads is scored on
 them, by the reads split wrongly and those not split
-(`../scoring/score_reads.py`). The default has none.
+(`read-simulation score-reads`). The default has none.

@@ -12,7 +12,7 @@ flucut_output.agreement_rows). The trimmed and the simulated reads are
 removed. A sample whose subtypes.tsv exists is not run again.
 
 Usage:
-  run_samples.py <dataset.yaml> <flucut> <simulation dir> <workdir> <jobs>
+  run_samples.py <dataset.yaml> <flucut> <read-simulation command> <workdir> <jobs>
 """
 
 import gzip
@@ -62,7 +62,7 @@ def run(task):
     return "%s: %s" % (task[0]["sample"], e)
 
 
-def run_sample(row, program, references, genomes, simulation, workdir):
+def run_sample(row, program, references, genomes, read_simulation, workdir):
   """Simulate or find the reads of a sample, run flucut on them and keep
   its output; returns None, or a message saying why it was not run."""
   out = sample_dir(workdir, row["sample"])
@@ -72,7 +72,7 @@ def run_sample(row, program, references, genomes, simulation, workdir):
   shutil.rmtree(out, ignore_errors=True)
   os.makedirs(scratch)
   if sample_reads.is_simulated(row):
-    reads = sample_reads.simulate(row, genomes, simulation,
+    reads = sample_reads.simulate(row, genomes, read_simulation,
                                   os.path.join(scratch, "reads"))
   else:
     reads = sample_reads.first_file(row["reads_1"])
@@ -119,11 +119,11 @@ def references_of(dataset):
 def main():
   if len(sys.argv) != 6:
     sys.exit(__doc__)
-  path, program, simulation, workdir, jobs = sys.argv[1:]
+  path, program, read_simulation, workdir, jobs = sys.argv[1:]
   dataset = Dataset(path)
   genomes = genome_files(dataset)
   references = references_of(dataset)
-  tasks = [(row, program, references, genomes, simulation, workdir)
+  tasks = [(row, program, references, genomes, read_simulation, workdir)
            for row in dataset.samples]
   failed = 0
   with multiprocessing.Pool(int(jobs)) as pool:

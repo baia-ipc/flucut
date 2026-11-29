@@ -1,8 +1,8 @@
 """The results over the seeds: median, lowest and highest value.
 
 Reads, in <results dir>:
-  reads.tsv        score_reads.py of every trimming (run.sh score)
-  consensus.tsv    compare_consensus.py of every IRMA run (run.sh
+  reads.tsv        read-simulation score-reads of every trimming (run.sh score)
+  consensus.tsv    read-simulation score-consensus of every IRMA run (run.sh
                    consensus), by segment
   error_rates.tsv  flucut on the error series (run.sh errors)
 and timings/measurements.tsv (run.sh timings), and writes, sorted:

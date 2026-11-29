@@ -2,7 +2,7 @@
 """Put the reads of several simulations together, in random order.
 
 For samples with several strains (a mixed infection): each strain is
-simulated by itself with benchmark/simulation/simulate.py, with the number of
+simulated by itself with read-simulation simulate, with the number of
 reads of its share of the sample and its own --read-prefix (the read
 names must differ), and the simulations are joined here.
 
@@ -10,7 +10,7 @@ Writes reads.fastq.gz and truth.tsv.gz to <outdir>, as simulate.py does
 (the truth of each read is that of its simulation).
 
 Usage:
-  python3 -I benchmark/simulation/mix_reads.py <outdir> <seed> \\
+  read-simulation mix <outdir> <seed> \\
       <simulation dir>...
 """
 
@@ -20,10 +20,11 @@ import random
 import sys
 
 
-def main():
-  if len(sys.argv) < 4:
+def main(argv=None):
+  argv = argv if argv is None else argv
+  if len(argv) < 3:
     sys.exit(__doc__)
-  outdir, seed, simdirs = sys.argv[1], int(sys.argv[2]), sys.argv[3:]
+  outdir, seed, simdirs = argv[0], int(argv[1]), argv[2:]
   records, header, names = [], "", set()
   for simdir in simdirs:
     with gzip.open(simdir + "/reads.fastq.gz", "rt") as fq, \

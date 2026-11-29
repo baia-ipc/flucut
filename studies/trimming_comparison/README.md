@@ -12,7 +12,7 @@ first arm and by another arm are located in it, and the bases kept by one
 and not the other are classed by what they are:
 
 - **with a truth** (simulated reads, whose truth gives the origin of every
-  base: `benchmark/simulation/simulate.py`): flank or primer tail, primer
+  base: `read-simulation simulate`): flank or primer tail, primer
   terminus, primer bases at an internal priming site, template;
 - **without one** (sequenced reads): by where they lie against the
   conserved terminus found at that end of the input read by an alignment
@@ -26,12 +26,12 @@ and not the other are classed by what they are:
 
 `removed_*` counts the bases the first arm keeps and the other removes;
 `kept_*` the other way round. On simulated reads every arm is also scored
-on its own against the truth (`benchmark/scoring/score_reads.py`):
+on its own against the truth (`read-simulation score-reads`):
 template bases removed, primer, tail and flank bases kept, reads lost,
 reads of one amplicon written in several pieces (`split_wrongly`) and
 reads of two amplicons left whole (`not_split`). The primer bases which
 are not the template (those of an internally primed read, and those of a
-primer of other segments, `simulate.py --wrong-pair-share`) are also
+primer of other segments, `read-simulation simulate --wrong-pair-share`) are also
 counted by kind of read of the truth (full, internal, wrong_pair,
 broken, ...), in the reads and still there after the trimming.
 
@@ -104,7 +104,7 @@ in which two arms agree are filled in from the results.
 | column | |
 |---|---|
 | `sample`, `reads_1` | required; `reads_2` for the second reads of a pair (compared as two files, `<sample>_1` and `<sample>_2`) |
-| `truth` | on simulated datasets: the directory of `simulate.py` (`truth.tsv.gz`, `genome.fasta`) |
+| `truth` | on simulated datasets: the directory of `read-simulation simulate` (`truth.tsv.gz`, `genome.fasta`) |
 | the `summary` and `table` columns | the conditions of a simulation (e.g. `genome`, `error_rate`, `seed`) and the titles of the table's blocks |
 | `platform` | `illumina` selects the shorter end region |
 | `flucut_options` | options added to every arm's for that sample (e.g. `-p illumina`) |

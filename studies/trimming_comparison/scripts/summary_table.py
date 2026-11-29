@@ -20,7 +20,7 @@ The settings say what goes in it (`table`):
         measure: template_removed
         head: [template bases, removed]
 
-${reads} is the number of reads of a sample (score_reads.py reads_in),
+${reads} is the number of reads of a sample (read-simulation score-reads reads_in),
 ${replicates} the number of replicates of a condition (a range where
 they differ). Nothing else in the table is typed in: every number comes
 from summary_by_condition.tsv, summary.tsv and scores.tsv.

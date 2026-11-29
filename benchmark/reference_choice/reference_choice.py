@@ -8,7 +8,7 @@ and two things are measured for each genome and error rate:
 
 - the accuracy with each reference: the reads (400 for each segment)
   are classified against the references of one subtype at a time, and
-  the read ends are scored (score_read_ends.py); the whole
+  the read ends are scored (read-simulation score-read-ends); the whole
   set is scored as well (the subtype "all": what a segment whose
   reference is not chosen gets, as flucut then keeps all of them);
 - the votes: flucut is run against the whole set, on samples with
@@ -39,11 +39,12 @@ import shutil
 import sys
 
 import flucut_log
-import flucut_runs
-import score_read_ends
+import flucut_runs  # puts read_simulation on the path
+
+from read_simulation import score_read_ends  # noqa: E402
 
 ERROR_RATES = [0.04, 0.08, 0.12]
-# samples with few reads of some segments (see simulate.py)
+# samples with few reads of some segments (see read-simulation simulate)
 UNEVEN = {"few_polymerase": "1:6,2:12,3:25,5:50",
           "few_surface": "4:6,6:12,7:25,8:50"}
 FIRST_READS = [30, 60, 125, 250, 500, 1000]

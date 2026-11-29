@@ -86,5 +86,5 @@ and members are described in [the output reference](docs/output.md).
     python -m pytest tests
 
 They include the whole classification of simulated reads with a known
-truth (`benchmark/simulation/simulate.py` of flucut; skipped without
+truth (`read-simulation simulate` of flucut; skipped without
 minimap2).

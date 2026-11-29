@@ -2,7 +2,7 @@
 
 The tuning trims the reads of the tuning seed (one set per genome and
 kind of reads) with every parameter set of the grid of a tool, and
-scores them against the truth (score_reads.py). The parameters chosen
+scores them against the truth (read-simulation score-reads). The parameters chosen
 for a kind are those with the fewest misplaced bases summed over the
 genomes: template bases removed (from the reads written, and those of
 the reads lost) plus primer, flank and internal-site bases kept, each
@@ -13,7 +13,7 @@ these values.
 
 Usage: choose_tuned.py <configs.tsv> <tuning scores.tsv>
 Input: the tuning scores, with the columns kind, genome, family, params
-and those of score_reads.py.
+and those of read-simulation score-reads.
 Output: chosen.tsv on the standard output: config, kind, family,
 params, misplaced bases, template removed, sets tried, and the
 misplaced bases of the worst set tried.

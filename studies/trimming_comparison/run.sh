@@ -13,7 +13,7 @@
 #            by_group.tsv (summed by the group column of the settings),
 #            reads/<file>.tsv (the reads which differ)
 #   score    datasets with a truth only: results/scores.tsv, each arm on
-#            each sample scored by benchmark/scoring/score_reads.py, and
+#            each sample scored by read-simulation score-reads, and
 #            results/kept_by_kind.tsv, the primer bases which are not
 #            the template, in the reads and kept, by kind of read
 #   summary  with summary in the settings: results/summary.tsv (one row
@@ -24,7 +24,7 @@
 #
 # The dataset gives sample, reads_1 and optionally reads_2, platform,
 # flucut_options (added to every arm's options for that sample), truth
-# (the directory of benchmark/simulation/simulate.py) and the group column.
+# (the directory of read-simulation simulate) and the group column.
 
 source "$(dirname "$0")/../lib/study.sh"
 STEPS=(trim compare score summary manuscript)
@@ -190,7 +190,7 @@ score_one() {
   [ "$arm" = untrimmed ] ||
     reads=$OUT/work/trim/$arm/$sample/$(trimmed_name "$reads_1").fastq.gz
   local out=$OUT/work/score/$sample.$arm
-  "$PYTHON" "$REPO/benchmark/scoring/score_reads.py" "$truth" "$reads" \
+  "$PYTHON" "$REPO/eval-tools/read-simulation/read-simulation" score-reads "$truth" "$reads" \
     "$sample:$arm" --no-header > "$out.tsv"
   [ "$arm" = untrimmed ] ||
     "$PYTHON" "$STUDY_DIR/scripts/kept_by_kind.py" "$truth" "$reads" \
@@ -215,8 +215,8 @@ step_score() {
       "$OUT/work/samples.tsv"
   done | xargs -P "$JOBS" -L 1 bash -c 'score_one "$@"' _
   {
-    echo -e "label\t$("$PYTHON" "$REPO/benchmark/scoring/score_reads.py" \
-      --columns)"
+    echo -e "label\t$("$PYTHON" "$REPO/eval-tools/read-simulation/read-simulation" \
+      score-reads --columns)"
     find "$OUT/work/score" -name '*.tsv' ! -name '*.kinds.tsv' -exec cat {} +
   } | sorted_table "$OUT/results/scores.tsv"
   {

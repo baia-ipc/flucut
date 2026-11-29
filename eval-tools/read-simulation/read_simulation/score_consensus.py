@@ -4,7 +4,7 @@
 For each segment, the amended consensus of IRMA
 (amended_consensus/<sample>_<n>.fa, n = segment number), or with
 --plain the majority consensus (A_<gene>*.fasta), is aligned to the
-true segment (genome.fasta of benchmark/simulation/simulate.py, whose headers
+true segment (genome.fasta of read-simulation simulate, whose headers
 contain "segment <n>"; N in the consensus matches any base), and the
 following are reported:
 
@@ -26,9 +26,9 @@ following are reported:
                          the other segments
 
 Usage:
-  python3 -I benchmark/scoring/compare_consensus.py [--plain] \\
+  read-simulation score-consensus [--plain] \\
       <simulation dir> <IRMA output dir> <label>
-  python3 -I benchmark/scoring/compare_consensus.py --columns
+  read-simulation score-consensus --columns
 Output: a TSV table on the standard output (one line per segment, with
 the label in the first column; a header unless --no-header); --columns
 prints the header without the label.
@@ -41,22 +41,7 @@ import sys
 
 import edlib
 
-
-def read_fasta(path):
-  """The records of a FASTA file, as (header, sequence) pairs."""
-  records = []
-  for line in open(path):
-    line = line.strip()
-    if line.startswith(">"):
-      records.append([line[1:], []])
-    elif records:
-      records[-1][1].append(line.upper())
-  return [(h, "".join(s)) for h, s in records]
-
-
-def segment_number(header):
-  m = re.search(r"segment (\d)", header)
-  return int(m.group(1)) if m else None
+from .fasta import read_fasta, segment_number
 
 
 def compare(truth, cons, site):
@@ -124,17 +109,18 @@ GENES = {1: "PB2", 2: "PB1", 3: "PA", 4: "HA", 5: "NP", 6: "NA", 7: "MP",
          8: "NS"}
 
 
-def main():
-  if sys.argv[1:] == ["--columns"]:
+def main(argv=None):
+  argv = argv if argv is None else argv
+  if argv == ["--columns"]:
     print("\t".join(["segment"] + COLUMNS))
     return
-  args = [a for a in sys.argv[1:] if a not in ("--no-header", "--plain")]
-  plain = "--plain" in sys.argv
+  args = [a for a in argv if a not in ("--no-header", "--plain")]
+  plain = "--plain" in argv
   if len(args) != 3:
     sys.exit(__doc__)
   simdir, irmadir, label = args
   truth = {}
-  for header, seq in read_fasta(os.path.join(simdir, "genome.fasta")):
+  for _, seq, header in read_fasta(os.path.join(simdir, "genome.fasta")):
     truth[segment_number(header)] = (header.split()[0], seq)
   site = None
   with open(os.path.join(simdir, "site.tsv")) as f:
@@ -142,7 +128,7 @@ def main():
     fields = f.readline().split("\t")
     site_segment, site_start = fields[0], int(fields[1])
     site_len = len(fields[2])
-  if "--no-header" not in sys.argv:
+  if "--no-header" not in argv:
     print("\t".join(["label", "segment"] + COLUMNS))
   for n in sorted(truth):
     name, tseq = truth[n]

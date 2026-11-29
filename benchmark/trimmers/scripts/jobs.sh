@@ -1,6 +1,6 @@
 # The units of work of run.sh (sourced by it): each makes one simulation,
 # trimming, scoring or IRMA run, and is run by xargs in parallel. They
-# read W (the work directory), SCRIPTS, BENCH, STUDY_DIR, CONFIGS,
+# read W (the work directory), SCRIPTS, BENCH, READ_SIMULATION, STUDY_DIR, CONFIGS,
 # CHOSEN, PYTHON, THREADS, IRMA_THREADS, TUNING_SEED, ERROR_SET and
 # ERROR_SET_RATE from the environment.
 
@@ -34,12 +34,12 @@ EOF
   ln -sfn "$4" "$bin/dorado"
 }
 
-# simulate_one <outdir> <genome> <seed> [<options of simulate.py>]
+# simulate_one <outdir> <genome> <seed> [<options of read-simulation simulate>]
 simulate_one() {
   local out=$1 genome=$2 seed=$3
   shift 3
   [ -s "$out/truth.tsv.gz" ] && return
-  "$PYTHON" -I "$BENCH/simulation/simulate.py" "$genome" "$out" \
+  "$PYTHON" -I "$READ_SIMULATION" simulate "$genome" "$out" \
     --seed "$seed" "$@" > "$out.log" 2>&1
 }
 
@@ -64,7 +64,7 @@ config_params() {
 # the scores of trimmed reads against the truth, after <prefix> fields:
 # score <simdir> <trimmed reads> <prefix>
 score() {
-  "$PYTHON" -I "$BENCH/scoring/score_reads.py" "$1" "$2" "$3" --no-header
+  "$PYTHON" -I "$READ_SIMULATION" score-reads "$1" "$2" "$3" --no-header
 }
 
 # one parameter set of the tuning: tune_one <kind> <genome> <set>
@@ -126,9 +126,9 @@ irma_consensus() {
     > "$out.log" 2>&1 || true
   rm -rf "$out/intermediate" "$out/figures"
   {
-    "$PYTHON" -I "$BENCH/scoring/compare_consensus.py" --no-header "$sim" \
+    "$PYTHON" -I "$READ_SIMULATION" score-consensus --no-header "$sim" \
       "$out" x | cut -f2- | sed 's/^/amended\t/'
-    "$PYTHON" -I "$BENCH/scoring/compare_consensus.py" --plain --no-header \
+    "$PYTHON" -I "$READ_SIMULATION" score-consensus --plain --no-header \
       "$sim" "$out" x | cut -f2- | sed 's/^/majority\t/'
   } | sed "s/^/$prefix"$'\t'"/" > "$out.consensus"
 }

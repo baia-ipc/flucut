@@ -1,6 +1,6 @@
 """One row per sample and arm, and the spread over the replicates.
 
-From the scores of each arm on each sample (scores.tsv, score_reads.py;
+From the scores of each arm on each sample (scores.tsv, read-simulation score-reads;
 the untrimmed reads as the arm `untrimmed`) and the primer bases which
 are not the template by kind of read (kept_by_kind.tsv), it writes:
 

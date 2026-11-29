@@ -87,6 +87,7 @@ study_setup() {
   W=$OUT/work
   SCRIPTS=$STUDY_DIR/scripts
   BENCH=$STUDY_DIR/..
+  READ_SIMULATION=${READ_SIMULATION:-$REPO/eval-tools/read-simulation/read-simulation}
   THREADS=$(settings_get threads)
   IRMA_THREADS=$(settings_get irma_threads)
   TUNING_SEED=$(settings_get tuning_seed)
@@ -94,7 +95,7 @@ study_setup() {
   ERROR_SET_RATE=$(settings_get error_set_rate)
   TRIMMERS_ENV=${TRIMMERS_ENV:-$(dirname "$REPO")/.conda/trimmers}
   export PATH=$W/bin:$TRIMMERS_ENV/bin:$PATH
-  export CONFIGS CHOSEN W SCRIPTS BENCH THREADS IRMA_THREADS TUNING_SEED \
+  export CONFIGS CHOSEN W SCRIPTS BENCH READ_SIMULATION THREADS IRMA_THREADS TUNING_SEED \
     ERROR_SET ERROR_SET_RATE TRIMMERS_ENV
 }
 
@@ -178,7 +179,7 @@ step_tune() {
   # before)
   {
     printf 'kind\tgenome\tfamily\tparams\t'
-    "$PYTHON" -I "$BENCH/scoring/score_reads.py" --columns
+    "$PYTHON" -I "$READ_SIMULATION" score-reads --columns
     while read -r _ _ set family params; do
       cat "$W/tuning/$set/$family/$(echo "$params" | tr ' =' '_-').score"
     done < "$W/tuning_jobs.txt" | sort
@@ -195,7 +196,7 @@ step_score() {
   trimmings | xargs -P "$JOBS" -L 1 bash -c 'score_one "$@"' _
   {
     printf 'condition\tseed\tconfig\t'
-    "$PYTHON" -I "$BENCH/scoring/score_reads.py" --columns
+    "$PYTHON" -I "$READ_SIMULATION" score-reads --columns
     trimmings | while read -r set seed config; do
       cat "$W/trim/$set/seed$seed/$config.score"
     done | sort
@@ -206,7 +207,7 @@ step_consensus() {
   trimmings | xargs -P "$JOBS" -L 1 bash -c 'consensus_one "$@"' _
   {
     printf 'condition\tseed\tconfig\tconsensus\t'
-    "$PYTHON" -I "$BENCH/scoring/compare_consensus.py" --columns
+    "$PYTHON" -I "$READ_SIMULATION" score-consensus --columns
     trimmings | while read -r set seed config; do
       cat "$W/irma/$set/seed$seed/$config.consensus"
     done | sort
@@ -235,7 +236,7 @@ step_errors() {
   done | xargs -P "$JOBS" -L 1 bash -c 'error_one "$@"' _
   {
     printf 'error_rate\tseed\tconfig\t%s\tmax_errors\tmeasured_error_rate\n' \
-      "$("$PYTHON" -I "$BENCH/scoring/score_reads.py" --columns)"
+      "$("$PYTHON" -I "$READ_SIMULATION" score-reads --columns)"
     find "$W/errors" -name '*.score' -print0 | sort -z | xargs -0 cat | sort
   } > "$OUT/results/error_rates.tsv"
 }
@@ -251,7 +252,7 @@ step_irma_modes() {
   done | xargs -P "$JOBS" -L 1 bash -c 'irma_mode_one "$@"' _
   {
     printf 'condition\tseed\tconfig\tirma\tconsensus\t'
-    "$PYTHON" -I "$BENCH/scoring/compare_consensus.py" --columns
+    "$PYTHON" -I "$READ_SIMULATION" score-consensus --columns
     cat "$W/irma_modes"/*/*.consensus | sort
   } > "$OUT/results/irma_modes.tsv"
 }
@@ -268,7 +269,7 @@ step_coverage() {
   done | xargs -P "$JOBS" -L 1 bash -c 'coverage_one "$@"' _
   {
     printf 'condition\treads_per_segment\tseed\tconfig\tconsensus\t'
-    "$PYTHON" -I "$BENCH/scoring/compare_consensus.py" --columns
+    "$PYTHON" -I "$READ_SIMULATION" score-consensus --columns
     cat "$W/coverage"/n*/seed*/*.consensus | sort
   } > "$OUT/results/coverage.tsv"
 }

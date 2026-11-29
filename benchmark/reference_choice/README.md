@@ -31,12 +31,12 @@ viruses by their internal genes.
 
 The table gives, for each genome, a label, the strain, the subtype, the
 accessions of its eight segments and why it was chosen.
-`fetch_genomes.py` downloads them from NCBI (the requests carry no
+`read-simulation make-genome-set` downloads them from NCBI (the requests carry no
 personal details, only a generic client name) and refuses a genome
 whose segments do not carry both termini, as the simulation needs
 complete segments:
 
-    python3 -I benchmark/simulation/fetch_genomes.py \
+    read-simulation make-genome-set \
         benchmark/reference_choice/reference_choice_genomes.tsv work/genomes
 
 Complete termini are rare in GenBank: most records are coding
@@ -45,8 +45,8 @@ and why no recent (2024-2025) cattle H5N1 genome is in it.
 
 ## How a sample is simulated
 
-Each sample is simulated by `../simulation/simulate.py` (see
-`../simulation/README.md` for the read model), with 400 reads per
+Each sample is simulated by `read-simulation simulate` (see
+`../../eval-tools/read-simulation/docs/genome.md` for the read model), with 400 reads per
 segment, the reads in random order (`--shuffle`), as flucut takes its
 probes from the first reads of a file. The error rate per read is drawn around a mean of 4, 8
 or 12%: the range of the public Nanopore runs (`../public_runs/`).
@@ -60,7 +60,7 @@ position of the simulated segment.
 
 For a read end, flucut reports the origin (`ol`, `or`: terminal,
 internal or unknown) and where its probe mapped (`ml`, `mr`:
-reference, position, strand). `score_read_ends.py` counts a read end if
+reference, position, strand). `read-simulation score-read-ends` counts a read end if
 the simulated read has a primer there and flucut found it (what happens
 before the classification does not depend on the reference), and counts
 it correct if
@@ -148,7 +148,7 @@ the measure, as only the HA and the NA decide the subtype named. None
 of its HA and NA records is in the built-in set. It is fetched and used
 like the other one:
 
-    python3 -I benchmark/simulation/fetch_genomes.py \
+    read-simulation make-genome-set \
         benchmark/reference_choice/subtype_panel_genomes.tsv work/panel
     python3 benchmark/reference_choice/subtype_calls.py work/panel \
         benchmark/reference_choice/subtype_panel_genomes.tsv \
@@ -169,7 +169,7 @@ simulated at graded minor shares and on sequenced samples.
 
 ## What the simulation assumes
 
-The read model is the one of `simulate.py` (orientation, flanking
+The read model is the one of `read-simulation simulate` (orientation, flanking
 bases, reads starting or ending inside a primer, breaks, primer
 dimers, the error rate drawn per read): modelling choices, not measured
 properties of a run. Beyond them, this study assumes that

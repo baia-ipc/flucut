@@ -6,7 +6,7 @@ has a line for each genome: label, strain, subtype (for influenza B: the
 lineage), the accessions of its 8 segments (comma-separated, segments 1
 to 8), and why it was chosen. Each genome is written to
 <outdir>/<label>.fasta, with the segments in order and "segment <n>" in
-each header (as benchmark/simulation/simulate.py needs). A genome is
+each header (as read-simulation simulate needs). A genome is
 refused if a record does not start and end with the conserved termini of
 its type (at most one mismatch each; influenza A: those of Uni12 and
 Uni13; influenza B, --virus b: AGCAGAAGC and TGTTTCTACT or TGTTACTACT
@@ -15,7 +15,7 @@ on the strand of the records): the simulation needs complete segments.
 The requests carry no name or email, only a generic client name.
 
 Usage:
-  python3 -I benchmark/simulation/fetch_genomes.py [--virus b]
+  read-simulation make-genome-set [--virus b]
       <table.tsv> <outdir>
 """
 
@@ -86,8 +86,9 @@ def header(accession, strain, subtype, segment, virus):
                                                        subtype, segment)
 
 
-def main():
-  args = sys.argv[1:]
+def main(argv=None):
+  argv = argv if argv is None else argv
+  args = argv
   virus = "a"
   if args[:1] == ["--virus"] and len(args) > 1:
     virus = args[1].lower()

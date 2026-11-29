@@ -33,7 +33,7 @@ A settings file may give `options:` (a list) added to flucut's options.
 | column | |
 |---|---|
 | `sample`, `reads_1` | required; `reads_2` for the second reads of a pair |
-| `truth` | required: the directory of `benchmark/simulation/simulate.py`, whose `genome.fasta` (with `segment <n>` in each header) is the genome of the reads |
+| `truth` | required: the directory of `read-simulation simulate`, whose `genome.fasta` (with `segment <n>` in each header) is the genome of the reads |
 
 `virus` in `dataset.yaml` gives `--virus` and the numbering of the
 segments.

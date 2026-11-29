@@ -12,8 +12,8 @@ from amplicon_classifier.pipeline import Config, run
 from amplicon_classifier.table import read_table
 from simulation_check import simulation_check
 
-SIMULATE = os.path.join(os.path.dirname(__file__), "..", "..", "..",
-                        "benchmark", "simulation", "simulate.py")
+SIMULATE = os.path.join(os.path.dirname(__file__), "..", "..",
+                        "read-simulation", "read-simulation")
 
 
 @pytest.mark.skipif(shutil.which("minimap2") is None,
@@ -26,7 +26,8 @@ def test_simulated_reads(tmp_path):
             out.write(f">seg{segment} test virus segment {segment}\n"
                       f"{seq}\n")
     sim = tmp_path / "sim"
-    subprocess.run([sys.executable, "-I", SIMULATE, str(genome), str(sim),
+    subprocess.run([sys.executable, "-I", SIMULATE, "simulate", str(genome),
+                    str(sim),
                     "--reads-per-segment", "300", "--internal-share", "0.4",
                     "--seed", "3", "--error-rate", "0.02"], check=True)
     out = tmp_path / "classifier"

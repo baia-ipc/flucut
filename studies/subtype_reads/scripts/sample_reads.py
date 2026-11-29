@@ -18,9 +18,9 @@ A simulated sample gives, instead of reads, how they are simulated:
   na_reads               optional: the reads of the NA instead (a sample
                          whose NA is scarce)
 
-Each strain is simulated by benchmark/simulation/simulate.py with its
+Each strain is simulated by read-simulation simulate with its
 own read names, and the two are joined in an order of their own by
-benchmark/simulation/mix_reads.py.
+read-simulation mix.
 """
 
 import os
@@ -57,7 +57,7 @@ def strain_reads(row):
 
 
 def segment_reads(row, n_reads):
-  """The --segment-reads value of simulate.py which gives the NA of a
+  """The --segment-reads value of read-simulation simulate which gives the NA of a
   strain with <n_reads> reads per segment its share of the NA reads of
   the sample ("": the NA as the other segments)."""
   if not row.get("na_reads"):
@@ -67,10 +67,9 @@ def segment_reads(row, n_reads):
                     round(int(row["na_reads"]) * n_reads / total))
 
 
-def simulate_command(simulation, fasta, outdir, seed, row, n_reads,
+def simulate_command(read_simulation, fasta, outdir, seed, row, n_reads,
                      prefix):
-  command = [sys.executable, "-I", os.path.join(simulation, "simulate.py"),
-             fasta, outdir, "--seed", str(seed), "--shuffle",
+  command = [sys.executable, "-I", read_simulation, "simulate", fasta, outdir, "--seed", str(seed), "--shuffle",
              "--first-site", "--error-rate", row["error_rate"],
              "--reads-per-segment", str(n_reads)]
   extra = segment_reads(row, n_reads)
@@ -79,25 +78,24 @@ def simulate_command(simulation, fasta, outdir, seed, row, n_reads,
   return command + ["--read-prefix", prefix]
 
 
-def simulate(row, genomes, simulation, workdir):
+def simulate(row, genomes, read_simulation, workdir):
   """Simulate the reads of a sample below <workdir>; returns the path
   of its reads. <genomes>: the FASTA file of each genome, by name;
-  <simulation>: the directory of simulate.py and mix_reads.py."""
+  <read_simulation>: the read-simulation command."""
   n_major, n_minor = strain_reads(row)
   major = os.path.join(workdir, "major")
-  subprocess.run(simulate_command(simulation, genomes[row["genome"]],
+  subprocess.run(simulate_command(read_simulation, genomes[row["genome"]],
                                   major, row["seed"], row, n_major, "a"),
                  check=True, stdout=subprocess.DEVNULL)
   if n_minor == 0:
     return os.path.join(major, "reads.fastq.gz")
   minor = os.path.join(workdir, "minor")
-  subprocess.run(simulate_command(simulation, genomes[row["minor_genome"]],
+  subprocess.run(simulate_command(read_simulation, genomes[row["minor_genome"]],
                                   minor, row["minor_seed"], row, n_minor,
                                   "b"),
                  check=True, stdout=subprocess.DEVNULL)
   mix = os.path.join(workdir, "mix")
-  subprocess.run([sys.executable, "-I",
-                  os.path.join(simulation, "mix_reads.py"), mix,
+  subprocess.run([sys.executable, "-I", read_simulation, "mix", mix,
                   row["mix_seed"], major, minor],
                  check=True, stdout=subprocess.DEVNULL)
   return os.path.join(mix, "reads.fastq.gz")

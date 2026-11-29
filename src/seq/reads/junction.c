@@ -280,7 +280,7 @@ static double next_unit(unsigned long *state) {
 
 /* <src> (<n> bases) with errors: each base is substituted, preceded by
    an inserted base or deleted with probability <rate> (in the shares
-   0.4, 0.3 and 0.3, as in benchmark/simulation/simulate.py), into <out>;
+   0.4, 0.3 and 0.3, as in read-simulation simulate), into <out>;
    its length */
 static size_t with_errors(const char *src, size_t n, double rate,
     unsigned long *state, char *out) {

@@ -49,9 +49,9 @@ resource; otherwise with its built-in references.
 
 A **simulated sample** has no reads: its row says how to simulate them,
 and they are simulated in `work/` for flucut and removed. Each strain is
-simulated by `benchmark/simulation/simulate.py` (`--shuffle
+simulated by `read-simulation simulate` (`--shuffle
 --first-site`, the error rate and seed of the row, its own read names),
-and a mix is joined by `benchmark/simulation/mix_reads.py` in the order
+and a mix is joined by `read-simulation mix` in the order
 of `mix_seed`. Simulating is the slow part of a run on simulated
 samples.
 

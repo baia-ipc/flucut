@@ -6,8 +6,8 @@ The numbers of this chapter come from the benchmark of the repository
 run, on which data and how. The comparison with the other trimmers is
 run by ``benchmark/trimmers/run.sh``, with the configurations of
 ``benchmark/trimmers/trimmers.py`` and the scoring scripts of
-``benchmark/scoring/``, on reads simulated by
-``benchmark/simulation/simulate.py``, so that the origin of every base
+``read-simulation`` (``eval-tools/``), on reads simulated by
+``read-simulation simulate``, so that the origin of every base
 is known (``benchmark/trimmers/README.md``); it writes its results as
 tables, those of the manuscript among them. One real run, from
 Illumina, has been measured (below).
