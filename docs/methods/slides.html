@@ -1,0 +1,1856 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>flucut: methods and algorithms</title>
+<style>
+:root {
+  --bg: #f6f7f9; --card: #ffffff; --fg: #1c2530; --muted: #5d6b7a; --line: #d5dbe2;
+  --tpl: #3b7fc4; --pri: #e2a12c; --tail: #8e62c0; --flank: #a3acb6;
+  --bad: #d4453c; --ok: #2c9a5f; --accent: #1f5f9e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12161b; --card: #1b2129; --fg: #e6ebf0; --muted: #9aa7b5; --line: #323b46;
+    --tpl: #5b9ee0; --pri: #f0b548; --tail: #ad86dd; --flank: #6f7a86;
+    --bad: #ef6a60; --ok: #4cc083; --accent: #7fb6ea;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 18px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+section { min-height: 100vh; scroll-snap-align: start; display: flex;
+  flex-direction: column; justify-content: center; padding: 4vh 16px; }
+.in { width: 100%; max-width: 1080px; margin: 0 auto; }
+h1 { font-size: clamp(2rem, 5vw, 3.4rem); margin: 0 0 .3em; line-height: 1.1; }
+h2 { font-size: clamp(1.4rem, 3.2vw, 2.1rem); margin: 0 0 .5em; line-height: 1.15; }
+.kick { color: var(--accent); font-weight: 600; font-size: .85rem;
+  letter-spacing: .08em; text-transform: uppercase; margin-bottom: .4em; }
+p { margin: .4em 0; max-width: 62em; }
+.lead { font-size: 1.15rem; color: var(--muted); }
+.fig { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  padding: 10px; margin: .7em 0; overflow-x: auto; }
+.fig svg { display: block; width: 100%; min-width: 640px; height: auto; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.box h3 { margin: 0 0 .3em; font-size: 1rem; }
+.box p, .box li { font-size: .92rem; }
+ul { margin: .3em 0; padding-left: 1.2em; }
+li { margin: .2em 0; }
+code, .seq { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+code { background: var(--line); border-radius: 4px; padding: 0 .3em; font-size: .88em; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .85rem; color: var(--muted); margin: .3em 0; }
+.legend i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; margin-right: 5px; }
+.big { font-size: 2.4rem; font-weight: 700; line-height: 1; color: var(--accent); }
+.bad { color: var(--bad); } .ok { color: var(--ok); }
+#pos { position: fixed; right: 12px; bottom: 8px; font-size: .8rem; color: var(--muted);
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 2px 10px; }
+/* SVG parts */
+svg text { font-family: inherit; fill: var(--fg); font-size: 14px; }
+svg .sm { font-size: 12px; fill: var(--muted); }
+svg .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; white-space: pre; }
+svg .on { fill: #fff; font-size: 12px; font-weight: 600; }
+svg .b { font-weight: 700; }
+.tpl { fill: var(--tpl); } .pri { fill: var(--pri); } .tail { fill: var(--tail); }
+.flank { fill: var(--flank); } .badf { fill: var(--bad); } .okf { fill: var(--ok); }
+.cardf { fill: var(--card); stroke: var(--line); }
+.ln { stroke: var(--fg); stroke-width: 1.5; fill: none; }
+.lm { stroke: var(--muted); stroke-width: 1.2; fill: none; }
+.dash { stroke-dasharray: 5 4; }
+.badl { stroke: var(--bad); stroke-width: 2; fill: none; }
+.badt { fill: var(--bad) !important; } .okt { fill: var(--ok) !important; }
+.ghost { opacity: .22; }
+.algos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)); gap: 10px; margin: .6em 0; align-items: start; }
+pre.algo { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  padding: 10px 12px; overflow-x: auto; font: .72rem/1.38 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+pre.algo b { font-weight: 700; } pre.algo .pn { color: var(--accent); letter-spacing: .03em; }
+pre.algo i { color: var(--muted); font-style: normal; } pre.algo u { color: var(--muted); text-decoration: none; }
+@media (min-width: 900px) { pre.algo.two { columns: 2; column-gap: 28px; column-rule: 1px solid var(--line); margin: .6em 0; } }
+@media print {
+  html { scroll-snap-type: none; }
+  section { min-height: auto; page-break-after: always; padding: 12mm 8mm; }
+  #pos { display: none; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" style="fill:var(--fg)"/>
+    </marker>
+    <marker id="arm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" style="fill:var(--muted)"/>
+    </marker>
+    <marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" style="fill:var(--bad)"/>
+    </marker>
+  </defs>
+</svg>
+
+<!-- 1 -->
+<section><div class="in">
+  <div class="kick">Methods overview</div>
+  <h1>flucut</h1>
+  <p class="lead">Primer trimming for influenza A whole-genome sequencing: what happens to the reads in one run, and why.</p>
+  <div class="fig"><svg viewBox="0 0 1000 120" role="img" aria-label="A read before and after trimming">
+    <text x="0" y="16" class="sm">a read as sequenced</text>
+    <rect x="0" y="24" width="90" height="26" rx="4" class="flank"/>
+    <rect x="90" y="24" width="50" height="26" class="pri"/>
+    <rect x="140" y="24" width="700" height="26" class="tpl"/>
+    <rect x="840" y="24" width="30" height="26" class="pri"/>
+    <rect x="870" y="24" width="40" height="26" class="tail"/>
+    <rect x="910" y="24" width="90" height="26" rx="4" class="flank"/>
+    <text x="45" y="42" text-anchor="middle" class="on">adapter</text>
+    <text x="490" y="42" text-anchor="middle" class="on">virus sequence</text>
+    <text x="955" y="42" text-anchor="middle" class="on">adapter</text>
+    <text x="0" y="84" class="sm">what flucut writes</text>
+    <rect x="140" y="92" width="700" height="26" rx="4" class="tpl"/>
+    <text x="490" y="110" text-anchor="middle" class="on">virus sequence only</text>
+  </svg></div>
+  <div class="legend">
+    <span><i style="background:var(--tpl)"></i>template (virus)</span>
+    <span><i style="background:var(--pri)"></i>primer: conserved terminus</span>
+    <span><i style="background:var(--tail)"></i>primer: tail</span>
+    <span><i style="background:var(--flank)"></i>adapter, barcode, flank</span>
+    <span><i style="background:var(--bad)"></i>artefact</span>
+  </div>
+  <p class="sm" style="color:var(--muted);font-size:.85rem">Arrow keys or scroll to move. This colour code is used on every slide.</p>
+</div></section>
+
+<!-- 2 -->
+<section><div class="in">
+  <div class="kick">Background</div>
+  <h2>Eight segments, the same ends on all of them</h2>
+  <div class="fig"><svg viewBox="0 0 1000 300" role="img" aria-label="The eight segments with conserved termini">
+    <g>
+      <text x="0" y="38">PB2</text><rect x="60" y="24" width="12" height="18" class="pri"/><rect x="72" y="24" width="496" height="18" class="tpl"/><rect x="568" y="24" width="12" height="18" class="pri"/><text x="592" y="38" class="sm">2316</text>
+      <text x="0" y="68">PB1</text><rect x="60" y="54" width="12" height="18" class="pri"/><rect x="72" y="54" width="494" height="18" class="tpl"/><rect x="566" y="54" width="12" height="18" class="pri"/><text x="590" y="68" class="sm">2306</text>
+      <text x="0" y="98">PA</text><rect x="60" y="84" width="12" height="18" class="pri"/><rect x="72" y="84" width="471" height="18" class="tpl"/><rect x="543" y="84" width="12" height="18" class="pri"/><text x="567" y="98" class="sm">2204</text>
+      <text x="0" y="128" class="b">HA</text><rect x="60" y="114" width="12" height="18" class="pri"/><rect x="72" y="114" width="368" height="18" class="tpl"/><rect x="440" y="114" width="12" height="18" class="pri"/><text x="464" y="128" class="sm">1747</text>
+      <text x="0" y="158">NP</text><rect x="60" y="144" width="12" height="18" class="pri"/><rect x="72" y="144" width="322" height="18" class="tpl"/><rect x="394" y="144" width="12" height="18" class="pri"/><text x="418" y="158" class="sm">1540</text>
+      <text x="0" y="188">NA</text><rect x="60" y="174" width="12" height="18" class="pri"/><rect x="72" y="174" width="298" height="18" class="tpl"/><rect x="370" y="174" width="12" height="18" class="pri"/><text x="394" y="188" class="sm">1433</text>
+      <text x="0" y="218">M</text><rect x="60" y="204" width="12" height="18" class="pri"/><rect x="72" y="204" width="201" height="18" class="tpl"/><rect x="273" y="204" width="12" height="18" class="pri"/><text x="297" y="218" class="sm">1001</text>
+      <text x="0" y="248">NS</text><rect x="60" y="234" width="12" height="18" class="pri"/><rect x="72" y="234" width="170" height="18" class="tpl"/><rect x="242" y="234" width="12" height="18" class="pri"/><text x="266" y="248" class="sm">865 nt</text>
+    </g>
+    <rect x="690" y="24" width="300" height="228" rx="8" class="cardf"/>
+    <text x="705" y="52" class="sm">every segment starts with</text>
+    <text x="705" y="78" class="mono b" style="fill:var(--pri)">AGCRAAAGCAGG</text>
+    <text x="705" y="98" class="sm">12 nt; R = A or G (4th base)</text>
+    <text x="705" y="138" class="sm">and ends with</text>
+    <text x="705" y="164" class="mono b" style="fill:var(--pri)">CCTTGTTTCTACT</text>
+    <text x="705" y="184" class="sm">13 nt</text>
+    <text x="705" y="224" class="sm">Same in all segments,</text>
+    <text x="705" y="240" class="sm">same in all subtypes.</text>
+    <text x="60" y="284" class="sm">Lengths: the H5N1 segments of the built-in reference set. Plus strand shown.</text>
+  </svg></div>
+  <p>Because the ends are shared, <b>two universal primers</b> can amplify the whole genome in one RT-PCR.</p>
+</div></section>
+
+<!-- 3 -->
+<section><div class="in">
+  <div class="kick">Background</div>
+  <h2>The multisegment RT-PCR and its primers</h2>
+  <div class="fig"><svg viewBox="0 0 1000 250" role="img" aria-label="Primers binding the termini of a segment">
+    <text x="0" y="20" class="sm">one segment</text>
+    <rect x="150" y="60" width="60" height="22" class="pri"/><rect x="210" y="60" width="580" height="22" class="tpl"/><rect x="790" y="60" width="65" height="22" class="pri"/>
+    <text x="500" y="76" text-anchor="middle" class="on">segment</text>
+    <!-- uni12 -->
+    <rect x="150" y="30" width="60" height="16" rx="3" class="pri"/>
+    <path d="M214 38 H300" class="ln" marker-end="url(#ar)"/>
+    <text x="150" y="22" class="b">Uni12</text>
+    <!-- uni13 with tail -->
+    <rect x="790" y="96" width="65" height="16" rx="3" class="pri"/><rect x="855" y="96" width="50" height="16" rx="3" class="tail"/>
+    <path d="M786 104 H700" class="ln" marker-end="url(#ar)"/>
+    <text x="790" y="130" class="b">Uni13 + tail</text>
+    <text x="0" y="170" class="sm">the amplicon (plus strand)</text>
+    <rect x="150" y="180" width="60" height="26" class="pri"/><rect x="210" y="180" width="580" height="26" class="tpl"/><rect x="790" y="180" width="65" height="26" class="pri"/><rect x="855" y="180" width="50" height="26" class="tail"/>
+    <text x="180" y="198" text-anchor="middle" class="on">12</text><text x="822" y="198" text-anchor="middle" class="on">13</text><text x="880" y="198" text-anchor="middle" class="on">tail</text>
+    <text x="150" y="228" class="sm">from the primer</text>
+    <text x="500" y="228" text-anchor="middle" class="sm">copied from the virus</text>
+    <text x="905" y="228" text-anchor="end" class="sm">from the primer</text>
+  </svg></div>
+  <table>
+    <tr><th>scheme (<code>-s</code>)</th><th>left end</th><th>right end</th></tr>
+    <tr><td><code>uni12-mbt13</code> (default)</td><td class="seq">AGCRAAAGCAGG</td><td class="seq"><span style="color:var(--tail)">ACGCGTGATC</span>AGTAGAAACAAGG</td></tr>
+    <tr><td><code>mbt</code></td><td class="seq"><span style="color:var(--tail)">ACGCGTGATC</span>AGC[A/R]AAAGCAGG</td><td class="seq"><span style="color:var(--tail)">ACGCGTGATC</span>AGTAGAAACAAGG</td></tr>
+    <tr><td><code>uni</code></td><td class="seq">AGC[A/R]AAAGCAGG</td><td class="seq">AGTAGAAACAAGG</td></tr>
+  </table>
+  <p>flucut stores each primer with the position where the <span style="color:var(--tail)">tail</span> ends and the terminus begins, so it can cut between them.</p>
+</div></section>
+
+<!-- 4 -->
+<section><div class="in">
+  <div class="kick">Problem 1</div>
+  <h2>Bases under a primer are not measurements</h2>
+  <div class="fig"><svg viewBox="0 0 1000 210" role="img" aria-label="A primer overwrites a difference in the template">
+    <text x="0" y="30" class="sm">virus</text>
+    <text x="120" y="30" class="mono">A G C <tspan class="badt b">G</tspan> A A A G C <tspan class="badt b">T</tspan> G G  a t g g a g a a a a t a ...</text>
+    <text x="0" y="70" class="sm">primer</text>
+    <text x="120" y="70" class="mono" style="fill:var(--pri)">A G C R A A A G C A G G</text>
+    <path d="M230 82 V112" class="lm" marker-end="url(#arm)"/>
+    <text x="250" y="102" class="sm">PCR: the primer becomes the start of every copy</text>
+    <text x="0" y="140" class="sm">reads</text>
+    <text x="120" y="140" class="mono"><tspan style="fill:var(--pri)">A G C R A A A G C A G G</tspan>  a t g g a g a a a a t a ...</text>
+    <text x="120" y="164" class="mono"><tspan style="fill:var(--pri)">A G C R A A A G C A G G</tspan>  a t g g a g a a a a t a ...</text>
+    <text x="0" y="198" class="sm">The virus had T; every read shows the primer's A. The difference is erased, and the tail is not virus at all.</text>
+  </svg></div>
+  <div class="cols">
+    <div class="box"><h3>Consequence</h3><p>A variant called under a primer is an artefact. These bases must be removed before assembly.</p></div>
+    <div class="box"><h3>IRMA does not do it</h3><p>It matches one adapter sequence, exactly or with one mismatch. Primer trimming has to happen first.</p></div>
+  </div>
+</div></section>
+
+<!-- 5 -->
+<section><div class="in">
+  <div class="kick">Problem 2</div>
+  <h2>Internal priming: the primer starts a copy mid-segment</h2>
+  <div class="fig"><svg viewBox="0 0 1000 345" role="img" aria-label="Internal priming in the HA segment">
+    <text x="0" y="18" class="sm">HA segment</text>
+    <rect x="60" y="28" width="14" height="20" class="pri"/><rect x="74" y="28" width="852" height="20" class="tpl"/><rect x="926" y="28" width="14" height="20" class="pri"/>
+    <rect x="590" y="24" width="14" height="28" class="badf"/>
+    <text x="597" y="16" text-anchor="middle" class="sm badt">Uni12-like site</text>
+    <text x="0" y="86" class="sm">normal</text><text x="0" y="100" class="sm">reads</text>
+    <rect x="60" y="76" width="14" height="12" class="pri"/><rect x="74" y="76" width="852" height="12" class="tpl"/><rect x="926" y="76" width="14" height="12" class="pri"/>
+    <rect x="60" y="94" width="14" height="12" class="pri"/><rect x="74" y="94" width="852" height="12" class="tpl"/><rect x="926" y="94" width="14" height="12" class="pri"/>
+    <text x="0" y="140" class="sm">internally</text><text x="0" y="154" class="sm">primed</text>
+    <g>
+      <rect x="590" y="128" width="14" height="12" class="badf"/><rect x="604" y="128" width="322" height="12" class="tpl"/><rect x="926" y="128" width="14" height="12" class="pri"/>
+      <rect x="590" y="146" width="14" height="12" class="badf"/><rect x="604" y="146" width="322" height="12" class="tpl"/><rect x="926" y="146" width="14" height="12" class="pri"/>
+      <rect x="590" y="164" width="14" height="12" class="badf"/><rect x="604" y="164" width="322" height="12" class="tpl"/><rect x="926" y="164" width="14" height="12" class="pri"/>
+      <rect x="590" y="182" width="14" height="12" class="badf"/><rect x="604" y="182" width="322" height="12" class="tpl"/><rect x="926" y="182" width="14" height="12" class="pri"/>
+    </g>
+    <path d="M597 56 V206" class="badl dash"/>
+    <text x="620" y="218" class="sm">start with primer bases where the virus has others</text>
+    <rect x="60" y="240" width="880" height="92" rx="8" class="cardf"/>
+    <text x="80" y="266" class="sm">at the site</text>
+    <text x="200" y="266" class="mono">virus   G G C G A <tspan class="okt b">T</tspan> A G C A G G</text>
+    <text x="200" y="290" class="mono">primer  <tspan style="fill:var(--pri)">A G C R A <tspan class="badt b">A</tspan> A G C A G G</tspan></text>
+    <text x="640" y="266" class="sm">codon ATA = Ile (true)</text>
+    <text x="640" y="290" class="sm badt">codon AAA = Lys (false)</text>
+    <text x="80" y="320" class="sm">sequence around the site shown schematically</text>
+  </svg></div>
+  <p>If enough reads start at the site, the consensus takes the primer's base. The variant recurs in every run, so it looks real.</p>
+</div></section>
+
+<!-- 6 -->
+<section><div class="in">
+  <div class="kick">The case behind flucut</div>
+  <h2>A false Ile→Lys change in H5N1 HA</h2>
+  <div class="cols">
+    <div class="box"><div class="big bad">GLFGA<u>K</u>A</div><p>instead of GLFGA<u>I</u>A, in the fusion peptide. One base: <code>ATA</code> → <code>AAA</code>.</p></div>
+    <div class="box"><div class="big">140 / 787</div><p>HA sequences of one laboratory carried the false form.</p></div>
+    <div class="box"><div class="big">109</div><p>H5N1 HA records in GenBank have <code>AAA</code> there (29,777 have <code>ATA</code>).</p></div>
+  </div>
+  <div class="fig"><svg viewBox="0 0 1000 150" role="img" aria-label="Codon counts by read start in a public Illumina run">
+    <text x="0" y="18" class="sm">Public Illumina run SRR34913296 (GenBank consensus has AAA): codon seen in reads covering the site</text>
+    <text x="0" y="56">reads starting before the site</text>
+    <rect x="300" y="42" width="568" height="20" class="okf"/><rect x="868" y="42" width="32" height="20" class="badf"/>
+    <text x="310" y="57" class="on">ATA 35</text><text x="906" y="57" class="sm">AAA 2</text>
+    <text x="0" y="100">reads starting at the site</text>
+    <rect x="300" y="86" width="13" height="20" class="okf"/><rect x="313" y="86" width="587" height="20" class="badf"/>
+    <text x="325" y="101" class="on">AAA 92</text><text x="250" y="101" class="sm">ATA 2</text>
+    <text x="0" y="138" class="sm">The AAA comes with the reads that begin at the site: it is the primer's, not the virus'.</text>
+  </svg></div>
+</div></section>
+
+<!-- 7 -->
+<section><div class="in">
+  <div class="kick">The idea</div>
+  <h2>Three rules that follow from the biology</h2>
+  <div class="fig"><svg viewBox="0 0 1000 250" role="img" aria-label="Cut by position near the ends, not inside">
+    <text x="0" y="20" class="b">1. Cut by position, not by difference</text>
+    <rect x="40" y="32" width="50" height="18" class="flank"/><rect x="90" y="32" width="40" height="18" class="pri"/><rect x="130" y="32" width="330" height="18" class="tpl"/>
+    <path d="M130 26 V58" class="badl"/><text x="136" y="72" class="sm">everything from the primer outward goes, always</text>
+    <text x="520" y="20" class="b">2. Only near the read ends</text>
+    <rect x="560" y="32" width="40" height="18" class="pri"/><rect x="600" y="32" width="150" height="18" class="tpl"/><rect x="750" y="32" width="40" height="18" class="pri" opacity=".55"/><rect x="790" y="32" width="170" height="18" class="tpl"/>
+    <rect x="556" y="28" width="90" height="26" rx="4" class="lm dash"/>
+    <text x="556" y="72" class="sm">window</text>
+    <text x="750" y="72" class="sm">primer-like, but template: left alone</text>
+    <text x="0" y="120" class="b">3. An internally primed read is just a read with a primer at its end</text>
+    <rect x="40" y="134" width="16" height="16" class="pri"/><rect x="56" y="134" width="700" height="16" class="tpl"/>
+    <rect x="40" y="156" width="16" height="16" class="pri"/><rect x="56" y="156" width="700" height="16" class="tpl"/>
+    <rect x="480" y="182" width="16" height="16" class="badf"/><rect x="496" y="182" width="260" height="16" class="tpl"/>
+    <rect x="480" y="204" width="16" height="16" class="badf"/><rect x="496" y="204" width="260" height="16" class="tpl"/>
+    <path d="M488 128 V226" class="lm dash"/>
+    <text x="770" y="148" class="sm">full-length reads carry</text><text x="770" y="164" class="sm">the true base at the site</text>
+    <text x="770" y="196" class="sm">remove the primer here</text><text x="770" y="212" class="sm">and the artefact is gone</text>
+  </svg></div>
+  <p>So removing every primer by position removes the artefact, with no reference needed. References add two things: complete segment ends, and a measurement of internal priming.</p>
+</div></section>
+
+<!-- 8 -->
+<section><div class="in">
+  <div class="kick">Algorithms · conventions</div>
+  <h2>Notation used in the pseudocode</h2>
+<div class="fig"><table><tr><th>object</th><th>fields and meaning</th></tr><tr><td>primer <code>p</code></td><td>a sequence: 5′ protocol <i>tail</i> (possibly empty), 3′ conserved <i>terminus</i> (12 or 13 bases). Right primers are stored reverse-complemented, terminus first.</td></tr><tr><td>primer hit <code>hp</code></td><td><code>hp.start</code>, <code>hp.end</code>, <code>hp.errors</code>, <code>hp.terminus_start</code>, <code>hp.terminus_end</code> (from the alignment path)</td></tr><tr><td>reference hit <code>hr</code></td><td><code>hr.ref</code>, <code>hr.pos</code>, <code>hr.strand</code>, <code>hr.errors</code>; <code>hr.pos</code> is the plus-strand position of the first probe base; <code>hr.ambiguous</code>: another reference matches the probe with as few errors</td></tr><tr><td>end <code>x</code></td><td><code>a.left</code>, <code>a.right</code>: the primer hit there (or NIL), <code>x.hit</code> the reference hit of its probe, <code>x.origin</code>, <code>x.inner</code></td></tr><tr><td><code>FIND(p, s, k)</code></td><td>best alignment of all of <code>p</code> inside <code>s</code>, ≤ <code>k</code> errors, IUPAC-aware; bit-parallel (Myers, edlib): <i>O</i>(⌈|p|/64⌉ · |s|)</td></tr><tr><td><code>MAX_ERRORS(p, e)</code></td><td>errors accepted in a match of <code>p</code>: ⌊<i>e</i> · |p|⌋, e.g. 2 of 12 bases at 20%</td></tr><tr><td><code>INC(c)</code>, <code>INC(c, v)</code></td><td>add 1, or <code>v</code>, to the counter <code>c</code>; <code>INC(c) if condition</code> only when the condition holds</td></tr><tr><td><code>argmax</code>, <code>argmin</code></td><td>the index at which an array (or an expression over an index) is largest, or smallest</td></tr><tr><td>parameters</td><td><i>e</i> most errors accepted in a primer match, as a share of the primer length (20% or 30%) · <i>W</i> = 100 window (Illumina 10) · <i>P</i> = 32 probe · <i>T</i> = 60 terminal window</td></tr></table></div>
+<p class="sm" style="color:var(--muted);font-size:.85rem">Cormen-style pseudocode, 1-based positions; <code>s[i:j]</code> is inclusive. Every step is numbered; a comment line that introduces a step carries its number, and the code under it has none. <code>(→ A4)</code>: the procedure called in the step is defined in that section; the secondary procedures are in the appendix (D). Symbols of the analyses: reads <i>n</i> total length, <i>N</i> number, <i>n′</i> length of one; references <i>m</i>, <i>M</i>, <i>m′</i> likewise; <i>W</i> window, <i>P</i> probe length, <i>h</i> seed hits of a probe. Full text: methods.md.</p>
+</div></section>
+
+<!-- 9 -->
+<section><div class="in">
+  <div class="kick">Overview</div>
+  <h2>One run, from files to report</h2>
+  <div class="fig"><svg viewBox="0 0 1000 400" role="img" aria-label="Flow of a flucut run">
+    <g>
+      <rect x="20" y="16" width="200" height="56" rx="8" class="cardf"/><text x="120" y="40" text-anchor="middle" class="b">Inputs</text><text x="120" y="58" text-anchor="middle" class="sm">FASTQ, BAM, barcode dirs</text>
+      <rect x="280" y="16" width="200" height="56" rx="8" class="cardf"/><text x="380" y="40" text-anchor="middle" class="b">Readsets</text><text x="380" y="58" text-anchor="middle" class="sm">one per sample</text>
+      <rect x="540" y="16" width="440" height="56" rx="8" class="cardf"/><text x="760" y="40" text-anchor="middle" class="b">Run setup</text><text x="760" y="58" text-anchor="middle" class="sm">scheme · references + 10-mer index · errors allowed in primers</text>
+      <path d="M220 44 H276" class="ln" marker-end="url(#ar)"/><path d="M480 44 H536" class="ln" marker-end="url(#ar)"/>
+    </g>
+    <path d="M760 72 V100" class="ln" marker-end="url(#ar)"/>
+    <rect x="540" y="104" width="440" height="44" rx="8" class="cardf"/><text x="760" y="131" text-anchor="middle"><tspan class="b">Per sample:</tspan> for each segment, the reference closest to its reads</text>
+    <path d="M760 148 V172" class="ln" marker-end="url(#ar)"/>
+    <rect x="20" y="176" width="960" height="132" rx="10" class="cardf"/>
+    <text x="36" y="198" class="b">Per read</text>
+    <g>
+      <rect x="36" y="212" width="130" height="80" rx="6" style="fill:var(--bg);stroke:var(--line)"/><text x="101" y="240" text-anchor="middle">split</text><text x="101" y="258" text-anchor="middle" class="sm">joined</text><text x="101" y="274" text-anchor="middle" class="sm">amplicons</text>
+      <rect x="194" y="212" width="130" height="80" rx="6" style="fill:var(--bg);stroke:var(--line)"/><text x="259" y="240" text-anchor="middle">find primers</text><text x="259" y="258" text-anchor="middle" class="sm">both ends,</text><text x="259" y="274" text-anchor="middle" class="sm">both strands</text>
+      <rect x="352" y="212" width="130" height="80" rx="6" style="fill:var(--bg);stroke:var(--line)"/><text x="417" y="240" text-anchor="middle">adapters</text><text x="417" y="258" text-anchor="middle" class="sm">where no</text><text x="417" y="274" text-anchor="middle" class="sm">primer</text>
+      <rect x="510" y="212" width="130" height="80" rx="6" style="fill:var(--bg);stroke:var(--line)"/><text x="575" y="240" text-anchor="middle">classify ends</text><text x="575" y="258" text-anchor="middle" class="sm">terminal /</text><text x="575" y="274" text-anchor="middle" class="sm">internal</text>
+      <rect x="668" y="212" width="130" height="80" rx="6" style="fill:var(--bg);stroke:var(--line)"/><text x="733" y="240" text-anchor="middle">decide cut</text><text x="733" y="258" text-anchor="middle" class="sm">keep terminus</text><text x="733" y="274" text-anchor="middle" class="sm">only if sure</text>
+      <rect x="826" y="212" width="138" height="80" rx="6" style="fill:var(--bg);stroke:var(--line)"/><text x="895" y="240" text-anchor="middle">write + count</text><text x="895" y="258" text-anchor="middle" class="sm">record, tags,</text><text x="895" y="274" text-anchor="middle" class="sm">statistics</text>
+      <path d="M166 252 H190" class="ln" marker-end="url(#ar)"/><path d="M324 252 H348" class="ln" marker-end="url(#ar)"/><path d="M482 252 H506" class="ln" marker-end="url(#ar)"/><path d="M640 252 H664" class="ln" marker-end="url(#ar)"/><path d="M798 252 H822" class="ln" marker-end="url(#ar)"/>
+    </g>
+    <path d="M500 308 V332" class="ln" marker-end="url(#ar)"/>
+    <g>
+      <rect x="20" y="336" width="180" height="50" rx="8" class="cardf"/><text x="110" y="366" text-anchor="middle">trimmed FASTQ</text>
+      <rect x="215" y="336" width="180" height="50" rx="8" class="cardf"/><text x="305" y="366" text-anchor="middle">summary.tsv</text>
+      <rect x="410" y="336" width="180" height="50" rx="8" class="cardf"/><text x="500" y="366" text-anchor="middle">lengths.tsv</text>
+      <rect x="605" y="336" width="180" height="50" rx="8" class="cardf"/><text x="695" y="366" text-anchor="middle">HTML report</text>
+      <rect x="800" y="336" width="180" height="50" rx="8" class="cardf"/><text x="890" y="366" text-anchor="middle">JSON summary</text>
+    </g>
+  </svg></div>
+</div></section>
+
+<!-- 10 -->
+<section><div class="in">
+  <div class="kick">Algorithms · A1, D2</div>
+  <h2>The run: one pass, readset by readset</h2>
+<div class="algos"><pre class="algo "><b class="pn">FLUCUT_RUN(inputs)</b>
+    <i>// scheme, refs, index, e and allowed are global: the procedures called read them</i>
+    readsets = readset, one per input sample (file <b>or</b> directory)
+    scheme = the left <b>and</b> right primers (option -s)
+    refs = reference set (built-in, user-specified, <b>or</b> <b>NIL</b>)
+<u> 1</u>  <i>// k-mer index of the references: [k-mer → reference, position], k = 10 (→ D1)</i>
+    index = BUILD_INDEX(refs) <b>if</b> refs ≠ <b>NIL</b>
+<u> 2</u>  <i>// calibrate error allowance from primers in beginning of first readset: (→ A2)</i>
+    e = ALLOWED_ERROR_PERCENT(first readset in readsets)
+<u> 3</u>  <b>for each</b> rs in readsets
+<u> 4</u>      INIT_COUNTS(rs) <i>// set all statistics of rs to zero (→ D2)</i>
+<u> 5</u>      <i>// for each segment, the ref closest to its reads (→ A3)</i>
+        allowed = CLOSEST_REFERENCES(first file of rs)
+<u> 6</u>      <b>for each</b> read r of rs
+<u> 7</u>          <b>for each</b> part in SPLIT(r) <i>// split read if contains multiple amplicons (→ A4)</i>
+<u> 8</u>              a = ANALYSE_ENDS(part, W, W) <i>// computes: (→ A5)</i>
+                                             <i>// - primers at both ends</i>
+                                             <i>// - where each end started (terminal/internal)</i>
+                                             <i>// - the position range to keep (a.from:a.to)</i>
+<u> 9</u>              <i>// an end without a primer: remove its adapter, analyse again (→ A12)</i>
+                a = REMOVE_ADAPTERS(part, a) <b>if</b> N_PRIMERS(a) &lt; 2 <i>// adapter search can be turned off</i>
+<u>10</u>              <b>if</b> refs ≠ <b>NIL</b>
+<u>11</u>                  <i>// if no end located: place the read by a probe from inside it (→ A13)</i>
+                    a.placement = PLACE(part[a.from:a.to]) <b>if</b> a.left.hit == <b>NIL</b> <b>and</b> a.right.hit == <b>NIL</b>
+<u>12</u>                  <i>// if an end still has no position: locate it by probes further inside (→ A13)</i>
+                    LOCATE_ENDS_FROM_INSIDE(part, a) <b>if</b> a.left.hit == <b>NIL</b> <b>or</b> a.right.hit == <b>NIL</b>
+<u>13</u>                  <i>// d: reference bases between the positions of the two ends</i>
+                    d = |a.right.pos − a.left.pos| + 1
+<u>14</u>                  <i>// if the read has fewer bases than that, by over 100 and over 10%: a deletion (→ A14)</i>
+                    a.junction = FIND_JUNCTION(part, a) <b>if</b> d − length(part[a.from:a.to]) &gt; max(100, ⌊ d / 10 ⌋)
+<u>15</u>              <i>// is enough left of the part to be written?</i>
+                keep = a.to − a.from + 1 ≥ max(1, minimum length)
+<u>16</u>              UPDATE_COUNTS(rs, a, part, keep) <i>// add a to the statistics of rs (→ D2)</i>
+<u>17</u>              <i>// trimmed FASTQ record with tags (→ D3)</i>
+                WRITE_RECORD(rs.out, part, a) <b>if</b> keep
+<u>18</u>      WRITE_REPORTS(rs) <i>// tables and report from the statistics of rs (→ D3)</i></pre>
+<pre class="algo "><b class="pn">UPDATE_COUNTS(rs, a, part, keep)</b>
+    <i>// adds the analysis a of a part of a read to the statistics of its readset rs</i>
+    <i>// keep: whether the part is written (enough of it is left after trimming)</i>
+    <i>// INC(c) adds 1 to the counter c; INC(c, v) adds v</i>
+<u> 1</u>  <i>// counters of rs (one number each)</i>
+    INC(rs.reads_in)
+<u> 2</u>  INC(rs.bases_in, length(part))
+<u> 3</u>  INC(rs.reads_out)                      <b>if</b> keep
+<u> 4</u>  INC(rs.bases_out, a.to − a.from + 1)   <b>if</b> keep
+<u> 5</u>  INC(rs.too_short)                      <b>if</b> <b>not</b> keep
+<u> 6</u>  k = number of ends of a with a primer <i>// 0, 1 or 2</i>
+<u> 7</u>  INC(rs.primers_found[k])
+<u> 8</u>  INC(rs.minus_strand)   <b>if</b> a.strand == "−"
+<u> 9</u>  <i>// both primers, nothing between them</i>
+    INC(rs.dimers)         <b>if</b> k == 2 <b>and</b> a.to &lt; a.from
+<u>10</u>  <i>// primer-like matches inside the read</i>
+    INC(rs.with_internal)  <b>if</b> a.internal ≠ ⟨⟩
+<u>11</u>  <i>// adapter removed at the read start, at the read end</i>
+    INC(rs.adapter_start)  <b>if</b> a.adapter_start ≠ <b>NIL</b>
+<u>12</u>  INC(rs.adapter_end)    <b>if</b> a.adapter_end ≠ <b>NIL</b>
+<u>13</u>  <b>for each</b> x in ⟨a.left, a.right⟩ with x ≠ <b>NIL</b>
+<u>14</u>      <i>// origin of the end (terminal, internal, unknown) and primer of the scheme found there</i>
+        INC(rs.origin[x.side, x.origin])
+<u>15</u>      INC(rs.primer_used[x.side, x.primer])
+<u>16</u>  COUNT_SITE(rs, a) <i>// count where internally primed ends start (→ A15)</i>
+<u>17</u>  <i>// add template length of a complete amplicon to its histogram (→ A16)</i>
+    COUNT_LENGTH(rs, a)
+<u>18</u>  <i>// add span of the read to the coverage profile of its category (→ A17)</i>
+    COVER(rs, a)           <b>if</b> refs ≠ <b>NIL</b></pre>
+<pre class="algo "><b class="pn">INIT_COUNTS(rs)</b>
+   <i>// sets the statistics of the readset rs to zero, before its first read</i>
+<u>1</u>  set every counter of rs to 0: reads_in, bases_in, reads_out, bases_out, too_short,
+           primers_found[0:2], minus_strand, dimers, with_internal, adapter_start,
+           adapter_end, origin[side, origin], primer_used[side, primer]
+<u>2</u>  <b>if</b> refs ≠ <b>NIL</b>
+<u>3</u>      <b>for each</b> reference R of refs
+<u>4</u>          <i>// starts of internally primed ends, per position</i>
+           let rs.starts[R, side, 1:length(R)] be zeros
+<u>5</u>          <i>// spans begun and ended, per position and category c</i>
+           let rs.begins[R, c, 1:length(R)], rs.ends[R, c, 1:length(R)] be zeros
+<u>6</u>  <i>// template lengths of complete amplicons, bins of 10</i>
+   let rs.hist[k, 0:400] be zeros, <b>for each</b> reference k <b>and</b> NOT_LOCATED</pre></div>
+<div class="cols"><div class="box"><h3>Structure</h3><ul><li>a <b>readset</b> is one sample: a file, a directory, or a barcode directory</li><li>reads are split first, so that every primer ends up at an end of a part</li><li><code>keep</code>: a part is written only if enough of it is left; it is counted either way</li><li>a read is never reverse-complemented: positions refer to the read as given</li></ul></div><div class="box"><h3>Cost</h3><ul><li>index: <i>O</i>(<i>m</i>) plus a fixed table of 4<sup>10</sup> ≈ 10<sup>6</sup> entries (one per possible 10-mer), built once, shared read-only by the threads</li><li>reads: typically <i>O</i>(<i>n</i>), linear in the bases read; worst case <i>O</i>(<i>Nm</i> + <i>n</i> · <i>n′</i><sub>max</sub>)</li><li>memory independent of the number of reads: counts are arrays over the references</li></ul></div></div>
+</div></section>
+
+<!-- 11 -->
+<section><div class="in">
+  <div class="kick">Setup</div>
+  <h2>Two things are measured before trimming</h2>
+  <div class="cols">
+    <div class="box">
+      <h3>How error-prone are the reads? (<code>-e auto</code>)</h3>
+      <div class="fig" style="border:0;padding:0"><svg viewBox="0 0 460 190" style="min-width:300px" role="img" aria-label="Threshold of the error limit">
+        <text x="0" y="16" class="sm">first 1000 reads → error rate of the primer alignments</text>
+        <path d="M30 100 H440" class="ln" marker-end="url(#ar)"/>
+        <rect x="30" y="70" width="180" height="26" class="okf" opacity=".8"/><rect x="210" y="70" width="220" height="26" class="pri" opacity=".9"/>
+        <text x="120" y="88" text-anchor="middle" class="on">allow 20%</text><text x="320" y="88" text-anchor="middle" class="on">allow 30%</text>
+        <path d="M210 60 V110" class="ln"/><text x="210" y="52" text-anchor="middle" class="b">4%</text>
+        <text x="30" y="120" class="sm">0%</text><text x="430" y="120" text-anchor="end" class="sm">measured error rate</text>
+        <text x="30" y="150" class="sm">20%: 2 errors in Uni12, 4 in tailed Uni13</text>
+        <text x="30" y="168" class="sm">30%: 3 and 6</text>
+      </svg></div>
+    </div>
+    <div class="box">
+      <h3>Which reference is closest, segment by segment?</h3>
+      <div class="fig" style="border:0;padding:0"><svg viewBox="0 0 460 190" style="min-width:300px" role="img" aria-label="Votes for the references of each segment">
+        <text x="0" y="16" class="sm">8 probes from each of the first 2000 reads vote for a reference</text>
+        <text x="0" y="50" class="b">HA</text><rect x="50" y="38" width="250" height="16" class="tpl"/><rect x="301" y="38" width="6" height="16" class="flank"/><text x="316" y="51" class="sm">H5N1</text>
+        <text x="0" y="76" class="b">NA</text><rect x="50" y="64" width="232" height="16" class="tpl"/><rect x="283" y="64" width="24" height="16" class="flank"/><text x="316" y="77" class="sm">H5N1</text>
+        <text x="0" y="102" class="b">PB1</text><rect x="50" y="90" width="180" height="16" class="tail"/><rect x="231" y="90" width="76" height="16" class="flank"/><text x="316" y="103" class="sm">H7N9</text>
+        <text x="0" y="128" class="b">NP</text><rect x="50" y="116" width="118" height="16" class="tpl"/><rect x="169" y="116" width="138" height="16" class="flank"/><text x="316" y="129" class="sm">H5N1, no clear lead</text>
+        <text x="0" y="154" class="b">…</text>
+        <text x="0" y="182" class="sm">then one reference per segment is used: the one with most votes</text>
+      </svg></div>
+    </div>
+  </div>
+  <p>Why one reference per segment: the termini are shared but the coding regions diverge, so distant references attract noisy reads to spurious interior positions and inflate internal priming. Why segment by segment: a reassortant is closest to references of different subtypes in different segments.</p>
+</div></section>
+
+<!-- 12 -->
+<section><div class="in">
+  <div class="kick">Algorithm · A2</div>
+  <h2>Calibration of the error percentage allowed in primers</h2>
+<div class="algos"><pre class="algo "><b class="pn">ALLOWED_ERROR_PERCENT(file)</b>
+   <i>// ANALYSE_ENDS runs here with e = 20% (a provisional limit) and without references</i>
+<u>1</u>  errors = 0; bases = 0
+<u>2</u>  <b>for each</b> read r in first 1000 reads of file
+<u>3</u>      a = ANALYSE_ENDS(r, W, W) <i>// find the primers of both ends (→ A5)</i>
+<u>4</u>      <i>// x: the primer found at the left, then at the right end of r (NIL: none found)</i>
+       <b>for each</b> x in ⟨a.left, a.right⟩ with x ≠ <b>NIL</b>
+<u>5</u>          INC(errors, x.errors) <i>// errors of the primer alignment</i>
+<u>6</u>          INC(bases, x.end − x.start + 1) <i>// count bases in primer</i>
+<u>7</u>  rate = 0 <b>if</b> bases == 0 <b>else</b> errors / bases
+<u>8</u>  <b>return</b> 30% <b>if</b> rate ≥ 4% <b>else</b> 20%</pre><div><div class="fig"><table><tr><th>primer</th><th>length</th><th>errors at 20%</th><th>at 30%</th></tr><tr><td><code>uni12</code>, <code>uni12r</code></td><td>12</td><td>2</td><td>3</td></tr><tr><td><code>uni13</code></td><td>13</td><td>2</td><td>3</td></tr><tr><td><code>mbtuni-12</code>, <code>mbtuni-12.4r</code></td><td>22</td><td>4</td><td>6</td></tr><tr><td><code>mbtuni-13</code></td><td>23</td><td>4</td><td>6</td></tr></table></div></div></div>
+<div class="cols"><div class="box"><h3>Why a measured 4% gives a limit of 30%</h3><ul><li>the rate is an average over many bases, the limit a ceiling for one short primer</li><li>at 8% errors per base, 6.5% of the Uni12 primers have more than 2 errors, 1.2% more than 3</li><li>the measured rate understates the true one: primers beyond the provisional 20% are not found (simulated 4, 8, 12% measure 3.0, 5.0, 6.3%)</li></ul></div><div class="box"><h3>Why not always 30%</h3><ul><li>a wider limit also takes more of the virus for a primer: about 3 times more template removed in the benchmark</li><li>20%, 30% and 4% are calibrated on simulated reads</li></ul></div><div class="box"><h3>Cost</h3><ul><li>1000 reads, primers only: <i>O</i>(<i>n′</i>) per read, no references</li></ul></div></div>
+</div></section>
+
+<!-- 13 -->
+<section><div class="in">
+  <div class="kick">Algorithm · A3</div>
+  <h2>The closest reference of each segment</h2>
+<div class="algos"><pre class="algo "><b class="pn">CLOSEST_REFERENCES(file)</b>
+    <i>// find for each segment, the closest reference to its reads</i>
+    <i>// refs[s]: references of segment s in refs; R.subtype: the subtype of a reference R</i>
+    <i>// P: the probe length (32)</i>
+<u> 1</u>  undecided_segments = {s : length(refs[s]) &gt; 1} <i>// segments with multiple references</i>
+<u> 2</u>  allowed = refs <i>// of each undecided segment, only the closest will be left</i>
+<u> 3</u>  <b>if</b> undecided_segments ≠ ∅
+<u> 4</u>      votes = [0, 0, 0, ...] <i>// for each R in refs</i>
+<u> 5</u>      n = 0 <i>// reads used</i>
+<u> 6</u>      too_few = 1 <i>// segments with too few votes (init to 1 so first stage runs)</i>
+<u> 7</u>      <b>for each</b> limit in ⟨2000, 20000⟩
+<u> 8</u>          <b>if</b> too_few &gt; 0 <b>and</b> n &lt; n_reads(file)
+<u> 9</u>              <b>while</b> n &lt; min(limit, n_reads(file))
+<u>10</u>                  INC(n); r = nth read in file
+<u>11</u>                  <b>for</b> j = 1 <b>to</b> 8 <i>// probes evenly spaced along the read</i>
+<u>12</u>                      o = ⌊ (length(r) − P) · (2j − 1) / 16 ⌋
+<u>13</u>                      hr = LOCATE_SEEDED(r[o + 1:o + P]) <i>// finds where probe lies in ref (→ A10)</i>
+                        <i>// hr.ambiguous = another reference matches as well</i>
+<u>14</u>                      INC(votes[hr.ref]) <b>if</b> hr ≠ <b>NIL</b> <b>and</b> <b>not</b> hr.ambiguous
+<u>15</u>              <i>// clear segments: the leading ref has ≥ 20 and ≥ 60% of the segment's votes</i>
+                clear = ∅
+<u>16</u>              <b>for each</b> segment s in undecided_segments
+<u>17</u>                  best[s] = argmax(votes[refs[s]]) <i>// at a tie: the first</i>
+<u>18</u>                  total = sum(votes[refs[s]])
+<u>19</u>                  clear = clear ∪ {s} <b>if</b> votes[best[s]] ≥ 20 <b>and</b> votes[best[s]] ≥ 0.6 · total
+<u>20</u>              <i>// common: the subtype chosen in most clear segments (NIL if none is clear)</i>
+                n_clear = [0, 0, 0, ...] <i>// for each subtype</i>
+<u>21</u>              INC(n_clear[best[s].subtype]) <b>for each</b> s in clear
+<u>22</u>              common = argmax(n_clear) <b>if</b> clear ≠ ∅ <b>else</b> <b>NIL</b> <i>// at a tie: most votes</i>
+<u>23</u>              too_few = 0
+<u>24</u>              <b>for each</b> segment s in undecided_segments
+<u>25</u>                  <b>if</b> s in clear
+<u>26</u>                      allowed[s] = {best[s]}
+<u>27</u>                  <i>// possible choices of s: the close contenders; all, with too few votes</i>
+                    <b>else</b> possible = {R in refs[s] : votes[R] ≥ 0.5 · votes[best[s]]}
+<u>28</u>                      possible = refs[s] <b>if</b> votes[best[s]] &lt; 20
+<u>29</u>                      follow = the R in possible with R.subtype == common <i>// NIL if none</i>
+<u>30</u>                      <b>if</b> follow ≠ <b>NIL</b>
+<u>31</u>                          allowed[s] = {follow} <i>// as the clear segments</i>
+<u>32</u>                      <b>elseif</b> votes[best[s]] ≥ 20
+<u>33</u>                          allowed[s] = {best[s]} <i>// no clear lead: most votes</i>
+<u>34</u>                      <b>else</b> INC(too_few) <i>// s keeps all its references</i>
+<u>35</u>  <b>return</b> allowed</pre></div>
+<div class="cols"><div class="box"><h3>Matching</h3><ul><li>no primer is searched: a probe is 32 bases of the read, located through its 10-mers, at most 20% errors</li><li>it votes for the reference in which it has the fewest errors; a probe that several references match equally does not vote</li></ul></div><div class="box"><h3>Clear segments decide</h3><ul><li>clear: the leading reference has at least 20 votes and 60% of those of its segment</li><li>the subtype of most clear segments is the common one</li></ul></div><div class="box"><h3>The others follow, if they can</h3><ul><li>too few votes: the reference of the common subtype</li><li>no clear lead: the same, if it has at least half the votes of the leading one; otherwise most votes</li><li>no clear segment and too few votes: 20,000 reads, then all references</li></ul></div><div class="box"><h3>Cost</h3><ul><li>typically <i>O</i>(<i>P</i>) per probe; the decision is <i>O</i>(<i>M</i>)</li></ul></div></div>
+</div></section>
+
+<!-- 14 -->
+<section><div class="in">
+  <div class="kick">Per read · before anything else</div>
+  <h2>Reads holding several amplicons are split</h2>
+  <div class="fig"><svg viewBox="0 0 1000 310" role="img" aria-label="Splitting joined amplicons">
+    <text x="0" y="20" class="b">A pair: end of one amplicon, start of the next within 100 bases</text>
+    <rect x="40" y="32" width="20" height="20" class="pri"/><rect x="60" y="32" width="340" height="20" class="tpl"/><rect x="400" y="32" width="20" height="20" class="pri"/><rect x="420" y="32" width="20" height="20" class="tail"/><rect x="440" y="32" width="50" height="20" class="flank"/><rect x="490" y="32" width="20" height="20" class="badf"/><rect x="510" y="32" width="240" height="20" class="tpl"/><rect x="750" y="32" width="20" height="20" class="pri"/>
+    <path d="M440 24 V60 M490 24 V60" class="badl"/>
+    <text x="465" y="94" text-anchor="middle" class="sm">dropped</text><path d="M465 60 V80" class="lm"/>
+    <text x="230" y="76" text-anchor="middle" class="sm">part 1</text><text x="630" y="76" text-anchor="middle" class="sm">part 2: its internally primed start is now at an end</text>
+    <text x="0" y="130" class="b">A lone match where the read stops following the segment (needs references)</text>
+    <rect x="40" y="142" width="300" height="20" class="flank" opacity=".6"/><rect x="340" y="142" width="20" height="20" class="pri"/><rect x="360" y="142" width="400" height="20" class="tpl"/>
+    <path d="M340 134 V170" class="badl"/>
+    <text x="190" y="186" text-anchor="middle" class="sm">not found next to it in the reference</text><text x="560" y="186" text-anchor="middle" class="sm">located in the reference</text>
+    <text x="0" y="240" class="b">Not a junction: the segment continues on both sides</text>
+    <rect x="40" y="252" width="20" height="20" class="pri"/><rect x="60" y="252" width="290" height="20" class="tpl"/><rect x="350" y="252" width="20" height="20" class="pri" opacity=".55"/><rect x="370" y="252" width="380" height="20" class="tpl"/><rect x="750" y="252" width="20" height="20" class="pri"/>
+    <text x="360" y="294" text-anchor="middle" class="sm">primer-like site inside a full-length read: left alone</text>
+  </svg></div>
+  <p>Without this, primers of internally primed amplicons hidden inside joined reads can alone put <code>AAA</code> into the consensus of a low-coverage sample. Each part is written as <code>&lt;read&gt;_k</code>.</p>
+</div></section>
+
+<!-- 15 -->
+<section><div class="in">
+  <div class="kick">Algorithm · A4</div>
+  <h2>Splitting: where does one amplicon end and the next begin?</h2>
+<div class="algos"><pre class="algo "><b class="pn">SPLIT(read)</b>
+<u> 1</u>  n = length(read)
+<u> 2</u>  M = TERMINUS_MATCHES(read)
+<u> 3</u>  parts = ⟨⟩; begin = 1; i = 1
+<u> 4</u>  <b>while</b> i ≤ length(M) <b>and</b> length(parts) &lt; 7 <i>// at most 8 parts</i>
+<u> 5</u>      m = M[i]
+<u> 6</u>      next = M[i + 1] <b>if</b> i &lt; length(M) <b>else</b> <b>NIL</b>
+<u> 7</u>      <i>// a pair: the end of an amplicon, then within 100 bases the start of</i>
+        <i>// another, with at most 2 errors in the two matches together</i>
+        <b>if</b> next ≠ <b>NIL</b> <b>and</b> m.kind == END <b>and</b> next.kind == START
+                <b>and</b> next.start − m.end − 1 ≤ 100 <b>and</b> m.errors + next.errors ≤ 2
+<u> 8</u>          runs_through = <b>FALSE</b>
+<u> 9</u>          <b>if</b> refs ≠ <b>NIL</b>
+<u>10</u>              <i>// the read runs through the pair if the bases before it and</i>
+                <i>// those after it are next to each other in a reference</i>
+                a = max(1, m.start − P); b = next.end + 1
+<u>11</u>              x = LOCATE(read[a:m.start − 1]) <i>// locate the probe in the references (→ A10)</i>
+<u>12</u>              y = LOCATE(read[b:b + P − 1])
+<u>13</u>              runs_through = CONTINUOUS(x, y, b − a, 30)
+<u>14</u>          <b>if</b> <b>not</b> runs_through
+<u>15</u>              <i>// an amplicon ends, the next begins: the gap is dropped</i>
+                append (begin, m.end) to parts
+<u>16</u>              begin = next.start
+<u>17</u>          INC(i) <i>// next is not looked at again</i>
+<u>18</u>      <b>elseif</b> refs ≠ <b>NIL</b>
+<u>19</u>          <b>if</b> m.kind == START <b>and</b> m.start &gt; W + 1 <b>and</b> STOPS_HERE(read, m)
+<u>20</u>              b = PRIMER_BOUND(read, m) <i>// the tail goes with its primer</i>
+<u>21</u>              append (begin, b − 1) to parts
+<u>22</u>              begin = b
+<u>23</u>          <b>elseif</b> m.kind == END <b>and</b> m.end &lt; n − W <b>and</b> STOPS_HERE(read, m)
+<u>24</u>              b = PRIMER_BOUND(read, m)
+<u>25</u>              append (begin, b) to parts
+<u>26</u>              begin = b + 1
+<u>27</u>      INC(i)
+<u>28</u>  append (begin, n) to parts
+<u>29</u>  <b>return</b> parts without its empty intervals</pre>
+<pre class="algo "><b class="pn">TERMINUS_MATCHES(read)</b>
+   <i>// every match of a terminus, at most 2 errors; of overlapping ones the best</i>
+<u>1</u>  C = ∅
+<u>2</u>  <b>for each</b> pattern t, in order
+<u>3</u>      <b>for each</b> hp in FIND_ALL(t, read, min(MAX_ERRORS(t, e), 2))
+<u>4</u>          C = C ∪ {hp, with hp.kind = t.kind <b>and</b> hp.pattern = t}
+<u>5</u>  M = ⟨⟩
+<u>6</u>  <b>for each</b> c in C, by errors, then order of the pattern, then start
+<u>7</u>      append c to M <b>if</b> c overlaps no match of M <b>and</b> length(M) &lt; 16
+<u>8</u>  <b>return</b> M sorted by start</pre></div>
+<div class="cols"><div class="box"><h3>Patterns</h3><ul><li>the conserved terminus of each primer and its reverse complement</li><li>typed START (an amplicon begins here, on this strand) or END</li><li>one pass per pattern finds every match; at most 2 errors; of overlapping matches the best; at most 16</li></ul></div><div class="box"><h3>Two grounds for a cut</h3><ul><li>a <b>pair</b>: END then START within 100 bases; the gap (tails, adapters, barcodes) is dropped; needs no reference (conditions: slide after next)</li><li>a <b>lone match</b> beyond the window of its read end, where the read stops following the segment (next slide)</li></ul></div></div>
+</div></section>
+
+<!-- 16 -->
+<section><div class="in">
+  <div class="kick">Algorithm · A4</div>
+  <h2>A lone match is a junction only if the read stops there</h2>
+<div class="algos"><pre class="algo "><b class="pn">STOPS_HERE(read, m)</b>
+<u> 1</u>  <i>// the amplicon side of m must hold a whole probe, found in the references ...</i>
+    <b>if</b> m.kind == START
+<u> 2</u>      <b>return</b> <b>FALSE</b> <b>if</b> m.end + P &gt; length(read)
+<u> 3</u>      <i>// locate the probe in the references (→ A10)</i>
+        inner = LOCATE(read[m.end + 1:m.end + P])
+<u> 4</u>  <b>else</b>
+<u> 5</u>      <b>return</b> <b>FALSE</b> <b>if</b> m.start ≤ P
+<u> 6</u>      inner = LOCATE(read[m.start − P:m.start − 1])
+<u> 7</u>  <b>return</b> <b>FALSE</b> <b>if</b> inner == <b>NIL</b>
+<u> 8</u>  <i>// ... and the other side must not continue it; three probes are tried</i>
+    <b>for</b> i = 0 <b>to</b> 2
+<u> 9</u>      <b>if</b> m.kind == START
+<u>10</u>          a = max(1, m.start − (i + 1) · P)
+<u>11</u>          outer = LOCATE(read[a:a + P − 1])
+<u>12</u>          <b>return</b> <b>FALSE</b> <b>if</b> CONTINUOUS(outer, inner, m.end + 1 − a, 10 · (i + 1))
+<u>13</u>      <b>else</b>
+<u>14</u>          a = max(1, m.start − P) <i>// first base of the inner probe</i>
+<u>15</u>          b = m.end + 1 + i · P
+<u>16</u>          outer = LOCATE(read[b:b + P − 1])
+<u>17</u>          <b>return</b> <b>FALSE</b> <b>if</b> CONTINUOUS(inner, outer, b − a, 10 · (i + 1))
+<u>18</u>  <b>return</b> <b>TRUE</b></pre>
+<pre class="algo "><b class="pn">CONTINUOUS(x, y, in_read, tolerance)</b>
+   <i>// two located probes, x before y in the read, their first bases in_read apart</i>
+<u>1</u>  <b>if</b> x == <b>NIL</b> <b>or</b> y == <b>NIL</b> <b>or</b> x.ref ≠ y.ref <b>or</b> x.strand ≠ y.strand
+<u>2</u>      <b>return</b> <b>FALSE</b>
+<u>3</u>  in_ref = y.pos − x.pos <b>if</b> x.strand == "+" <b>else</b> x.pos − y.pos
+<u>4</u>  <b>return</b> in_ref − in_read ≥ −tolerance</pre></div>
+<div class="cols"><div class="box"><h3>Three chances</h3><ul><li>a virus can differ from the reference next to a site (e.g. the HA cleavage site, just before its Uni12-like site)</li><li>probes at 0, 1 and 2 probe lengths outwards, tolerance 10, 20, 30</li></ul></div><div class="box"><h3>One-sided tolerance</h3><ul><li><code>in_ref − in_read ≥ −tolerance</code>: any <i>longer</i> distance on the reference is accepted</li><li>a deletion junction can resemble a primer (PB2 around 2082): such a read is one template</li></ul></div><div class="box"><h3>Cost</h3><ul><li>7 probe locations per match tested: typically <i>O</i>(<i>P</i>) each</li><li>matches inside the window of a read end are not tested</li></ul></div></div>
+</div></section>
+
+<!-- 17 -->
+<section><div class="in">
+  <div class="kick">Algorithm · A4</div>
+  <h2>A pair must be clean, and a cut keeps the tail with its primer</h2>
+<div class="algos"><pre class="algo "><b class="pn">PRIMER_BOUND(read, m)</b>
+    <i>// where the primer of m begins (START) or ends (END): its tail lies outside m</i>
+    <i>// tailed(m): the whole primers, as on the strand of the read, with terminus m.pattern</i>
+<u> 1</u>  b = m.start <b>if</b> m.kind == START <b>else</b> m.end
+<u> 2</u>  <b>for each</b> primer o in tailed(m)
+<u> 3</u>      k = MAX_ERRORS(o, e)
+<u> 4</u>      reach = length(o) − length(m.pattern) + k
+<u> 5</u>      <b>if</b> m.kind == START
+<u> 6</u>          hp = FIND(o, read[m.start − reach:m.end], k)
+<u> 7</u>          b = min(b, hp.start) <b>if</b> hp ≠ <b>NIL</b>
+<u> 8</u>      <b>else</b>
+<u> 9</u>          hp = FIND(o, read[m.start:m.end + reach], k)
+<u>10</u>          b = max(b, hp.end) <b>if</b> hp ≠ <b>NIL</b>
+<u>11</u>  <b>return</b> b</pre></div>
+<div class="cols"><div class="box"><h3>Chance matches</h3><ul><li>a terminus has 12 or 13 bases: at most 2 errors, whatever is allowed in a primer</li><li>a pair: at most 2 errors in its two matches together</li><li>with references, a pair the read runs through is template</li></ul></div><div class="box"><h3>Tails</h3><ul><li>the terminus is the inner part of a tailed primer</li><li>the cut at a lone match goes to the outer end of the whole primer</li></ul></div></div>
+</div></section>
+
+<!-- 18 -->
+<section><div class="in">
+  <div class="kick">Algorithms · A5, D4</div>
+  <h2>The ends of a read: both strands, primers, origins, the part to keep</h2>
+<div class="algos"><pre class="algo "><b class="pn">ANALYSE_ENDS(seq, w_start, w_end)</b>
+<u> 1</u>  <i>// search the primers of the two ends in one orientation (→ A6)</i>
+    plus = LAYOUT(seq, w_start, w_end)
+<u> 2</u>  minus = <b>NIL</b>
+<u> 3</u>  <b>if</b> N_PRIMERS(plus) &lt; 2 <b>or</b> TOTAL_ERRORS(plus) &gt; 0
+<u> 4</u>      minus = LAYOUT(RC(seq), w_end, w_start)
+<u> 5</u>  <i>// MINUS_IS_BETTER: more primers, then fewer errors; at a tie, plus (→ D4)</i>
+    <b>if</b> minus ≠ <b>NIL</b> <b>and</b> N_PRIMERS(minus) &gt; 0 <b>and</b> MINUS_IS_BETTER(minus, plus)
+<u> 6</u>      a = minus
+<u> 7</u>      s = RC(seq)
+<u> 8</u>      a.strand = "−"
+<u> 9</u>  <b>else</b> a = plus
+<u>10</u>      s = seq
+<u>11</u>      a.strand = "+"
+<u>12</u>  a.strand = "." <b>if</b> N_PRIMERS(a) == 0
+<u>13</u>  <i>// collect primer matches between the two end primers (→ A8)</i>
+    a.internal = MATCHES_INSIDE(s, a)
+<u>14</u>  <i>// locate the probe of each end and set its origin (→ A9)</i>
+    CLASSIFY_ENDS(s, a) <b>if</b> refs ≠ <b>NIL</b>
+<u>15</u>  (a.from, a.to) = KEEP(a, length(s)) <i>// compute the part of the read to keep (→ A11)</i>
+<u>16</u>  <b>if</b> minus ≠ <b>NIL</b> <b>and</b> a.from ≤ a.to
+<u>17</u>      <i>// remove a primer of the same end found at the other read end (→ A11)</i>
+        CUT_FACING_PRIMER(a, the layout <b>not</b> chosen, length(s))
+<u>18</u>  <b>if</b> a.strand == "−"
+<u>19</u>      mirror a.from, a.to <b>and</b> a.internal back to the positions of seq
+<u>20</u>  <b>return</b> a</pre>
+<pre class="algo "><b class="pn">MINUS_IS_BETTER(minus, plus)</b>
+<u>1</u>  <b>if</b> N_PRIMERS(minus) ≠ N_PRIMERS(plus)
+<u>2</u>      <b>return</b> N_PRIMERS(minus) &gt; N_PRIMERS(plus)
+<u>3</u>  <b>return</b> TOTAL_ERRORS(minus) &lt; TOTAL_ERRORS(plus) <i>// at a tie: plus</i></pre></div>
+<div class="cols"><div class="box"><h3>Why both strands</h3><ul><li>tailed primers of the two ends share their tail: a primer of one end matches, with errors, at the other end of a read of the opposite strand</li><li>the reverse complement is skipped only when the plus layout is complete without errors</li></ul></div><div class="box"><h3>Cost</h3><ul><li>typical <i>O</i>(<i>n′</i>): the search inside the read is the only step that reads all of it</li><li>worst case adds <i>O</i>(<i>m</i>) per probe without a seed</li></ul></div></div>
+</div></section>
+
+<!-- 19 -->
+<section><div class="in">
+  <div class="kick">Per read · step 1</div>
+  <h2>The window, and both orientations</h2>
+  <div class="fig"><svg viewBox="0 0 1000 290" role="img" aria-label="Window at read ends and strand choice">
+    <rect x="40" y="40" width="60" height="22" class="flank"/><rect x="100" y="40" width="30" height="22" class="pri"/><rect x="130" y="40" width="330" height="22" class="tpl"/><rect x="460" y="40" width="30" height="22" class="pri" opacity=".55"/><rect x="490" y="40" width="350" height="22" class="tpl"/><rect x="840" y="40" width="30" height="22" class="pri"/><rect x="870" y="40" width="30" height="22" class="tail"/><rect x="900" y="40" width="60" height="22" class="flank"/>
+    <rect x="40" y="32" width="150" height="38" rx="5" class="lm dash"/><rect x="810" y="32" width="150" height="38" rx="5" class="lm dash"/>
+    <text x="115" y="24" text-anchor="middle" class="sm">window: 100 bases</text><text x="885" y="24" text-anchor="middle" class="sm">window: 100 bases</text>
+    <path d="M115 76 V96" class="lm" marker-end="url(#arm)"/><text x="115" y="112" text-anchor="middle" class="okt">accepted, trimmed</text>
+    <path d="M475 76 V96" class="lm" marker-end="url(#arm)"/><text x="475" y="112" text-anchor="middle">counted, not trimmed</text><text x="475" y="128" text-anchor="middle" class="sm">tag ni</text>
+    <path d="M885 76 V96" class="lm" marker-end="url(#arm)"/><text x="885" y="112" text-anchor="middle" class="okt">accepted, trimmed</text>
+    <text x="0" y="170" class="b">Either strand can be sequenced</text>
+    <text x="0" y="198" class="sm">plus</text>
+    <rect x="60" y="186" width="24" height="16" class="pri"/><rect x="84" y="186" width="300" height="16" class="tpl"/><rect x="384" y="186" width="24" height="16" class="pri"/><rect x="408" y="186" width="22" height="16" class="tail"/>
+    <path d="M90 214 H380" class="lm" marker-end="url(#arm)"/>
+    <text x="0" y="246" class="sm">minus</text>
+    <rect x="60" y="234" width="22" height="16" class="tail"/><rect x="82" y="234" width="24" height="16" class="pri"/><rect x="106" y="234" width="300" height="16" class="tpl"/><rect x="406" y="234" width="24" height="16" class="pri"/>
+    <path d="M400 262 H110" class="lm" marker-end="url(#arm)"/>
+    <text x="480" y="194">Search the read; unless both primers match perfectly,</text>
+    <text x="480" y="214">search its reverse complement too.</text>
+    <text x="480" y="244" class="sm">Winner: more primers, then fewer errors, then plus.</text>
+    <text x="480" y="262" class="sm">The read itself is never reverse-complemented.</text>
+  </svg></div>
+  <p>Illumina preset: window of 10, because a primer is at the very start of a fragment and a 100-base window would mistake a primer-like site for it.</p>
+</div></section>
+
+<!-- 20 -->
+<section><div class="in">
+  <div class="kick">Algorithms · A6, D4</div>
+  <h2>The primers of both ends: outermost first</h2>
+<div class="algos"><pre class="algo "><b class="pn">LAYOUT(seq, w_left, w_right)</b>
+   λ = length of the longest primer of the scheme
+<u>1</u>  n = length(seq)
+<u>2</u>  a.left = BEST_PRIMER(left primers, seq[1:min(n, w_left + λ)], LEFT)
+<u>3</u>  <i>// must begin within the window</i>
+   a.left = <b>NIL</b> <b>if</b> a.left ≠ <b>NIL</b> <b>and</b> a.left.start &gt; w_left + 1
+<u>4</u>  <i>// the right primer is searched after the left one: same amplicon</i>
+   after = a.left.end + 1 <b>if</b> a.left ≠ <b>NIL</b> <b>else</b> 1
+<u>5</u>  lo = max(after, n − w_right − λ + 1)
+<u>6</u>  a.right = BEST_PRIMER(right primers, seq[lo:n], RIGHT)
+<u>7</u>  <i>// must end within the window</i>
+   a.right = <b>NIL</b> <b>if</b> a.right ≠ <b>NIL</b> <b>and</b> a.right.end &lt; n − w_right
+<u>8</u>  <b>return</b> a</pre>
+<pre class="algo "><b class="pn">BEST_PRIMER(primers, s, side)</b>
+<u>1</u>  best = <b>NIL</b>
+<u>2</u>  <b>for each</b> primer p of primers, in the order of the scheme
+<u>3</u>      <i>// align the primer to the read end, outer bases possibly missing (→ A7)</i>
+       hp = PRIMER_AT_END(p, s) at the end side of s
+<u>4</u>      <i>// BETTER: the outermost, then fewer errors, then the longer (→ D4)</i>
+       <b>if</b> hp ≠ <b>NIL</b> <b>and</b> (best == <b>NIL</b> <b>or</b> BETTER(hp, best, side))
+<u>5</u>          best = hp
+<u>6</u>  <b>return</b> best</pre>
+<pre class="algo "><b class="pn">BETTER(hp, b, side)</b>
+<u>1</u>  <b>if</b> side == LEFT <b>and</b> hp.end ≠ b.end
+<u>2</u>      <b>return</b> hp.end &lt; b.end <i>// the outermost</i>
+<u>3</u>  <b>if</b> side == RIGHT <b>and</b> hp.start ≠ b.start
+<u>4</u>      <b>return</b> hp.start &gt; b.start
+<u>5</u>  <b>if</b> hp.errors ≠ b.errors
+<u>6</u>      <b>return</b> hp.errors &lt; b.errors
+<u>7</u>  <b>return</b> hp.end − hp.start &gt; b.end − b.start <i>// the longer</i></pre></div>
+<div class="cols"><div class="box"><h3>Window</h3><ul><li>left primer must <i>begin</i> within <i>W</i> of the read start, right primer must <i>end</i> within <i>W</i> of the read end</li><li>the right primer is searched after the left one: both belong to one amplicon</li></ul></div><div class="box"><h3>Outermost</h3><ul><li>the primer that started the amplicon is nearest the read end</li><li>anything primer-like further in is template</li></ul></div><div class="box"><h3>Cost</h3><ul><li><i>O</i>(<i>W</i>): constant in the read length</li></ul></div></div>
+</div></section>
+
+<!-- 21 -->
+<section><div class="in">
+  <div class="kick">Per read · step 1</div>
+  <h2>Finding a primer, whole or partial</h2>
+  <div class="fig"><svg viewBox="0 0 1000 300" role="img" aria-label="Three forms of a primer at a read end">
+    <text x="0" y="22" class="b">Whole primer after a flank</text>
+    <rect x="40" y="34" width="120" height="20" class="flank"/><rect x="160" y="34" width="96" height="20" class="pri"/><rect x="256" y="34" width="300" height="20" class="tpl"/>
+    <text x="620" y="42" class="sm">edit distance: mismatches, insertions, deletions</text><text x="620" y="58" class="sm">R matches A or G; N in a read matches anything</text>
+    <text x="0" y="112" class="b">Truncated after a flank</text>
+    <rect x="40" y="124" width="120" height="20" class="flank"/><rect x="112" y="150" width="48" height="20" class="pri ghost"/><rect x="160" y="124" width="64" height="20" class="pri"/><rect x="224" y="124" width="332" height="20" class="tpl"/>
+    <text x="168" y="165" class="sm">outer bases missing</text>
+    <text x="620" y="132" class="sm">up to half missing, at least 8 bases left</text><text x="620" y="148" class="sm">must match with one error fewer</text>
+    <text x="0" y="206" class="b">Read begins inside the primer</text>
+    <rect x="-8" y="214" width="48" height="20" class="pri ghost"/><rect x="40" y="214" width="48" height="20" class="pri"/><rect x="88" y="214" width="468" height="20" class="tpl"/>
+    <path d="M40 206 V242" class="ln"/><text x="44" y="256" class="sm">read start</text>
+    <text x="620" y="222" class="sm">up to half may hang outside the read</text><text x="620" y="238" class="sm">tried only if the primer is not found inside</text>
+    <text x="0" y="288" class="sm">All forms are searched in one alignment: a missing outer base costs as much as the shorter form is allowed fewer errors. Lowest cost wins, then outermost.</text>
+  </svg></div>
+</div></section>
+
+<!-- 22 -->
+<section><div class="in">
+  <div class="kick">Algorithm · A7</div>
+  <h2>A primer at a read end: one table for all its shorter forms</h2>
+<div class="algos"><pre class="algo "><b class="pn">PRIMER_AT_END(p, s)</b>
+<u>1</u>  (skip, edge) = MISSING_COSTS(p)
+<u>2</u>  K = MAX_ERRORS(p, e)
+<u>3</u>  hp = ALIGN_END(p, s, skip, skip, K) <i>// whole or truncated, inside the read</i>
+<u>4</u>  <i>// only then: overhanging the read</i>
+   hp = ALIGN_END(p, s, skip, edge, K) <b>if</b> hp == <b>NIL</b>
+<u>5</u>  <b>return</b> hp</pre>
+<pre class="algo "><b class="pn">ALIGN_END(p, s, skip, edge, K)</b>
+<u> 1</u>  m = length(p)
+<u> 2</u>  n = length(s)
+<u> 3</u>  let D[0:m, 0:n] be a new table
+<u> 4</u>  <b>for</b> j = 0 <b>to</b> n
+<u> 5</u>      D[0, j] = 0 <i>// read bases before the primer are free</i>
+<u> 6</u>  <b>for</b> q = 1 <b>to</b> m
+<u> 7</u>      D[q, 0] = min(D[q − 1, 0] + 1, edge[q]) <i>// the read begins inside the primer</i>
+<u> 8</u>      <b>for</b> j = 1 <b>to</b> n
+<u> 9</u>          c = 0 <b>if</b> p[q] matches s[j] <b>else</b> 1
+<u>10</u>          D[q, j] = min(D[q − 1, j − 1] + c,     <i>// match or substitution</i>
+                          D[q − 1, j] + 1,         <i>// primer base absent from the read</i>
+                          D[q, j − 1] + 1,         <i>// extra base in the read</i>
+                          skip[q])                 <i>// the primer begins here, q bases missing</i>
+<u>11</u>  best = argmin(D[m, 1:n]) <i>// at a tie: the smallest j, the outermost</i>
+<u>12</u>  <b>return</b> <b>NIL</b> <b>if</b> D[m, best] &gt; K
+<u>13</u>  <b>while</b> best &lt; n <b>and</b> D[m, best + 1] ≤ D[m, best]
+<u>14</u>      INC(best) <i>// extend inwards at no extra cost</i>
+<u>15</u>  trace the alignment back from D[m, best], preferring at each cell
+            a match, then a start, then a substitution, then a gap
+<u>16</u>  let c be the cost of the start reached
+<u>17</u>  hp.start, hp.end = first <b>and</b> last read position of the alignment
+<u>18</u>  hp.errors = D[m, best] − c
+<u>19</u>  hp.terminus_start, hp.terminus_end = read positions of the terminus of p on the path
+<u>20</u>  <b>return</b> hp</pre></div>
+<div class="cols"><div class="box"><h3>The table</h3><ul><li><code>D[q, j]</code>: lowest cost of aligning the first <i>q</i> primer bases (from the outer side) so that the alignment ends at read base <i>j</i></li><li>row 0 is zero: read bases before the primer are free</li><li><code>skip[q]</code> lets the alignment begin with <i>q</i> outer bases missing; <code>edge[q]</code> the same at the very end of the read</li></ul></div><div class="box"><h3>Choice</h3><ul><li>lowest cost, then outermost, then extended inwards at equal cost (the last primer base is not left behind)</li><li>an overhang is tried only if nothing else is found</li></ul></div><div class="box"><h3>Cost</h3><ul><li>Θ(<i>W</i>) time and memory: about 23 × 123 cells, whatever the read length</li></ul></div></div>
+</div></section>
+
+<!-- 23 -->
+<section><div class="in">
+  <div class="kick">Algorithm · A7</div>
+  <h2>What a missing base costs</h2>
+<div class="algos"><pre class="algo "><b class="pn">MISSING_COSTS(p)</b>
+    <i>// skip[q], edge[q]: cost of an alignment that begins with q outer primer bases</i>
+    <i>// missing, after a flank (skip) or because the read begins there (edge)</i>
+<u> 1</u>  L = length(p)
+<u> 2</u>  K = MAX_ERRORS(p, e)
+<u> 3</u>  shortest = min(L, max(⌈L / 2⌉, 8))
+<u> 4</u>  let skip[0:L] <b>and</b> edge[0:L] be new arrays filled with ∞
+<u> 5</u>  <b>for</b> t = 0 <b>to</b> L − shortest <i>// t bases missing after a flank</i>
+<u> 6</u>      <i>// one error fewer than its length allows</i>
+        K_t = K <b>if</b> t == 0 <b>else</b> max(0, ⌊ e · (L − t) ⌋ − 1)
+<u> 7</u>      skip[t] = K − K_t
+<u> 8</u>      <b>for</b> o = 0 <b>to</b> ⌊ (L − t) / 2 ⌋ <i>// o more bases outside the read</i>
+<u> 9</u>          q = t + o
+<u>10</u>          edge[q] = min(edge[q], K − ⌊ K_t · (L − q) / (L − t) ⌋)
+<u>11</u>  <b>return</b> (skip, edge)</pre><div><div class="fig"><table><tr><th>Uni12 (12 nt, <i>K</i> = 2)</th><th>bases missing <i>t</i></th><th>errors still allowed</th><th>cost</th></tr><tr><td>whole</td><td>0</td><td>2</td><td>0</td></tr><tr><td>truncated</td><td>1–2</td><td>1</td><td>1</td></tr><tr><td>truncated</td><td>3–4</td><td>0</td><td>2</td></tr><tr><td>shorter than 8</td><td>≥ 5</td><td>–</td><td>not allowed</td></tr></table></div><div class="fig"><table><tr><th>mbtuni-13 (23 nt, <i>K</i> = 4)</th><th>bases missing <i>t</i></th><th>errors still allowed</th><th>cost</th></tr><tr><td>whole</td><td>0</td><td>4</td><td>0</td></tr><tr><td>truncated</td><td>1–3</td><td>3</td><td>1</td></tr><tr><td>truncated</td><td>4–8</td><td>2</td><td>2</td></tr><tr><td>truncated</td><td>9–11</td><td>1</td><td>3</td></tr><tr><td>shorter than 12</td><td>≥ 12</td><td>–</td><td>not allowed</td></tr></table></div></div></div>
+<div class="cols"><div class="box"><h3>Rule</h3><ul><li>a match is accepted if errors + cost ≤ <i>K</i>, the allowance of the whole primer (here <i>e</i> = 20%)</li><li>a truncated form gets <b>one error fewer</b> than its length allows: a shorter sequence matches by chance more easily</li><li>overhang: up to half of what is left may lie outside the read; the allowance shrinks in proportion to the part inside</li></ul></div></div>
+</div></section>
+
+<!-- 24 -->
+<section><div class="in">
+  <div class="kick">Algorithm · A8</div>
+  <h2>Primer-like matches inside the read: reported, never trimmed</h2>
+<div class="algos"><pre class="algo "><b class="pn">MATCHES_INSIDE(seq, a)</b>
+   <i>// every match of a whole primer between the primers of the two ends</i>
+<u> 1</u>  lo = 1
+<u> 2</u>  hi = length(seq)
+<u> 3</u>  lo = a.left.end + 1 <b>if</b> a.left ≠ <b>NIL</b>
+<u> 4</u>  hi = a.right.start − 1 <b>if</b> a.right ≠ <b>NIL</b>
+<u> 5</u>  C = ∅
+<u> 6</u>  <b>for each</b> primer p of the scheme, the left ones first
+<u> 7</u>      C = C ∪ FIND_ALL(p, seq[lo:hi], MAX_ERRORS(p, e))
+<u> 8</u>  M = ⟨⟩
+<u> 9</u>  <i>// best: fewer errors, then a left primer, then longer, then the first</i>
+    <i>// primer of the scheme, then the first in the read</i>
+    <b>for each</b> c in C, best first
+<u>10</u>      append c to M <b>if</b> c overlaps no match of M <b>and</b> length(M) &lt; 8
+<u>11</u>  <b>return</b> M sorted by start</pre></div>
+<div class="cols"><div class="box"><h3>Meaning</h3><ul><li>sites where a primer can anneal, and junctions of chimeras</li><li>complete matches only (no truncation, no overhang)</li><li>tag <code>ni</code> and the counts</li></ul></div><div class="box"><h3>Cost</h3><ul><li><i>O</i>(<i>n′</i>): one pass per primer, which finds every match</li><li>the only step that reads the whole read</li></ul></div></div>
+</div></section>
+
+<!-- 25 -->
+<section><div class="in">
+  <div class="kick">Per read · step 2</div>
+  <h2>Where did this end start? The probe</h2>
+  <div class="fig"><svg viewBox="0 0 1000 330" role="img" aria-label="Probe located in the references">
+    <text x="0" y="20" class="sm">read</text>
+    <rect x="60" y="28" width="50" height="22" class="flank"/><rect x="110" y="28" width="36" height="22" class="pri"/><rect x="146" y="28" width="90" height="22" class="tpl" style="stroke:var(--fg);stroke-width:2"/><rect x="236" y="28" width="420" height="22" class="tpl" opacity=".5"/>
+    <text x="191" y="70" text-anchor="middle" class="b">probe: 32 bases after the primer</text>
+    <path d="M191 78 V104" class="ln" marker-end="url(#ar)"/>
+    <rect x="60" y="108" width="270" height="40" rx="8" class="cardf"/><text x="195" y="133" text-anchor="middle">10-mers → candidate positions</text>
+    <path d="M330 128 H384" class="ln" marker-end="url(#ar)"/>
+    <rect x="388" y="108" width="270" height="40" rx="8" class="cardf"/><text x="523" y="133" text-anchor="middle">align there, ≤ 20% errors</text>
+    <text x="680" y="124" class="sm">no seed hit → align to every</text><text x="680" y="140" class="sm">reference (Nanopore preset)</text>
+    <text x="0" y="200" class="sm">segment</text>
+    <rect x="60" y="208" width="880" height="22" class="tpl" opacity=".35"/>
+    <rect x="60" y="208" width="30" height="22" class="okf"/><rect x="910" y="208" width="30" height="22" class="okf"/>
+    <text x="60" y="200" class="sm okt">60 nt</text><text x="940" y="200" text-anchor="end" class="sm okt">60 nt</text>
+    <rect x="66" y="204" width="46" height="30" rx="3" style="fill:none;stroke:var(--fg);stroke-width:2"/>
+    <rect x="560" y="204" width="46" height="30" rx="3" style="fill:none;stroke:var(--bad);stroke-width:2"/>
+    <path d="M89 240 V262" class="lm" marker-end="url(#arm)"/><text x="60" y="280" class="okt b">terminal</text><text x="60" y="298" class="sm">a normal amplicon</text>
+    <path d="M583 240 V262" class="lm" marker-end="url(#arm)"/><text x="540" y="280" class="badt b">internal</text><text x="540" y="298" class="sm">internal priming; position recorded</text>
+    <text x="800" y="280" class="b">unknown</text><text x="800" y="298" class="sm">probe not located</text>
+    <text x="60" y="322" class="sm">Ties go to the terminus: an ambiguous read is never called internally primed.</text>
+  </svg></div>
+  <p>References must be <b>complete segments with UTRs</b>. Against coding sequences only internally primed reads map: 10% of reads located instead of 86% on a real run.</p>
+</div></section>
+
+<!-- 26 -->
+<section><div class="in">
+  <div class="kick">Algorithms · A9, A10, D4, D5</div>
+  <h2>Ties go to the terminus; the verdict is a distance</h2>
+<div class="algos"><pre class="algo "><b class="pn">BETTER_HIT(b, hr)</b>
+<u>1</u>  <b>return</b> b <b>if</b> hr == <b>NIL</b>
+<u>2</u>  <b>return</b> hr <b>if</b> b == <b>NIL</b> <b>or</b> hr.errors &lt; b.errors
+<u>3</u>  <b>if</b> hr.errors == b.errors
+<u>4</u>      <i>// as good as b: on another reference, the probe does not tell the two apart</i>
+       ambiguous = b.ambiguous <b>or</b> hr.ref ≠ b.ref
+<u>5</u>      b = hr <b>if</b> TERMINUS_DISTANCE(hr) &lt; TERMINUS_DISTANCE(b)
+<u>6</u>      b.ambiguous = ambiguous
+<u>7</u>  <b>return</b> b</pre>
+<pre class="algo "><b class="pn">TERMINUS_DISTANCE(hr)</b>
+<u>1</u>  <b>return</b> hr.pos − 1 <b>if</b> hr.strand == "+" <b>else</b> length(hr.ref) − hr.pos</pre>
+<pre class="algo "><b class="pn">CLASSIFY_ENDS(seq, a)</b>
+    <i>// seq is in the orientation of the amplicon</i>
+<u> 1</u>  lo = 1
+<u> 2</u>  hi = length(seq)
+<u> 3</u>  lo = a.left.end + 1 <b>if</b> a.left ≠ <b>NIL</b>
+<u> 4</u>  hi = a.right.start − 1 <b>if</b> a.right ≠ <b>NIL</b>
+<u> 5</u>  n = min(P, hi − lo + 1)
+<u> 6</u>  <b>if</b> a.left ≠ <b>NIL</b>
+<u> 7</u>      <i>// locate the probe in the references (→ A10)</i>
+        a.left.hit = LOCATE(seq[lo:lo + n − 1])
+<u> 8</u>      a.left.origin = ORIGIN(a.left.hit)
+<u> 9</u>  <b>if</b> a.right ≠ <b>NIL</b>
+<u>10</u>      a.right.hit = LOCATE(RC(seq[hi − n + 1:hi]))
+<u>11</u>      a.right.origin = ORIGIN(a.right.hit)</pre>
+<pre class="algo "><b class="pn">ORIGIN(hr)</b>
+<u>1</u>  <b>return</b> UNKNOWN <b>if</b> hr == <b>NIL</b>
+<u>2</u>  <i>// distance of the hit from the terminus it would start at (→ D5)</i>
+   <b>if</b> TERMINUS_DISTANCE(hr) &lt; T
+<u>3</u>      <b>return</b> TERMINAL
+<u>4</u>  <b>return</b> INTERNAL</pre></div>
+<div class="cols"><div class="box"><h3>Conservative by construction</h3><ul><li>among equally good locations the one nearest the terminus wins: an ambiguous read is never called internally primed</li><li><i>T</i> = 60 is generous: deposited references often lack terminal bases, internal sites lie hundreds of bases inside</li></ul></div><div class="box"><h3>Probes</h3><ul><li>read from the primer into the template: the right probe is the reverse complement of the bases before its primer</li><li>at most 20% errors (6 in 32); probes under 16 bases are not located</li></ul></div></div>
+</div></section>
+
+<!-- 27 -->
+<section><div class="in">
+  <div class="kick">Algorithm · A10</div>
+  <h2>Locating a probe: seeds give diagonals, windows are aligned</h2>
+<div class="algos"><pre class="algo "><b class="pn">LOCATE(probe)</b>
+<u> 1</u>  q = probe[1:min(P, length(probe))]
+<u> 2</u>  <b>return</b> <b>NIL</b> <b>if</b> length(q) &lt; 16
+<u> 3</u>  K = ⌊ 20% · length(q) ⌋
+<u> 4</u>  best = <b>NIL</b>
+<u> 5</u>  <b>for each</b> (x, σ) in ⟨(q, "+"), (RC(q), "−")⟩
+<u> 6</u>      <b>for each</b> reference R of allowed <i>// chosen for the readset (→ A3); --segment</i>
+<u> 7</u>          <i>// diagonals (position in R − position in x) of the 10-mers of x in R (→ D1)</i>
+            Δ = the diagonals of DIAGONALS(index, x) that are on R
+<u> 8</u>          <b>for each</b> maximal run of Δ, sorted, with gaps ≤ length(x)
+<u> 9</u>              lo = first diagonal of the run − K
+<u>10</u>              hi = last diagonal of the run + length(x) + K
+<u>11</u>              k = K <b>if</b> best == <b>NIL</b> <b>else</b> best.errors
+<u>12</u>              <i>// BETTER_HIT: fewer errors, then nearer the terminus (→ D4)</i>
+                best = BETTER_HIT(best, ALIGN_TO(x, R, lo, hi, σ, k))
+<u>13</u>  <b>return</b> best <b>if</b> best ≠ <b>NIL</b> <b>or</b> the platform is Illumina
+<u>14</u>  <b>for each</b> reference R of allowed <i>// no seed: the whole reference</i>
+<u>15</u>      <b>for each</b> (x, σ) in ⟨(q, "+"), (RC(q), "−")⟩
+<u>16</u>          k = K <b>if</b> best == <b>NIL</b> <b>else</b> best.errors
+<u>17</u>          best = BETTER_HIT(best, ALIGN_TO(x, R, 1, length(R), σ, k))
+<u>18</u>  <b>return</b> best</pre>
+<pre class="algo "><b class="pn">ALIGN_TO(x, R, lo, hi, σ, k)</b>
+<u>1</u>  find all best alignments of the whole of x to substrings of R[lo:hi], ≤ k errors
+<u>2</u>  <b>return</b> <b>NIL</b> <b>if</b> there is none
+<u>3</u>  hr.ref = R
+<u>4</u>  hr.strand = σ
+<u>5</u>  hr.errors = their number of errors
+<u>6</u>  <b>if</b> σ == "+" <i>// of several equally good locations, the one nearest the terminus</i>
+<u>7</u>      hr.pos = the smallest start among them
+<u>8</u>  <b>else</b> hr.pos = the largest end among them <i>// first probe base, on the plus strand</i>
+<u>9</u>  <b>return</b> hr</pre></div>
+<div class="cols"><div class="box"><h3>Seeds</h3><ul><li>10-mers of the probe and of its reverse complement; a 10-mer with more than 4096 occurrences is not used</li><li>diagonals of a reference closer than the probe length are merged into one window</li><li>each window is aligned with the errors of the best hit so far as bound</li></ul></div><div class="box"><h3>Fallback</h3><ul><li>no seed hit: the probe is aligned to every reference (the index only accelerates)</li><li>Illumina preset: no fallback (host reads would each be aligned to everything)</li></ul></div><div class="box"><h3>Cost</h3><ul><li>typical <i>O</i>(<i>P</i>): a random 10-mer is expected <i>m</i>/4<sup>10</sup> times in the references, far less than once</li><li>worst <i>O</i>(<i>h</i> log <i>h</i> + <i>m</i>)</li></ul></div></div>
+</div></section>
+
+<!-- 28 -->
+<section><div class="in">
+  <div class="kick">Algorithm · D1</div>
+  <h2>The 10-mer index: occurrences grouped by k-mer</h2>
+<div class="algos"><pre class="algo "><b class="pn">BUILD_INDEX(refs)</b>
+    <i>// the occurrences of each k-mer in the references, grouped by k-mer</i>
+    k = 10
+<u> 1</u>  count = [0, 0, 0, ...] <i>// for each code, 0 to 4^k − 1</i>
+<u> 2</u>  <b>for each</b> reference R of refs
+<u> 3</u>      <b>for</b> i = 1 <b>to</b> length(R) − k + 1
+<u> 4</u>          INC(count[CODE(R[i:i + k − 1])]) <b>if</b> R[i:i + k − 1] has a code
+<u> 5</u>  <i>// start[c]: where the occurrences of the k-mer with code c begin in occ</i>
+    start[0] = 1
+<u> 6</u>  <b>for</b> c = 1 <b>to</b> 4^k
+<u> 7</u>      start[c] = start[c − 1] + count[c − 1]
+<u> 8</u>  next = a copy of start
+<u> 9</u>  occ = [<b>NIL</b>, <b>NIL</b>, ...] <i>// one entry per k-mer occurrence: start[4^k] − 1 in all</i>
+<u>10</u>  <b>for each</b> reference R of refs
+<u>11</u>      <b>for</b> i = 1 <b>to</b> length(R) − k + 1
+<u>12</u>          <b>if</b> R[i:i + k − 1] has a code
+<u>13</u>              c = CODE(R[i:i + k − 1])
+<u>14</u>              occ[next[c]] = (R, i)
+<u>15</u>              INC(next[c])
+<u>16</u>  <b>return</b> (start, occ)</pre>
+<pre class="algo "><b class="pn">DIAGONALS(index, x)</b>
+    <i>// where the k-mers of the sequence x occur in the references, as diagonals:</i>
+    <i>// a diagonal is the position in the reference less the position in x</i>
+<u> 1</u>  (start, occ) = index
+<u> 2</u>  H = ⟨⟩
+<u> 3</u>  <b>for</b> j = 1 <b>to</b> length(x) − k + 1
+<u> 4</u>      <b>if</b> x[j:j + k − 1] has a code
+<u> 5</u>          c = CODE(x[j:j + k − 1])
+<u> 6</u>          <i>// a k-mer that occurs more than 4096 times is not used as a seed</i>
+            <b>if</b> start[c + 1] − start[c] ≤ 4096
+<u> 7</u>              <b>for</b> t = start[c] <b>to</b> start[c + 1] − 1
+<u> 8</u>                  (R, i) = occ[t]
+<u> 9</u>                  append (R, i − j) to H
+<u>10</u>  <b>return</b> H sorted by reference, then by diagonal, without repeats</pre></div>
+<div class="cols"><div class="box"><h3>Layout</h3><ul><li>a k-mer of A, C, G, T is a number of 2<i>k</i> bits: no hashing, a table of 4<sup>10</sup> entries</li><li>two passes over the references: count, then fill <code>occ</code> at the running positions</li><li>built once per run, over the references of all subtypes; read-only afterwards</li></ul></div><div class="box"><h3>Seeds</h3><ul><li>a k-mer with an N or a degenerate base has no code and is skipped</li><li>a k-mer with more than 4096 occurrences is not used</li><li>a diagonal: position in the reference less position in the probe</li></ul></div><div class="box"><h3>Cost</h3><ul><li>BUILD_INDEX: Θ(<i>m</i>) time and memory, plus three fixed tables of 4<sup>10</sup> ≈ 10<sup>6</sup> entries</li><li>DIAGONALS: <i>O</i>(<i>P</i> + <i>h</i> log <i>h</i>) time, <i>O</i>(<i>h</i>) memory</li></ul></div></div>
+</div></section>
+
+<!-- 29 -->
+<section><div class="in">
+  <div class="kick">Per read · step 3</div>
+  <h2>What is kept</h2>
+  <div class="fig"><svg viewBox="0 0 1000 330" role="img" aria-label="Kept part by origin of the end">
+    <text x="0" y="20" class="b">Terminal end, with references</text><text x="330" y="20" class="sm">tail removed, conserved terminus kept → complete segment ends</text>
+    <rect x="40" y="30" width="60" height="18" class="flank ghost"/><rect x="100" y="30" width="34" height="18" class="tail ghost"/><rect x="134" y="30" width="34" height="18" class="pri"/><rect x="168" y="30" width="520" height="18" class="tpl"/>
+    <path d="M134 24 V54" class="badl"/>
+    <text x="0" y="100" class="b">Internal end</text><text x="330" y="100" class="sm">whole primer removed: these bases are not the virus here</text>
+    <rect x="40" y="110" width="60" height="18" class="flank ghost"/><rect x="100" y="110" width="34" height="18" class="badf ghost"/><rect x="134" y="110" width="554" height="18" class="tpl"/>
+    <path d="M134 104 V134" class="badl"/>
+    <text x="0" y="180" class="b">Unknown end</text><text x="330" y="180" class="sm">cut when unsure: whole primer removed</text>
+    <rect x="40" y="190" width="60" height="18" class="flank ghost"/><rect x="100" y="190" width="34" height="18" class="tail ghost"/><rect x="134" y="190" width="34" height="18" class="pri ghost"/><rect x="168" y="190" width="520" height="18" class="tpl"/>
+    <path d="M168 184 V214" class="badl"/>
+    <text x="0" y="260" class="b">Without references (<tspan class="mono">-r off</tspan>)</text><text x="330" y="260" class="sm">every primer removed at every end; consensus 12 and 13 nt shorter</text>
+    <rect x="40" y="270" width="60" height="18" class="flank ghost"/><rect x="100" y="270" width="34" height="18" class="tail ghost"/><rect x="134" y="270" width="34" height="18" class="pri ghost"/><rect x="168" y="270" width="520" height="18" class="tpl"/>
+    <path d="M168 264 V294" class="badl"/>
+    <text x="40" y="318" class="sm">Faded = removed. A primer base reaches the consensus only at an end known to be a real segment terminus.</text>
+  </svg></div>
+  <p>Kept terminus bases are still the primer's: the fourth base of the Uni12 end appears as a mix of A and G.</p>
+</div></section>
+
+<!-- 30 -->
+<section><div class="in">
+  <div class="kick">Algorithm · A11</div>
+  <h2>What is kept: by position, and only proven termini</h2>
+<div class="algos"><pre class="algo "><b class="pn">KEEP(a, n)</b>
+    <i>// in the orientation of the amplicon; n: length of the read</i>
+<u> 1</u>  from = 1
+<u> 2</u>  to = n
+<u> 3</u>  <b>if</b> a.left ≠ <b>NIL</b>
+<u> 4</u>      <b>if</b> refs ≠ <b>NIL</b> <b>and</b> a.left.origin == TERMINAL
+<u> 5</u>          from = max(1, a.left.terminus_start) <i>// tail removed, terminus kept</i>
+<u> 6</u>      <b>else</b> from = a.left.end + 1 <i>// whole primer removed</i>
+<u> 7</u>  <b>if</b> a.right ≠ <b>NIL</b>
+<u> 8</u>      <b>if</b> refs ≠ <b>NIL</b> <b>and</b> a.right.origin == TERMINAL
+<u> 9</u>          to = min(n, a.right.terminus_end)
+<u>10</u>      <b>else</b> to = a.right.start − 1
+<u>11</u>  <b>if</b> a.left ≠ <b>NIL</b> <b>and</b> a.right ≠ <b>NIL</b> <b>and</b> a.right.start ≤ a.left.end + 1
+<u>12</u>      <b>return</b> (1, 0) <i>// primer dimer: nothing is kept</i>
+<u>13</u>  <b>return</b> (from, to)</pre>
+<pre class="algo "><b class="pn">CUT_FACING_PRIMER(a, other, n)</b>
+   <i>// other: the layout found on the opposite strand; MIRROR(i) = n + 1 − i</i>
+<u>1</u>  <b>if</b> a.right == <b>NIL</b> <b>and</b> other.left ≠ <b>NIL</b>
+<u>2</u>      s = MIRROR(other.left.end) <i>// its first base, in a's orientation</i>
+<u>3</u>      a.to = min(a.to, s − 1) <b>if</b> a.left == <b>NIL</b> <b>or</b> s &gt; a.left.end
+<u>4</u>  <b>if</b> a.left == <b>NIL</b> <b>and</b> other.right ≠ <b>NIL</b>
+<u>5</u>      t = MIRROR(other.right.start) <i>// its last base</i>
+<u>6</u>      <b>if</b> a.right == <b>NIL</b> <b>or</b> t &lt; a.right.start
+<u>7</u>          a.from = max(a.from, t + 1)</pre></div>
+<div class="cols"><div class="box"><h3>KEEP</h3><ul><li>the whole span of a primer alignment goes, whether or not its bases differ from the primer</li><li>the tail/terminus boundary comes from the alignment path, so indels move it correctly</li><li>unknown is treated as internal: cut when unsure</li></ul></div><div class="box"><h3>CUT_FACING_PRIMER</h3><ul><li>a primer of the same end of the scheme at both read ends: two amplicons joined without a primer between them</li><li>the one found on the other strand is removed whole, with everything outside it</li></ul></div><div class="box"><h3>Cost</h3><ul><li><i>O</i>(1)</li></ul></div></div>
+</div></section>
+
+<!-- 31 -->
+<section><div class="in">
+  <div class="kick">Per read · rescue</div>
+  <h2>No primer at an end? Look for the adapter</h2>
+  <div class="fig"><svg viewBox="0 0 1000 260" role="img" aria-label="Adapter search and second analysis">
+    <text x="0" y="20" class="sm">1. no primer found: the read begins too deep inside it</text>
+    <rect x="40" y="30" width="70" height="20" class="flank"/><rect x="110" y="30" width="110" height="20" style="fill:var(--flank)" opacity=".6"/><rect x="220" y="30" width="14" height="20" class="pri"/><rect x="234" y="30" width="520" height="20" class="tpl"/>
+    <text x="75" y="44" text-anchor="middle" class="on">adapter</text><text x="165" y="44" text-anchor="middle" class="on">barcode (N×24)</text>
+    <path d="M227 54 V70" class="lm" marker-end="url(#arm)"/><text x="240" y="72" class="sm">4-base remnant: too short to find on its own</text>
+    <text x="0" y="116" class="sm">2. adapter found and removed with everything outside it</text>
+    <rect x="40" y="126" width="180" height="20" class="flank ghost"/><rect x="220" y="126" width="14" height="20" class="pri"/><rect x="234" y="126" width="520" height="20" class="tpl"/>
+    <path d="M220 120 V152" class="badl"/>
+    <text x="0" y="196" class="sm">3. second analysis: the remnant is now at the end, within 5 bases of the adapter, where it may overhang</text>
+    <rect x="220" y="206" width="14" height="20" class="pri ghost"/><rect x="234" y="206" width="520" height="20" class="tpl"/>
+    <path d="M234 200 V232" class="badl"/>
+    <text x="234" y="250" class="sm">clean template</text>
+  </svg></div>
+  <div class="cols">
+    <div class="box"><h3>Kits</h3><p><code>nb</code> native barcoding, <code>rbk</code> rapid barcoding, <code>lsk</code> ligation. Barcodes match as N: recognised, not identified.</p></div>
+    <div class="box"><h3>Effect, barcoded simulation</h3><p>Adapter bases left: 28,539 → 698. Primer bases left: 2,221 → 1,019.</p></div>
+  </div>
+</div></section>
+
+<!-- 32 -->
+<section><div class="in">
+  <div class="kick">Algorithm · A12</div>
+  <h2>Adapters, then the analysis again</h2>
+<div class="algos"><pre class="algo "><b class="pn">REMOVE_ADAPTERS(read, a)</b>
+<u> 1</u>  s = <b>NIL</b>; t = <b>NIL</b>
+<u> 2</u>  <b>if</b> a has no primer at the start of read
+<u> 3</u>      s = FIND_ADAPTER(read, START)
+<u> 4</u>  <b>if</b> a has no primer at the end of read
+<u> 5</u>      t = FIND_ADAPTER(read, END)
+<u> 6</u>  <b>return</b> a <b>if</b> s == <b>NIL</b> <b>and</b> t == <b>NIL</b>
+<u> 7</u>  lo = 1
+<u> 8</u>  hi = length(read)
+<u> 9</u>  lo = s.end + 1 <b>if</b> s ≠ <b>NIL</b>
+<u>10</u>  hi = t.start − 1 <b>if</b> t ≠ <b>NIL</b>
+<u>11</u>  <b>if</b> hi &lt; lo
+<u>12</u>      <b>return</b> an analysis with no primer that keeps nothing
+<u>13</u>  <i>// next to an adapter the primer must lie within 5 bases</i>
+    w_start = 5 <b>if</b> s ≠ <b>NIL</b> <b>else</b> W
+<u>14</u>  w_end = 5 <b>if</b> t ≠ <b>NIL</b> <b>else</b> W
+<u>15</u>  <i>// find the primers of both ends, their origins and the part to keep (→ A5)</i>
+    b = ANALYSE_ENDS(read[lo:hi], w_start, w_end), as positions of read
+<u>16</u>  b = a <b>if</b> N_PRIMERS(b) &lt; N_PRIMERS(a)
+<u>17</u>  b.from = max(b.from, lo)
+<u>18</u>  b.to = min(b.to, hi)
+<u>19</u>  b.adapter_start = s
+<u>20</u>  b.adapter_end = t
+<u>21</u>  <b>return</b> b</pre>
+<pre class="algo "><b class="pn">FIND_ADAPTER(read, side)</b>
+<u> 1</u>  best = <b>NIL</b>
+<u> 2</u>  <b>for each</b> kit in use that has an adapter d <b>for</b> side
+<u> 3</u>      s = the min(length(read), W + length(d)) bases of read at side
+<u> 4</u>      K = ⌊ 20% · number of bases of d other than N ⌋ <i>// a barcode is 24 N</i>
+<u> 5</u>      hp = FIND(d, s, K)
+<u> 6</u>      <b>if</b> hp == <b>NIL</b> <b>and</b> d has no barcode
+<u> 7</u>          hp = FIND(d, s extended by ⌊ length(d) / 2 ⌋ N beyond the read end, K)
+<u> 8</u>          <b>if</b> hp ≠ <b>NIL</b> <b>and</b> hp.errors &gt; ⌊ K · (bases of hp inside the read) / length(d) ⌋
+<u> 9</u>              hp = <b>NIL</b>
+<u>10</u>      <b>if</b> hp ≠ <b>NIL</b> <b>and</b> hp lies within W bases of the read end
+<u>11</u>          <b>if</b> best == <b>NIL</b> <b>or</b> hp reaches further into the read than best
+<u>12</u>              best = hp
+<u>13</u>  <b>return</b> best</pre></div>
+<div class="cols"><div class="box"><h3>Search</h3><ul><li>the barcode is 24 N: any barcode is recognised, none is identified</li><li>errors: 20% of the fixed bases</li><li>an adapter with a barcode may not overhang the read</li></ul></div><div class="box"><h3>Second analysis</h3><ul><li>a primer remnant of a few bases is now at an end, where it may overhang</li><li>it must lie within 5 bases of the adapter, or a primer-like site of the template would be taken for it</li><li>used if it finds at least as many primers as the first</li></ul></div></div>
+</div></section>
+
+<!-- 33 -->
+<section><div class="in">
+  <div class="kick">Algorithm · A13</div>
+  <h2>Ends without a location: probes from further inside</h2>
+<div class="fig"><svg viewBox="0 0 1000 150" role="img" aria-label="An end located by a probe from inside the read">
+    <text x="0" y="14" class="sm">read (amplicon orientation)</text>
+    <rect x="0" y="22" width="50" height="24" class="pri"/><rect x="50" y="22" width="950" height="24" class="tpl"/>
+    <rect x="50" y="22" width="90" height="24" class="badf"/><rect x="140" y="22" width="90" height="24" class="okf"/>
+    <rect x="820" y="22" width="90" height="24" class="okf"/><rect x="910" y="22" width="90" height="24" rx="0" class="pri"/>
+    <text x="95" y="39" text-anchor="middle" class="on">probe: no hit</text><text x="185" y="39" text-anchor="middle" class="on">probe i = 1</text>
+    <text x="865" y="39" text-anchor="middle" class="on">probe: located</text>
+    <text x="0" y="86" class="sm">segment</text>
+    <rect x="0" y="94" width="1000" height="18" rx="4" class="cardf"/>
+    <rect x="60" y="94" width="90" height="18" class="okf"/><rect x="880" y="94" width="90" height="18" class="okf"/>
+    <path d="M185 48 L105 92" class="lm" marker-end="url(#arm)"/><path d="M865 48 L925 92" class="lm" marker-end="url(#arm)"/>
+    <path d="M60 126 H0" class="ln" marker-end="url(#ar)"/><text x="70" y="131" class="sm">end = probe position moved out by its distance from the end (if the skipped bases continue the reference)</text>
+  </svg></div>
+<div class="algos"><pre class="algo "><b class="pn">LOCATE_ENDS_FROM_INSIDE(read, a)</b>
+<u> 1</u>  t = the bases of read between the primers of a
+            <i>// at an end without a primer: up to the end of the kept part</i>
+<u> 2</u>  <i>// POSITION(x): x.hit if x has a primer and x.hit ≠ NIL, else x.inner</i>
+    left_known = POSITION(a.left) ≠ <b>NIL</b>
+<u> 3</u>  right_known = POSITION(a.right) ≠ <b>NIL</b>
+<u> 4</u>  <b>if</b> <b>not</b> left_known
+<u> 5</u>      a.left.inner = FROM_INSIDE(t, a.left, POSITION(a.right))
+<u> 6</u>  <b>if</b> <b>not</b> right_known
+<u> 7</u>      a.right.inner = FROM_INSIDE(t, a.right, POSITION(a.left))
+<u> 8</u>  <b>if</b> <b>not</b> right_known <b>and</b> POSITION(a.left) == <b>NIL</b> <b>and</b> POSITION(a.right) ≠ <b>NIL</b>
+<u> 9</u>      a.left.inner = FROM_INSIDE(t, a.left, POSITION(a.right))
+<u>10</u>  <b>if</b> <b>not</b> left_known <b>and</b> <b>not</b> right_known
+<u>11</u>      <b>if</b> a.left.inner == <b>NIL</b> <b>or</b> a.right.inner == <b>NIL</b>
+<u>12</u>          a.left.inner = a.right.inner = <b>NIL</b> <i>// one probe alone can be a chance match</i></pre>
+<pre class="algo "><b class="pn">FROM_INSIDE(t, x, other)</b>
+    <i>// t is oriented so that x is its first base and probes are read inwards</i>
+<u> 1</u>  n = length(t)
+<u> 2</u>  <b>for</b> i = 0 <b>to</b> 3
+<u> 3</u>      shift = i · P
+<u> 4</u>      <b>return</b> <b>NIL</b> <b>if</b> shift + 2 · P &gt; n <i>// keep clear of the other end's probe</i>
+<u> 5</u>      probe = t[shift + 1:shift + P]
+<u> 6</u>      <i>// align the probe to one whole reference, on one strand (→ A10)</i>
+        <i>// as LOCATE, by 10-mer seeds only (→ A10)</i>
+        <b>if</b> other ≠ <b>NIL</b>
+<u> 7</u>          hr = LOCATE_IN(probe, other.ref, the strand opposite to other.strand)
+<u> 8</u>      <b>else</b> hr = LOCATE_SEEDED(probe)
+<u> 9</u>      <b>if</b> hr ≠ <b>NIL</b>
+<u>10</u>          hr.pos = END_POSITION(t[1:shift], x, hr)
+<u>11</u>          <b>return</b> hr
+<u>12</u>  <b>return</b> <b>NIL</b></pre></div>
+<div class="cols"><div class="box"><h3>Why</h3><ul><li>the first bases after a primer are UTR and the start of the coding sequence, where a sample can differ ~30% from a reference</li><li>the span of a read cannot be told from its length if it has a deletion</li></ul></div><div class="box"><h3>Guards</h3><ul><li>with the other end known: same reference, opposite strand, aligned to the whole reference</li><li>with no end known: seeds only, and <b>both</b> ends must be found (one probe alone can be a chance match)</li><li>coverage only: origin and trimming do not change</li></ul></div></div>
+</div></section>
+
+<!-- 34 -->
+<section><div class="in">
+  <div class="kick">Algorithm · A13</div>
+  <h2>A short flank before a deletion; reads with no located end</h2>
+<div class="algos"><pre class="algo "><b class="pn">END_POSITION(skipped, x, hr)</b>
+    <i>// skipped: the bases between the end x and the probe located at hr</i>
+<u> 1</u>  shift = length(skipped)
+<u> 2</u>  continued = hr.pos − shift <b>if</b> hr.strand == "+" <b>else</b> hr.pos + shift
+<u> 3</u>  <b>return</b> continued <b>if</b> x has no primer <b>or</b> shift == 0
+<u> 4</u>  <b>if</b> FLANK_DIFFERENCES(skipped, hr.ref, ending next to the probe) ≤ 30% · shift
+<u> 5</u>      <b>return</b> continued <i>// the bases continue the reference</i>
+<u> 6</u>  best = ∞ <i>// they do not: a short flank at the terminus, then a deletion?</i>
+<u> 7</u>  <b>for</b> d = −8 <b>to</b> 21 <i>// around the first template base</i>
+<u> 8</u>      z = d + 1 <b>if</b> hr.strand == "+" <b>else</b> length(hr.ref) − d
+<u> 9</u>      c = FLANK_DIFFERENCES(skipped, hr.ref, beginning at z)
+<u>10</u>      <b>if</b> c &lt; best
+<u>11</u>          best = c
+<u>12</u>          best_z = z
+<u>13</u>  <b>return</b> best_z <b>if</b> best ≤ 40% · shift
+<u>14</u>  <b>return</b> continued</pre>
+<pre class="algo "><b class="pn">PLACE(kept)</b>
+    <i>// a read of which no probe was located</i>
+<u> 1</u>  <b>return</b> <b>NIL</b> <b>if</b> length(kept) &lt; 16
+<u> 2</u>  n = min(P, length(kept))
+<u> 3</u>  room = length(kept) − n
+<u> 4</u>  <b>for each</b> o in ⟨⌊ room / 2 ⌋, ⌊ room / 4 ⌋, room − ⌊ room / 4 ⌋⟩, without repeats
+<u> 5</u>      hr = LOCATE_SEEDED(kept[o + 1:o + n]) <i>// as LOCATE, by 10-mer seeds only (→ A10)</i>
+<u> 6</u>      <b>if</b> hr ≠ <b>NIL</b>
+<u> 7</u>          <b>if</b> hr.strand == "+"
+<u> 8</u>              from = hr.pos − o
+<u> 9</u>              <b>return</b> (hr.ref, from, from + length(kept) − 1, hr.strand)
+<u>10</u>          <b>else</b> to = hr.pos + o
+<u>11</u>              <b>return</b> (hr.ref, to − length(kept) + 1, to, hr.strand)
+<u>12</u>  <b>return</b> <b>NIL</b></pre></div>
+<div class="cols"><div class="box"><h3>END_POSITION</h3><ul><li>skipped bases continue the reference (≤ 30% differences): the end is where that puts it</li><li>they do not: the probe is of the <i>other</i> flank of a deletion; try the terminus, 8 bases before its first base to 21 after</li><li>accepted at ≤ 40% differences; flanks of 16 bases are frequent in real samples</li></ul></div><div class="box"><h3>PLACE</h3><ul><li>a probe from the middle, then at ¼ and ¾, by seeds only</li><li>without it most of an Illumina library would be absent from the coverage</li></ul></div><div class="box"><h3>Cost</h3><ul><li><i>O</i>(<i>m′</i>) per probe aligned to a whole reference; <i>O</i>(<i>P</i>²) for the comparisons</li></ul></div></div>
+</div></section>
+
+<!-- 35 -->
+<section><div class="in">
+  <div class="kick">Algorithm · A14</div>
+  <h2>Internal deletions: bisection with probes</h2>
+<div class="fig"><svg viewBox="0 0 1000 170" role="img" aria-label="Bisection for the junction of a deletion">
+    <text x="0" y="14" class="sm">template of the read</text>
+    <rect x="150" y="22" width="330" height="24" class="tpl"/><rect x="480" y="22" width="370" height="24" style="fill:var(--tail)"/>
+    <rect x="150" y="22" width="60" height="24" class="okf"/><rect x="790" y="22" width="60" height="24" class="okf"/>
+    <rect x="455" y="22" width="60" height="24" class="badf"/><rect x="330" y="22" width="60" height="24" class="okf"/><rect x="580" y="22" width="60" height="24" class="okf"/>
+    <text x="180" y="39" text-anchor="middle" class="on">lo</text><text x="820" y="39" text-anchor="middle" class="on">hi</text>
+    <text x="485" y="39" text-anchor="middle" class="on">mid ?</text><text x="360" y="39" text-anchor="middle" class="on">left</text><text x="610" y="39" text-anchor="middle" class="on">right</text>
+    <path d="M480 16 V52" class="badl"/><text x="480" y="66" text-anchor="middle" class="sm">junction</text>
+    <text x="0" y="104" class="sm">segment</text>
+    <rect x="0" y="112" width="1000" height="18" rx="4" class="cardf"/>
+    <rect x="0" y="112" width="330" height="18" class="tpl"/><rect x="630" y="112" width="370" height="18" style="fill:var(--tail)"/>
+    <text x="480" y="126" text-anchor="middle" class="sm">missing in the read</text>
+    <path d="M150 48 L0 110" class="lm dash"/><path d="M480 70 L330 110" class="lm dash"/><path d="M480 70 L630 110" class="lm dash"/><path d="M850 48 L1000 110" class="lm dash"/>
+    <text x="0" y="156" class="sm">left diagonal: first − 1</text><text x="1000" y="156" text-anchor="end" class="sm">right diagonal: last − n   (their difference is the deleted length)</text>
+  </svg></div>
+<div class="algos"><pre class="algo "><b class="pn">FIND_JUNCTION(read, a)</b>
+<u> 1</u>  l = POSITION(a.left)
+<u> 2</u>  r = POSITION(a.right)
+<u> 3</u>  <b>if</b> l == <b>NIL</b> <b>or</b> r == <b>NIL</b> <b>or</b> l.ref ≠ r.ref <b>or</b> l.strand == r.strand
+<u> 4</u>      <b>return</b> <b>NIL</b>
+<u> 5</u>  R = l.ref
+<u> 6</u>  t = the template of read (between the primers), oriented as the plus strand of R
+<u> 7</u>  n = length(t)
+<u> 8</u>  first, last = positions on R of t[1] <b>and</b> t[n], from l <b>and</b> r
+<u> 9</u>  deleted = last − first + 1 − n
+<u>10</u>  <b>return</b> <b>NIL</b> <b>if</b> <b>not</b> DELETION_EXPECTED(n, last − first + 1)
+<u>11</u>  <i>// a diagonal δ places t[i] at R[δ + i]</i>
+    left = first − 1                               <i>// diagonal of the left flank</i>
+<u>12</u>  right = last − n <i>// diagonal of the right flank</i>
+<u>13</u>  tol = min(20 + ⌊ n / 10 ⌋, ⌊ (deleted − 1) / 2 ⌋)
+<u>14</u>  lo = 0 <i>// offset of the last probe known on the left</i>
+<u>15</u>  hi = max(0, n − P) <i>// ... of the first known on the right</i>
+<u>16</u>  told = <b>TRUE</b>
+<u>17</u>  <b>while</b> told <b>and</b> hi − lo &gt; 2 · P + 1
+<u>18</u>      mid = lo + ⌊ (hi − lo) / 2 ⌋
+<u>19</u>      told = <b>FALSE</b>
+<u>20</u>      <b>for each</b> o in ⟨mid, mid + P, mid − P⟩
+<u>21</u>          <b>if</b> <b>not</b> told
+<u>22</u>              <i>// the probe, where each flank would have it</i>
+                x = ON_FLANK(t, R, o, left, tol)
+<u>23</u>              y = ON_FLANK(t, R, o, right, tol)
+<u>24</u>              <b>if</b> x ≠ <b>NIL</b> <b>and</b> (y == <b>NIL</b> <b>or</b> x.errors ≤ y.errors)
+<u>25</u>                  told = <b>TRUE</b>
+<u>26</u>                  lo = o
+<u>27</u>                  left = x.pos − o − 1
+<u>28</u>              <b>elseif</b> y ≠ <b>NIL</b>
+<u>29</u>                  told = <b>TRUE</b>
+<u>30</u>                  hi = o
+<u>31</u>                  right = y.pos − o − 1
+<u>32</u>  <b>return</b> JUNCTION_BY_ALIGNMENT(t, R, lo + 1, min(hi + P, n), left, right)</pre>
+<pre class="algo "><b class="pn">DELETION_EXPECTED(n, distance)</b>
+   <i>// n template bases whose ends lie distance bases apart on the reference</i>
+<u>1</u>  <b>return</b> distance − n &gt; max(100, ⌊ distance / 10 ⌋)</pre>
+<pre class="algo "><b class="pn">ON_FLANK(t, R, o, δ, tol)</b>
+   <i>// the probe at offset o of t, if it lies within tol of the diagonal δ</i>
+<u>1</u>  expected = δ + o + 1
+<u>2</u>  <i>// align the probe to a window of one reference, on one strand (→ A10)</i>
+   hr = LOCATE_WITHIN(t[o + 1:o + P], R, "+", expected − tol, expected + tol + 2 · P)
+<u>3</u>  <b>return</b> <b>NIL</b> <b>if</b> hr == <b>NIL</b> <b>or</b> |hr.pos − expected| &gt; tol
+<u>4</u>  <b>return</b> hr</pre></div>
+<div class="cols"><div class="box"><h3>Idea</h3><ul><li>a probe on the left flank has the left diagonal, one on the right flank the right diagonal: it is searched only there</li><li>a probe that tells neither (it contains the junction, or the sample differs there) ends the bisection</li></ul></div><div class="box"><h3>Cost</h3><ul><li><i>O</i>(log(<i>n′</i>/<i>P</i>)) steps; each probe is aligned only to the two windows where a flank would have it</li></ul></div></div>
+</div></section>
+
+<!-- 36 -->
+<section><div class="in">
+  <div class="kick">Algorithm · A14</div>
+  <h2>The junction itself: align from both sides, split where they differ least</h2>
+<div class="algos"><pre class="algo "><b class="pn">JUNCTION_BY_ALIGNMENT(t, R, u, v, left, right)</b>
+    <i>// the junction lies among t[u:v]</i>
+<u> 1</u>  m = v − u + 1
+<u> 2</u>  band = 8 + ⌊ m / 8 ⌋
+<u> 3</u>  <b>for</b> i = 0 <b>to</b> m
+<u> 4</u>      L[i] = least edit distance of t[u:u + i − 1] to R[left + u:y], over y, within band
+<u> 5</u>      y_left[i] = that y
+<u> 6</u>      G[i] = least edit distance of t[v − i + 1:v] to R[y:right + v], over y, within band
+<u> 7</u>      y_right[i] = that y
+<u> 8</u>  s = argmin over i of (L[i] + G[m − i]) <i>// at a tie: the smallest i</i>
+<u> 9</u>  <b>return</b> <b>NIL</b> <b>if</b> L[s] + G[m − s] &gt; 30% · m
+<u>10</u>  j.left_end = y_left[s] <i>// last base of R in the left flank</i>
+<u>11</u>  j.right_start = y_right[m − s] <i>// first base of R in the right flank</i>
+<u>12</u>  <b>return</b> <b>NIL</b> <b>if</b> j.right_start − j.left_end − 1 &lt; 100
+<u>13</u>  <b>return</b> j</pre></div>
+<div class="cols"><div class="box"><h3>Two banded alignments</h3><ul><li><code>L[i]</code>: first <i>i</i> bases along the left flank, forwards</li><li><code>G[i]</code>: last <i>i</i> bases along the right flank, backwards</li><li>band 8 + <i>ℓ</i>/8, for <i>ℓ</i> bases to align (<code>m</code> in the code): indels of the read are allowed</li></ul></div><div class="box"><h3>Split</h3><ul><li>the smallest <i>i</i> that minimizes <code>L[i] + G[m − i]</code></li><li>so bases that fit both flanks (a short repeat at the junction) go to the right flank</li></ul></div><div class="box"><h3>Accepted if</h3><ul><li>differences ≤ 30% of the bases aligned</li><li>at least 100 reference bases are skipped</li></ul></div><div class="box"><h3>Cost</h3><ul><li>Θ(<i>ℓ</i>²/8) time, <i>O</i>(<i>ℓ</i>) memory; <i>ℓ</i> ≤ 3<i>P</i> + 1 after a full bisection, <i>ℓ</i> = <i>n′</i> if the first probe does not tell</li></ul></div></div>
+</div></section>
+
+<!-- 37 -->
+<section><div class="in">
+  <div class="kick">Measuring</div>
+  <h2>Three independent views of internal priming</h2>
+  <div class="cols">
+    <div class="box">
+      <h3>1. Sites</h3>
+      <p>Internal ends counted by position; positions ≤ 5 nt apart merge into one site.</p>
+      <table><tr><th>reference</th><th class="num">position</th><th class="num">reads</th></tr>
+      <tr><td>HA</td><td class="num">1090</td><td class="num">224</td></tr>
+      <tr><td>HA</td><td class="num">1158</td><td class="num">6</td></tr>
+      <tr><td>PB2</td><td class="num">1595</td><td class="num">1</td></tr></table>
+      <p style="color:var(--muted)">simulated reads</p>
+    </div>
+    <div class="box">
+      <h3>2. Length check</h3>
+      <svg viewBox="0 0 300 170" style="width:100%;height:auto" role="img" aria-label="Bimodal amplicon lengths">
+        <path d="M20 130 H290" class="ln"/>
+        <rect x="108" y="40" width="8" height="90" class="badf"/><rect x="100" y="96" width="8" height="34" class="badf"/><rect x="116" y="104" width="8" height="26" class="badf"/>
+        <rect x="258" y="72" width="8" height="58" class="tpl"/><rect x="250" y="112" width="8" height="18" class="tpl"/><rect x="266" y="118" width="8" height="12" class="tpl"/>
+        <text x="112" y="148" text-anchor="middle" class="sm">670–679</text><text x="262" y="148" text-anchor="middle" class="sm">full length</text>
+        <path d="M236 30 V130" class="lm dash"/><text x="232" y="26" text-anchor="end" class="sm">90% of reference</text>
+        <text x="20" y="166" class="sm">HA: 209 of 340 complete amplicons short</text>
+      </svg>
+    </div>
+    <div class="box">
+      <h3>3. Coverage by origin</h3>
+      <svg viewBox="0 0 300 170" style="width:100%;height:auto" role="img" aria-label="Coverage step at the internal site">
+        <path d="M20 130 H290" class="ln"/>
+        <rect x="20" y="96" width="270" height="34" class="okf"/>
+        <rect x="186" y="36" width="104" height="60" class="pri"/>
+        <path d="M186 20 V136" class="badl"/>
+        <text x="100" y="118" text-anchor="middle" class="on">terminal</text><text x="238" y="70" text-anchor="middle" class="on">internal</text>
+        <text x="186" y="150" text-anchor="middle" class="sm badt">site</text>
+        <text x="20" y="166" class="sm">a step up where internal reads begin</text>
+      </svg>
+    </div>
+  </div>
+  <p>The length check needs no per-read classification, so it cross-checks the other two.</p>
+</div></section>
+
+<!-- 38 -->
+<section><div class="in">
+  <div class="kick">Algorithms · A15, A16</div>
+  <h2>Sites and lengths: counted in arrays over the references</h2>
+<div class="algos"><pre class="algo "><b class="pn">COUNT_SITE(rs, a)</b>
+<u>1</u>  <b>for each</b> end x of a with x.origin == INTERNAL
+<u>2</u>      <i>// x.hit.pos: the first base after the primer</i>
+       INC(rs.starts[x.hit.ref, x.side, x.hit.pos])</pre>
+<pre class="algo "><b class="pn">SITES(rs)</b>
+<u> 1</u>  S = ⟨⟩
+<u> 2</u>  <b>for each</b> reference R <b>and</b> each side
+<u> 3</u>      c = rs.starts[R, side]
+<u> 4</u>      site = <b>NIL</b>
+<u> 5</u>      <b>for</b> p = 1 <b>to</b> length(R)
+<u> 6</u>          <b>if</b> c[p] &gt; 0
+<u> 7</u>              <b>if</b> site ≠ <b>NIL</b> <b>and</b> p − site.to &gt; 5
+<u> 8</u>                  append site to S
+<u> 9</u>                  site = <b>NIL</b>
+<u>10</u>              <b>if</b> site == <b>NIL</b>
+<u>11</u>                  site = a new site with from = p, position = p, reads = 0
+<u>12</u>              <b>elseif</b> c[p] &gt; c[site.position]
+<u>13</u>                  site.position = p <i>// the position with most reads</i>
+<u>14</u>              site.to = p
+<u>15</u>              INC(site.reads, c[p])
+<u>16</u>      append site to S <b>if</b> site ≠ <b>NIL</b>
+<u>17</u>  <b>return</b> S sorted by decreasing reads</pre>
+<pre class="algo "><b class="pn">COUNT_LENGTH(rs, a)</b>
+<u> 1</u>  <b>return</b> <b>if</b> a.left == <b>NIL</b> <b>or</b> a.right == <b>NIL</b>
+<u> 2</u>  ℓ = a.right.start − a.left.end − 1 <i>// bases between the two primers</i>
+<u> 3</u>  <b>return</b> <b>if</b> ℓ ≤ 0
+<u> 4</u>  <b>if</b> a.left.hit ≠ <b>NIL</b>
+<u> 5</u>      k = a.left.hit.ref
+<u> 6</u>  <b>elseif</b> a.right.hit ≠ <b>NIL</b>
+<u> 7</u>      k = a.right.hit.ref
+<u> 8</u>  <b>else</b> k = NOT_LOCATED
+<u> 9</u>  b = ⌊ min(ℓ, 4000) / 10 ⌋
+<u>10</u>  INC(rs.hist[k, b])</pre>
+<pre class="algo "><b class="pn">SHORT_COMPLETE(rs, R)</b>
+   <i>// with references: amplicons shorter than 90% of the reference</i>
+<u>1</u>  count = 0; b = 0
+<u>2</u>  <b>while</b> (b + 1) · 10 ≤ 90% · length(R)
+<u>3</u>      INC(count, rs.hist[R, b])
+<u>4</u>      INC(b)
+<u>5</u>  <b>return</b> count, <b>and</b> the fullest of the bins summed</pre>
+<pre class="algo "><b class="pn">PEAKS(rs, k)</b>
+   <i>// without references</i>
+<u>1</u>  total = sum(rs.hist[k, b]) <i>// over all b</i>
+<u>2</u>  S = ⟨⟩
+<u>3</u>  <b>for each</b> bin b with rs.hist[k, b] &gt; 0 <b>and</b> rs.hist[k, b] ≥ 2% · total
+<u>4</u>      <b>if</b> no bin within 5 bins of b is higher, <b>and</b> no earlier one is equal
+<u>5</u>          append b to S
+<u>6</u>  <b>return</b> S sorted by decreasing rs.hist[k, b]</pre></div>
+<div class="cols"><div class="box"><h3>Sites</h3><ul><li>counted at the first base after the primer</li><li>positions at most 5 apart are one site: sequencing errors shift the mapped start by a few bases</li></ul></div><div class="box"><h3>Lengths</h3><ul><li>independent of the per-end classification: only the two primers are needed</li><li>the reference length is the yardstick, not the modal length: internally primed amplicons can be the majority</li></ul></div><div class="box"><h3>Cost</h3><ul><li><i>O</i>(1) per read; Θ(<i>m</i>) memory, whatever the number of reads</li></ul></div></div>
+</div></section>
+
+<!-- 39 -->
+<section><div class="in">
+  <div class="kick">Algorithms · A17, D6</div>
+  <h2>Coverage by read origin</h2>
+<pre class="algo two"><b class="pn">COVER(rs, a)</b>
+<u> 1</u>  span = a.to − a.from + 1
+<u> 2</u>  l = POSITION(a.left) <i>// the 5' end of the amplicon</i>
+<u> 3</u>  r = POSITION(a.right)
+<u> 4</u>  near = 60 + ⌊ span / 20 ⌋
+<u> 5</u>  both = <b>FALSE</b>
+<u> 6</u>  <b>if</b> l ≠ <b>NIL</b>
+<u> 7</u>      R = l.ref
+<u> 8</u>      both = r ≠ <b>NIL</b> <b>and</b> r.ref == l.ref
+<u> 9</u>      <b>if</b> both
+<u>10</u>          from = min(l.pos, r.pos)
+<u>11</u>          to = max(l.pos, r.pos)
+<u>12</u>      <b>elseif</b> l.strand == "+"
+<u>13</u>          from = l.pos
+<u>14</u>          to = from + span − 1
+<u>15</u>      <b>else</b> to = l.pos
+<u>16</u>          from = to − span + 1
+<u>17</u>      <i>// distance of the hit from the terminus it would start at (→ D5)</i>
+        <b>if</b> a.left has no primer
+<u>18</u>          c = NO_PRIMER
+<u>19</u>      <b>elseif</b> a.left.hit ≠ <b>NIL</b>
+<u>20</u>          c = a.left.origin
+<u>21</u>      <b>elseif</b> TERMINUS_DISTANCE(l) &lt; near
+<u>22</u>          c = TERMINAL
+<u>23</u>      <b>else</b> c = INTERNAL
+<u>24</u>  <b>elseif</b> r ≠ <b>NIL</b>
+<u>25</u>      R = r.ref
+<u>26</u>      <b>if</b> r.strand == "−"
+<u>27</u>          to = r.pos
+<u>28</u>          from = to − span + 1
+<u>29</u>          start = from − 1 <i>// distance of the 5' end from its terminus</i>
+<u>30</u>      <b>else</b> from = r.pos
+<u>31</u>          to = from + span − 1
+<u>32</u>          start = length(R) − to
+<u>33</u>      <i>// ORIGIN_BY_DISTANCE: no primer; else terminal if start ≤ near, else internal (→ D6)</i>
+        c = ORIGIN_BY_DISTANCE(a, start, near)
+<u>34</u>  <b>elseif</b> a.placement ≠ <b>NIL</b>
+<u>35</u>      (R, from, to) = a.placement
+<u>36</u>      start = distance of the 5' end of the amplicon from its terminus of R
+<u>37</u>      c = ORIGIN_BY_DISTANCE(a, start, near)
+<u>38</u>  <b>elseif</b> a.left has a primer <b>and</b> a.right has a primer <b>and</b> span &gt; 0
+            <b>and</b> exactly one reference R has |length(R) − span| ≤ 80,
+            the next nearest being at least 80 further
+<u>39</u>      from = 1
+<u>40</u>      to = length(R)
+<u>41</u>      c = TERMINAL
+<u>42</u>  <b>else</b> <b>return</b> <i>// not drawn</i>
+<u>43</u>  <b>if</b> both <b>and</b> a.junction ≠ <b>NIL</b> <i>// is the template much shorter than its span? (→ A14)</i>
+<u>44</u>      <i>// ADD_SPAN: one more span of a category on from:to of R (→ D6)</i>
+        ADD_SPAN(rs, R, DELETION, from, a.junction.left_end)
+<u>45</u>      ADD_SPAN(rs, R, DELETION, a.junction.right_start, to)
+<u>46</u>  <b>elseif</b> both <b>and</b> DELETION_EXPECTED(span, to − from + 1)
+<u>47</u>      ADD_SPAN(rs, R, DELETION, from, from + ⌊ span / 2 ⌋ − 1)
+<u>48</u>      ADD_SPAN(rs, R, DELETION, to − ⌈span / 2⌉ + 1, to)
+<u>49</u>  <b>elseif</b> c == NO_PRIMER
+<u>50</u>      ADD_SPAN(rs, R, c, from, to)
+<u>51</u>  <b>else</b> ADD_SPAN(rs, R, c with the strand of the read (+ <b>or</b> −), from, to)</pre>
+<div class="algos"><pre class="algo "><b class="pn">ORIGIN_BY_DISTANCE(a, start, near)</b>
+<u>1</u>  <b>return</b> NO_PRIMER <b>if</b> a.left has no primer
+<u>2</u>  <b>return</b> TERMINAL <b>if</b> start ≤ near
+<u>3</u>  <b>return</b> INTERNAL</pre>
+<pre class="algo "><b class="pn">ADD_SPAN(rs, R, c, from, to)</b>
+<u>1</u>  from = max(from, 1)
+<u>2</u>  to = min(to, length(R))
+<u>3</u>  <b>if</b> from ≤ to
+<u>4</u>      INC(rs.begins[R, c, from])
+<u>5</u>      INC(rs.ends[R, c, to])</pre></div>
+<div class="cols"><div class="box"><h3>Span</h3><ul><li>both ends on one reference: from one to the other</li><li>one end: from it, over the kept length</li><li>no end: the placement, or a whole reference of matching length</li></ul></div><div class="box"><h3>Category</h3><ul><li>the origin of the 5′ end: its probe, else its distance from the terminus (≤ 60 + 5% of the kept length)</li><li>no 5′ primer: a fragment of unknown origin</li><li>a deletion covers only its two flanks</li></ul></div><div class="box"><h3>Cost</h3><ul><li><i>O</i>(1) per read: a span is two increments; depth is a running sum</li></ul></div></div>
+</div></section>
+
+<!-- 40 -->
+<section><div class="in">
+  <div class="kick">Analysis</div>
+  <h2>Where the time and the memory go</h2>
+<div class="fig"><table><tr><th>step</th><th>worst case</th><th>typical</th><th>memory</th></tr><tr><td>primer at a read end (A6, A7)</td><td>Θ(<i>W</i>)</td><td>the same: constant in the read length</td><td>Θ(<i>W</i>)</td></tr><tr><td>matches inside, splitting (A4, A8)</td><td><i>O</i>(<i>n′</i>), constants up to 9 and 33</td><td><i>O</i>(<i>n′</i>), 1 to 3 passes</td><td><i>O</i>(<i>n′</i>)</td></tr><tr><td>probe location (A10)</td><td><i>O</i>(<i>h</i> log <i>h</i> + <i>m</i>)</td><td><i>O</i>(<i>P</i>)</td><td><i>O</i>(<i>h</i> + <i>P</i>) per thread</td></tr><tr><td>ends from inside (A13)</td><td><i>O</i>(<i>m′</i> + <i>P</i>²) per end</td><td><i>O</i>(1) when both probes are located</td><td><i>O</i>(<i>m′</i>)</td></tr><tr><td>deletion junction (A14)</td><td><i>O</i>(<i>m′</i> log <i>n′</i> + <i>n′</i>²)</td><td><i>O</i>(<i>m′</i> log <i>n′</i> + <i>P</i>²)</td><td><i>O</i>(<i>n′</i> + <i>m′</i>)</td></tr><tr><td>counts and coverage (D2, A15–A17)</td><td><i>O</i>(<i>M</i>) per read</td><td><i>O</i>(1) per read</td><td>Θ(<i>m</i>) per readset</td></tr><tr><td><b>a run</b></td><td><i>O</i>(<i>Nm</i> + <i>n</i> · <i>n′</i><sub>max</sub>)</td><td><b><i>O</i>(<i>n</i> + <i>m</i>)</b>, linear in the bases read</td><td><b><i>O</i>(<i>m</i>)</b> plus the fixed 10-mer table + one batch per thread</td></tr></table></div>
+<p class="sm" style="color:var(--muted);font-size:.85rem">reads: <i>n</i> total length, <i>N</i> number, <i>n′</i> length of one (<i>n′</i><sub>max</sub> the longest) · <i>W</i> window (100) · <i>P</i> probe length (32) · references: <i>m</i> total length, <i>M</i> number, <i>m′</i> length of one · <i>h</i> 10-mer seed hits of a probe</p>
+<p class="sm" style="color:var(--muted);font-size:.85rem">The primer scheme is fixed (2 or 3 primers of at most 23 bases, each searched once), so its size is a constant.</p>
+<p>Measured: 1.13 million real Nanopore reads with references, 4 threads, 34 s and 45 MB.</p>
+</div></section>
+
+<!-- 41 -->
+<section><div class="in">
+  <div class="kick">Outputs · D3</div>
+  <h2>What each read carries away</h2>
+  <div class="fig"><svg viewBox="0 0 1000 150" role="img" aria-label="A FASTQ title with tags">
+    <text x="0" y="24" class="mono">@read42  fs:Z:+  fl:Z:uni12r  fr:Z:mbtuni-13  tl:i:58  tr:i:71</text>
+    <text x="0" y="52" class="mono">         ol:Z:<tspan class="badt b">internal</tspan>  ml:Z:HA_ref:1090:+  or:Z:<tspan class="okt b">terminal</tspan>  mr:Z:HA_ref:1735:-</text>
+    <text x="0" y="92" class="sm">strand · primers found · bases removed at each end · origin of each end · where each probe mapped</text>
+    <text x="0" y="116" class="sm">also: ni (primer-like matches inside), a5/a3 (adapter kit removed), sp (part k/n of a split read)</text>
+    <text x="0" y="140" class="sm">Reads keep their order and orientation. IRMA accepts the tags (same consensus with and without).</text>
+  </svg></div>
+  <div class="algos"><pre class="algo "><b class="pn">WRITE_RECORD(out, part, a)</b>
+    <i>// appends the kept bases of a part of a read to the FASTQ output out</i>
+<u>1</u>  title = part.name + TAGS(a)
+<u>2</u>  seq = part.seq[a.from:a.to]
+<u>3</u>  qual = part.qual[a.from:a.to]
+<u>4</u>  append the record (title, seq, qual) to out</pre>
+<pre class="algo "><b class="pn">WRITE_REPORTS(rs)</b>
+    <i>// writes what was counted for the readset rs</i>
+<u>1</u>  append the counters of rs to summary.tsv, as one line
+<u>2</u>  <i>// internal priming sites, by decreasing number of reads (→ A15)</i>
+   S = SITES(rs)
+<u>3</u>  <b>for each</b> reference R of refs
+<u>4</u>      <i>// complete amplicons shorter than 90% of R (→ A16)</i>
+       short[R] = SHORT_COMPLETE(rs, R)
+<u>5</u>      <b>for each</b> coverage category c
+<u>6</u>          <b>for</b> x = 1 <b>to</b> length(R)
+<u>7</u>              depth[R, c, x] = depth[R, c, x − 1] + rs.begins[R, c, x] − rs.ends[R, c, x − 1]
+<u>8</u>  append the length histograms rs.hist to lengths.tsv
+<u>9</u>  write S, short, rs.hist <b>and</b> depth to the HTML report <b>and</b> the JSON summary</pre></div>
+  <div class="cols">
+    <div class="box"><h3><code>&lt;sample&gt;.fastq.gz</code></h3><p>Trimmed reads, one file per sample, ready for IRMA.</p></div>
+    <div class="box"><h3><code>summary.tsv</code>, <code>lengths.tsv</code></h3><p>Counts at each step, ends by origin, short amplicons; length histograms.</p></div>
+    <div class="box"><h3>HTML report, JSON summary</h3><p>Self-contained page with sites, lengths and coverage per sample; same content for programs.</p></div>
+  </div>
+</div></section>
+
+<!-- 42 -->
+<section><div class="in">
+  <div class="kick">Engineering</div>
+  <h2>Same output for any number of threads; live if wanted</h2>
+  <div class="fig"><svg viewBox="0 0 1000 220" role="img" aria-label="Batches trimmed in parallel and written in order">
+    <text x="0" y="20" class="sm">input, in batches of 1000 reads</text>
+    <g><rect x="20" y="30" width="90" height="26" rx="4" class="cardf"/><text x="65" y="48" text-anchor="middle">1</text><rect x="120" y="30" width="90" height="26" rx="4" class="cardf"/><text x="165" y="48" text-anchor="middle">2</text><rect x="220" y="30" width="90" height="26" rx="4" class="cardf"/><text x="265" y="48" text-anchor="middle">3</text><rect x="320" y="30" width="90" height="26" rx="4" class="cardf"/><text x="365" y="48" text-anchor="middle">4</text></g>
+    <path d="M65 56 V90 M165 56 V90 M265 56 V90 M365 56 V90" class="lm" marker-end="url(#arm)"/>
+    <g><rect x="20" y="94" width="90" height="34" rx="4" class="tpl"/><rect x="120" y="94" width="90" height="34" rx="4" class="tpl"/><rect x="220" y="94" width="90" height="34" rx="4" class="tpl"/><rect x="320" y="94" width="90" height="34" rx="4" class="tpl"/>
+    <text x="65" y="116" text-anchor="middle" class="on">thread</text><text x="165" y="116" text-anchor="middle" class="on">thread</text><text x="265" y="116" text-anchor="middle" class="on">thread</text><text x="365" y="116" text-anchor="middle" class="on">thread</text></g>
+    <path d="M65 128 V162 M165 128 V162 M265 128 V162 M365 128 V162" class="lm" marker-end="url(#arm)"/>
+    <g><rect x="20" y="166" width="90" height="26" class="okf"/><rect x="110" y="166" width="100" height="26" class="okf" opacity=".85"/><rect x="210" y="166" width="100" height="26" class="okf"/><rect x="310" y="166" width="100" height="26" class="okf" opacity=".85"/></g>
+    <text x="20" y="212" class="sm">each batch its own gzip member, written in input order → byte-identical output</text>
+    <text x="520" y="20" class="b">Live mode (<tspan class="mono">--live</tspan>)</text>
+    <rect x="520" y="34" width="130" height="50" rx="8" class="cardf"/><text x="585" y="56" text-anchor="middle">MinKNOW</text><text x="585" y="72" text-anchor="middle" class="sm">writes files</text>
+    <path d="M650 59 H690" class="ln" marker-end="url(#ar)"/>
+    <rect x="694" y="34" width="130" height="50" rx="8" class="cardf"/><text x="759" y="56" text-anchor="middle">scan, wait</text><text x="759" y="72" text-anchor="middle" class="sm">until file is settled</text>
+    <path d="M824 59 H864" class="ln" marker-end="url(#ar)"/>
+    <rect x="868" y="34" width="122" height="50" rx="8" class="cardf"/><text x="929" y="56" text-anchor="middle">trim, append</text><text x="929" y="72" text-anchor="middle" class="sm">update reports</text>
+    <path d="M929 84 V118 H585 V88" class="lm dash" marker-end="url(#arm)"/>
+    <text x="520" y="150" class="sm">Report becomes a self-reloading dashboard, one tab per barcode.</text>
+    <text x="520" y="170" class="sm">Ends with the run, a timeout or Ctrl-C; can resume.</text>
+    <text x="520" y="190" class="sm">Outputs equal those of a normal run on the same files.</text>
+  </svg></div>
+</div></section>
+
+<!-- 43 -->
+<section><div class="in">
+  <div class="kick">Checking flucut · B1–B5</div>
+  <h2>The check: every read aligned in full</h2>
+<div class="algos"><pre class="algo "><b class="pn">POSTHOC(reads, all_refs, flucut_output, irma_runs)</b>
+    tags = <b>for each</b> read, the kept length <b>and</b> tags of each part flucut wrote
+<u> 1</u>  <i>// keep, per segment, the reference the reads map to best (→ B2)</i>
+    refs = CHOOSE_REFERENCES(all_refs, reads)
+<u> 2</u>  <i>// give the references the majority bases of the sample (→ B2)</i>
+    refs = ADAPT_REFERENCES(refs, reads)
+<u> 3</u>  <i>// map positions of the other references to the chosen ones (→ B2)</i>
+    lift = POSITION_MAPS(refs, all_refs)
+<u> 4</u>  set to zero the tables of counts of the sample: measured, written, split, category,
+            origin, position, trim, irma, same_segment
+<u> 5</u>  <b>for each</b> read r, with all its alignments A from minimap2 to refs
+<u> 6</u>      U = UNITS(A) <i>// build the amplicons of the read from its alignments (→ B5)</i>
+<u> 7</u>      <b>if</b> U == ⟨⟩ <i>// coverage category of the amplicon (→ B5)</i>
+<u> 8</u>          CLASSIFY_UNMAPPED(r) <i>// classify the read by the primers at its ends (→ B6)</i>
+<u> 9</u>      <b>else</b> <b>for each</b> unit u of U
+                count CATEGORY(u), its two ends, its length <b>and</b> its deletions
+                add each block of u to measured[u.ref, CATEGORY(u)]
+<u>10</u>      <i>// count the agreement of flucut's tags with the amplicons (→ B7)</i>
+        COMPARE_READ(tags[r], the amplicons of r, lift)
+<u>11</u>      <i>// count which reads IRMA used, and on which segment (→ B9)</i>
+        COMPARE_IRMA(r, U, irma_runs)
+<u>12</u>  summarize the sites, lengths, coverage profiles <b>and</b> agreement</pre>
+<pre class="algo "><b class="pn">UNITS(A)</b>
+<u>1</u>  A = the alignments of A with at least 30 aligned read bases,
+           ordered along the read as sequenced
+<u>2</u>  <b>for each</b> x of A
+<u>3</u>      <i>// search primers and controls at both ends of the alignment (→ B4)</i>
+       SEARCH_BOUNDARIES(x, x.ref)
+<u>4</u>  chains = ⟨⟩
+<u>5</u>  <b>for each</b> x of A
+<u>6</u>      <b>if</b> chains ≠ ⟨⟩ <b>and</b> JOINED(the last alignment added, x)
+<u>7</u>          add x to the last chain
+<u>8</u>      <b>else</b> append the new chain ⟨x⟩ to chains
+<u>9</u>  <b>return</b> ⟨MAKE_UNIT(c) <b>for each</b> chain c⟩</pre>
+<pre class="algo "><b class="pn">JOINED(x, y)</b>
+   <i>// x before y in the read oriented as the reference</i>
+<u>1</u>  <b>return</b> <b>FALSE</b> <b>if</b> x.ref ≠ y.ref <b>or</b> x.strand ≠ y.strand
+<u>2</u>  <b>if</b> y.qs − x.qe − 1 ≥ 8 <b>and</b> (x.right ≠ <b>NIL</b> <b>or</b> y.left ≠ <b>NIL</b>)
+<u>3</u>      <b>return</b> <b>FALSE</b> <i>// a primer between them: two amplicons</i>
+<u>4</u>  <b>return</b> y.rs ≥ x.re − 30 <b>and</b> y.qs &gt; x.qs <b>and</b> y.qe &gt; x.qe</pre></div>
+<div class="cols"><div class="box"><h3>Independent of flucut's probes</h3><ul><li>minimap2 with short k-mers, chains not joined over gaps above 100 bases: the two flanks of a deleted genome are two alignments, joined here</li><li>references chosen per segment and given the majority bases of the sample (substitutions only: positions stay those of the record)</li></ul></div><div class="box"><h3>An amplicon (unit)</h3><ul><li>consecutive alignments on one segment and strand, in order, with no primer between them</li><li>its two ends: position, primer, terminal within 10 bases of the terminus</li></ul></div></div>
+</div></section>
+
+<!-- 44 -->
+<section><div class="in">
+  <div class="kick">Checking flucut · B4</div>
+  <h2>Primers where the alignment begins, and how often by chance</h2>
+<div class="algos"><pre class="algo "><b class="pn">ALLOWED_GAP(distance, has_terminus)</b>
+   <i>// distance: bases between the terminus of the segment and the alignment</i>
+<u>1</u>  <b>return</b> 10 <b>if</b> distance &gt; 40 <i>// template clipped by the aligner</i>
+<u>2</u>  <b>return</b> max(0, distance) + 10 <b>if</b> has_terminus
+<u>3</u>  <b>return</b> max(0, distance) + 40 <i>// the reference lacks its terminus</i></pre>
+<pre class="algo "><b class="pn">PRIMER_AT(seq, boundary, gap, oligos)</b>
+    <i>// boundary: the first aligned base of an alignment of seq</i>
+<u> 1</u>  best = <b>NIL</b>
+<u> 2</u>  <b>for each</b> sequence o of oligos
+<u> 3</u>      m = length(o)
+<u> 4</u>      K = ⌊ 20% · m ⌋
+<u> 5</u>      s = seq[boundary − m − gap:boundary + m + 2]
+<u> 6</u>      <i>// the read may begin inside the primer</i>
+        prepend m − 8 N to s <b>if</b> s reaches the start of seq
+<u> 7</u>      <b>for each</b> best location hp of FIND(o, s, K)
+<u> 8</u>          missing = bases of o aligned to the N prepended
+<u> 9</u>          <b>if</b> hp.errors ≤ ⌊ 20% · (m − missing) ⌋
+                    <b>and</b> at least 6 bases of seq are under hp
+                    <b>and</b> boundary − 1 − hp.end ≤ gap
+<u>10</u>              score = (hp.errors / (m − missing), |boundary − 1 − hp.end|)
+<u>11</u>              <b>if</b> best == <b>NIL</b> <b>or</b> score &lt; best.score
+<u>12</u>                  best = hp, with its score
+<u>13</u>  <b>return</b> best</pre>
+<pre class="algo "><b class="pn">CHANCE_RATE(context)</b>
+<u>1</u>  <b>for</b> i = 1 <b>to</b> 3
+<u>2</u>      rate[i] = hits of control i in context / searches in context
+<u>3</u>  <b>return</b> the median of rate[1:3]</pre></div>
+<div class="cols"><div class="box"><h3>More specific than a window</h3><ul><li>the mapping says where the template begins: the primer must end there</li><li>only the conserved termini are searched, so the result does not depend on the scheme</li></ul></div><div class="box"><h3>Controls</h3><ul><li>the bases of each primer in another order, ≥ 5 edits from primers, tails and their reverse complements</li><li>their hits are chance matches; three per primer, the middle rate is reported (one can resemble an adapter)</li></ul></div></div>
+</div></section>
+
+<!-- 45 -->
+<section><div class="in">
+  <div class="kick">Checking flucut · B7</div>
+  <h2>Read by read: origin, position, bases removed</h2>
+<div class="algos"><pre class="algo "><b class="pn">COMPARE_UNIT(p, c, u, single)</b>
+    <i>// origin, position, category, trim: tables of counts of the sample (B1)</i>
+<u> 1</u>  <b>for each</b> (end, primer) in ⟨(left, Uni12), (right, Uni13)⟩
+<u> 2</u>      <b>if</b> p has a primer at end
+<u> 3</u>          said = the origin flucut gave it <i>// terminal, internal, unknown</i>
+<u> 4</u>      <b>else</b> said = "no primer"
+<u> 5</u>      x = the end of u that carries primer
+<u> 6</u>      truth = "no primer" <b>if</b> x == <b>NIL</b> <b>else</b> x.origin
+<u> 7</u>      INC(origin[end, said, truth])
+<u> 8</u>      <b>if</b> x ≠ <b>NIL</b> <b>and</b> p has a position m at end
+<u> 9</u>          <b>if</b> m.ref ≠ u.ref
+<u>10</u>              INC(position[end, "other reference"])
+<u>11</u>          <b>else</b> INC(position[end, BUCKET(|m.pos − x.pos|)]) <i>// 0, 1–2, 3–5, 6–20, &gt;20</i>
+<u>12</u>  INC(category[c, CATEGORY(u)]) <i>// coverage category of the amplicon (→ B5)</i>
+<u>13</u>  <b>if</b> single
+<u>14</u>      <b>for each</b> end x of u with a primer
+<u>15</u>          Δ = bases flucut removed at that read end − bases outside the template there
+<u>16</u>          INC(trim[x.origin, TRIM_VERDICT(x, Δ)])</pre>
+<pre class="algo "><b class="pn">TRIM_VERDICT(x, Δ)</b>
+<u>1</u>  τ = length of the terminus of the primer of x
+<u>2</u>  <b>return</b> "whole primer removed" <b>if</b> |Δ| ≤ 2
+<u>3</u>  <b>return</b> "template removed" <b>if</b> Δ &gt; 2
+<u>4</u>  <b>if</b> x.origin == TERMINAL
+<u>5</u>      <b>return</b> "terminus kept" <b>if</b> |Δ + τ| ≤ 2
+<u>6</u>      <b>return</b> "part of the terminus removed" <b>if</b> Δ &gt; −τ
+<u>7</u>      <b>return</b> "tail <b>or</b> adapter bases left"
+<u>8</u>  <b>return</b> "primer bases left"</pre>
+<pre class="algo "><b class="pn">ORIGIN_SCORES(origin, end)</b>
+   <i>// XY = origin[end, X, Y]: flucut said X, the mapping shows Y</i>
+   <i>// T terminal, I internal, U unknown, N no primer</i>
+<u>1</u>  internal_precision = II / (II + IT + IN) <i>// IN: a primer only flucut finds</i>
+<u>2</u>  internal_recall = II / (II + TI + UI + NI) <i>// NI: a primer flucut misses</i>
+<u>3</u>  terminal_precision = TT / (TT + TI + TN)
+<u>4</u>  terminal_recall = TT / (TT + IT + UT + NT)
+<u>5</u>  <b>return</b> (internal_precision, internal_recall, terminal_precision, terminal_recall)</pre></div>
+<div class="fig"><table><tr><th>on simulated reads with a known origin (14,000 reads, 4% errors, 40% of HA internally primed)</th><th>the mapping-based measure finds</th></tr><tr><td>ends with a primer at a terminus</td><td>24,631 of 25,164 (97.9%)</td></tr><tr><td>ends with a primer at the internal site</td><td>741 of 764 (97.0%)</td></tr><tr><td>terminal taken for internal, or internal for terminal</td><td>0</td></tr><tr><td>template length, both primers: exact / within 2 bases</td><td>88.2% / 99.8%</td></tr></table></div>
+</div></section>
+
+<!-- 46 -->
+<section><div class="in">
+  <div class="kick">Checking flucut · B8</div>
+  <h2>Coverage: flucut's plot against the measured depth</h2>
+<div class="algos"><pre class="algo "><b class="pn">COMPARE_COVERAGE(R)</b>
+<u>1</u>  <b>for each</b> position x of R
+<u>2</u>      a[x] = the number of unit blocks covering x, over all categories
+<u>3</u>      b[x] = the depth flucut shows at x, over all categories
+<u>4</u>  <i>// b is read from the plots of flucut's HTML report: depth = polygon height</i>
+   <i>// / plot height · axis maximum, at up to 704 positions, interpolated, and moved</i>
+   <i>// to R by lift; without the report it is rebuilt from the tags as in A17</i>
+   <b>return</b> mean(a), mean(b), PEARSON(a, b), mean over x of |a[x] − b[x]|</pre>
+<pre class="algo "><b class="pn">COMPARE_SITES(measured_ends, flucut_ends)</b>
+   <i>// both: reads per (reference, side, position) of internal ends with a primer</i>
+<u>1</u>  M = positions of measured_ends, merged into sites when ≤ 5 apart
+<u>2</u>  <b>for each</b> site s of M
+<u>3</u>      s.position = its position with most reads
+<u>4</u>      s.footprint = the bases of the reference under the terminus of the primer at s
+<u>5</u>      s.mismatches = positions at which s.footprint differs from the terminus
+<u>6</u>      s.flucut_reads = reads of flucut_ends within 5 bases of s
+<u>7</u>  F = positions of flucut_ends, merged in the same way
+<u>8</u>  only_flucut = the sites of F with no site of M within 5 bases
+<u>9</u>  <b>return</b> M sorted by decreasing reads, only_flucut</pre></div>
+<div class="fig"><table><tr><th>ten Nanopore samples, HA</th><th>ends by their probes only</th><th>with ends located from inside</th></tr><tr><td>depth difference per position (share of the depth)</td><td>0.8–72%</td><td>0.1–17% (≤ 4.5% in nine samples)</td></tr><tr><td>depth drawn in the wrong category</td><td>0.6–98%</td><td>0.3–29% (≤ 5% in nine samples)</td></tr><tr><td>deletion depth drawn / measured</td><td>0.00–0.03</td><td>0.73–1.01</td></tr></table></div>
+<p class="sm" style="color:var(--muted);font-size:.85rem">In nine of the ten samples 16–96% of the HA depth comes from genomes with an internal deletion. The sample outside the bracketed ranges has an HA depth of 75 reads. Details: notes/coverage_inner_ends.</p>
+</div></section>
+
+<!-- 47 -->
+<section><div class="in">
+  <div class="kick">Benchmark · C1, C2</div>
+  <h2>Simulated reads: the origin of every base is known</h2>
+<div class="algos"><pre class="algo "><b class="pn">SIMULATE(genome, reads_per_segment, internal_share, μ)</b>
+<u> 1</u>  site = BEST_SITE(Uni12, HA)
+<u> 2</u>  <b>for each</b> segment S of genome
+<u> 3</u>      <b>for</b> k = 1 <b>to</b> reads_per_segment
+<u> 4</u>          p12 = Uni12 with its R drawn as A <b>or</b> G
+<u> 5</u>          p13 = RC(tail + Uni13)
+<u> 6</u>          <b>if</b> S == HA <b>and</b> RANDOM(0, 1) &lt; internal_share
+<u> 7</u>              amp = p12 + S[site + 12:length(S) − 13] + p13 <i>// labels i, T, p t</i>
+<u> 8</u>          <b>else</b> amp = p12 + S[13:length(S) − 13] + p13 <i>// labels p, T, p t</i>
+<u> 9</u>              amp = p12 + p13 <b>if</b> RANDOM(0, 1) &lt; 0.01 <i>// primer dimer</i>
+<u>10</u>          u = RANDOM(0, 1)
+<u>11</u>          <b>if</b> u &lt; 0.10
+<u>12</u>              remove the first 1 to 8 bases of amp
+<u>13</u>          <b>elseif</b> u &lt; 0.20
+<u>14</u>              remove the last 1 to 15 bases of amp
+<u>15</u>          <b>elseif</b> u &lt; 0.25 <b>and</b> amp is <b>not</b> a dimer
+<u>16</u>              break amp at a point of its middle half; keep one piece
+<u>17</u>          amp = adapter + amp + RC(adapter) <b>if</b> barcodes are simulated <i>// label f</i>
+<u>18</u>          amp = RC(amp) <b>if</b> RANDOM(0, 1) &lt; 0.5
+<u>19</u>          add 0 to 40 random bases at each end of amp <i>// label f</i>
+<u>20</u>          ρ = a draw from Normal(μ, μ / 2), limited to [0.005, max(0.15, 3μ)]
+<u>21</u>          <b>for each</b> base of amp
+<u>22</u>              substitute it with probability 0.4ρ, insert a base before it
+                        with probability 0.3ρ, delete it with probability 0.3ρ
+<u>23</u>          write amp, <b>and</b> <b>for each</b> of its bases its label</pre>
+<pre class="algo "><b class="pn">SCORE_READS(inputs, labels, outputs)</b>
+<u> 1</u>  not_found = 0; template_removed = 0
+<u> 2</u>  primer_kept = 0; flank_kept = 0; internal_kept = 0
+<u> 3</u>  <b>for each</b> read o of outputs
+<u> 4</u>      r = the input read of o <i>// by name; &lt;name&gt;_&lt;k&gt; for a piece</i>
+<u> 5</u>      find o in r as an exact substring, on either strand, at r[i:j]
+<u> 6</u>      <b>if</b> it is <b>not</b> found
+<u> 7</u>          INC(not_found)
+<u> 8</u>      <b>else</b> kept = labels[r][i:j]
+<u> 9</u>          INC(template_removed, the number of T in labels[r] outside i:j)
+<u>10</u>          INC(primer_kept, the number of p <b>and</b> t in kept)
+<u>11</u>          INC(flank_kept, the number of f in kept)
+<u>12</u>          INC(internal_kept, the number of i in kept) <i>// the bases that carry the artefact</i>
+<u>13</u>  reads_lost = the reads with template bases of which nothing was written
+<u>14</u>  <b>return</b> (reads_lost, template_removed, primer_kept, flank_kept, internal_kept, not_found)</pre></div>
+<div class="cols"><div class="box"><h3>Labels</h3><ul><li><code>f</code> flank · <code>t</code> primer tail · <code>p</code> primer at a terminus · <code>i</code> primer at the internal site · <code>T</code> template</li><li>the bases under a primer come from the primer, not from the segment</li></ul></div><div class="box"><h3>Score</h3><ul><li>a trimmer cuts, it does not change bases: its output is an exact substring of the input</li><li>the labels of the substring say what was kept, the others what was removed</li></ul></div></div>
+</div></section>
+
+<!-- 48 -->
+<section><div class="in">
+  <div class="kick">Evidence · simulated reads, truth known</div>
+  <h2>Bases by true origin after trimming</h2>
+  <div class="fig"><svg viewBox="0 0 1000 300" role="img" aria-label="Bases kept or removed by tool, log scale">
+    <text x="130" y="20" class="b">template wrongly removed</text><text x="430" y="20" class="b">primer bases kept</text><text x="730" y="20" class="b">internal-site bases kept</text>
+    <text x="0" y="64">untrimmed</text>
+    <text x="134" y="64" class="sm">0</text>
+    <rect x="430" y="48" width="246" height="22" class="pri"/><text x="436" y="64" class="on">102,554</text>
+    <rect x="730" y="48" width="168" height="22" class="badf"/><text x="736" y="64" class="on">2,698</text>
+    <text x="0" y="124" class="b">flucut</text>
+    <rect x="130" y="108" width="139" height="22" class="tpl"/><text x="136" y="124" class="on">680</text>
+    <rect x="430" y="108" width="160" height="22" class="pri"/><text x="436" y="124" class="on">1,819</text>
+    <rect x="730" y="108" width="67" height="22" class="badf"/><text x="736" y="124" class="on">23</text>
+    <text x="0" y="184">cutadapt</text>
+    <rect x="130" y="168" width="246" height="22" class="tpl"/><text x="136" y="184" class="on">102,408</text>
+    <rect x="430" y="168" width="171" height="22" class="pri"/><text x="436" y="184" class="on">3,037</text>
+    <rect x="730" y="168" width="69" height="22" class="badf"/><text x="736" y="184" class="on">25</text>
+    <text x="130" y="224" class="sm">Bars on a logarithmic scale. 3200 reads, 60% of HA reads internally primed.</text>
+    <text x="130" y="254">An unanchored generic trimmer cuts full-length reads at primer-like sites inside them:</text>
+    <text x="130" y="276" class="b">about 150 times more virus sequence lost for the same consensus.</text>
+  </svg></div>
+  <div class="cols">
+    <div class="box"><h3>Consensus (IRMA)</h3><p>Untrimmed: <span class="bad"><b>AAA</b></span>. After flucut: <span class="ok"><b>ATA</b></span>, no errors.</p></div>
+    <div class="box"><h3>Low coverage</h3><p>10–40 reads per segment: artefact in 5 of 9 untrimmed runs, 0 of 9 after flucut.</p></div>
+  </div>
+</div></section>
+
+<!-- 49 -->
+<section><div class="in">
+  <div class="kick">Evidence · real data</div>
+  <h2>Three public H5N1 Nanopore runs</h2>
+  <div class="fig"><svg viewBox="0 0 1000 200" role="img" aria-label="Internal share of 5' ends by run">
+    <text x="0" y="20" class="sm">share of located 5' ends that are internally primed</text>
+    <text x="0" y="58">SRR36760543</text><rect x="150" y="42" width="204" height="24" class="pri"/><text x="362" y="59" class="b">12.0%</text>
+    <text x="0" y="98">SRR36760506</text><rect x="150" y="82" width="219" height="24" class="pri"/><text x="377" y="99" class="b">12.9%</text>
+    <text x="0" y="138">SRR36760520</text><rect x="150" y="122" width="779" height="24" class="badf"/><text x="937" y="139" class="b">45.8%</text>
+    <path d="M150 34 V154" class="ln"/>
+    <text x="150" y="182" class="sm">Concentrated in HA at the same Uni12-like site in all three; other segments a few percent.</text>
+  </svg></div>
+  <div class="cols">
+    <div class="box"><h3>Consensus</h3><p>All three: untrimmed <span class="bad"><b>AAA</b></span>, flucut <span class="ok"><b>ATA</b></span>.</p></div>
+    <div class="box"><h3>Illumina, SRR34913296</h3><p>IRMA on untrimmed reads reproduces the GenBank <code>AAA</code>; with <code>-p illumina</code> trimming, <code>ATA</code>. 99.1% of bases kept.</p></div>
+    <div class="box"><h3>What only flucut adds</h3><p>It detects, locates and quantifies the internal priming, per segment and per sample.</p></div>
+  </div>
+</div></section>
+
+<!-- 50 -->
+<section><div class="in">
+  <div class="kick">Evidence · speed</div>
+  <h2>Fast enough to be invisible</h2>
+  <div class="fig"><svg viewBox="0 0 1000 300" role="img" aria-label="Wall time on 32,000 reads">
+    <text x="0" y="18" class="sm">seconds for 32,000 reads (53 Mb), 4 threads</text>
+    <g>
+      <text x="0" y="50" class="b">flucut</text><rect x="260" y="36" width="31" height="20" class="tpl"/><text x="299" y="51" class="b">1.6</text>
+      <text x="0" y="80">Barbell (barcoded reads)</text><rect x="260" y="66" width="47" height="20" class="flank"/><text x="315" y="81">2.4</text>
+      <text x="0" y="110">cutadapt</text><rect x="260" y="96" width="73" height="20" class="flank"/><text x="341" y="111">3.7</text>
+      <text x="0" y="140">BBDuk</text><rect x="260" y="126" width="78" height="20" class="flank"/><text x="346" y="141">4.0</text>
+      <text x="0" y="170">IRMA-core trimmer (1 thread)</text><rect x="260" y="156" width="147" height="20" class="flank"/><text x="415" y="171">7.5</text>
+      <text x="0" y="200">dorado trim</text><rect x="260" y="186" width="159" height="20" class="flank"/><text x="427" y="201">8.1</text>
+      <text x="0" y="230">minimap2 + ampliconclip</text><rect x="260" y="216" width="294" height="20" class="flank"/><text x="562" y="231">15</text>
+      <text x="0" y="260">Porechop_ABI</text><rect x="260" y="246" width="667" height="20" class="flank"/><text x="935" y="261">34</text>
+    </g>
+    <path d="M260 28 V274" class="ln"/>
+  </svg></div>
+  <div class="cols">
+    <div class="box"><div class="big">34 s</div><p>for 1.13 million real Nanopore reads with references, 4 threads.</p></div>
+    <div class="box"><div class="big">45 MB</div><p>peak memory, independent of the number of reads.</p></div>
+  </div>
+</div></section>
+
+<!-- 51 -->
+<section><div class="in">
+  <div class="kick">Summary</div>
+  <h2>What to remember</h2>
+  <div class="cols">
+    <div class="box"><h3>The method</h3><ul>
+      <li>Find primers near the read ends only, tolerant of errors and partial primers.</li>
+      <li>Remove them by position.</li>
+      <li>Keep a conserved terminus only where the end is a proven segment terminus.</li>
+      <li>Split joined amplicons first; fall back on adapters.</li>
+    </ul></div>
+    <div class="box"><h3>The measurements</h3><ul>
+      <li>Internal priming sites and their read counts.</li>
+      <li>Short complete amplicons per segment.</li>
+      <li>Coverage by read origin.</li>
+    </ul></div>
+    <div class="box"><h3>The limits</h3><ul>
+      <li>Influenza A universal primers only.</li>
+      <li>Kept termini are primer sequence.</li>
+      <li>Classification needs complete segments close to the sample; the closest reference is chosen for each segment.</li>
+      <li>Coverage is reconstructed from probes, not a full mapping.</li>
+    </ul></div>
+  </div>
+  <p class="lead" style="margin-top:1em">Details and algorithms: <code>docs/methods/methods.md</code> in the repository.</p>
+</div></section>
+
+<div id="pos"></div>
+<script>
+(function () {
+  var s = Array.prototype.slice.call(document.querySelectorAll('section'));
+  var pos = document.getElementById('pos');
+  function cur() {
+    var y = window.scrollY + window.innerHeight / 2, k = 0;
+    s.forEach(function (e, i) { if (e.offsetTop <= y) k = i; });
+    return k;
+  }
+  function show() { pos.textContent = (cur() + 1) + ' / ' + length(s); }
+  function go(d) {
+    var k = Math.max(0, Math.min(length(s) - 1, cur() + d));
+    s[k].scrollIntoView();
+  }
+  document.addEventListener('keydown', function (e) {
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].indexOf(e.key) >= 0) { e.preventDefault(); go(1); }
+    if (['ArrowLeft', 'ArrowUp', 'PageUp'].indexOf(e.key) >= 0) { e.preventDefault(); go(-1); }
+  });
+  window.addEventListener('scroll', show, { passive: true });
+  show();
+})();
+</script>
+</body>
+</html>

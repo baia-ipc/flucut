@@ -273,6 +273,10 @@ Additionally, a technical manual describes the algorithms employed in flucut
 as pseudocode, with further explanations and figures, and is provided as PDF
 in `manual/flucut-methods.pdf` (sources in `docs/methods`;
 `make methods` rebuilds it, requiring Sphinx with `myst-parser`, matplotlib and XeLaTeX).
+The same methods as a talk of 51 slides, each step as a diagram followed by
+its pseudocode with running time and memory, are in `docs/methods/slides.html`
+(open it in a browser, move with the arrow keys, print to PDF from the
+browser).
 
 ## What flucut knows about influenza
 
