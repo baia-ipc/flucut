@@ -1,0 +1,78 @@
+"""The base at each examined position in the other genomes at hand.
+
+The consensus of the trimmed reads (the arm of the setting trimmed_arm)
+of the segment is aligned to the same segment of the isolates of the
+other runs of the dataset and, if the dataset has one, to the complete
+genome of its resource complete_genome; the base aligned to the examined
+position is written for each, next to the base of the untrimmed and the
+trimmed consensus. A "-" is a deletion in the alignment; NA: the
+dataset has no complete genome.
+
+Usage: python3 other_isolates.py results/consensus_differences.tsv
+"""
+
+import csv
+import re
+import sys
+
+import edlib
+
+import trimmed_runs as tr
+from site_primer_similarity import trimmed_position
+
+
+def segment(header):
+  m = re.search(r"segment (\d)", header)
+  return int(m.group(1))
+
+
+def base_in(other, record, p):
+  """The base of `other` aligned to position p (1-based) of `record`."""
+  res = edlib.align(record, other, mode="HW", task="path")
+  aln = edlib.getNiceAlignment(res, record, other)
+  i = 0
+  for a, b in zip(aln["query_aligned"], aln["target_aligned"]):
+    if a != "-":
+      i += 1
+    if i == p and a != "-":
+      return b
+  return "NA"
+
+
+def main():
+  genomes = {}
+  for run in tr.runs():
+    genomes[run] = {segment(h): (tr.accession(h), s) for h, s in
+                    tr.read_fasta(tr.isolate_fasta(run))}
+  complete = tr.optional_resource("complete_genome")
+  ref = {segment(h): (tr.accession(h), s)
+         for h, s in tr.read_fasta(complete)} if complete else {}
+  trimmed = tr.setting("trimmed_arm")
+  print("\t".join(["run", "segment", "position", "record_base",
+                   "untrimmed_base", "trimmed_base"]
+                  + [f"other_isolate_{k}" for k in range(1, len(genomes))]
+                  + ["complete_genome", "isolates_equal_trimmed",
+                     "reference_equal_trimmed"]))
+  for e in csv.DictReader(open(sys.argv[1]), delimiter="\t"):
+    if e["type"] != "sub":
+      continue
+    run, p = e["run"], int(e["position"])
+    seg = next(s for s, (a, _) in genomes[run].items()
+               if a == e["record"])
+    d = tr.run_dir(run)
+    untr = tr.read_fasta(f"{d}/irma_{tr.UNTRIMMED}/A_{e['segment']}.fasta")
+    trim = tr.read_fasta(f"{d}/irma_{trimmed}/A_{e['segment']}.fasta")[0][1]
+    q = trimmed_position(untr[0][1], trim, p - 1) + 1
+    others = [base_in(genomes[r][seg][1], trim, q)
+              for r in tr.runs() if r != run]
+    qb = base_in(ref[seg][1], trim, q) if seg in ref else "NA"
+    t = e["trimmed_base"]
+    ok1 = "yes" if all(b == t for b in others) else "no"
+    ok2 = "NA" if qb == "NA" else "yes" if qb == t else "no"
+    print("\t".join(map(str, [run, e["segment"], p, e["record_base"],
+                              e["untrimmed_base"], e["trimmed_base"],
+                              *others, qb, ok1, ok2])))
+
+
+if __name__ == "__main__":
+  sys.exit(main())

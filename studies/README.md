@@ -63,6 +63,7 @@ versions, copies of the dataset and settings files, and the steps run.
 
 | evaluation | measures |
 |---|---|
+| [`consensus_changes_by_trimming`](consensus_changes_by_trimming/README.md) | the positions where trimming changes the IRMA consensus of a run, and the read evidence at each that internal priming causes the change |
 | [`read_classification_vs_mapping`](read_classification_vs_mapping/README.md) | flucut's read-end origins and read classes against those of a mapping (flucut-posthoc), from the stored outputs of a processed dataset |
 | [`run_time`](run_time/README.md) | wall-clock time and peak memory of each processing step, from the processing logs |
 | [`scheme_detection`](scheme_detection/README.md) | the primer scheme flucut chooses (`-s auto`) against the protocol's |
@@ -97,6 +98,8 @@ evaluation's README says which it needs:
 | `flucut_options` | options of flucut for this sample (e.g. `-p illumina`) |
 | `truth` | simulated reads: the directory of `benchmark/simulation/simulate.py` |
 | `flucut_dir`, `posthoc_dir`, `irma_dir`, `irma_untrimmed_dir`, `log_dir` | the outputs of a processed sample |
+| `isolate_path` | the GenBank records of the sample's isolate |
+| `trimmings_dir` | the reads, mappings and IRMA runs of each way the sample was trimmed |
 | `label`, `role`, `host`, `subset` | labels for tables and groupings |
 
 Paths are absolute or relative to the dataset file; the reads stay where

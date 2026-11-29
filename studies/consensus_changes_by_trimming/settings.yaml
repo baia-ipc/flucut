@@ -1,0 +1,29 @@
+# What is measured at the positions where trimming changes the consensus.
+# The arms are named as in the dataset's resource `trimmings`.
+
+# the arm whose consensus is "the trimmed consensus" of the per-position
+# tables, and whose terminal reads are the control of the primer search
+trimmed_arm: flucut
+# the arms whose consensus is compared with the isolate's records, beside
+# that of the untrimmed reads
+record_arms: [flucut, cutadapt]
+# windows W (bases): a read whose amplicon starts at most W bases upstream
+# of a position, or at it, is in the start group; the first is the main
+# window of summary_by_position.tsv
+windows: [10, 25, 50]
+# start_offsets.tsv: offsets of the read start from the position, from
+# minus this to 0
+offsets: 60
+# bases of the tail upstream of the left primer that flucut counts with it
+primer_tail: 6
+# flucut's name of the left primer in its read tags (fl)
+flucut_left_primer: uni12r
+# a read is at a reported site if its first template base is within this
+# many bases of the site
+site_reads_within: 3
+# terminal reads searched for the primer as the control, per run
+control_reads: 2000
+# whole-genome scan: positions with at least this depth in both piles,
+# and a share of a base changed by at least this much
+pileup_min_depth: 10
+pileup_min_shift: 0.15
