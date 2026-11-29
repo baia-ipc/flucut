@@ -157,13 +157,16 @@ def page(out: str, study_dir: str, study: str, dataset: str) -> str:
 
 
 def main(argv: list) -> int:
+    """The final page (study_page), with the steps of the run."""
+    from studylib import study_page
     out, study_dir, study, dataset = argv
-    text = page(out, study_dir, study, dataset)
-    path = os.path.join(out, "study_report.html")
-    tmp = f"{path}.{os.getpid()}.tmp"
-    with open(tmp, "w") as handle:
-        handle.write(text)
-    os.replace(tmp, path)
+    steps = list(finished_steps(out))
+    text = study_page.page(out, study_dir, study, dataset, "-", steps,
+                           final=True)
+    study_page.write(out, "study_report.html", text)
+    study_page.write(out, "live_report.html", text.replace(
+        "<main>", "<main><p class='sub'>the run has ended: this is its "
+        "report (study_report.html)</p>", 1))
     return 0
 
 

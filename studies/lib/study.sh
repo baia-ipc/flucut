@@ -240,7 +240,7 @@ study_main() {
 
 # the live report with <step> running ("-": none)
 study_live() {
-  "$PYTHON" -m studylib.live_report "$OUT" "$STUDY_NAME" \
+  "$PYTHON" -m studylib.live_report "$OUT" "$STUDY_DIR" "$STUDY_NAME" \
     "$(basename "$(dirname "$DATASET")")" "$1" "${STUDY_STEPS[@]}" \
     > /dev/null 2>&1 || true
 }

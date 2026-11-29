@@ -7,8 +7,8 @@ the result tables written so far (rows, time), the HTML reports in the
 output folder, and the last lines of the running step's log. A study's
 own report, where it has one, is linked from it.
 
-Usage: python -m studylib.live_report <output-dir> <study> <dataset>
-           <running-step or -> <step> ...
+Usage: python -m studylib.live_report <output-dir> <study-dir> <study>
+           <dataset> <running-step or -> <step> ...
 """
 import csv
 import html
@@ -153,13 +153,12 @@ def page(out: str, study: str, dataset: str, running: str,
 
 
 def main(argv: list) -> int:
-    out, study, dataset, running, *steps = argv
-    text = page(out, study, dataset, running, steps)
-    path = os.path.join(out, "live_report.html")
-    tmp = f"{path}.{os.getpid()}.tmp"
-    with open(tmp, "w") as handle:
-        handle.write(text)
-    os.replace(tmp, path)
+    """The live page, in the style of the studies' reports (study_page)."""
+    from studylib import study_page
+    out, study_dir, study, dataset, running, *steps = argv
+    study_page.write(out, "live_report.html",
+                     study_page.page(out, study_dir, study, dataset, running,
+                                     steps, final=False))
     return 0
 
 
