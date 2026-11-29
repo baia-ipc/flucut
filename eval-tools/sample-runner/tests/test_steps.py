@@ -48,3 +48,26 @@ def test_raw_reads_only_while_a_step_needs_them(tmp_path, dataset,
                 handle.write('{"running": false}')
     names = [s.name for s in steps_to_do(first)]
     assert "raw_reads" not in names and "irma_flucut" in names
+
+
+def test_only_the_steps_asked_for_and_the_raw_reads_kept(tmp_path, dataset,
+                                                        monkeypatch):
+    from sample_runner import runner
+    from sample_runner.steps import Step
+    monkeypatch.chdir(tmp_path)
+    first = samples(dataset)[0]
+    only = ("raw_reads", "flucut")
+    assert [s.name for s in steps_to_do(first, only)] == list(only)
+    ran = []
+
+    def fake_run(step):             # the output of each step, as it ends
+        ran.append(step.name)
+        os.makedirs(os.path.dirname(step.output), exist_ok=True)
+        with open(step.output, "w") as handle:
+            handle.write('{"running": false}')
+        return True
+    monkeypatch.setattr(Step, "run", fake_run)
+    assert runner.process(first, {"done": 0}, 1, only=only)
+    assert ran == ["raw_reads", "flucut"]
+    assert os.path.exists(first.raw)          # kept for the other steps
+    assert steps_to_do(first, only) == []

@@ -40,6 +40,14 @@ Options:
                             [default: 6].
     --only <names>          run: comma-separated sample names instead of
                             all the samples of the dataset.
+    --steps <names>         run: comma-separated steps, the only ones run
+                            on each sample (raw_reads, flucut,
+                            irma_no_flucut, irma_flucut, classifier,
+                            irma_comparison, predictions, site,
+                            consensus_changes); the raw reads are then
+                            kept for a later run [default: ].
+    --no-nice               run: keep the priority instead of the lowest
+                            (for timings, which a niced run distorts).
     --on <hosts>            run, stop: comma-separated hosts (ssh).
     -n --dry-run            run: list the steps to do; stop: show what
                             would be done.
@@ -117,8 +125,10 @@ def main(args: dict) -> None:
         only = [s for s in (args["--only"] or "").split(",") if s]
         if not args["--dry-run"]:
             runner_log(args["<outdir>"])
+        steps = tuple(s for s in (args["--steps"] or "").split(",") if s)
         run_samples(args["<dataset>"], args["<outdir>"],
-                    int(args["--jobs"]), only, args["--dry-run"])
+                    int(args["--jobs"]), only, args["--dry-run"], steps,
+                    not args["--no-nice"])
     elif args["stop"]:
         from sample_runner.stop import stop_runners
         stop_runners(args["<dataset>"], args["<outdir>"],

@@ -215,10 +215,17 @@ class Sample:
 NEEDS_RAW = {"flucut", "irma_no_flucut", "classifier"}
 
 
-def steps_to_do(sample: Sample) -> list[Step]:
-    """The steps not done, in order; the raw reads only if a step which
-    reads them is still to do."""
-    todo = [s for s in sample.steps() if not s.done()]
+STEP_NAMES = ("raw_reads", "flucut", "irma_no_flucut", "irma_flucut",
+              "classifier", "irma_comparison", "predictions", "site",
+              "consensus_changes")
+
+
+def steps_to_do(sample: Sample, only: tuple = ()) -> list[Step]:
+    """The steps not done, in order (only those named in <only>, if
+    given); the raw reads only if a step which reads them is still to
+    do."""
+    todo = [s for s in sample.steps() if not s.done()
+            and (not only or s.name in only)]
     if not any(s.name in NEEDS_RAW for s in todo):
         todo = [s for s in todo if s.name != "raw_reads"]
     return todo

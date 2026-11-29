@@ -19,7 +19,8 @@ from loguru import logger
 
 from sample_runner.locks import FREE, HOST, claim, local_steps, release
 from sample_runner.settings import load_settings
-from sample_runner.steps import Sample, steps_to_do, write_irma_config
+from sample_runner.steps import (STEP_NAMES, Sample, steps_to_do,
+                                 write_irma_config)
 
 _print = threading.Lock()
 
@@ -37,12 +38,13 @@ FIRST_STEPS = ("raw_reads", "flucut")
 
 
 def process(sample: Sample, counter: dict, total: int,
-            first: bool = False) -> bool:
+            first: bool = False, only: tuple = ()) -> bool:
     """Run the steps of a sample that are not done; False if one failed
     (the following steps of the sample are then not run). <first>: only
     the first steps (FIRST_STEPS), run on all samples before the others
-    so that the number of reads of each is known early."""
-    todo = steps_to_do(sample)
+    so that the number of reads of each is known early. <only>: run
+    only these steps (the raw reads are then kept for the others)."""
+    todo = steps_to_do(sample, only)
     if first:    # (nothing, if flucut is done)
         todo = [s for s in todo if s.name in FIRST_STEPS] \
             if any(s.name == "flucut" for s in todo) else []
@@ -63,7 +65,8 @@ def process(sample: Sample, counter: dict, total: int,
         ok = True
         if first:
             return True
-        sample.remove_raw_reads()
+        if not only:
+            sample.remove_raw_reads()
     with _print:
         counter["done"] += 1
         logger.info(f"{counter['done']} of {total} samples "
@@ -84,17 +87,23 @@ def chosen_samples(settings, only: list[str], outdir: str) -> list:
     return [Sample(r, settings, outdir) for r in rows]
 
 
-def dry_run(samples: list) -> None:
+def dry_run(samples: list, only: tuple = ()) -> None:
     n = 0
     for s in samples:
-        todo = [st.name for st in steps_to_do(s)]
+        todo = [st.name for st in steps_to_do(s, only)]
         n += len(todo)
         print(f"{s.sid}\t{', '.join(todo) or 'done'}")
     print(f"{len(samples)} samples, {n} steps to do")
 
 
 def run_samples(dataset: str, outdir: str, jobs: int, only: list[str],
-                dry: bool) -> None:
+                dry: bool, steps: tuple = (), nice: bool = True) -> None:
+    """<steps>: only these steps of each sample; <nice>: False keeps the
+    priority (for a timing, which a niced run would distort)."""
+    unknown = sorted(set(steps) - set(STEP_NAMES))
+    if unknown:
+        sys.exit(f"no step {', '.join(unknown)} (steps: "
+                 f"{', '.join(STEP_NAMES)})")
     settings = load_settings(dataset)
     # the steps run in the directory holding <outdir>, the programs of
     # the environment of this Python first in PATH
@@ -106,12 +115,13 @@ def run_samples(dataset: str, outdir: str, jobs: int, only: list[str],
         + os.environ.get("PATH", "")
     samples = chosen_samples(settings, only, outdir)
     if dry:
-        dry_run(samples)
+        dry_run(samples, steps)
         return
     write_irma_config(outdir, settings)
-    os.nice(19)    # the machine is shared: the lowest priority
+    if nice:
+        os.nice(19)    # the machine is shared: the lowest priority
     counter = {"done": 0}
-    outcome = share_samples(samples, jobs, outdir, counter)
+    outcome = share_samples(samples, jobs, outdir, counter, steps)
     failed = [sid for sid, ok in outcome.items() if ok is False]
     logger.info(f"batch finished on {HOST}: "
                 f"{sum(ok is True for ok in outcome.values())} samples "
@@ -122,8 +132,8 @@ def run_samples(dataset: str, outdir: str, jobs: int, only: list[str],
 WAIT_SECONDS = 60
 
 
-def share_samples(samples: list, jobs: int, results: str, counter: dict
-                  ) -> dict:
+def share_samples(samples: list, jobs: int, results: str, counter: dict,
+                  only: tuple = ()) -> dict:
     """Process the samples with <jobs> workers, each taking the next
     sample it can lock: first flucut on every sample (FIRST_STEPS), then
     the other steps. In the first round, a sample locked by another
@@ -166,7 +176,8 @@ def share_samples(samples: list, jobs: int, results: str, counter: dict
             state = claim(results, sample.sid)
             if state == FREE:
                 try:
-                    ok = process(sample, counter, len(samples), first)
+                    ok = process(sample, counter, len(samples), first,
+                                 only)
                     if not first or not ok:
                         outcome[sample.sid] = ok
                 finally:
