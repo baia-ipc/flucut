@@ -110,15 +110,30 @@ def class_counts(path: str) -> pd.DataFrame:
   out = pd.DataFrame(index=wide.index)
   for origin in ORIGINS:
     said = wide.get(origin, pd.DataFrame(index=wide.index))
-    truth = wide.xs(origin, axis=1, level="mapping_origin")
+    truth = wide.xs(origin, axis=1, level="mapping_origin") \
+        if origin in wide.columns.get_level_values("mapping_origin") \
+        else pd.DataFrame(index=wide.index)
     hit = said.get(origin, 0)
     out[f"{origin}_called"] = said.sum(axis=1)
     out[f"{origin}_measured"] = truth.sum(axis=1)
     out[f"{origin}_both"] = hit
+  for kind in ("called", "measured", "both"):    # 5' and 3' together
+    out[f"internal_{kind}"] = out[f"internal_5p_{kind}"] + \
+        out[f"internal_3p_{kind}"]
+  # "internal": primed internally at either end (5' and 3' summed)
+  parts = {"internal": ["internal_5p", "internal_3p"]}
+
+  def cell(said, truth):
+    total = pd.Series(0, index=wide.index)
+    for a in parts.get(said, [said]):
+      for b in parts.get(truth, [truth]):
+        if (a, b) in wide.columns:
+          total = total + wide[(a, b)]
+    return total
   for said, truth in (("full", "deletion"), ("deletion", "full"),
                       ("full", "internal"), ("internal", "full"),
                       ("internal", "deletion"), ("deletion", "internal")):
-    out[f"{said}_called_mapping_{truth}"] = wide[said][truth]
+    out[f"{said}_called_mapping_{truth}"] = cell(said, truth)
   foreign = counts[counts.mapping_origin.str.startswith("not influenza")
                    | counts.mapping_origin.eq("joined amplicon, not "
                                               "influenza")]
@@ -128,7 +143,8 @@ def class_counts(path: str) -> pd.DataFrame:
                                                       fill_value=0)
   out["not_influenza_written"] = by_call.sum(axis=1)
   out["not_influenza_called_full"] = by_call["full"]
-  out["not_influenza_called_internal"] = by_call["internal"]
+  out["not_influenza_called_internal"] = by_call["internal_5p"] + \
+      by_call["internal_3p"]
   out["not_influenza_called_deletion"] = by_call["deletion"]
   total = counts.pivot_table(index="sample_id", columns="flucut_origin",
                              values="amplicons", aggfunc="sum",
