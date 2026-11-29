@@ -15,18 +15,21 @@ from studylib.dataset import Dataset
 
 ENDS = {"left": "5'", "right": "3'"}
 
-# categories of the mapping and of flucut, as the four read origins of
-# the flucut report
+# categories of the mapping and of flucut, as the read origins of the
+# flucut report (internally primed at the 5' and at the 3' end apart; the
+# names of flucut's earlier outputs, internal+/-, are 5' ones)
 MEASURED_ORIGIN = {"terminal+": "full", "terminal-": "full",
-                   "internal+": "internal", "internal-": "internal",
-                   "internal3": "internal", "deletion": "deletion",
+                   "internal+": "internal_5p", "internal-": "internal_5p",
+                   "internal3": "internal_3p", "deletion": "deletion",
                    "noprimer_terminal": "other",
                    "noprimer_fragment": "other"}
 FLUCUT_ORIGIN = {"terminal+": "full", "terminal-": "full",
-                 "internal+": "internal", "internal-": "internal",
+                 "internal_5p+": "internal_5p", "internal_5p-": "internal_5p",
+                 "internal_3p+": "internal_3p", "internal_3p-": "internal_3p",
+                 "internal+": "internal_5p", "internal-": "internal_5p",
                  "deletion": "deletion", "no_primer": "other",
                  "not_located": "other"}
-ORIGINS = ["full", "internal", "deletion", "other"]
+ORIGINS = ["full", "internal_5p", "internal_3p", "deletion", "other"]
 
 
 def dataset() -> Dataset:
