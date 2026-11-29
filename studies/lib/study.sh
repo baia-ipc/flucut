@@ -97,8 +97,13 @@ sorted_table() {
 
 # the files of <dir> other than previous_results/, the earlier run a
 # rerun moved aside to compare with
+# the files of an output folder that a new run would mix with: all but
+# previous_results/ and the outputs made elsewhere that the caller put
+# there before the run (KEEP: names in the folder, e.g. "dipscan", an arm
+# that does not depend on flucut, reused)
 study_output_files() {
-  ls -A "$1" | grep -vx previous_results
+  ls -A "$1" | grep -vx previous_results |
+    grep -vxF -f <(printf '%s\n' ${KEEP:-} "") || true
 }
 
 study_output() {
