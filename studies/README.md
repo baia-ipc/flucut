@@ -71,6 +71,10 @@ versions, copies of the dataset and settings files, and the steps run.
 | [`scheme_detection`](scheme_detection/README.md) | the primer scheme flucut chooses (`-s auto`) against the protocol's |
 | [`trimming_comparison`](trimming_comparison/README.md) | the trimmed reads of two or more ways of running flucut, read by read, and against the truth on simulated reads (by kind of read, and over the seeds of a simulation) |
 
+The comparison of flucut with other trimmers on simulated reads runs the
+same way, from `code/benchmark/trimmers/run.sh` (see its README), with the
+benchmark's other scripts.
+
 ## Datasets
 
 A dataset is a directory with a `dataset.yaml`:
@@ -122,7 +126,9 @@ evaluation.
    what it measures, not by a dataset or a finding.
 2. `run.sh` sources `../lib/study.sh`, defines its steps as functions
    `step_<name>`, lists them in `STEPS`, may define `study_requirements`
-   (e.g. `dataset_require sample,reads_1`) and ends with
+   (e.g. `dataset_require sample,reads_1`), `study_setup` (run before the
+   steps) and `DEFAULT_STEPS` (the steps run when none is named, if not
+   all: a timing runs only when named), and ends with
    `study_main "$@"`. It reads the dataset with `dataset_samples` and
    `dataset_get`, the settings with `settings_get` and `settings_list`
    (see `lib/study.sh`), the programs with `dataset_tool`, and writes

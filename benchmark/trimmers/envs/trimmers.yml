@@ -1,6 +1,7 @@
 # The trimmers compared with flucut and the programs of the scoring.
-# Recreate with: mamba env create -p .conda/trimmers -f envs/trimmers.yml
-# (run.sh env). dorado and IRMA are not conda packages: see run.sh.
+# Created by run.sh env (at .conda/trimmers beside the repository, or at
+# TRIMMERS_ENV). dorado and IRMA are not conda packages: the dataset names
+# them (tools:).
 name: trimmers
 channels:
   - conda-forge

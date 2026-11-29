@@ -27,4 +27,4 @@ Requires Playwright with Chromium (as the manual figures).
 - `live_report.png`: the head of the report during a live run.
 
 The numbers come from the manual (`docs/manual/performance.rst`) and
-`benchmark/trimmers/COMPARISON.md`.
+the trimmer benchmark (`benchmark/trimmers/`).

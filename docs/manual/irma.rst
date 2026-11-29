@@ -19,7 +19,8 @@ What was checked
 ----------------
 
 These points were measured with IRMA 1.4.0 (FLU-minion) on simulated
-reads (``benchmark/trimmers/run-irma-checks.sh``):
+reads (the steps ``irma_modes`` and ``coverage`` of
+``benchmark/trimmers/run.sh``):
 
 - **The tags.** IRMA accepts the tags in the titles: the consensus was
   the same with and without them. ``--no-tags`` writes the titles

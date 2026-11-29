@@ -5,7 +5,7 @@ Reads, in <results dir>:
   consensus.tsv    compare_consensus.py of every IRMA run (run.sh
                    consensus), by segment
   error_rates.tsv  flucut on the error series (run.sh errors)
-and ../timings/measurements.tsv (run.sh timings), and writes, sorted:
+and timings/measurements.tsv (run.sh timings), and writes, sorted:
   reads_summary.tsv      condition, config, seeds, and for each measure
                          its median, lowest and highest value over the
                          seeds (<measure>, <measure>_min, <measure>_max)
@@ -152,7 +152,7 @@ def errors(results):
 
 
 def timings(results):
-  path = os.path.join(results, "..", "timings", "measurements.tsv")
+  path = os.path.join(results, "timings", "measurements.tsv")
   if not os.path.exists(path):
     return
   groups, disturbed = {}, {}

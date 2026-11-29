@@ -1,30 +1,45 @@
-"""Table 2 and Tables S8 and S9 of the manuscript, from the result tables.
+"""The tables of the comparison for the manuscript, in LaTeX.
 
-Usage: manuscript_tables.py <study dir> <manuscript dir> <main condition>
-Reads the tables of <study dir>/results (summarise.py, the tuning,
-versions.py), configs.tsv, conditions.tsv and the scripts run
-(trim/<condition>/seed1/<config>.sh), and writes, in <manuscript dir>:
-  tab02_trimmers.tex  every configuration on the reads of the main
-                      condition: read-level scores and consensus (median
-                      and range over the seeds), the codon of the site,
-                      time and memory
-  tabS08.tex          the command lines of every configuration as run,
-                      the parameters chosen by the tuning for each kind
-                      of reads, and the versions
-  tabS09.tex          every configuration in every condition, and
-                      flucut at mean error rates of 1 to 12%
+Usage: manuscript_tables.py <output dir> <configs.tsv> <samples.tsv>
+    <genomes.tsv> <settings.yaml> <tables dir>
+Reads the tables of <output dir>/results (summarise.py, the tuning,
+versions.py, genome_identity.tsv) and the scripts run
+(work/trim/<set>/seed1/<config>.sh), the configurations, the sets of
+reads and the genomes of the dataset (genomes.tsv: label, caption) and
+the settings (main_set, error_set, timings.copies, and the words naming
+the other tables: manuscript.*), and writes, in <tables dir>:
+  trimmers.tex          every configuration on the reads of the main
+                        set: read-level scores and consensus (median and
+                        range over the seeds), the codon of the site,
+                        time and memory
+  trimmer_commands.tex  the command lines of every configuration as run,
+                        the parameters chosen by the tuning for each
+                        kind of reads, and the versions
+  trimmers_all.tex      every configuration on every set, and flucut on
+                        the error series
 Every number of the tables and of their captions comes from these files.
 """
 
 import os
 import sys
 
+import yaml
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import configs  # noqa: E402
 
+# the kinds of reads of the benchmark (simulate.py: flanks are its
+# default, 0-40 random bases at each read end; barcoded: --barcodes;
+# plain: --flank-max 0)
 KIND_NAMES = {"flanks": "random flanks", "barcoded": "barcoded",
               "plain": "no flanks"}
-GENOME_NAMES = {"far": "far genome", "near": "near genome"}
+KIND_READS = {"flanks": "reads with random flanks",
+              "barcoded": "barcoded reads", "plain": "reads without flanks"}
+KIND_CAPTIONS = {
+    "flanks": "0--40 random bases at each read end",
+    "barcoded": "native barcoding adapters, then the random bases",
+    "plain": "the reads begin with the primer, as anchored "
+             "configurations assume"}
 
 
 def tex(text):
@@ -103,8 +118,19 @@ def two_line_rows(name, cols):
   return lines
 
 
+def percent(x):
+  """89.6 for 0.896; 92 for 0.92"""
+  return ("%.1f" % (100 * x)).replace(".0", "")
+
+
+def joined(items):
+  """a, b and c"""
+  return items[0] if len(items) == 1 else \
+      ", ".join(items[:-1]) + " and " + items[-1]
+
+
 class Study:
-  def __init__(self, path):
+  def __init__(self, path, configs_path, samples, genomes, settings):
     self.path = path
     r = os.path.join(path, "results")
     self.reads = index(os.path.join(r, "reads_summary.tsv"),
@@ -120,11 +146,33 @@ class Study:
             os.path.join(r, "versions.tsv")) else {}
     self.chosen = configs.read_tsv(os.path.join(r, "tuning",
                                                 "chosen.tsv"))
-    self.configs = configs.read_tsv(os.path.join(path, "configs.tsv"))
-    self.conditions = configs.read_tsv(os.path.join(path,
-                                                    "conditions.tsv"))
-    self.kind = {c["condition"]: c["kind"] for c in self.conditions}
-    self.genome = {c["condition"]: c["genome"] for c in self.conditions}
+    self.configs = configs.read_tsv(configs_path)
+    self.conditions = configs.read_tsv(samples)
+    self.kind = {c["sample"]: c["kind"] for c in self.conditions}
+    self.genome = {c["sample"]: c["genome"] for c in self.conditions}
+    self.genomes = configs.read_tsv(genomes)
+    with open(settings) as f:
+      self.settings = yaml.safe_load(f)
+    self.identity = {}
+    for row in configs.read_tsv(os.path.join(r, "genome_identity.tsv")):
+      self.identity.setdefault(row["genome"], []).append(
+          float(row["identity"]))
+
+  def ref(self, name):
+    """the words naming another table or text of the manuscript"""
+    return self.settings["manuscript"][name]
+
+  def caption(self, genome):
+    return next(g["caption"] for g in self.genomes if g["label"] == genome)
+
+  def identities(self, genome):
+    values = self.identity[genome]
+    return "%s--%s\\%%" % (percent(min(values)), percent(max(values)))
+
+  def set_words(self, name):
+    """the near genome with random flanks"""
+    return "the %s genome with %s" % (self.genome[name],
+                                      KIND_NAMES[self.kind[name]])
 
   def v(self, item):
     return self.versions.get(item, "NA")
@@ -151,21 +199,25 @@ def table2(st, main, out):
       cols += [("--", ""), ("--", "")]
     rows += two_line_rows(label(c), cols)
   reads = st.reads[(main, "untrimmed")]
+  copies = str(st.settings["timings"]["copies"])
   rounds = sorted({t["rounds"] for (s, _), t in st.times.items()
                    if s == main})
   timing = (
-      "Time is the wall time for %s reads (the reads of seed 1, ten "
+      "Time is the wall time for %s reads (the reads of seed 1, %s "
       "times), median and range of %s rounds, and memory the peak "
       "resident memory, with %s threads where the tool has an option "
-      "for it, on one machine (%s, shared with other users; Text S2)." % (
-          num(int(reads["reads_out"]) * 10), words("/".join(rounds)),
-          words(st.v("threads")), tex(model(st.v("timings_model"))))
+      "for it, on one machine (%s; %s)." % (
+          num(int(reads["reads_out"]) * int(copies)), words(copies),
+          words("/".join(rounds)), words(st.v("threads")),
+          tex(model(st.v("timings_model"))), st.ref("machine_text"))
       if rounds else
       "Time and memory are not measured yet.")
+  others = [g["label"] for g in st.genomes if g["label"] != st.genome[main]]
+  other_kinds = [KIND_READS[k] for k in KIND_NAMES if k != st.kind[main]]
   caption = (
-      r"Trimming of simulated nanopore reads of a circulating H5N1 virus "
-      r"(%s reads per seed, 0--40 random bases at each read end), and the "
-      r"IRMA consensus assembled from them: median over five seeds, the "
+      r"Trimming of simulated nanopore reads of %s "
+      r"(%s reads per seed, %s), and the "
+      r"IRMA consensus assembled from them: median over %s seeds, the "
       r"range below it. Template removed includes the template of reads "
       r"a tool did not write; termini kept are primer bases that are the "
       r"segment's own conserved terminus, which flucut keeps on purpose "
@@ -176,9 +228,13 @@ def table2(st, main, out):
       r"ends and the differences inside. Codon: seeds whose majority "
       r"consensus carries the template codon ATA at the internal priming "
       r"site. The comparators were tuned on reads of another seed "
-      r"(parameters in Table S8). %s Table S9 gives every configuration "
-      r"on the far genome and on barcoded reads and reads without "
-      r"flanks.") % (num(reads["reads_out"]), timing)
+      r"(parameters in %s). %s %s gives every configuration "
+      r"on %s and on %s.") % (
+          st.caption(st.genome[main]), num(reads["reads_out"]),
+          KIND_CAPTIONS[st.kind[main]], words(reads["seeds"]),
+          st.ref("commands_table"), timing, st.ref("all_table"),
+          joined(["the %s genome" % g for g in others]),
+          joined(other_kinds))
   with open(out, "w") as f:
     f.write("\\begin{table}[htbp]\n\\caption{%s}\n" % caption)
     f.write("\\label{tab:trimmers}\n\\scriptsize\n"
@@ -202,10 +258,12 @@ def tabS09(st, out):
   kinds = list(KIND_NAMES)
   cond_of = {(st.genome[c], st.kind[c]): c for c in st.kind}
   rows = []
-  for genome in ("near", "far"):
-    rows.append(r"\multicolumn{%d}{l}{\textit{%s}} \\" % (
-        len(kinds) + 1, GENOME_NAMES[genome]))
+  for genome in [g["label"] for g in st.genomes]:
+    rows.append(r"\multicolumn{%d}{l}{\textit{%s genome}} \\" % (
+        len(kinds) + 1, genome))
     for c in st.configs:
+      if c["kinds"] == "extra":
+        continue
       cols = []
       for kind in kinds:
         cond = cond_of.get((genome, kind))
@@ -230,34 +288,43 @@ def tabS09(st, out):
         "internal_kept")]
     errs += two_line_rows("%s\\%% & %s" % (num(float(rate) * 100),
                                             label(name)), cols)
+  seeds = words(next(iter(st.reads.values()))["seeds"])
+  genomes = []
+  for i, g in enumerate(st.genomes):
+    genomes.append("the %s genome is %s, %s identical%s" % (
+        g["label"], g["caption"], st.identities(g["label"]),
+        " to the built-in references of flucut" if i == 0 else ""))
+  genomes = "; ".join(genomes)
+  rates = sorted({float(rate) for rate, _ in st.errors})
+  error_set = st.settings["error_set"]
+  kinds_text = "; ".join("%s: %s" % (KIND_NAMES[k], KIND_CAPTIONS[k])
+                         for k in kinds)
   with open(out, "w") as f:
     f.write(
-        "\\begin{table}[htbp]\n\\caption{(a) Every configuration on both "
-        "genomes and the three kinds of reads: template bases removed / "
+        "\\begin{table}[htbp]\n\\caption{(a) Every configuration on %s "
+        "genomes and the %s kinds of reads: template bases removed / "
         "primer-tail, flank and internal-site bases kept (medians over "
-        "five seeds; the conserved termini are not counted), and below "
+        "%s seeds; the conserved termini are not counted), and below "
         "them the seeds whose majority consensus carries the template "
-        "codon ATA at the internal priming site. The near genome is a "
-        "circulating H5N1 virus, 90--98.5\\%% identical to the built-in "
-        "references of flucut; the far genome is A/Puerto Rico/8/1934 "
-        "with the HA of A/chicken/Cambodia/X0815302/2013, 84--92\\%% "
-        "identical. Random flanks: 0--40 random bases at each read end; "
-        "barcoded: native barcoding adapters, then the random bases; no "
-        "flanks: the reads begin with the primer, as anchored "
-        "configurations assume. --: not run on these reads. (b) flucut at "
-        "mean error rates of 1 to 12\\%%.}\n"
+        "codon ATA at the internal priming site. %s. %s. --: not run on "
+        "these reads. (b) flucut at mean error rates of %s to %s\\%%.}\n"
         "\\label{tab:trimmers-all}\n\\scriptsize\n"
         "\\setlength{\\tabcolsep}{3pt}\n\\begin{tabular}{p{4cm}rrr}\n"
         "\\toprule\nconfiguration & %s \\\\\n\\midrule\n"
-        % " & ".join(KIND_NAMES[k] for k in kinds))
+        % ("both" if len(st.genomes) == 2 else words(str(len(st.genomes))),
+           words(str(len(kinds))), seeds, genomes[0].upper() + genomes[1:],
+           kinds_text[0].upper() + kinds_text[1:],
+           percent(rates[0]), percent(rates[-1]),
+           " & ".join(KIND_NAMES[k] for k in kinds)))
     f.write("\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n"
             "\n\\smallskip\n$^a$ given the true genome: an upper bound."
-            "\n\n\\bigskip\n(b) flucut on reads of the far genome with "
-            "random flanks at five mean error rates (median over five "
-            "seeds, the range below it): the error allowance chosen by "
+            "\n\n\\bigskip\n(b) flucut on reads of %s at %s mean error "
+            "rates (median over %s seeds, the range below it): the error "
+            "allowance chosen by "
             "\\texttt{-e auto}, or given, the template bases removed, and "
             "the primer-tail, terminus, flank and internal-site bases kept."
-            "\n\n\\smallskip\n")
+            "\n\n\\smallskip\n" % (st.set_words(error_set),
+                                    words(str(len(rates))), seeds))
     f.write(
         "\\begin{tabular}{lp{3.4cm}crrrrr}\n\\toprule\nerror & "
         "configuration & allowance & template removed & tails kept & "
@@ -280,10 +347,10 @@ def tabS08(st, main, out):
   for r in st.chosen:
     chosen.setdefault(r["config"], []).append(
         "%s: %s" % (KIND_NAMES.get(r["kind"], r["kind"]), r["params"]))
-  trim = os.path.join(st.path, "trim")
+  trim = os.path.join(st.path, "work", "trim")
   rows = []
   for c in st.configs:
-    if c["kinds"] == "errors":
+    if c["kinds"] == "extra":
       continue
     cond = main if configs.runs_on(c, st.kind[main]) else next(
         d for d in sorted(os.listdir(trim)) if configs.runs_on(c, st.kind[d]))
@@ -305,26 +372,28 @@ def tabS08(st, main, out):
         "(the scripts written by \\texttt{benchmark/trimmers/trimmers.py} "
         "of the flucut repository): the parameters of each tuned "
         "configuration chosen for each kind of reads, and the commands "
-        "(on the reads of the near genome with random flanks; "
+        "(on the reads of %s; "
         "\\texttt{\\$reads} is the input, \\texttt{\\$out} the output "
         "directory, \\texttt{\\$genome} the true genome, "
-        "\\texttt{\\$threads} 4). Versions: %s; flucut at commit %s.}"
+        "\\texttt{\\$threads} %s). Versions: %s; flucut at commit %s.}"
         "\\label{tab:commands}\\\\\n\\toprule\nconfiguration & parameters "
         "& commands \\\\\n\\midrule\n\\endfirsthead\n\\toprule\n"
         "configuration & parameters & commands \\\\\n\\midrule\n\\endhead\n"
-        % (versions, tex(st.v("flucut_commit")[:8])))
+        % (st.set_words(main), st.v("threads"), versions,
+           tex(st.v("flucut_commit")[:8])))
     f.write("\n".join(rows) + "\n\\bottomrule\n\\end{longtable}\n"
             "$^a$ given the true genome: an upper bound.\n}\n")
 
 
 def main():
-  if len(sys.argv) != 4:
+  if len(sys.argv) != 7:
     sys.exit(__doc__)
-  path, out, main_condition = sys.argv[1:]
-  st = Study(path)
-  table2(st, main_condition, os.path.join(out, "tab02_trimmers.tex"))
-  tabS08(st, main_condition, os.path.join(out, "tabS08.tex"))
-  tabS09(st, os.path.join(out, "tabS09.tex"))
+  path, configs_path, samples, genomes, settings, out = sys.argv[1:]
+  st = Study(path, configs_path, samples, genomes, settings)
+  main_set = st.settings["main_set"]
+  table2(st, main_set, os.path.join(out, "trimmers.tex"))
+  tabS08(st, main_set, os.path.join(out, "trimmer_commands.tex"))
+  tabS09(st, os.path.join(out, "trimmers_all.tex"))
 
 
 if __name__ == "__main__":

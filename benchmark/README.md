@@ -9,7 +9,7 @@ script gives its usage in its first lines.
 |---|---|
 | `simulation/` | the simulated reads: the genomes, `simulate.py` (amplicon reads with the origin of every base), `mix_reads.py` |
 | `scoring/` | the measures: the trimmed reads against the truth (`score_reads.py`), the IRMA consensus against the true genome (`compare_consensus.py`), time and memory (`measure.py`) |
-| `trimmers/` | flucut and the other primer trimmers on the same reads: every configuration (`trimmers.py`), the tools (`TOOLS.md`), a summary (`COMPARISON.md`) |
+| `trimmers/` | flucut and the other primer trimmers on the same simulated reads, tuned, over several seeds, genomes and kinds of reads, with IRMA and the timings: `run.sh <dataset> <output>` (`README.md`), every configuration (`trimmers.py`), the tools (`TOOLS.md`) |
 | `public_runs/` | flucut and the other trimmers on public sequencing runs: the codon of the internal priming site and the consensus |
 | `reference_choice/` | how flucut chooses the reference of each segment, names the subtype of a sample and sees a second subtype, on simulated genomes at graded distances from the built-in references |
 
@@ -20,12 +20,16 @@ build they describe.
 
 ## Quick start
 
-The comparison of the trimmers on one set of simulated reads, with the
-programs in the environment (see `trimmers/README.md`):
+Simulated reads of one genome, and flucut scored on them:
 
     benchmark/simulation/make-genome.sh genome
     python3 -I benchmark/simulation/simulate.py genome/genome.fasta sim
-    benchmark/trimmers/run-tools.sh sim work
+    bin/flucut -o trimmed sim/reads.fastq.gz
+    python3 -I benchmark/scoring/score_reads.py sim \
+        trimmed/reads.fastq.gz flucut
+
+The comparison with the other trimmers, from a dataset file:
+`trimmers/README.md`.
 
 The scripts run with Python 3 and edlib (`python-edlib`), and numpy for
 `reference_choice/`.

@@ -1,11 +1,12 @@
-# The configurations compared (code/benchmark/trimmers.py).
+# The configurations compared (trimmers.py writes their commands).
 #   name     name of the configuration in the tables
 #   family   the tool, as trimmers.py names it
 #   params   its parameters (k=v, space-separated), or "tuned": the best
-#            parameter set of the tuning (README.md), or "tuned:k=v|v"
+#            parameter set of the tuning (README.md), or "tuned:k=v|w"
 #            the best among the sets with these values
-#   kinds    the read kinds it is run on (all, or a list; "errors": only
-#            the error series of run.sh errors)
+#   kinds    the kinds of reads it is run on (all, or a list); "extra":
+#            on none of the sets, only where the settings name it (the
+#            error series, irma_modes, coverage)
 #   upper    1: it was given the true genome, which a real sample never
 #            has (an upper bound)
 #   label    the name in the manuscript tables
@@ -30,5 +31,6 @@ ivar	ivar		all	1	ivar trim
 ampliconclip	ampliconclip		all	1	samtools ampliconclip
 barbell	barbell	extended=0	barcoded	0	Barbell
 barbell-extended	barbell	extended=1	barcoded	0	Barbell, --use-extended
-flucut-e0.2	flucut	opts='-e 0.2'	errors	0	flucut, -e 0.2
-flucut-r-off-a-e0.2	flucut	opts='-r off --virus a -e 0.2'	errors	0	flucut, -r off --virus a -e 0.2
+flucut-e0.2	flucut	opts='-e 0.2'	extra	0	flucut, -e 0.2
+flucut-r-off-a-e0.2	flucut	opts='-r off --virus a -e 0.2'	extra	0	flucut, -r off --virus a -e 0.2
+flucut-no-tags	flucut	opts='--no-tags'	extra	0	flucut, --no-tags

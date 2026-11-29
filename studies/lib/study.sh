@@ -2,11 +2,14 @@
 #
 # A run.sh defines its steps as functions step_<name>, lists them in
 # STEPS, may define study_requirements (checks of the dataset run before
-# any step), and ends with: study_main "$@"
+# any step) and study_setup (run before the steps, in the output
+# directory's shell), and ends with: study_main "$@"
 #
 #   run.sh [--settings <settings.yaml>] <dataset.yaml> <output-dir> [step ...]
 #
-# Without steps, all the steps of STEPS are run in order. Without
+# Without steps, the steps of DEFAULT_STEPS are run in order, or all the
+# steps of STEPS if it is not set (a step which must be run alone, such
+# as a timing, is left out of DEFAULT_STEPS). Without
 # --settings, the settings.yaml of the evaluation is used (if it has one).
 #
 # The output directory must be new or empty, or a directory this
@@ -16,7 +19,8 @@
 #
 # Set for the steps:
 #   STUDY_DIR   the directory of the evaluation (its run.sh)
-#   STUDIES     code/studies;  REPO: the flucut repository
+#   STUDIES     code/studies (where this file is);  REPO: the flucut
+#               repository
 #   DATASET     the dataset file (absolute);  SETTINGS: the settings file
 #   OUT         the output directory (absolute): results/, work/, logs/
 #               (the messages of each step), run_info/
@@ -148,7 +152,7 @@ study_run_info() {
 study_main() {
   STUDY_DIR=$(cd "$(dirname "${BASH_SOURCE[1]}")" && pwd)
   STUDY_NAME=$(basename "$STUDY_DIR")
-  STUDIES=$(dirname "$STUDY_DIR")
+  STUDIES=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
   REPO=$(dirname "$STUDIES")
   SETTINGS=
   [ -f "$STUDY_DIR/settings.yaml" ] && SETTINGS=$STUDY_DIR/settings.yaml
@@ -166,7 +170,13 @@ study_main() {
   OUT=$(realpath -m "$2")
   shift 2
   local steps=("$@") s
-  [ ${#steps[@]} -gt 0 ] || steps=("${STEPS[@]}")
+  if [ ${#steps[@]} -eq 0 ]; then
+    if declare -p DEFAULT_STEPS > /dev/null 2>&1; then
+      steps=("${DEFAULT_STEPS[@]}")
+    else
+      steps=("${STEPS[@]}")
+    fi
+  fi
   for s in "${steps[@]}"; do
     [[ " ${STEPS[*]} " == *" $s "* ]] || die "no step '$s' (steps: ${STEPS[*]})"
   done
@@ -183,6 +193,7 @@ study_main() {
   if declare -F study_requirements > /dev/null; then study_requirements; fi
   study_output
   mkdir -p "$OUT/results" "$OUT/work" "$OUT/logs"
+  if declare -F study_setup > /dev/null; then study_setup; fi
   for s in "${steps[@]}"; do
     local started
     started=$(date -Iseconds)

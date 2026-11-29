@@ -1,8 +1,9 @@
-"""The near genome: a circulating virus with its segments end to end.
+"""A genome of influenza A read from a sequencing run, segments end to end.
 
 GenBank records of recent viruses rarely carry the untranslated regions
-up to the conserved termini, which the simulation needs. This genome is
-read from a sequencing run instead: its reads trimmed by cutadapt
+up to the conserved termini, which the simulation needs. A genome can be
+read from a sequencing run instead (genome-from-run.sh): its reads
+trimmed by cutadapt
 (every primer base removed) are assembled by IRMA with the reference
 elongation, which extends the consensus into the untranslated regions;
 the majority consensus of each segment then lacks only the bases of the
@@ -13,7 +14,7 @@ As a check, the same run trimmed by flucut with its defaults (which
 keeps the termini at the terminal ends) is assembled the same way: the
 two consensus sequences must agree between the termini.
 
-Usage: near_genome.py <name> <IRMA dir, cutadapt> <IRMA dir, flucut>
+Usage: genome_from_run.py <name> <IRMA dir, cutadapt> <IRMA dir, flucut>
     <out.fasta> <check.tsv>
 Writes the genome (headers "<name>_<gene> segment <n>", as simulate.py
 needs) and the check table: segment, length, the bases of the flucut

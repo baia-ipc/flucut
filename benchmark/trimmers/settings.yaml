@@ -1,0 +1,58 @@
+# The comparison of the trimmers: what is compared, on how many seeds,
+# and how it is timed. The sets of reads named here are samples of the
+# dataset.
+
+# the configurations compared (relative to this file)
+configurations: configs.tsv
+# flucut built from a clean tree at this commit; empty: the program
+# FLUCUT (bin/flucut of the repository)
+flucut_commit: ""
+# flucut's built-in references, against which the genomes are compared
+builtin_references: ${XDG_CACHE_HOME:-$HOME/.cache}/flucut/flu-ab-references-v3-v1.fasta
+
+seeds: [1, 2, 3, 4, 5]
+# the seed of the reads every tuned tool is tuned on
+tuning_seed: 101
+threads: 4
+irma_threads: 4
+
+# the set of the main table
+main_set: near_flanks
+
+# the error series: reads simulated like those of error_set (its genome
+# and options) at these mean error rates, and the reads of error_set
+# itself at the rate they were simulated with (simulate.py's default)
+error_set: far_flanks
+error_set_rate: 0.04
+error_rates: [0.01, 0.02, 0.08, 0.12]
+error_configs: [flucut, flucut-r-off-a, flucut-true-genome, flucut-e0.2,
+                flucut-r-off-a-e0.2]
+
+# IRMA as it is and with the elongation, on the reads of one seed
+irma_modes:
+  set: far_flanks
+  seed: 1
+  configs: [untrimmed, flucut, flucut-no-tags, flucut-r-off-a,
+            flucut-true-genome]
+
+# IRMA as it is on reads simulated like those of a set, at a few reads
+# per segment
+coverage:
+  set: far_flanks
+  reads_per_segment: [10, 20, 40]
+  seeds: [1, 2, 3]
+  configs: [untrimmed, flucut, flucut-r-off-a, cutadapt-e0.2, irma-core-w40]
+
+# the reads of seed 1 of these sets, repeated <copies> times, trimmed by
+# every configuration on <threads> threads, <rounds> times
+timings:
+  sets: [far_flanks, far_barcoded, near_flanks]
+  copies: 10
+  threads: 4
+  rounds: 5
+
+# the tables of the manuscript name the others by these words
+manuscript:
+  commands_table: Table S8
+  all_table: Table S9
+  machine_text: Text S2

@@ -53,7 +53,7 @@ support the trimming; they are not the purpose of the program.
   barcodes, the artefact of the untrimmed reads came down to 158
   reads against 152); the frequencies of the variants; real data.
 - **Where flucut trims better than a generic trimmer**
-  (`benchmark/trimmers/COMPARISON.md`): the consensus of cutadapt is the same on
+  (`benchmark/trimmers/`): the consensus of cutadapt is the same on
   the simulated reads; cutadapt removes 80 times as much template (its
   5' primer matches inside the reads, e.g. at the I351K site); the
   IRMA-core trimmer leaves many primers. To measure where the template
@@ -88,8 +88,8 @@ support the trimming; they are not the purpose of the program.
   inside the segment, the piece after it classified as internally
   primed (e.g. NA at reference position 347 and PA at 468-470 of the
   far genome: reads r00481 and r02333 of seed 1 of the barcoded set,
-  r02382 of seed 1 of the set without flanks, in
-  `/home/baia/prj/flucut/trimmer_comparison/trim/`). The check of the
+  r02382 of seed 1 of the set without flanks, in `work/trim/` of the
+  run of `benchmark/trimmers/run.sh`). The check of the
   bases next to the match against the reference does not catch these.
   The template lost is small (a few hundred bases in all), but a read of
   one amplicon should never be split.

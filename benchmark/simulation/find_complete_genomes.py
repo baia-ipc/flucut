@@ -1,4 +1,4 @@
-"""Find recent complete genomes of a subtype, for the near genome.
+"""Find recent complete genomes of a subtype in GenBank.
 
 Searches GenBank (nuccore) for the HA records of a subtype published in
 the years given, keeps those which begin and end with the conserved
@@ -9,7 +9,7 @@ eight are found and none is in the built-in reference set.
 
 The requests carry no name or email, only a generic client name.
 
-Usage: find_near_genome.py <subtype> <first year> <last year>
+Usage: find_complete_genomes.py <subtype> <first year> <last year>
     <builtin references.fasta> [<max HA records>]
 Output: a TSV table on the standard output: strain, the accessions of
 segments 1 to 8 (comma-separated), publication years; one line per

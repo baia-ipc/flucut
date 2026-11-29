@@ -9,7 +9,7 @@
 #
 # Requires: git, cargo with rustup (a nightly toolchain is installed).
 #
-# Usage: benchmark/trimmers/setup-irma.sh <dir>
+# Usage: benchmark/trimmers/scripts/install-irma.sh <dir>
 # then:  <dir>/irma/IRMA FLU-minion reads.fastq.gz <sample>
 #
 

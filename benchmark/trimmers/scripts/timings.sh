@@ -1,10 +1,10 @@
 #!/bin/bash
 # Time and memory of every configuration (run.sh timings; the variables
-# and functions of run.sh are in the environment).
+# and functions of run.sh and scripts/jobs.sh are in the environment).
 #
 # For each set of TIMING_SETS, the reads of seed 1 repeated
 # TIMING_COPIES times (the read names made unique) are trimmed by every
-# configuration of configs.tsv except "untrimmed", with the parameters
+# configuration run on its kind of reads except "untrimmed", with the parameters
 # of the tuning, on TIMING_THREADS threads where the tool has an option
 # for it. The inputs and outputs are in TIMING_DIR (a memory file
 # system, so that no network disk is measured).
@@ -23,7 +23,7 @@
 # TIMING_REPS rounds, each over all the configurations of all the sets,
 # in an order turned by one place in every round.
 #
-# Output, in timings/: machine.tsv (the machine, the processors, the
+# Output, in results/timings/: machine.tsv (the machine, the processors, the
 # load), measurements.tsv (every measurement, disturbed or not, with its
 # round and attempt), scripts/<set>/<config>.sh (the commands timed).
 
@@ -32,11 +32,11 @@ QUIET_BUSY=${QUIET_BUSY:-0.05}
 QUIET_WAIT=${QUIET_WAIT:-1800}
 OTHER_MAX=${OTHER_MAX:-0.05}
 RETRIES=${RETRIES:-3}
-out=timings
+out=$OUT/results/timings
 rm -rf "$out" "$TIMING_DIR"
 mkdir -p "$out/scripts" "$TIMING_DIR/sets"
 
-cpus=$("$PY" -I scripts/quiet_cpus.py choose "$TIMING_THREADS" 30)
+cpus=$("$PYTHON" -I "$SCRIPTS/quiet_cpus.py" choose "$TIMING_THREADS" 30)
 export MEASURE_CPUS=${cpus%%$'\t'*}
 
 # the machine
@@ -52,13 +52,14 @@ export MEASURE_CPUS=${cpus%%$'\t'*}
   printf 'busy_share_when_chosen\t%s\n' "${cpus#*$'\t'}"
   printf 'threads\t%s\n' "$TIMING_THREADS"
   printf 'load_at_start\t%s\n' "$(cut -d' ' -f1-3 /proc/loadavg)"
-  printf 'files\t%s (%s)\n' "$TIMING_DIR" "$(df --output=fstype "$TIMING_DIR" | tail -1)"
+  printf 'files\t%s (%s)\n' "$TIMING_DIR" \
+    "$(df --output=fstype "$TIMING_DIR" | tail -1)"
   printf 'reads\tseed 1 of %s, %s times\n' "$TIMING_SETS" "$TIMING_COPIES"
 } > "$out/machine.tsv"
 
 # the reads, and the scripts of each configuration
 for set in $TIMING_SETS; do
-  sim=sim/$set/seed1 dir=$TIMING_DIR/sets/$set
+  sim=$W/sim/$set/seed1 dir=$TIMING_DIR/sets/$set
   mkdir -p "$dir" "$out/scripts/$set"
   for (( i = 0; i < TIMING_COPIES; i++ )); do
     gzip -dc "$sim/reads.fastq.gz" |
@@ -67,10 +68,10 @@ for set in $TIMING_SETS; do
   cp "$sim/genome.fasta" "$dir/"
   [ -e "$sim/barcodes.fasta" ] && cp "$sim/barcodes.fasta" "$dir/"
   kind=$(kind_of "$set")
-  for config in $("$PY" -I scripts/configs.py list configs.tsv "$kind"); do
+  for config in $("$PYTHON" -I "$SCRIPTS/configs.py" list "$CONFIGS" \
+                   "$kind"); do
     [ "$config" = untrimmed ] && continue
-    fp=$("$PY" -I scripts/configs.py params configs.tsv \
-         results/tuning/chosen.tsv "$config" "$kind")
+    fp=$(config_params "$config" "$kind")
     write_script "$out/scripts/$set/$config.sh" \
       "$TIMING_DIR/out/$set/$config" "$dir" "${fp%%$'\t'*}" \
       "${fp#*$'\t'}" "$TIMING_THREADS"
@@ -79,7 +80,7 @@ for set in $TIMING_SETS; do
 done > "$TIMING_DIR/list"
 
 measure() {  # <round> <attempt> <set> <config>
-  "$PY" -I "$B/scoring/measure.py" "$1	$2	$3	$4" \
+  "$PYTHON" -I "$BENCH/scoring/measure.py" "$1"$'\t'"$2"$'\t'"$3"$'\t'"$4" \
     "bash $out/scripts/$3/$4.sh > /dev/null 2>&1" < /dev/null
 }
 
@@ -88,14 +89,15 @@ while read -r set config; do
   measure 0 0 "$set" "$config" > /dev/null
 done < "$TIMING_DIR/list"
 
-printf 'round\tattempt\tset\tconfig\twall_s\tcpu_s\tpeak_mb\tload1\tother_cpu_s\tdisturbed\twaited_s\n' \
-  > "$out/measurements.tsv"
+printf '%s\t' round attempt set config wall_s cpu_s peak_mb load1 \
+  other_cpu_s disturbed | sed 's/$/waited_s\n/' > "$out/measurements.tsv"
 n=$(wc -l < "$TIMING_DIR/list")
 for (( round = 1; round <= TIMING_REPS; round++ )); do
-  waited=$("$PY" -I scripts/quiet_cpus.py wait "$MEASURE_CPUS" "$QUIET_BUSY" \
-           "$QUIET_WAIT" | cut -f1) || true
+  waited=$("$PYTHON" -I "$SCRIPTS/quiet_cpus.py" wait "$MEASURE_CPUS" \
+           "$QUIET_BUSY" "$QUIET_WAIT" | cut -f1) || true
   # the list turned by <round - 1> places
-  { tail -n +"$round" "$TIMING_DIR/list"; head -n "$((round - 1))" "$TIMING_DIR/list"; } |
+  { tail -n +"$round" "$TIMING_DIR/list"
+    head -n "$((round - 1))" "$TIMING_DIR/list"; } |
   while read -r set config; do
     for (( attempt = 1; attempt <= RETRIES; attempt++ )); do
       line=$(measure "$round" "$attempt" "$set" "$config")
@@ -105,11 +107,12 @@ for (( round = 1; round <= TIMING_REPS; round++ )); do
       printf '%s\t%s\t%s\n' "$line" "$disturbed" "${waited:-NA}" \
         >> "$out/measurements.tsv"
       [ "$disturbed" = no ] && break
-      waited=$("$PY" -I scripts/quiet_cpus.py wait "$MEASURE_CPUS" \
+      waited=$("$PYTHON" -I "$SCRIPTS/quiet_cpus.py" wait "$MEASURE_CPUS" \
                "$QUIET_BUSY" "$QUIET_WAIT" | cut -f1) || true
     done
   done
   echo "round $round of $TIMING_REPS done ($n configurations)"
 done
-printf 'load_at_end\t%s\n' "$(cut -d' ' -f1-3 /proc/loadavg)" >> "$out/machine.tsv"
+printf 'load_at_end\t%s\n' "$(cut -d' ' -f1-3 /proc/loadavg)" \
+  >> "$out/machine.tsv"
 rm -rf "$TIMING_DIR"

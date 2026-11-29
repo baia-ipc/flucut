@@ -4,11 +4,12 @@ Performance and accuracy
 The numbers of this chapter come from the benchmark of the repository
 (``benchmark/``): the README of each of its directories says what is
 run, on which data and how. The comparison with the other trimmers is
-run by ``benchmark/trimmers/trimmers.py`` and the scoring scripts of
+run by ``benchmark/trimmers/run.sh``, with the configurations of
+``benchmark/trimmers/trimmers.py`` and the scoring scripts of
 ``benchmark/scoring/``, on reads simulated by
 ``benchmark/simulation/simulate.py``, so that the origin of every base
-is known (``benchmark/trimmers/README.md``); its results, tool by tool,
-are in ``benchmark/trimmers/COMPARISON.md``. One real run, from
+is known (``benchmark/trimmers/README.md``); it writes its results as
+tables, those of the manuscript among them. One real run, from
 Illumina, has been measured (below).
 
 A real run: the artefact in a public consensus

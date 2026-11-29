@@ -33,8 +33,8 @@ end, and with barcoded primers one entry per sample:
     barbell filter -i anno.tsv -f filters.txt -o filtered.tsv
     barbell trim -i filtered.tsv -r reads.fastq -o out
 
-(the options of version 0.3.3; the commands as they are run are in
-`run-tools.sh`)
+(the options of version 0.3.3; the commands as they are run are written
+by `trimmers.py`)
 
 with a pattern such as
 
@@ -95,8 +95,8 @@ forms, each tuned (error rate, shortest partial match): not anchored
 (the primers found anywhere in a read, which with flanking bases is the
 only form that finds them) and anchored (`^`, `$`: the read must begin
 and end with the primer, as after the removal of adapters and on
-Illumina fragments). The form with `-e 0.2` of the earlier comparison
-is kept as a row of its own. cutadapt 5.2 stops on an assertion of
+Illumina fragments). The form with `-e 0.2`, untuned, is a row of its
+own. cutadapt 5.2 stops on an assertion of
 `--revcomp` with the anchored primers at `-e 0.35`, so the grid ends at
 0.3.
 

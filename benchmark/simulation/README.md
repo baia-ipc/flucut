@@ -5,7 +5,9 @@ is known for every base. The scripts:
 
 | script | what it does |
 |---|---|
-| `make-genome.sh <outdir>` | downloads the genome of the trimmer comparison ("The genome" below) |
+| `make-genome.sh <outdir>` | downloads the constructed genome far from the built-in references ("The genome" below) |
+| `genome-from-run.sh <reads> <name> <outdir> <IRMA>` | a genome read from a sequencing run: its reads trimmed and assembled by IRMA with the elongation, the conserved termini added (`genome_from_run.py`), for viruses whose GenBank records lack the termini |
+| `find_complete_genomes.py <subtype> <first year> <last year> <references>` | the recent isolates of a subtype whose eight GenBank records all carry both termini |
 | `fetch_genomes.py [--virus b] <table.tsv> <outdir>` | downloads the genomes of a table of accessions, and refuses a genome whose segments lack a conserved terminus |
 | `simulate.py <genome.fasta> <outdir> [options]` | amplicon reads of a genome, with the origin of every base (`truth.tsv.gz`) |
 | `mix_reads.py <outdir> <seed> <simulation dir>...` | joins simulations, for samples of two strains |

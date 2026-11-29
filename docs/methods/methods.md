@@ -3274,7 +3274,7 @@ removed, i.e. primer, flank and, above all, primer at the internal site,
 which carries the artefact (lines 10–12). Reads of which nothing is left
 are counted as well (line 13).
 
-> **Source:** `score_reads.py`, `run-tools.sh`
+> **Source:** `score_reads.py`, `trimmers/run.sh` (steps `trim`, `score`)
 
 ```
 SCORE_READS(inputs, labels, outputs)
@@ -3321,7 +3321,8 @@ substitutions, insertions, deletions and ambiguous bases (lines 6–16)
 and, separately, the differences at the internal priming site, where the
 artefact would show (line 17).
 
-> **Source:** `compare_consensus.py`, `run-irma-checks.sh`
+> **Source:** `compare_consensus.py`, `trimmers/run.sh` (steps `consensus`,
+> `irma_modes`)
 
 ```
 COMPARE_CONSENSUS(c, S, site)
@@ -3372,7 +3373,7 @@ times each, with 60% of the HA reads internally primed (lines 1–3),
 trims them with each tool (line 4), assembles them with IRMA (line 5)
 and compares each consensus with the true sequence (lines 6–8).
 
-> **Source:** `run-coverage.sh`
+> **Source:** `trimmers/run.sh` (step `coverage`)
 
 ```
 LOW_DEPTH(genome)
