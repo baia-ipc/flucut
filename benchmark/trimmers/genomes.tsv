@@ -1,0 +1,4 @@
+# The genomes simulated (run.sh genomes).
+label	source	what it is
+far	code/benchmark/simulation/make-genome.sh	A/Puerto Rico/8/1934 (H1N1), segments 1-3 and 5-8 (NC_002016.1-NC_002023.1 without NC_002017.1), with the HA of A/chicken/Cambodia/X0815302/2013 (H5N1, KF918483.1): a constructed genome, far from the built-in references in several segments (84-92% identity)
+near	SRA SRR36760543, scripts/near_genome.py	an H5N1 virus of Cambodia sequenced in 2025 (BioProject PRJNA1400594; its HA carries the Uni12-like internal priming site): the IRMA consensus of its reads trimmed by cutadapt, with the conserved termini added; close to the built-in references (identities in results/genome_identity.tsv)

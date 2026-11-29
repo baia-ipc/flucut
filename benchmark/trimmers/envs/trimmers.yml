@@ -1,0 +1,22 @@
+# The trimmers compared with flucut and the programs of the scoring.
+# Recreate with: mamba env create -p .conda/trimmers -f envs/trimmers.yml
+# (run.sh env). dorado and IRMA are not conda packages: see run.sh.
+name: trimmers
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - python=3.12
+  - python-edlib
+  - numpy
+  - cutadapt=5.2
+  - bbmap=40.05
+  - fastp=1.4.0
+  - fastplong
+  - ivar=1.4.4
+  - porechop_abi=0.5.1
+  - barbell=0.3.3
+  - samtools
+  - minimap2
+  - pigz
