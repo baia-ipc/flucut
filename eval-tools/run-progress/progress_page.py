@@ -53,8 +53,10 @@ def summary(rows: list[dict]) -> dict:
     }
 
 
-def page(rows: list[dict], rendered: str, esc) -> str:
+def page(rows: list[dict], rendered: str, esc, drivers=()) -> str:
     s = summary(rows)
+    alive = [f"{esc(d['host'])}: {'alive' if time.time() - d['heartbeat'] < 300 else '<b class=failed>DEAD</b>'}"
+             for d in drivers]
     running = ", ".join(f"{esc(r['unit'])} ({esc(r.get('host', ''))}, since "
                         f"{esc(r['start'][11:16])})" for r in s["running"])
     out = ["<!doctype html><html><head><meta charset='utf-8'>",
@@ -68,7 +70,8 @@ def page(rows: list[dict], rendered: str, esc) -> str:
            f"<div><b>{s['failed']}</b>failed or interrupted</div>",
            f"<div><b>{s['elapsed']:.1f} h</b>since the first start</div>",
            f"<div><b>{len(s['running'])}</b>running: "
-           f"{running or 'nothing'}</div></div>",
+           f"{running or 'nothing'}</div>",
+           f"<div><b>{len(drivers)}</b>drivers: {', '.join(alive) or 'none'}</div></div>",
            "<div class='wrap'><table><tr>"]
     out += [f"<th>{esc(title)}</th>" for _, title in COLUMNS]
     out.append("</tr>")

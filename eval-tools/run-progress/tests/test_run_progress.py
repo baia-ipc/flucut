@@ -109,3 +109,32 @@ def test_mark(tmp_path):
         == 0
     assert state(folder)["slow"]["outcome"] == "not needed"
     assert tool("mark", folder, "slow", "lost").returncode != 0
+
+
+def test_driver_runs_ready_units_in_order_and_survives_its_death(tmp_path):
+    host = __import__("socket").gethostname().split(".")[0]
+    plan = tmp_path / "plan.tsv"
+    plan.write_text(PLAN.replace("hostA", host).replace("hostB", host)
+                    .replace("\tbroken\tbench\tall\trerun\t" + host + "\t\t",
+                             "\tbroken\tbench\tall\trerun\t" + host + "\tslow\t"))
+    folder = str(tmp_path / "state")
+    units = tmp_path / "units"
+    units.mkdir()
+    (units / "quick.sh").write_text("true\n")
+    (units / "slow.sh").write_text("sleep 60\n")
+    (units / "broken.sh").write_text("true\n")
+    tool("init", folder, str(plan))
+    driver = subprocess.Popen([sys.executable, TOOL, "drive", folder,
+                               str(units)], env=ENV, start_new_session=True)
+    time.sleep(3)
+    rows = state(folder)
+    assert rows["quick"]["state"] == "done"
+    assert rows["slow"]["state"] == "running"
+    assert rows["broken"]["state"] == "waiting"     # depends on slow
+    os.killpg(driver.pid, signal.SIGKILL)           # driver and unit die
+    driver.wait()
+    time.sleep(3)
+    tool("render", folder)
+    assert state(folder)["slow"]["state"] == "interrupted"
+    page = open(os.path.join(folder, "progress.html")).read()
+    assert "DEAD" in page or "alive" in page

@@ -54,6 +54,20 @@ started. A change to the code that does not touch flucut changes the
 commit but not the build, so it is visible which results came before
 it, without making them stale.
 
+## The driver
+
+    setsid nohup nice -n 19 run-progress drive [--quiet 2] state/ units/ > /dev/null 2>&1 &
+
+One per machine, detached from any session: it takes the next waiting
+unit whose `machine` column names this host, whose `depends` (unit
+names) are done and whose `units/<unit>.sh` exists, claims it with a
+lock (`state/locks/<unit>`, a `mkdir`, so two drivers never take the
+same unit), runs it, and goes on; with nothing ready it renders the page
+each minute. `--quiet` applies to the units of group `1...`. Its
+heartbeat is `state/drivers/<host>.json`; the page shows a driver silent
+for five minutes as DEAD. A failed or interrupted unit is not retried:
+`mark state/ <unit> waiting` releases it for the next driver.
+
 ## Interruptions
 
 Each unit writes only its own file, `<state>/units/<unit>.json`, and

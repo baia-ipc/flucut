@@ -7,6 +7,15 @@ Usage:
   run-progress mark <state-dir> <unit> <state> [<outcome>]
   run-progress render <state-dir>
   run-progress show <state-dir>
+  run-progress drive [--quiet <load>] <state-dir> <units-dir>
+
+`drive` runs detached from any agent (start it with setsid nohup): it
+takes the next waiting unit of the plan whose machine column names this
+host, whose depends (names of units) are done and whose script
+<units-dir>/<unit>.sh exists, claims it with a lock (mkdir, atomic on
+a shared file system), runs it as `run` does, and goes on; with nothing
+ready it waits and renders the page each minute. Its own heartbeat is in
+<state-dir>/drivers/<host>.json, so a dead driver shows on the page.
 
 Every unit has one file in <state-dir>/units/, written only by the unit
 itself as it starts, while it runs (a heartbeat each minute) and when
@@ -207,8 +216,11 @@ def mark(state_dir: str, unit: str, state: str, outcome: str) -> None:
     record.update(state=state, outcome=outcome or record.get("outcome", ""))
     if state in ("done", "failed", "skipped"):
         record["end"] = now()
-    if state == "waiting":
+    if state == "waiting":                  # to be taken again by a driver
         record.update(start="", end="", hours="")
+        lock = os.path.join(state_dir, "locks", unit)
+        if os.path.isdir(lock):
+            os.rmdir(lock)
     write_unit(state_dir, record)
     render(state_dir)
 
@@ -247,7 +259,19 @@ def render(state_dir: str) -> None:
     write_atomic(os.path.join(state_dir, "state.tsv"),
                  "\n".join(table) + "\n")
     write_atomic(os.path.join(state_dir, "progress.html"),
-                 page(rows, now(), html.escape))
+                 page(rows, now(), html.escape, drivers(state_dir)))
+
+
+def drivers(state_dir: str) -> list[dict]:
+    folder = os.path.join(state_dir, "drivers")
+    found = []
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        try:
+            with open(os.path.join(folder, name)) as handle:
+                found.append(json.load(handle))
+        except (OSError, ValueError):
+            pass
+    return found
 
 
 def show(state_dir: str) -> None:
@@ -261,6 +285,54 @@ def show(state_dir: str) -> None:
         if r["state"] in ("running", "failed", "interrupted"):
             print(f"{r['state']}\t{r['unit']}\t{r['host']}\t"
                   f"{r.get('start', '')}\t{r.get('outcome', '')[:120]}")
+
+
+def ready(state_dir: str, units_dir: str, host: str) -> str | None:
+    rows = records(state_dir)
+    done = {r["unit"] for r in rows if r["state"] in ("done", "skipped")}
+    names = {r["unit"] for r in rows}
+    for r in rows:
+        machines = [m.strip() for m in r.get("machine", "").split(",")]
+        needs = [d.strip() for d in r.get("depends", "").replace(";", ",")
+                 .split(",") if d.strip() in names]
+        if r["state"] == "waiting" and host in machines \
+                and all(d in done for d in needs) \
+                and os.path.exists(os.path.join(units_dir, f"{r['unit']}.sh")):
+            lock = os.path.join(state_dir, "locks", r["unit"])
+            try:
+                os.makedirs(os.path.dirname(lock), exist_ok=True)
+                os.mkdir(lock)              # one driver only gets it
+            except FileExistsError:
+                continue
+            return r["unit"]
+    return None
+
+
+def drive(state_dir: str, units_dir: str, quiet: float | None) -> None:
+    host = socket.gethostname().split(".")[0]
+    beat = os.path.join(state_dir, "drivers", f"{host}.json")
+    os.makedirs(os.path.dirname(beat), exist_ok=True)
+    while True:
+        write_atomic(beat, json.dumps({"host": host, "pid": os.getpid(),
+                                       "heartbeat": time.time()}))
+        unit = ready(state_dir, units_dir, host)
+        if unit is None:
+            render(state_dir)
+            time.sleep(HEARTBEAT)
+            continue
+        command = ["bash", os.path.join(units_dir, f"{unit}.sh")]
+        quiet_here = quiet if read_unit(state_dir, unit).get(
+            "group", "").startswith("1") else None
+        pid = os.fork()
+        if pid == 0:                        # the unit, with its heartbeat
+            os._exit(run(state_dir, unit, command, quiet_here) and 1)
+        while os.waitpid(pid, os.WNOHANG) == (0, 0):
+            write_atomic(beat, json.dumps({"host": host,
+                                           "pid": os.getpid(),
+                                           "heartbeat": time.time(),
+                                           "unit": unit}))
+            time.sleep(min(HEARTBEAT, 10))
+        os.rmdir(os.path.join(state_dir, "locks", unit))
 
 
 def main(argv: list[str]) -> int:
@@ -280,6 +352,13 @@ def main(argv: list[str]) -> int:
         return run(args[0], args[1], args[3:], quiet)
     elif command == "mark" and len(args) in (3, 4):
         mark(args[0], args[1], args[2], args[3] if len(args) == 4 else "")
+    elif command == "drive":
+        quiet = None
+        if args[:1] == ["--quiet"]:
+            quiet, args = float(args[1]), args[2:]
+        if len(args) != 2:
+            die("drive [--quiet <load>] <state-dir> <units-dir>")
+        drive(args[0], args[1], quiet)
     elif command == "render" and len(args) == 1:
         render(args[0])
     elif command == "show" and len(args) == 1:
