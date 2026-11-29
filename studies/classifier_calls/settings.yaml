@@ -1,0 +1,26 @@
+# The pairs compared: each is two dataset columns naming an IRMA run of
+# every sample (its two arms); the calls of the second arm are compared
+# with those of the first. `title` heads the pair's panel of the figure;
+# `changes_pair` is the pair's name in the dataset's table of changed
+# positions (resource consensus_changes), read by the crosstab step.
+pairs:
+  - name: trim
+    title: raw reads against flucut-trimmed reads
+    arms:
+      - {name: raw, column: irma_untrimmed_dir}
+      - {name: flucut, column: irma_dir}
+    changes_pair: trimming
+
+# IRMA's consensus read by the classifiers, each compared on its own:
+# amended (the sequence deposited: positions below IRMA's depth
+# threshold masked) and plain (the same assembly without that masking)
+consensus: [amended, plain]
+
+# a polybasic HA cleavage site has at least this many R or K among the
+# residues Nextclade reports before the cut (the rule its H5 dataset's
+# polybasic motif encodes)
+polybasic_min_basic: 4
+
+# VADR's options for influenza, as the model release recommends
+vadr_options: [--split, -r, --atgonly, --xnocomp, --nomisc,
+               --alt_fail, "extrant5,extrant3", --mkey, flu]

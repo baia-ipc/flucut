@@ -1,0 +1,21 @@
+# Two pairs: raw reads against flucut-trimmed reads, and all the reads
+# flucut writes against its full templates only (the reads of genomes
+# with an internal deletion, and the other classes, left out).
+pairs:
+  - name: trim
+    title: raw reads against flucut-trimmed reads
+    arms:
+      - {name: raw, column: irma_untrimmed_dir}
+      - {name: flucut, column: irma_dir}
+    changes_pair: trimming
+  - name: dip
+    title: all reads against full templates only
+    arms:
+      - {name: all_reads, column: irma_dir}
+      - {name: full_only, column: irma_full_templates_dir}
+    changes_pair: deletion_reads
+
+consensus: [amended, plain]
+polybasic_min_basic: 4
+vadr_options: [--split, -r, --atgonly, --xnocomp, --nomisc,
+               --alt_fail, "extrant5,extrant3", --mkey, flu]

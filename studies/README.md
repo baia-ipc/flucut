@@ -64,6 +64,7 @@ versions, copies of the dataset and settings files, and the steps run.
 | evaluation | measures |
 |---|---|
 | [`chosen_reference_identity`](chosen_reference_identity/README.md) | on simulated reads, the identity of the reference flucut chooses for each segment to the true genome, against the closest reference of its set |
+| [`classifier_calls`](classifier_calls/README.md) | the calls of Nextclade, VADR and FluMut on the consensus of two arms of each sample (two IRMA runs), and the samples whose call differs |
 | [`cleavage_site_verdicts`](cleavage_site_verdicts/README.md) | what flucut reads at the haemagglutinin cleavage site and how far its verdict rule holds up: the thresholds refitted and evaluated on samples they were not fitted on, and the residues read against a deposited haemagglutinin |
 | [`consensus_changes_by_trimming`](consensus_changes_by_trimming/README.md) | the positions where trimming changes the IRMA consensus of a run, and the read evidence at each that internal priming causes the change |
 | [`consensus_recount_by_read_class`](consensus_recount_by_read_class/README.md) | the consensus changes the deletion reads cause, recounted without the deletion reads whose junction lies near a primer, and the alleles of each read class at them |
