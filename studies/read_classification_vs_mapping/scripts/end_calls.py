@@ -232,9 +232,13 @@ def jobs(refs_path: str, out: str):
                                 os.path.basename(inputs["flucut_reads"]))
     f_summary = os.path.join(row["flucut_dir"], "flucut_summary.json")
     with open(f_summary) as handle:
-      window = json.load(handle)["settings"]["terminal_window"]
+      f = json.load(handle)
+    window = f["settings"]["terminal_window"]
+    # flucut's ends are placed on flucut's own reference set (its summary
+    # names the file), which need not be the set the classifier maps to
+    own = (f.get("references") or {}).get("file") or inputs["references"]
     yield (row["sample_id"], classifier_dir, flucut_reads,
-           flucut_refs[inputs["references"]], window, out)
+           flucut_refs[own], window, out)
 
 
 def main(args: list[str]) -> None:

@@ -64,11 +64,18 @@ step_summaries() {
 step_end_calls() {
   local r=$OUT/results fasta
   scripts
-  # the reference files named in the summaries
+  # the reference files named in the summaries: the classifier's, and
+  # flucut's own (its summary names the file it placed the reads on)
   mapfile -t fasta < <("$PYTHON" -c '
-import summaries
-print("\n".join(sorted({s["inputs"]["references"]
-                        for _, s in summaries.load_summaries()})))')
+import json, os, summaries
+files = set()
+for row, s in summaries.load_summaries():
+    files.add(s["inputs"]["references"])
+    with open(os.path.join(row["flucut_dir"], "flucut_summary.json")) as f:
+        own = (json.load(f).get("references") or {}).get("file")
+    if own:
+        files.add(own)
+print("\n".join(sorted(files)))')
   mkdir -p "$r/window_sweep"
   "$PYTHON" flucut_references.py "$REPO/eval-tools/amplicon-classifier" \
     "$r/window_sweep/flucut_references.tsv" "${fasta[@]}"
