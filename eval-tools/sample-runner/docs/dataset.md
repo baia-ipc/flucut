@@ -14,6 +14,7 @@ A tab-separated table, one row per sample:
 | `sample` | the sample's name; its outputs go to `<out>/<sample>/`, and a `/` in it makes subdirectories (`run1/barcode05`). Files are named after it with `_` for `/` (`run1_barcode05.fastq.gz`) |
 | `reads_source` | `minknow_fastq_pass`: `reads_1` is a `fastq_pass/barcodeNN` folder, whose files are joined in the order of their batch number; `porechop`: `reads_1` is one FASTQ file |
 | `reads_1` | the raw reads |
+| `irma_untrimmed_dir` | optional: IRMA on the raw reads, made elsewhere; used instead of running step `irma_no_flucut` (it does not depend on flucut) |
 | `irma_full_templates_dir` | optional: IRMA on flucut's full templates only, made elsewhere |
 | `full_templates_differences_path` | optional: the positions where that run and IRMA on all of flucut's reads differ, classified elsewhere (`differences.tsv` of `studies/consensus_by_deletion_handling`) |
 

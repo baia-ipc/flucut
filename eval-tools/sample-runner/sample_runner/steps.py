@@ -88,7 +88,10 @@ class Sample:
         self.base = os.path.join(outdir, self.sid)
         self.logs = os.path.join(outdir, "logs", self.sid)
         self.raw = f"{self.base}/reads/{self.name}.fastq.gz"
-        self.irma_raw = f"{self.base}/irma/{self.name}_IRMA"
+        # IRMA on the raw reads does not depend on flucut: a run made
+        # elsewhere (column irma_untrimmed_dir) is used, not repeated
+        self.irma_raw = row.get("irma_untrimmed_dir") or \
+            f"{self.base}/irma/{self.name}_IRMA"
         self.flucut_dir = f"{self.base}/flucut"
         self.flucut_reads = f"{self.flucut_dir}/{self.name}.fastq.gz"
         self.flucut_summary = f"{self.flucut_dir}/flucut_summary.json"
