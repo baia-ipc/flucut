@@ -1,0 +1,15 @@
+# How the statistics are computed. What they are computed on (the
+# proportions, the outcome and the property of the model, the families
+# of tests) is defined by the dataset (resource reported_statistics).
+
+# the run-resampled intervals: percentile bootstrap over runs
+resamples: 10000
+seed: 20261128
+
+# the mixed models: points of the adaptive Gauss-Hermite quadrature
+quadrature: 10
+
+# the tests: the level of the calls and of the false-discovery rate,
+# and a wider false-discovery rate also counted
+alpha: 0.01
+wider_q: 0.05

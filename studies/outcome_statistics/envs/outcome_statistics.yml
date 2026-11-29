@@ -1,0 +1,11 @@
+# The R environment of the statistics, created at .conda/outcome_statistics
+# beside the repository (see README.md). The exact package versions of
+# each run are written into its run_info/.
+name: outcome_statistics
+channels:
+  - conda-forge
+dependencies:
+  - r-base=4.4.3
+  - r-lme4=2.0_6     # logistic model with run as a random effect
+  - r-sandwich=3.1_3 # cluster-robust standard errors
+  - r-lmtest=0.9_40
