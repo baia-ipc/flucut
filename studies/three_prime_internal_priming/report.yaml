@@ -21,12 +21,52 @@ bar:
   column: cause
   label: cause of the consensus changes at a 3' site
 sections:
-  - title: Sites and consensus changes
-    text: the counts, the 3' sites on the consensus coordinates and the trimming changes within 15 bases before to 25 after a site
-    tables: [results/overlap_summary.tsv, results/consensus_changes_near_3p_sites.tsv, results/sites_3p_mapped.tsv]
-  - title: Recurrent sites
-    text: the sites beyond 60 bases of the terminus found in many samples, with the primer's fit to the template and the comparison of the reads that end there with those that span it
-    tables: [results/recurrent_3p_sites_summary.tsv, results/recurrent_3p_site_samples.tsv]
-  - title: Pileups
-    text: base counts of the reads ending at a site and of the reads spanning it, over the primer footprint
-    tables: [results/recurrent_3p_pileups.tsv]
+- title: Sites and consensus changes
+  text: the counts, the 3' sites on the consensus coordinates and the trimming changes within 15 bases before to 25 after a site
+  plots:
+  - table: results/overlap_summary.tsv
+    x: item
+    y:
+    - value
+    title: 3' sites and consensus changes
+    caption: Counts of 3' sites and of the consensus changes at them. One bar is one item; the length is its count.
+  tables:
+  - results/overlap_summary.tsv
+  - results/consensus_changes_near_3p_sites.tsv
+  - results/sites_3p_mapped.tsv
+  table_captions:
+    results/overlap_summary.tsv: Counts of the 3' sites and of the consensus changes that fall at them. One row is one item with its value.
+    results/consensus_changes_near_3p_sites.tsv: Consensus changes of trimming within 15 bases before to 25 after a 3' site. One row is one changed position; the columns give the bases and depths before and after, the verdict and cause, the reads starting, ending and passing the position, and the site and its distance.
+    results/sites_3p_mapped.tsv: The 3' internal priming sites on the consensus coordinates. One row is one site in one sample; the columns give the gene, reference, position, the primer-template mismatches, the reads of the mapping and of flucut, and the position in the IRMA consensus.
+- title: Recurrent sites
+  text: the sites beyond 60 bases of the terminus found in many samples, with the primer's fit to the template and the comparison of the reads that end there with those that span it
+  plots:
+  - table: results/recurrent_3p_sites_summary.tsv
+    x: site_position
+    y:
+    - samples
+    - reads_mapping
+    - reads_flucut
+    title: recurrent 3' sites
+    caption: Samples and reads at each recurrent 3' site. One group of bars is one site, labelled by its position on the reference; the bars give the samples that have it and the reads of the mapping and of flucut (each series is scaled to its own maximum).
+  tables:
+  - results/recurrent_3p_sites_summary.tsv
+  - results/recurrent_3p_site_samples.tsv
+  table_captions:
+    results/recurrent_3p_sites_summary.tsv: Sites beyond 60 bases of the terminus found in many samples. One row is one site; the columns give the samples, the reads of the mapping and of flucut, the primer with its template and mismatches, the samples assessed and the differences between the reads that end at the site and those that span it.
+    results/recurrent_3p_site_samples.tsv: The recurrent sites in each assessed sample. One row is one site in one sample; the columns give the reads of the mapping, the status, the reads ending at and passing the site, the position that differs and the largest difference.
+- title: Pileups
+  text: base counts of the reads ending at a site and of the reads spanning it, over the primer footprint
+  plots:
+  - table: results/recurrent_3p_pileups.tsv
+    where: gene=PA,site_position=2116,sample_id=20230605_Influenza_Run_11_R10_20fmol/barcode42
+    x: offset_from_site
+    y:
+    - n_end
+    - n_through
+    title: reads at the PA site 2116, one sample
+    caption: Reads that end at a recurrent PA site and reads that span it, by position over the primer footprint in one sample. One group of bars is one position, labelled by its offset from the site; the bars give the reads ending there and those running through (each series is scaled to its own maximum).
+  tables:
+  - results/recurrent_3p_pileups.tsv
+  table_captions:
+    results/recurrent_3p_pileups.tsv: Base counts over the primer footprint at a recurrent site. One row is one position in one sample; the columns give the offset from the site, the reads ending there with the base called and its counts, and the reads spanning it with theirs.

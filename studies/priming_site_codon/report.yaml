@@ -18,15 +18,60 @@ bar:
   column: consensus_untrimmed
   label: the codon the consensus reads at the site without flucut, by run
 sections:
-  - title: By run
-    text: primed reads with the primer codon and spanning reads with the template codon, run by run
-    figures: [results/site_codon_by_run.svg]
-    tables: [results/site_codon_by_run.tsv]
-  - title: By group
-    text: the same summed by protocol, platform and subtype
-    tables: [results/site_codon_summary.tsv]
-  - title: The consensus at the site
-    text: the codon of the IRMA consensus of each run, without and with flucut
-    tables: [results/consensus_codon.tsv]
-  - title: The reads at the site
-    tables: [results/site_reads.tsv, results/irma_subtype.tsv]
+- title: By run
+  text: primed reads with the primer codon and spanning reads with the template codon, run by run
+  figures:
+  - results/site_codon_by_run.svg
+  captions:
+    results/site_codon_by_run.svg: Codon carried by the reads at the internal priming site, by run. Bars are the reads whose 5' end lies at the site (primed) and those that run through it (spanning), split by whether they carry the primer's or the template's codon.
+  tables:
+  - results/site_codon_by_run.tsv
+  table_captions:
+    results/site_codon_by_run.tsv: The codon at the priming site in each run. One row is one run; the columns describe the run (platform, project, subtype, protocol) and give the primed and spanning reads with those carrying the primer's or the template's codon, the same after trimming, the read starts around the site and the codon of the consensus without and with trimming.
+- title: By group
+  text: the same summed by protocol, platform and subtype
+  plots:
+  - table: results/site_codon_summary.tsv
+    where: grouping=primers
+    x: group
+    y:
+    - primed_pct
+    - spanning_pct
+    title: codon at the site, by primers of the protocol
+    caption: Share of reads with the expected codon at the priming site, by primers of the protocol. One group of bars is one protocol; the bars give the percentage of primed reads with the primer's codon and of spanning reads with the template's codon, summed over its runs.
+  tables:
+  - results/site_codon_summary.tsv
+  table_captions:
+    results/site_codon_summary.tsv: The codon at the priming site summed by group of runs. One row is one group (protocol, platform, subtype, chemistry, basecaller or project); the columns give the runs, the primed and spanning reads with their codon counts and percentages, and the runs by change of the consensus codon after trimming.
+- title: The consensus at the site
+  text: the codon of the IRMA consensus of each run, without and with flucut
+  plots:
+  - table: results/site_codon_summary.tsv
+    where: grouping=primers
+    x: group
+    y:
+    - consensus_primer_to_template
+    - consensus_unchanged
+    - consensus_other_change
+    title: change of the consensus codon after trimming, by protocol
+    caption: Change of the consensus codon at the priming site after trimming, by primers of the protocol. One group of bars is one protocol; the bars count its runs whose consensus changed from the primer's to the template's codon, stayed the same, or changed otherwise.
+  tables:
+  - results/consensus_codon.tsv
+  table_captions:
+    results/consensus_codon.tsv: The codon of the IRMA consensus at the priming site. One row is one run and one assembly (from the untrimmed or from the trimmed reads); the columns give the consensus record, the residue and codon read at the site, the window searched and how the site was found.
+- title: The reads at the site
+  plots:
+  - table: results/site_codon_by_run.tsv
+    where: subtype=H5N1
+    x: sample
+    y:
+    - site_window_starts
+    - median_window_starts
+    title: read starts at the site and around it, H5N1 runs
+    caption: Reads starting at the priming site and the median at the positions around it, in the runs of subtype H5N1. One group of bars is one run; the bars give the starts in the window of the site and the median of the starts in the windows around it (each series is scaled to its own maximum).
+  tables:
+  - results/site_reads.tsv
+  - results/irma_subtype.tsv
+  table_captions:
+    results/site_reads.tsv: Reads at the priming site counted by codon. One row is one run, one read set (untrimmed or trimmed), a class of read, a codon and a strand, with the number of reads.
+    results/irma_subtype.tsv: Subtype IRMA assigns to each run. One row is one run.

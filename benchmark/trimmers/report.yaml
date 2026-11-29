@@ -26,44 +26,123 @@ bar:
   column: family
   label: tool family of the tuned comparators
 sections:
-  - title: Consensus quality
-    text: IRMA consensus against the true genome, per trimmer (median and range over seeds)
-    tables: [results/consensus_summary.tsv]
-    plots:
-      - table: results/consensus_summary.tsv
-        where: condition=near_flanks,consensus=amended
-        x: config
-        y: [differences, missing, beyond]
-        title: consensus against the true genome, main set (median over seeds)
-      - table: results/consensus_summary.tsv
-        where: condition=far_flanks,consensus=amended
-        x: config
-        y: [differences, missing, beyond]
-        title: consensus against the true genome, far genome
-  - title: Read accuracy
-    text: bases kept and removed at the read ends, per trimmer
-    tables: [results/reads_summary.tsv, results/error_summary.tsv]
-    plots:
-      - table: results/reads_summary.tsv
-        where: condition=near_flanks
-        x: config
-        y: [template_lost, primer_kept, reads_lost]
-        title: read accuracy, main set (median over seeds)
-  - title: Time and memory
-    tables: [results/timings_summary.tsv, results/timings/measurements.tsv, results/timings/machine.tsv]
-    plots:
-      - table: results/timings_summary.tsv
-        where: set=near_flanks
-        x: config
-        y: [wall_s, cpu_s, peak_mb]
-        title: time and memory per trimmer, main set (median of the rounds)
-  - title: Tuning
-    text: the settings chosen for each comparator
-    tables: [results/tuning/chosen.tsv, results/tuning/scores.tsv]
-  - title: What flucut chose
-    tables: [results/flucut_choices.tsv, results/platform_check.tsv, results/error_rates.tsv]
-  - title: Genomes and coverage
-    tables: [results/genome_identity.tsv, results/coverage.tsv, results/irma_modes.tsv, results/versions.tsv]
+- title: Consensus quality
+  text: IRMA consensus against the true genome, per trimmer (median and range over seeds)
+  plots:
+  - table: results/consensus_summary.tsv
+    where: condition=near_flanks,consensus=amended
+    x: config
+    y:
+    - differences
+    - missing
+    - beyond
+    title: consensus against the true genome, main set (median over seeds)
+    caption: Consensus bases that differ from the true genome, by trimmer, on the main set. One group of bars is one trimmer; the bars give the median over seeds of the bases that differ, the bases missing and the bases beyond the segment ends in the amended IRMA consensus (each series is scaled to its own maximum).
+  - table: results/consensus_summary.tsv
+    where: condition=far_flanks,consensus=amended
+    x: config
+    y:
+    - differences
+    - missing
+    - beyond
+    title: consensus against the true genome, far genome
+    caption: Consensus bases that differ from the true genome, by trimmer, on the far genome. One group of bars is one trimmer; the bars give the median over seeds of the bases that differ, the bases missing and the bases beyond the segment ends in the amended IRMA consensus (each series is scaled to its own maximum).
+  tables:
+  - results/consensus_summary.tsv
+  table_captions:
+    results/consensus_summary.tsv: IRMA consensus against the true genome, by trimmer. One row is one condition, trimmer and kind of consensus (amended or majority); the columns give the segments and, as median over seeds with the range, the missing bases, the bases beyond the segment ends, the differing bases, the errors and the ambiguous and N bases.
+- title: Read accuracy
+  text: bases kept and removed at the read ends, per trimmer
+  plots:
+  - table: results/reads_summary.tsv
+    where: condition=near_flanks
+    x: config
+    y:
+    - template_lost
+    - primer_kept
+    - reads_lost
+    title: read accuracy, main set (median over seeds)
+    caption: Template and primer bases at the read ends, by trimmer, on the main set. One group of bars is one trimmer; the bars give the median over seeds of the template bases lost, the primer bases kept and the reads lost (each series is scaled to its own maximum).
+  tables:
+  - results/reads_summary.tsv
+  - results/error_summary.tsv
+  table_captions:
+    results/reads_summary.tsv: Bases kept and removed at the read ends, by trimmer. One row is one condition and trimmer; the columns give, as median over seeds with the range, the reads written and lost and the template, primer, flank, tail and terminus bases removed or kept.
+    results/error_summary.tsv: Bases kept and removed at the read ends, by trimmer and error rate of the reads. One row is one error rate and trimmer; the columns are those of the read summary by condition.
+- title: Time and memory
+  plots:
+  - table: results/timings_summary.tsv
+    where: set=near_flanks
+    x: config
+    y:
+    - wall_s
+    - cpu_s
+    - peak_mb
+    title: time and memory per trimmer, main set (median of the rounds)
+    caption: Wall time, processor time and peak memory of each trimmer on the main set. One group of bars is one trimmer; the bars give the median over the timed rounds of the wall seconds, the processor seconds and the peak memory in megabytes (each series is scaled to its own maximum).
+  tables:
+  - results/timings_summary.tsv
+  - results/timings/measurements.tsv
+  - results/timings/machine.tsv
+  table_captions:
+    results/timings_summary.tsv: Time and memory of each trimmer. One row is one set of reads and trimmer; the columns give the rounds, the wall and processor seconds, the peak memory and the load of the machine, as median over rounds with the range.
+    results/timings/measurements.tsv: Every timed run. One row is one round and attempt for one set of reads and trimmer; the columns give the wall and processor seconds, the peak memory, the load and the seconds waited.
+    results/timings/machine.tsv: The machine of the timings. One row is one item with its value.
+- title: Tuning
+  text: the settings chosen for each comparator
+  plots:
+  - table: results/tuning/chosen.tsv
+    x: config
+    y:
+    - misplaced
+    - template_removed
+    title: the tuned settings, misplaced and removed bases
+    caption: Scores of the settings chosen for each comparator. One group of bars is one trimmer configuration; the bars give the misplaced bases and the template bases removed with the chosen setting (each series is scaled to its own maximum).
+  tables:
+  - results/tuning/chosen.tsv
+  - results/tuning/scores.tsv
+  table_captions:
+    results/tuning/chosen.tsv: The settings chosen for each comparator. One row is one trimmer configuration; the columns give the kind of reads, the tool family, the parameters, the misplaced and removed template bases and the sets of reads tried.
+    results/tuning/scores.tsv: Scores of every setting tried. One row is one setting on one genome; the columns give the tool family and parameters, the reads in and out and the bases of template removed, primer, flank and tail kept.
+- title: What flucut chose
+  plots:
+  - table: results/error_summary.tsv
+    where: config=flucut
+    x: error_rate
+    y:
+    - template_removed
+    - primer_kept
+    - template_lost
+    title: flucut by error rate of the reads
+    caption: Template and primer bases at the read ends for flucut, by error rate of the simulated reads. One group of bars is one error rate; the bars give the median over seeds of the template bases removed, the primer bases kept and the template bases lost (each series is scaled to its own maximum).
+  tables:
+  - results/flucut_choices.tsv
+  - results/platform_check.tsv
+  - results/error_rates.tsv
+  table_captions:
+    results/flucut_choices.tsv: What flucut chooses for each simulated set of reads. One row is one condition, seed and flucut configuration; the columns give the scheme chosen and its outcome, the platform, the look of the reads, the error allowance and the measured error rate.
+    results/platform_check.tsv: Check of the automatic choice of the platform. One row is one condition and seed; the columns give the platform chosen and whether the reads written are identical to those with the platform given.
+    results/error_rates.tsv: Read accuracy of flucut at each error rate of the reads. One row is one error rate, seed and configuration; the columns give the reads in and out and the bases of template removed, primer, flank and tail kept, with the error allowance and the measured error rate.
+- title: Genomes and coverage
+  plots:
+  - table: results/genome_identity.tsv
+    where: genome=far
+    x: segment
+    y:
+    - identity
+    title: identity of the far genome to its closest reference
+    caption: Identity of each segment of the far genome to its closest reference. One bar is one segment; the length is the identity of the alignment.
+  tables:
+  - results/genome_identity.tsv
+  - results/coverage.tsv
+  - results/irma_modes.tsv
+  - results/versions.tsv
+  table_captions:
+    results/genome_identity.tsv: Identity of each simulated genome to its closest reference. One row is one segment of one genome; the columns give the accession, the closest reference and its identity, and the aligned and total length.
+    results/coverage.tsv: Consensus against the truth at each coverage. One row is one condition, number of reads per segment, seed, trimmer and segment; the columns give the lengths, the bases missing or extra at each end, the substitutions, insertions, deletions and ambiguous bases.
+    results/irma_modes.tsv: Consensus against the truth for the two modes of IRMA. One row is one condition, seed, trimmer, mode and segment; the columns are those of the coverage table.
+    results/versions.tsv: Versions of the programs used. One row is one item with its value.
+
 progress:                     # progress inside each step (report_spec.py)
   simulate: {done: "work/sim/*/seed*/truth.tsv.gz", total: 36}
   trim: {done: "work/trim/*/seed*/*/trimmed.fastq.gz", total: "work/trim/*/seed*/*.sh"}

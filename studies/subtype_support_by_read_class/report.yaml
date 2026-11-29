@@ -18,14 +18,63 @@ bar:
   column: leading
   label: leading subtype by sample and gene
 sections:
-  - title: Best match by read class
-    text: the subtype of the best alignment of each read, by class
-    tables: [results/best_match_by_class.tsv]
-  - title: Support of each subtype
-    text: the reads of a class aligned to one subtype at a time
-    tables: [results/subtype_support.tsv]
-  - title: What flucut names
-    tables: [results/flucut_calls.tsv]
-  - title: Cleavage site
-    text: the site read from the reads of each HA subtype
-    tables: [results/cleavage_sites.tsv]
+- title: Best match by read class
+  text: the subtype of the best alignment of each read, by class
+  plots:
+  - table: results/best_match_by_class.tsv
+    where: read_class=full,gene=HA
+    x: subtype
+    y:
+    - reads
+    - identity_median
+    title: best match of the full-length reads, HA
+    caption: Best subtype match of the full-length reads of the HA segment. One group of bars is one subtype in one sample; the bars give the reads whose best alignment is that subtype and their median identity (each series is scaled to its own maximum).
+  tables:
+  - results/best_match_by_class.tsv
+  table_captions:
+    results/best_match_by_class.tsv: The subtype of the best alignment of the reads of each class. One row is one sample, read class and gene with one subtype; the columns give the reads, the median identity and the median share of the read aligned.
+- title: Support of each subtype
+  text: the reads of a class aligned to one subtype at a time
+  plots:
+  - table: results/subtype_support.tsv
+    where: sample=20220503_Influenza_Run_35_porechop/barcode43,read_class=full,gene=HA
+    x: subtype
+    y:
+    - reads_aligned
+    - aligned_share
+    - identity_median
+    title: support of each HA subtype by the full-length reads of one sample
+    caption: Full-length reads of the HA segment of one sample aligned to each subtype. One group of bars is one subtype; the bars give the reads aligned, the share of the reads aligned and their median identity (each series is scaled to its own maximum).
+  tables:
+  - results/subtype_support.tsv
+  table_captions:
+    results/subtype_support.tsv: Alignment of the reads of a class to one subtype at a time. One row is one sample, read class, gene and subtype; the columns give the reads in and aligned, the aligned share, the median identity and read share, the best record with its length and the length covered by ten reads or more.
+- title: What flucut names
+  plots:
+  - table: results/flucut_calls.tsv
+    x: gene
+    y:
+    - leading_reads
+    - second_reads
+    - scattered_reads
+    title: reads behind flucut's subtype calls
+    caption: Reads behind the subtype calls of flucut. One group of bars is one gene of one sample; the bars give the reads of the leading subtype, of the second subtype and the scattered reads (each series is scaled to its own maximum).
+  tables:
+  - results/flucut_calls.tsv
+  table_captions:
+    results/flucut_calls.tsv: The subtype calls of flucut. One row is one sample and gene; the columns give the subtype and state of the sample, the leading and second subtype with their reads, whether the second is above the threshold, the scattered reads and share, and the flags.
+- title: Cleavage site
+  text: the site read from the reads of each HA subtype
+  plots:
+  - table: results/cleavage_sites.tsv
+    where: sample=20220503_Influenza_Run_35_porechop/barcode43,subtype=H5
+    x: site
+    y:
+    - site_reads
+    - share
+    title: cleavage sites read for H5 in one sample
+    caption: Cleavage site sequences read from the H5 reads of one sample. One group of bars is one site sequence; the bars give the reads with that site and their share of the reads with a site (each series is scaled to its own maximum).
+  tables:
+  - results/cleavage_sites.tsv
+  table_captions:
+    results/cleavage_sites.tsv: The cleavage site read from the reads of each HA subtype. One row is one sample, subtype and site sequence; the columns give the reads, the reads with a peptide, the reads with that site and their share.

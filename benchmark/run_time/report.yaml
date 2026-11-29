@@ -23,8 +23,32 @@ bar:
   column: step
   label: timed steps
 sections:
-  - title: By step
-    text: samples timed, total hours, median and range of seconds, peak memory
-    tables: [results/run_times_summary.tsv]
-  - title: By sample
-    tables: [results/run_times.tsv]
+- title: By step
+  text: samples timed, total hours, median and range of seconds, peak memory
+  plots:
+  - table: results/run_times_summary.tsv
+    x: step
+    y:
+    - total_hours
+    - median_seconds
+    - highest_peak_memory_gb
+    title: time and memory of each step
+    caption: Time and memory of each processing step. One group of bars is one step; the bars give the total hours over the samples, the median seconds per sample and the highest peak memory in gigabytes (each series is scaled to its own maximum).
+  tables:
+  - results/run_times_summary.tsv
+  table_captions:
+    results/run_times_summary.tsv: Time and memory of each processing step. One row is one step; the columns give the samples timed, the total hours, the median, shortest and longest seconds per sample and the highest peak memory in gigabytes.
+- title: By sample
+  plots:
+  - table: results/run_times.tsv
+    where: step=flucut
+    x: sample_id
+    y:
+    - seconds
+    - peak_memory_gb
+    title: flucut time and memory, by sample
+    caption: Time and peak memory of flucut on each sample. One group of bars is one sample; the bars give the seconds and the peak memory in gigabytes (each series is scaled to its own maximum).
+  tables:
+  - results/run_times.tsv
+  table_captions:
+    results/run_times.tsv: Time and memory of each step on each sample. One row is one sample and step; the columns give the seconds and the peak memory in gigabytes.

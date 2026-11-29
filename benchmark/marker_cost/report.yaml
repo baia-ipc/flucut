@@ -21,8 +21,40 @@ bar:
   column: set
   label: timed runs by data set
 sections:
-  - title: Median wall time
-    text: markers on and off, by data set
-    tables: [medians.tsv]
-  - title: Every timed run
-    tables: [times.tsv, machine.txt]
+- title: Median wall time
+  text: markers on and off, by data set
+  plots:
+  - table: medians.tsv
+    where: config=default
+    x: set
+    y:
+    - median_wall_s
+    title: median wall time, markers on
+    caption: Median wall time of flucut with the marker reading on, by data set. One bar is one data set; the length is the median over the timed rounds, in seconds.
+  - table: medians.tsv
+    where: config=markers_off
+    x: set
+    y:
+    - median_wall_s
+    title: median wall time, markers off
+    caption: Median wall time of flucut with the marker reading off, by data set. One bar is one data set; the length is the median over the timed rounds, in seconds.
+  tables:
+  - medians.tsv
+  table_captions:
+    medians.tsv: Median wall time with the markers on and off. One row is one data set and configuration; the columns give the number of timed rounds and the median wall seconds.
+- title: Every timed run
+  plots:
+  - table: times.tsv
+    where: set=h5n1_illumina
+    x: config
+    y:
+    - wall_s
+    - cpu_s
+    title: timed rounds, one data set
+    caption: Wall and processor time of each timed round on one data set, with the marker reading on (default) and off. One group of bars is one round (each series is scaled to its own maximum).
+  tables:
+  - times.tsv
+  - machine.txt
+  table_captions:
+    times.tsv: Every timed run. One row is one round of one data set and configuration; the columns give the wall and processor seconds and the load of the machine.
+    machine.txt: 'The machine of the timings: the date, host name and processor.'

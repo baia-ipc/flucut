@@ -21,12 +21,61 @@ bar:
   column: state
   label: state of each sample as flucut reports it
 sections:
-  - title: Consensus differences
-    text: the consensus of the trimmed reads against that of the raw reads, and of the deletion-free reads against the trimmed ones
-    tables: [results/consensus_segments.tsv, results/consensus_differences.tsv]
-  - title: What flucut reports
-    tables: [results/flucut_runs.tsv, results/flucut_segments.tsv]
-  - title: Internal priming sites
-    tables: [results/flucut_internal_sites.tsv]
-  - title: Reused IRMA runs
-    tables: [results/irma_raw_reused.tsv]
+- title: Consensus differences
+  text: the consensus of the trimmed reads against that of the raw reads, and of the deletion-free reads against the trimmed ones
+  plots:
+  - table: results/consensus_segments.tsv
+    where: run=SRR37298962,second=trimmed
+    x: segment
+    y:
+    - length_first
+    - differences
+    title: consensus of the trimmed reads against the raw reads, one run
+    caption: Length of the consensus of the raw reads and the positions where it differs from the consensus of the trimmed reads, by segment of one run. One group of bars is one segment (each series is scaled to its own maximum).
+  tables:
+  - results/consensus_segments.tsv
+  - results/consensus_differences.tsv
+  table_captions:
+    results/consensus_segments.tsv: Differences between two consensus sequences, by segment. One row is one run, one pair of consensus sequences and one segment; the columns give the two lengths, the bases found at the start or end of only one of them and the differing positions.
+    results/consensus_differences.tsv: Each position where two consensus sequences differ. One row is one position; the columns give the run, the pair and segment, the position and the two bases, the kind of change, and the codon and residue in the open reading frame.
+- title: What flucut reports
+  plots:
+  - table: results/flucut_runs.tsv
+    x: file
+    y:
+    - bases_removed_share
+    - left_primer_share
+    title: bases removed and primer share, by file
+    caption: Share of bases flucut removes and share of reads with a primer at the left end, by input file. One group of bars is one file (each series is scaled to its own maximum).
+  tables:
+  - results/flucut_runs.tsv
+  - results/flucut_segments.tsv
+  table_captions:
+    results/flucut_runs.tsv: What flucut reports for each input file. One row is one file; the columns give the reads and bases in and out, the share removed, the error allowance, the subtype, the state and flags, the ends by origin, the reads by class, the internal sites and the cleavage site.
+    results/flucut_segments.tsv: What flucut reports for each segment. One row is one segment of one file; the columns give the gene, reference, state, mean depth, the covered share and the shares of internally primed and deletion reads.
+- title: Internal priming sites
+  plots:
+  - table: results/flucut_internal_sites.tsv
+    where: run=SRR37298962,gene=HA,end=left
+    x: position
+    y:
+    - reads
+    title: internal priming sites in HA, one run
+    caption: Reads at the internal priming sites flucut reports at the left end of HA in one run. One bar is one site, labelled by its position; the length is the number of reads.
+  tables:
+  - results/flucut_internal_sites.tsv
+  table_captions:
+    results/flucut_internal_sites.tsv: The internal priming sites flucut reports. One row is one site; the columns give the run and file, the gene and reference, the end, the position, the bases before and after and the reads.
+- title: Reused IRMA runs
+  plots:
+  - table: results/irma_raw_reused.tsv
+    x: sample
+    y:
+    - observed_r1
+    - reads_r1
+    title: reads of the reused IRMA runs
+    caption: Reads seen by the reused IRMA runs and reads of the input, by sample, for the first mate file. One group of bars is one sample (each series is scaled to its own maximum).
+  tables:
+  - results/irma_raw_reused.tsv
+  table_captions:
+    results/irma_raw_reused.tsv: IRMA runs on raw reads that are reused. One row is one sample; the columns give the earlier run and its IRMA version and module, the reads observed and expected in each mate file and whether the run is reused.

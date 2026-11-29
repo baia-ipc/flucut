@@ -21,11 +21,53 @@ bar:
   column: class
   label: primer starts by where the read begins (terminal or internal)
 sections:
-  - title: Segment ends primed by another pair
-    text: the reads at each terminus by the pair whose primer they start with
-    tables: [results/terminal_pairs.tsv, results/primer_terminal_bases.tsv]
-  - title: Internal priming sites
-    text: sites where reads start with a primer, beside flucut's sites
-    tables: [results/internal_sites.tsv, results/primer_internal_sites.tsv, results/primer_site_bases.tsv]
-  - title: Primer starts
-    tables: [results/primer_starts.tsv]
+- title: Segment ends primed by another pair
+  text: the reads at each terminus by the pair whose primer they start with
+  plots:
+  - table: results/terminal_pairs.tsv
+    where: gene=HA,end=left
+    x: run
+    y:
+    - reads
+    - own_pair
+    - other_pair
+    title: reads at the left end of HA, by pair of the primer
+    caption: Reads that start at the left terminus of the HA segment, by the pair whose primer they begin with. One group of bars is one run; the bars give all reads at the end, those with the primer of the segment's own pair and those with the primer of another pair (each series is scaled to its own maximum).
+  tables:
+  - results/terminal_pairs.tsv
+  - results/primer_terminal_bases.tsv
+  table_captions:
+    results/terminal_pairs.tsv: Primer pairs found at the segment ends. One row is one end (left or right) of one segment in one run; the columns give the reads starting at the terminus, those starting with the primer of the segment's own pair and those starting with the primer of another pair, with the share of the latter.
+    results/primer_terminal_bases.tsv: Bases carried by the reads that start at a segment terminus. One row is one end of one segment in one run and one string of bases at the read start, with the primer that matches it and the number of reads that carry it among the reads at that end.
+- title: Internal priming sites
+  text: sites where reads start with a primer, beside flucut's sites
+  plots:
+  - table: results/internal_sites.tsv
+    x: gene
+    y:
+    - primer_reads
+    - reads_starting_here
+    - flucut_reads
+    title: reads at the internal priming sites
+    caption: Reads at each internal priming site found by mapping. One group of bars is one site (labelled by its gene); the bars give the reads that start there with a primer, all reads that start there, and the reads of flucut's site at the same place (each series is scaled to its own maximum).
+  tables:
+  - results/internal_sites.tsv
+  - results/primer_internal_sites.tsv
+  - results/primer_site_bases.tsv
+  table_captions:
+    results/internal_sites.tsv: Internal positions where reads start with a primer, found by mapping, beside the site reported by flucut. One row is one site in one run; the columns give the reads starting with a primer, all reads starting there, the median of the starts at the positions around, the positions where the starting reads carry the primer's bases, and the position and reads of flucut's site at the same place.
+    results/primer_internal_sites.tsv: Internal positions where reads start with a primer, as found by mapping. One row is one position in one run with the primer matched, the reads starting with it, all reads starting there, the median of the starts at the surrounding positions and the number of positions where the bases of the starting reads differ from those of the spanning reads.
+    results/primer_site_bases.tsv: Bases at the positions of the internal priming sites. One row is one position of one site in one run; the columns give the primer's base, the base most of the starting reads carry with its count and the reads starting there, and the same for the reads that span the site.
+- title: Primer starts
+  plots:
+  - table: results/primer_starts.tsv
+    where: end=left,class=internal
+    x: gene
+    y:
+    - reads
+    title: reads starting with a primer at an internal position
+    caption: Reads that start with a primer at an internal position of the left end, by gene. One bar is one gene in one run; the length is the number of reads.
+  tables:
+  - results/primer_starts.tsv
+  table_captions:
+    results/primer_starts.tsv: Reads that start with a primer, by where they begin. One row is one end of one gene in one run, a class of start (terminal or internal) and whether the primer is that of the gene's own pair; the columns give the reads and the mapped reads of the run.

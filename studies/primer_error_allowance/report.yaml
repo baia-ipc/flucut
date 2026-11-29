@@ -21,6 +21,19 @@ bar:
   column: errors_allowed
   label: rows of the sweep by errors allowed
 sections:
-  - title: The sweep
-    text: what flucut finds at each value of -e, run by run
-    tables: [results/error_sweep.tsv]
+- title: The sweep
+  text: what flucut finds at each value of -e, run by run
+  plots:
+  - table: results/error_sweep.tsv
+    where: errors_allowed=0.1
+    x: run
+    y:
+    - primer_found_share
+    - terminus_reads_primer_found_share
+    - other_primer_found_share
+    title: primers found at -e 0.1, by run
+    caption: Share of reads with a primer found at an error allowance of 0.1, by run. One group of bars is one run, searched on its first reads; the bars give the share of all reads, of the reads that begin at a conserved segment terminus, and of the other reads (each series is scaled to its own maximum).
+  tables:
+  - results/error_sweep.tsv
+  table_captions:
+    results/error_sweep.tsv: Primer search results for each value of the error allowance (-e). One row is one run searched with one value; the columns give the reads searched, the reads with a primer found, the share written as internally primed, the share of bases removed, and the reads that begin at a conserved segment terminus with the share of them whose primer was found.

@@ -21,18 +21,92 @@ bar:
   column: subtype_status
   label: subtype of flucut against the mapping, by sample
 sections:
-  - title: Agreement and precision
-    text: agreement per measure, then precision and recall by end and class
-    figures: [results/figures/agreement_by_sample.png, results/figures/end_and_site_agreement.png]
-    tables: [results/summary_measures.tsv, results/precision_recall/pooled.tsv, results/summary_by_group.tsv]
-  - title: Read classes
-    text: flucut's class of each read against what the mapping shows
-    tables: [results/read_class_pooled.tsv, results/end_origin_pooled.tsv, results/precision_recall/confusion_matrix.tsv]
-  - title: Internal priming sites
-    figures: [results/figures/site_agreement.png, results/figures/priming_site_reads.png]
-    tables: [results/site_agreement.tsv, results/sites/distribution.tsv, results/sites_only_flucut.tsv, results/recurrent_sites.tsv]
-  - title: Terminal window
-    figures: [results/figures/window_sweep.png]
-    tables: [results/window_sweep/sweep.tsv]
-  - title: By sample
-    tables: [results/samples.tsv, results/precision_recall/per_sample.tsv, results/end_calls/consistency.tsv]
+- title: Agreement and precision
+  text: agreement per measure, then precision and recall by end and class
+  figures:
+  - results/figures/agreement_by_sample.png
+  - results/figures/end_and_site_agreement.png
+  captions:
+    results/figures/agreement_by_sample.png: Agreement between flucut and the mapping on the origin of read ends, by sample. Each panel is one measure, each point one sample, shown as a percentage of the ends called by both methods with the median.
+    results/figures/end_and_site_agreement.png: Agreement on end origins and on the reads at internal priming sites. Panels give the share of ends with the same origin in both methods and the comparison of the reads counted at the sites.
+  tables:
+  - results/summary_measures.tsv
+  - results/precision_recall/pooled.tsv
+  - results/summary_by_group.tsv
+  table_captions:
+    results/summary_measures.tsv: Agreement measures over all samples. One row is one measure in one set of samples; the columns give the samples judged, the pooled count and share, and the median, quartiles and extremes over samples with the worst sample.
+    results/precision_recall/pooled.tsv: Precision and recall of flucut's end calls pooled over samples. One row is one end (5' or 3') and class of call in one stratum; the columns give true and false positives, false negatives with their reasons, precision, recall, F1 and Wilson intervals.
+    results/summary_by_group.tsv: Agreement measures by group of samples. One row is one measure in one group (for example a chemistry or a run); the columns are those of the measures over all samples.
+- title: Read classes
+  text: flucut's class of each read against what the mapping shows
+  plots:
+  - table: results/read_class_pooled.tsv
+    x: flucut_category
+    y:
+    - terminal+
+    - internal+
+    - deletion
+    title: flucut's read classes by category of the mapping
+    caption: Reads of each class of flucut, by what the mapping shows. One group of bars is one class of flucut; the bars count the reads that the mapping places as terminal on the forward strand, internal on the forward strand, or as a deletion (each series is scaled to its own maximum).
+  tables:
+  - results/read_class_pooled.tsv
+  - results/end_origin_pooled.tsv
+  - results/precision_recall/confusion_matrix.tsv
+  table_captions:
+    results/read_class_pooled.tsv: The class flucut gives each read against what the mapping shows, pooled over samples. One row is one class of flucut; the columns count the reads by the category the mapping gives them.
+    results/end_origin_pooled.tsv: The origin flucut gives each read end against the origin shown by the mapping, pooled over samples. One row is one end and one origin of flucut; the columns count the ends by the mapping's origin.
+    results/precision_recall/confusion_matrix.tsv: Confusion matrix of the origins of read ends. One row is one end and one origin of flucut; the columns count the ends by the origin of the mapping.
+- title: Internal priming sites
+  figures:
+  - results/figures/site_agreement.png
+  - results/figures/priming_site_reads.png
+  captions:
+    results/figures/site_agreement.png: Reads counted at internal priming sites by flucut and by the mapping. The left panel shows the ratio of flucut's reads to the mapping's reads at each site; the right panel shows the share of the ends at a site that flucut calls internal there.
+    results/figures/priming_site_reads.png: Reads at each internal priming site, flucut against the mapping. Each point is one site; the axes are the reads at the site counted by the mapping and by flucut, with sites flucut does not report on the bottom row.
+  tables:
+  - results/site_agreement.tsv
+  - results/sites/distribution.tsv
+  - results/sites_only_flucut.tsv
+  - results/recurrent_sites.tsv
+  table_captions:
+    results/site_agreement.tsv: Agreement on internal priming sites by sample. One row is one sample; the columns give the sites and reads listed by the mapping and by flucut, their ratio and the sites of 50 reads or more that flucut matches within given margins.
+    results/sites/distribution.tsv: Where flucut finds the ends the mapping places at internal sites. One row is one end, one place (distance from the terminus) and one band of the share found; the columns give the sites and the ends of the mapping.
+    results/sites_only_flucut.tsv: Internal sites reported by flucut that the mapping does not list. One row is one site in one sample, with its gene, reference, end, position and reads.
+    results/recurrent_sites.tsv: Internal sites found in many samples. One row is one site; the columns give the samples that have it, the reads of the mapping and of flucut, and the ratio of flucut's reads to the mapping's.
+- title: Terminal window
+  figures:
+  - results/figures/window_sweep.png
+  captions:
+    results/figures/window_sweep.png: Effect of the terminal window on agreement and precision. Each panel is one measure, the x axis is the window in template bases from the segment terminus, and the lines are the settings compared, with the interval over runs.
+  plots:
+  - table: results/window_sweep/sweep.tsv
+    where: end=5',measure=same_origin,setting=both at w
+    x: window
+    y:
+    - value
+    - median
+    - lowest
+    title: same origin at the 5' end, by terminal window
+    caption: Share of 5' ends with the same origin in flucut and the mapping, by terminal window. One group of bars is one window; the bars give the pooled share, the median over samples and the lowest sample (each series is scaled to its own maximum).
+  tables:
+  - results/window_sweep/sweep.tsv
+  table_captions:
+    results/window_sweep/sweep.tsv: Measures for each terminal window. One row is one setting, one window, one end and one measure; the columns give the count and total, the share, the interval over runs, and the median and lowest value over samples.
+- title: By sample
+  plots:
+  - table: results/samples.tsv
+    where: role=control
+    x: sample
+    y:
+    - influenza_share
+    - offtarget_share
+    title: influenza and off-target reads in the control samples
+    caption: Share of reads that are influenza and off-target, by control sample. One group of bars is one sample (each series is scaled to its own maximum).
+  tables:
+  - results/samples.tsv
+  - results/precision_recall/per_sample.tsv
+  - results/end_calls/consistency.tsv
+  table_captions:
+    results/samples.tsv: The samples compared. One row is one sample; the columns describe it (role, host, chemistry, basecaller) and give its subtype by flucut and by the mapping, reads, influenza and off-target shares, and amplicon and deletion counts.
+    results/precision_recall/per_sample.tsv: Precision and recall of the end calls by sample. One row is one sample, segment, end and class; the columns give true and false positives, false negatives, precision, recall and F1.
+    results/end_calls/consistency.tsv: Consistency of the end calls with their distance from the terminus. One row is one sample; the columns count the ends located by flucut and the ends with a primer in the mapping, with those whose call is not the one the distance gives.

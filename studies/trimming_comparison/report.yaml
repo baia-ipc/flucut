@@ -21,23 +21,83 @@ bar:
   column: kind
   label: kinds of read in the comparison
 sections:
-  - title: Arms
-    tables: [results/arms.tsv]
-  - title: Scores against the truth
-    text: simulated reads; each arm scored on its own
-    tables: [results/summary.tsv, results/summary_by_condition.tsv, results/scores.tsv, results/kept_by_kind.tsv]
-  - title: Arm against arm
-    text: the bases one arm keeps and the other removes, by group
-    tables:
-      - results/fixed_scheme_vs_auto_scheme/by_group.tsv
-      - results/default_vs_no_references/by_group.tsv
-      - results/default_vs_true_genome/by_group.tsv
-      - results/primer_only_vs_virus_b/by_group.tsv
-      - results/primer_only_vs_virus_both/by_group.tsv
-  - title: By file
-    tables:
-      - results/fixed_scheme_vs_auto_scheme/files.tsv
-      - results/default_vs_no_references/files.tsv
-      - results/default_vs_true_genome/files.tsv
-      - results/primer_only_vs_virus_b/files.tsv
-      - results/primer_only_vs_virus_both/files.tsv
+- title: Arms
+  plots:
+  - table: results/summary.tsv
+    x: arm
+    y:
+    - template_removed
+    - primer_kept
+    - tail_kept
+    title: template removed and primer kept, by arm
+    caption: Bases wrongly removed from the template and primer bases kept, by arm, on simulated reads. One group of bars is one arm in one condition; the bars give the counts of template bases removed, primer bases kept and tail bases kept (each series is scaled to its own maximum).
+  tables:
+  - results/arms.tsv
+  table_captions:
+    results/arms.tsv: The arms compared. One row is one arm, a flucut program with its options; the columns give the program, its checksum, the options and where the references come from.
+- title: Scores against the truth
+  text: simulated reads; each arm scored on its own
+  plots:
+  - table: results/scores.tsv
+    x: label
+    y:
+    - template_removed
+    - primer_kept
+    - flank_kept
+    title: scores of each arm on each sample
+    caption: Template bases removed and primer and flank bases kept, by sample and arm, on simulated reads. One group of bars is one sample and arm (label sample:arm); the bars give the counts (each series is scaled to its own maximum).
+  tables:
+  - results/summary.tsv
+  - results/summary_by_condition.tsv
+  - results/scores.tsv
+  - results/kept_by_kind.tsv
+  table_captions:
+    results/summary.tsv: Scores of each arm against the true read ends. One row is one arm in one condition; the columns give the reads written, the pieces and reads split wrongly or not split, the template bases removed, the primer bases kept and the tail bases kept.
+    results/summary_by_condition.tsv: Scores of each arm over the replicates of a condition. One row is one genome, error rate, arm and share of wrongly paired reads; the columns give the mean, standard deviation, minimum and maximum of each count over the replicates.
+    results/scores.tsv: Scores of each arm on each simulated sample. One row is one sample and arm (label sample:arm); the columns give the reads in, written and lost, and the bases of template removed, primer, flank, internal and tail kept.
+    results/kept_by_kind.tsv: Primer bases that are not the template, by kind of read. One row is one sample, arm and kind of read; the columns give the reads, those with such primer bases, and the bases present and kept.
+- title: Arm against arm
+  text: the bases one arm keeps and the other removes, by group
+  plots:
+  - table: results/default_vs_no_references/by_group.tsv
+    x: group
+    y:
+    - removed_terminus
+    - kept_terminus
+    - removed_template
+    title: default against no references, by group
+    caption: Bases that one arm keeps and the other removes, with and without references, by group of simulated reads. One group of bars is one group; the bars give the terminus bases the default arm removes and keeps against the other arm, and the template bases it removes (each series is scaled to its own maximum).
+  tables:
+  - results/fixed_scheme_vs_auto_scheme/by_group.tsv
+  - results/default_vs_no_references/by_group.tsv
+  - results/default_vs_true_genome/by_group.tsv
+  - results/primer_only_vs_virus_b/by_group.tsv
+  - results/primer_only_vs_virus_both/by_group.tsv
+  table_captions:
+    results/fixed_scheme_vs_auto_scheme/by_group.tsv: Bases kept by one arm and removed by the other, with the scheme fixed or chosen automatically, by group. One row is one group of files; the columns give the reads and bases written by each arm, the reads that differ and the bases removed or kept by each arm in each kind of region.
+    results/default_vs_no_references/by_group.tsv: Bases kept by one arm and removed by the other, with and without references, by group. One row is one group of files; the columns are those of the comparison of the arms.
+    results/default_vs_true_genome/by_group.tsv: Bases kept by one arm and removed by the other, with the default references and with the true genome, by group. One row is one group of files; the columns are those of the comparison of the arms.
+    results/primer_only_vs_virus_b/by_group.tsv: Bases kept by one arm and removed by the other, primer search only and with the influenza B markers, by group. One row is one group of files; the columns are those of the comparison of the arms.
+    results/primer_only_vs_virus_both/by_group.tsv: Bases kept by one arm and removed by the other, primer search only and with the markers of both viruses, by group. One row is one group of files; the columns are those of the comparison of the arms.
+- title: By file
+  plots:
+  - table: results/default_vs_no_references/files.tsv
+    x: label
+    y:
+    - reads_differ
+    - removed_terminus
+    - kept_terminus
+    title: default against no references, by file
+    caption: Reads that differ and terminus bases that one arm keeps and the other removes, with and without references, by file. One group of bars is one file (each series is scaled to its own maximum).
+  tables:
+  - results/fixed_scheme_vs_auto_scheme/files.tsv
+  - results/default_vs_no_references/files.tsv
+  - results/default_vs_true_genome/files.tsv
+  - results/primer_only_vs_virus_b/files.tsv
+  - results/primer_only_vs_virus_both/files.tsv
+  table_captions:
+    results/fixed_scheme_vs_auto_scheme/files.tsv: Comparison of two arms, file by file. One row is one input file; the columns are those of the comparison by group.
+    results/default_vs_no_references/files.tsv: Comparison of two arms, file by file. One row is one input file; the columns are those of the comparison by group.
+    results/default_vs_true_genome/files.tsv: Comparison of two arms, file by file. One row is one input file; the columns are those of the comparison by group.
+    results/primer_only_vs_virus_b/files.tsv: Comparison of two arms, file by file. One row is one input file; the columns are those of the comparison by group.
+    results/primer_only_vs_virus_both/files.tsv: Comparison of two arms, file by file. One row is one input file; the columns are those of the comparison by group.

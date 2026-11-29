@@ -22,15 +22,58 @@ bar:
   column: outcome
   label: outcome of each sample
 sections:
-  - title: Key results
-    text: outcomes and the rates behind the tiles; the full report holds the rest
-    figures: [results/report/figures/outcome_counts.png, results/report/figures/primed_fraction_before_after.png]
-    tables: [results/report/tables/performance.tsv, results/report/tables/outcome_counts.tsv, results/report/tables/confusion.tsv]
-  - title: Consensus changes
-    figures: [results/report/figures/consensus_changes_by_segment.png]
-    tables: [results/summary/consensus_changes.tsv, results/summary/consensus_by_segment.tsv]
-  - title: Read classes and subtypes
-    figures: [results/report/figures/read_classes.png, results/report/figures/subtype_counts.png]
-    tables: [results/summary/flucut_classes.tsv, results/summary/flucut_subtypes.tsv]
-  - title: Edge cases
-    tables: [results/report/tables/failures_and_edge_cases.tsv, results/report/tables/not_analysed.tsv]
+- title: Key results
+  text: outcomes and the rates behind the tiles; the full report holds the rest
+  figures:
+  - results/report/figures/outcome_counts.png
+  - results/report/figures/primed_fraction_before_after.png
+  captions:
+    results/report/figures/outcome_counts.png: Outcome of each sample at the residue of the internal priming site, by role of the sample. One stacked bar is one role (artefact samples or controls); its segments count the samples by outcome (residue corrected, unchanged, site masked, low read quality, low depth), with the sample total beside the bar.
+    results/report/figures/primed_fraction_before_after.png: Fraction of reads at the site that carry the primer's residue, without and with flucut. One line is one sample, joined between the two analyses and coloured by outcome; artefact samples and controls are in separate panels.
+  tables:
+  - results/report/tables/performance.tsv
+  - results/report/tables/outcome_counts.tsv
+  - results/report/tables/confusion.tsv
+  table_captions:
+    results/report/tables/performance.tsv: Rates of the residue calls. One row is one measure; the columns give the successes, the samples, the rate with its 95% interval and the definition.
+    results/report/tables/outcome_counts.tsv: Outcome of the samples by role. One row is one role (artefact or control); the columns count the samples by outcome and the total.
+    results/report/tables/confusion.tsv: Residue called at the site by role and analysis. One row is one role and expected residue, without or with flucut; the columns count the samples by residue called (I, K, I/K, other, no call).
+- title: Consensus changes
+  figures:
+  - results/report/figures/consensus_changes_by_segment.png
+  captions:
+    results/report/figures/consensus_changes_by_segment.png: Positions of the consensus that change when the reads are trimmed or when deletion reads are used, by segment. One stacked bar is one segment; its parts count the positions where the base changed and where only the mixed-base call changed, summed over samples.
+  tables:
+  - results/summary/consensus_changes.tsv
+  - results/summary/consensus_by_segment.tsv
+  table_captions:
+    results/summary/consensus_changes.tsv: Every position where the consensus of the flucut reads differs from that of the raw reads. One row is one position in one sample and segment; the columns give the bases and depths before and after, the kind of change and the share of reads behind each call.
+    results/summary/consensus_by_segment.tsv: Consensus changes summed by segment. One row is one segment; the columns count the samples, the changed positions by kind, the changes on and off flucut's markers and the consequence for the protein.
+- title: Read classes and subtypes
+  figures:
+  - results/report/figures/read_classes.png
+  - results/report/figures/subtype_counts.png
+  captions:
+    results/report/figures/read_classes.png: Classes flucut gives the reads of each sample. One bar is one sample, sorted by the share of internally primed reads, for artefact samples and controls; the share of reads in each class is shown above and the reads written below.
+    results/report/figures/subtype_counts.png: Subtype of the samples, from three sources. Bars count the samples by subtype as read from the sample sheet, named by flucut and named by IRMA on the flucut reads.
+  tables:
+  - results/summary/flucut_classes.tsv
+  - results/summary/flucut_subtypes.tsv
+  table_captions:
+    results/summary/flucut_classes.tsv: Reads by class of flucut. One row is one sample; the columns give the reads read and written and the reads in each class.
+    results/summary/flucut_subtypes.tsv: Subtype of each sample. One row is one sample, with the subtype, the flucut version and the reference set.
+- title: Edge cases
+  plots:
+  - table: results/report/tables/failures_and_edge_cases.tsv
+    x: barcode
+    y:
+    - depth at site without flucut
+    - depth at site with flucut
+    title: depth at the site in the edge cases
+    caption: Read depth at the site in the samples without a fixed call, without and with flucut. One group of bars is one sample (labelled by barcode); the bars give the depth of the IRMA assembly at the site (each series is scaled to its own maximum).
+  tables:
+  - results/report/tables/failures_and_edge_cases.tsv
+  - results/report/tables/not_analysed.tsv
+  table_captions:
+    results/report/tables/failures_and_edge_cases.tsv: Samples without a fixed call. One row is one sample; the columns give the expected residue, the residue with and without flucut, the origin of reads at the site, the K reads, the depths and the reason for the outcome.
+    results/report/tables/not_analysed.tsv: Samples of the sample sheet that were not analysed. One row is one sheet row, with its isolate, sheet residue, run and barcode and the reason.

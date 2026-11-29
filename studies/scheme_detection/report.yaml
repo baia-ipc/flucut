@@ -18,11 +18,52 @@ bar:
   column: outcome
   label: outcome of the scheme choice, by sample
 sections:
-  - title: Choice by protocol
-    text: the scheme chosen against the scheme of the protocol
-    tables: [results/choice_by_protocol.tsv]
-  - title: Choice by sample
-    tables: [results/choice.tsv]
-  - title: Time of the choice
-    text: processor and wall seconds, with the scheme chosen and with a fixed one
-    tables: [results/timing_runs.tsv, results/timing_choice.tsv, results/timing_machine.tsv]
+- title: Choice by protocol
+  text: the scheme chosen against the scheme of the protocol
+  plots:
+  - table: results/choice_by_protocol.tsv
+    x: protocol
+    y:
+    - samples
+    - correct
+    - wrong
+    title: scheme choice, by protocol
+    caption: Samples whose primer scheme flucut chooses correctly, by protocol. One group of bars is one protocol; the bars count its samples, those with the right scheme chosen and those with a wrong one (each series is scaled to its own maximum).
+  tables:
+  - results/choice_by_protocol.tsv
+  table_captions:
+    results/choice_by_protocol.tsv: The primer scheme flucut chooses, by protocol. One row is one protocol and the scheme the protocol uses; the columns give the scheme chosen, the outcome, the samples and how many were chosen correctly, wrongly or have no known scheme.
+- title: Choice by sample
+  plots:
+  - table: results/choice.tsv
+    where: protocol=MBTuni
+    x: sample
+    y:
+    - reads
+    - left_tail1_share
+    - right_tail1_share
+    title: reads and terminal tails, MBTuni samples
+    caption: Reads and share of the most frequent tail at each end, by sample of one protocol. One group of bars is one sample; the bars give the reads examined and the share of the most frequent tail at the left and right end (each series is scaled to its own maximum).
+  tables:
+  - results/choice.tsv
+  table_captions:
+    results/choice.tsv: The primer scheme chosen for each sample. One row is one sample; the columns give the platform, protocol, expected and chosen scheme, the outcome, the reads, and for each end the state, the termini found and the most frequent tails with their counts and shares.
+- title: Time of the choice
+  text: processor and wall seconds, with the scheme chosen and with a fixed one
+  plots:
+  - table: results/timing_runs.tsv
+    where: file=gaia
+    x: scheme
+    y:
+    - processor_seconds
+    - wall_seconds
+    title: time with the scheme chosen and with a fixed scheme
+    caption: Processor and wall seconds of flucut on one file, with the scheme chosen automatically (auto) and with a fixed scheme. One group of bars is one repetition; the bars give the processor and the wall time (each series is scaled to its own maximum).
+  tables:
+  - results/timing_runs.tsv
+  - results/timing_choice.tsv
+  - results/timing_machine.tsv
+  table_captions:
+    results/timing_runs.tsv: Time of flucut with the scheme chosen automatically and with a fixed scheme. One row is one repetition on one file; the columns give the reads, the scheme, and the processor and wall seconds.
+    results/timing_choice.tsv: Time of the choice of the scheme alone. One row is one repetition on one file, with the processor seconds.
+    results/timing_machine.tsv: 'The machine of the timings: the date, host name and processor.'

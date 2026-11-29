@@ -18,15 +18,94 @@ bar:
   column: above_threshold
   label: second subtype remarked (1) or not (0), by sample and gene
 sections:
-  - title: By gene and run
-    text: second subtypes and distant references per gene and per run
-    tables: [results/by_gene.tsv, results/by_run.tsv]
-  - title: Second subtypes
-    tables: [results/second_subtype_samples.tsv, results/subtype_reads.tsv]
-  - title: Truth and thresholds
-    text: simulated samples only; the remarks against the known second subtype
-    tables: [results/one_subtype.tsv, results/remarked.tsv, results/by_fraction.tsv, results/threshold_scan.tsv]
-  - title: Distance to the references
-    tables: [results/reference_distance_by_identity.tsv, results/reference_distance_by_share.tsv, results/reference_distance.tsv]
-  - title: Agreement of the probes
-    tables: [results/read_agreement.tsv, results/consensus_identity.tsv]
+- title: By gene and run
+  text: second subtypes and distant references per gene and per run
+  plots:
+  - table: results/by_gene.tsv
+    where: series=all
+    x: gene
+    y:
+    - second_reads_3_or_more
+    - above_threshold
+    - distant_reference
+    title: second subtypes and distant references, by gene
+    caption: Samples with a second subtype or a distant reference, by gene. One group of bars is one gene; the bars count the samples with three reads or more of a second subtype, the samples above the threshold and the samples whose reference is remarked as distant (each series is scaled to its own maximum).
+  tables:
+  - results/by_gene.tsv
+  - results/by_run.tsv
+  table_captions:
+    results/by_gene.tsv: Second subtypes and distant references by gene. One row is one gene in one series of samples; the columns give the samples, the median and range of reads counted, the samples by number of reads of a second subtype, and those above the threshold or with a distant reference.
+    results/by_run.tsv: Second subtypes by run. One row is one run in one series of samples; the columns give the samples, the leading subtypes, the second subtypes with their reads and the samples above the threshold.
+- title: Second subtypes
+  plots:
+  - table: results/second_subtype_samples.tsv
+    where: gene=HA,above_threshold=1
+    x: second
+    y:
+    - leading_reads
+    - second_reads
+    - second_expected
+    title: reads of the second subtype in HA, samples above the threshold
+    caption: Reads of the leading and second HA subtype in the samples whose second subtype is above the threshold. One group of bars is one sample (labelled by its second subtype); the bars give the reads of the leading subtype, of the second subtype and the reads of the second subtype expected by chance (each series is scaled to its own maximum).
+  tables:
+  - results/second_subtype_samples.tsv
+  - results/subtype_reads.tsv
+  table_captions:
+    results/second_subtype_samples.tsv: Samples with reads of a second subtype. One row is one sample and gene; the columns give the leading and second subtype, the reads of each, the excess over the expected reads, whether it is above the threshold and the share of scattered reads.
+    results/subtype_reads.tsv: Reads by subtype of the best reference in every sample. One row is one sample and gene; the columns give the reads read, the subtype named, the leading and second subtypes with their reads and shares, the excess of the second subtype and the scattered reads.
+- title: Truth and thresholds
+  text: simulated samples only; the remarks against the known second subtype
+  plots:
+  - table: results/one_subtype.tsv
+    x: gene
+    y:
+    - samples
+    - above_threshold
+    - most_second_reads
+    title: samples with one subtype, by gene
+    caption: Samples of one subtype in the simulated mixtures, by gene. One group of bars is one gene; the bars count its samples, those remarked as having a second subtype, and the most reads of a second subtype in any sample (each series is scaled to its own maximum).
+  tables:
+  - results/one_subtype.tsv
+  - results/remarked.tsv
+  - results/by_fraction.tsv
+  - results/threshold_scan.tsv
+  table_captions:
+    results/one_subtype.tsv: Samples with one subtype in the gene, from the simulated mixtures. One row is one gene in one series; the columns give the samples, the median reads, the samples remarked and the most reads and highest excess of a second subtype.
+    results/remarked.tsv: Samples remarked with the right second subtype, by pair of strains and minor share. One row is one pair and share; the columns give for each gene the samples remarked rightly over the samples.
+    results/by_fraction.tsv: Samples remarked with the right second subtype, by minor share. One row is one share; the columns give for each gene the samples remarked rightly over the samples.
+    results/threshold_scan.tsv: Remarks for each rule of excess and share. One row is one rule and gene; the columns give the samples of one subtype remarked and, for each minor share, the mixed samples remarked rightly.
+- title: Distance to the references
+  plots:
+  - table: results/reference_distance_by_identity.tsv
+    where: gene=HA
+    x: identity
+    y:
+    - segments
+    - distant_reference
+    title: segments by identity to the reference, HA
+    caption: HA segments by identity of their consensus to the reference. One group of bars is one band of identity; the bars count the segments and those remarked as distant (each series is scaled to its own maximum).
+  tables:
+  - results/reference_distance_by_identity.tsv
+  - results/reference_distance_by_share.tsv
+  - results/reference_distance.tsv
+  table_captions:
+    results/reference_distance_by_identity.tsv: Scattered reads by band of identity to the reference. One row is one gene and band of identity; the columns give the segments, the median and highest share of scattered reads and the segments remarked as distant.
+    results/reference_distance_by_share.tsv: Identity to the reference by band of scattered share. One row is one gene and band of share; the columns give the segments and their lowest and highest identity.
+    results/reference_distance.tsv: Distance of each segment to its reference. One row is one sample and gene; the columns give the reads, the scattered reads and share, whether the reference is remarked as distant, and the identity of the consensus to the reference.
+- title: Agreement of the probes
+  plots:
+  - table: results/read_agreement.tsv
+    where: sample=20220222_Influenza_Run_21_IRMA_output/barcode28,segment=4,subtype=H5N1
+    x: reference
+    y:
+    - votes
+    - agreeing
+    - expected
+    title: votes for the H5N1 references of one HA segment
+    caption: Reads voting for each H5N1 reference in the HA segment of one sample. One group of bars is one reference; the bars give the votes, the reads that agree with the reference and the votes expected by chance (each series is scaled to its own maximum).
+  tables:
+  - results/read_agreement.tsv
+  - results/consensus_identity.tsv
+  table_captions:
+    results/read_agreement.tsv: Votes of the reads for each reference. One row is one sample, segment and reference; the columns give the reads, the subtype of the reference, the votes it receives, the votes in the segment, the reads that agree and the votes expected by chance.
+    results/consensus_identity.tsv: Identity of each consensus to its reference. One row is one sample and gene; the columns give the consensus and its length, the reference and its subtype, the identity and the aligned length.
