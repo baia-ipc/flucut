@@ -84,6 +84,7 @@ versions, copies of the dataset and settings files, and the steps run.
 | [`scheme_detection`](scheme_detection/README.md) | the primer scheme flucut chooses (`-s auto`) against the protocol's |
 | [`subtype_reads`](subtype_reads/README.md) | what flucut reports about the HA and NA subtypes of the first reads: reads of a second subtype, scattered reads and the distant reference, against the truth on simulated mixes and against the consensus identity on sequenced samples |
 | [`subtype_support_by_read_class`](subtype_support_by_read_class/README.md) | which HA and NA subtype the reads of each flucut read class support, aligned to a panel of every subtype; for a few samples whose subtype is in doubt |
+| [`three_prime_internal_priming`](three_prime_internal_priming/README.md) | the 3' internal priming sites on the coordinates of the untrimmed IRMA consensus, the consensus changes of trimming at a site, and the bases of the reads that end at the recurrent sites against those that span them |
 | [`trimmed_consensus`](trimmed_consensus/README.md) | the IRMA consensus of the raw, the trimmed and the deletion-free reads of each sample, compared; what flucut reports when trimming |
 | [`trimming_comparison`](trimming_comparison/README.md) | the trimmed reads of two or more ways of running flucut, read by read, and against the truth on simulated reads (by kind of read, and over the seeds of a simulation) |
 

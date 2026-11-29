@@ -1,0 +1,32 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+title: Internal priming at the 3' end
+tiles:
+  - label: 3' sites placed on the consensus
+    table: results/overlap_summary.tsv
+    value: sum:value
+    where: item=sites_3p_with_consensus_position
+  - label: trimming consensus changes at a 3' site
+    table: results/overlap_summary.tsv
+    value: sum:value
+    where: item=changes_at_a_3p_site
+  - label: recurrent 3' sites
+    table: results/recurrent_3p_sites_summary.tsv
+    value: count
+  - label: 3' sites near the haemagglutinin I351K site
+    table: results/overlap_summary.tsv
+    value: sum:value
+    where: item=ha_sites_near_i351k_consensus
+bar:
+  table: results/consensus_changes_near_3p_sites.tsv
+  column: cause
+  label: cause of the consensus changes at a 3' site
+sections:
+  - title: Sites and consensus changes
+    text: the counts, the 3' sites on the consensus coordinates and the trimming changes within 15 bases before to 25 after a site
+    tables: [results/overlap_summary.tsv, results/consensus_changes_near_3p_sites.tsv, results/sites_3p_mapped.tsv]
+  - title: Recurrent sites
+    text: the sites beyond 60 bases of the terminus found in many samples, with the primer's fit to the template and the comparison of the reads that end there with those that span it
+    tables: [results/recurrent_3p_sites_summary.tsv, results/recurrent_3p_site_samples.tsv]
+  - title: Pileups
+    text: base counts of the reads ending at a site and of the reads spanning it, over the primer footprint
+    tables: [results/recurrent_3p_pileups.tsv]
