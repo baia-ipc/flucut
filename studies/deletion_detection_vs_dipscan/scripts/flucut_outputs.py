@@ -8,7 +8,7 @@ from collections.abc import Iterator
 
 import pandas as pd
 
-from reads import read_fastq
+from studylib.sequences import fastq_pairs
 
 # the classes of the comparison, and the categories of flucut's
 # --by-category files in each: "internal" holds the reads internally
@@ -77,7 +77,7 @@ def read_classes(outdir: str, group: str) -> Iterator[tuple[str, str, int]]:
     paths = sorted(p for category in CATEGORIES[cls] for p in glob.glob(
       os.path.join(outdir, f"{group}.{category}.fastq.gz")))
     for path in paths:
-      for title, _ in read_fastq(path):
+      for title, _ in fastq_pairs(path):
         fields = title.split("\t")
         primers = sum(f.startswith(("fl:", "fr:")) for f in fields)
         yield fields[0].split()[0], cls, primers

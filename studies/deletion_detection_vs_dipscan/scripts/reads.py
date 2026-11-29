@@ -1,7 +1,6 @@
 """Reading FASTQ files and looking for the conserved segment termini."""
 
-import gzip
-from collections.abc import Iterator
+from studylib.sequences import fastq_pairs
 
 # the conserved termini of the influenza A segments (the Uni12 and Uni13
 # primers without tail), and their reverse complements
@@ -11,25 +10,6 @@ TERMINI = {
   "uni13": ("AGTAGAAACAAGG",),
   "uni13_rc": ("CCTTGTTTCTACT",),
 }
-_COMPLEMENT = str.maketrans("ACGTN", "TGCAN")
-
-
-def reverse_complement(seq: str) -> str:
-  return seq.translate(_COMPLEMENT)[::-1]
-
-
-def read_fastq(path: str) -> Iterator[tuple[str, str]]:
-  """Yield (title without @, sequence) of each record."""
-  opener = gzip.open if path.endswith(".gz") else open
-  with opener(path, "rt") as handle:
-    while True:
-      title = handle.readline().rstrip("\n")
-      if not title:
-        return
-      seq = handle.readline().rstrip("\n")
-      handle.readline()
-      handle.readline()
-      yield title[1:], seq
 
 
 def describe(path: str, start_window: int = 25) -> dict[str, int | float]:
@@ -40,7 +20,7 @@ def describe(path: str, start_window: int = 25) -> dict[str, int | float]:
   for name in TERMINI:
     counts[f"{name}_anywhere"] = 0
     counts[f"{name}_at_start"] = 0
-  for _, seq in read_fastq(path):
+  for _, seq in fastq_pairs(path):
     counts["reads"] += 1
     counts["bases"] += len(seq)
     counts["max_length"] = max(counts["max_length"], len(seq))
@@ -54,16 +34,3 @@ def describe(path: str, start_window: int = 25) -> dict[str, int | float]:
   counts["mean_length"] = round(counts.pop("bases")
                                 / max(counts["reads"], 1), 1)
   return counts
-
-
-def fasta_lengths(path: str) -> dict[str, int]:
-  """The length of each sequence of a FASTA file, by its name."""
-  lengths: dict[str, int] = {}
-  with open(path) as handle:
-    for line in handle:
-      if line.startswith(">"):
-        name = line[1:].split()[0]
-        lengths[name] = 0
-      else:
-        lengths[name] += len(line.strip())
-  return lengths

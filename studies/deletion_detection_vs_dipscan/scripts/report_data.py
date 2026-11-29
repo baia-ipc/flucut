@@ -5,11 +5,12 @@ import os
 
 import pandas as pd
 
-from reads import fasta_lengths
+from Bio import SeqIO
+from studylib.tables import read_frame
 
 
-def _read(path: str, **kwargs) -> pd.DataFrame:
-  return pd.read_csv(path, sep="\t", keep_default_na=False, **kwargs)
+def segment_lengths(path: str) -> dict[str, int]:
+  return {r.id: len(r.seq) for r in SeqIO.parse(path, "fasta")}
 
 
 def load(samples_path: str, results: str, deletions_path: str,
@@ -18,12 +19,12 @@ def load(samples_path: str, results: str, deletions_path: str,
   with the length of their segment; datasets, by_share, by_deletion:
   {subset: table} of the subsets summarised; depths: the comparison of
   the simulated subsets, or None."""
-  samples = _read(samples_path, dtype=str)
-  deletions = pd.read_csv(deletions_path, sep="\t", comment="#",
-                          dtype={"genome": str})
+  samples = read_frame(samples_path, dtype=str)
+  deletions = read_frame(deletions_path, comment="#",
+                         dtype={"genome": str})
   reference_of = dict(zip(samples["genome"], samples["references"]))
   deletions["segment_length"] = [
-    fasta_lengths(reference_of[g])[s] if g in reference_of else 0
+    segment_lengths(reference_of[g])[s] if g in reference_of else 0
     for g, s in zip(deletions["genome"], deletions["segment"])]
   sizes = samples["subset"].value_counts()
   data = {"samples": samples, "deletions": deletions, "datasets": {},
@@ -38,15 +39,15 @@ def load(samples_path: str, results: str, deletions_path: str,
     path = os.path.join(folder, "all_samples.tsv")
     if not os.path.exists(path):
       continue
-    table = _read(path, dtype={"genome": str})
+    table = read_frame(path, dtype={"genome": str})
     data["datasets"][subset] = table.merge(
       deletions[["genome", "subtype"]], on="genome")
-    data["by_share"][subset] = _read(os.path.join(folder, "by_share.tsv"))
-    data["by_deletion"][subset] = _read(
+    data["by_share"][subset] = read_frame(os.path.join(folder, "by_share.tsv"))
+    data["by_deletion"][subset] = read_frame(
       os.path.join(folder, "by_deletion.tsv"), dtype={"genome": str})
   depths = os.path.join(results, "depths", "by_share.tsv")
   if len(simulated(data)) > 1 and os.path.exists(depths):
-    data["depths"] = _read(depths)
+    data["depths"] = read_frame(depths)
   return data
 
 

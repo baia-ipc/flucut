@@ -30,6 +30,8 @@ import os
 import pandas as pd
 from docopt import docopt
 
+from studylib.tables import read_frame
+
 PARTS = [("by_share.tsv", "all genomes"),
          ("by_share_A.tsv", "influenza A genomes"),
          ("by_share_B.tsv", "influenza B genomes")]
@@ -57,9 +59,8 @@ def cells(row: pd.Series) -> str:
 def facts(subsets: str, low: str, high: str) -> dict:
   """read pairs per sample of each subset, genomes, mixtures and the
   range of the deletion lengths (deletions on the reference)"""
-  tables = {s: pd.read_csv(os.path.join(subsets, s, "all_samples.tsv"),
-                           sep="\t", keep_default_na=False,
-                           dtype={"genome": str})
+  tables = {s: read_frame(os.path.join(subsets, s, "all_samples.tsv"),
+                          dtype={"genome": str})
             for s in (low, high)}
   known = tables[low][tables[low]["in_truth_table"] == "yes"]
   return {"pairs": [int(tables[s]["read_pairs"].median())

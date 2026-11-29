@@ -25,6 +25,7 @@ import pandas as pd
 from docopt import docopt
 
 from group_counts import counts
+from studylib.tables import read_frame
 
 SIDE_BY_SIDE = [
   "read_pairs", "dipscan_detected", "dipscan_junction_reads",
@@ -43,8 +44,7 @@ def compare_subsets(outdir: str, paths: list[str]) -> None:
   shares, wide = [], None
   for path in paths:
     subset = os.path.basename(os.path.dirname(os.path.abspath(path)))
-    table = pd.read_csv(path, sep="\t", keep_default_na=False,
-                        dtype={"genome": str, "label": str})
+    table = read_frame(path, dtype={"genome": str, "label": str})
     in_truth = table[table["in_truth_table"] == "yes"]
     for share, group in in_truth.groupby("delvg_read_share"):
       shares.append({"delvg_read_share": share, "subset": subset,

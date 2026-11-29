@@ -6,16 +6,11 @@ import os
 import pandas as pd
 
 from truth import Deletion
-
+from studylib.tables import read_frame
 
 # the gap in the depth of flucut's deletion reads is compared to the
 # simulated deletion only with this many reads at its junction
 MIN_GAP_READS = 10
-
-
-def _read(folder: str, name: str) -> pd.DataFrame:
-  return pd.read_csv(os.path.join(folder, name), sep="\t",
-           keep_default_na=False)
 
 
 def _bounds(positions: str) -> tuple[int, int] | None:
@@ -42,13 +37,13 @@ def sample_summary(row: pd.Series, deletion: Deletion, tables: str) -> dict:
   """<row>: the sample in the samples table; <tables>: the folder of
   its tables."""
   sample = row["sample"]
-  segments = _read(tables, "segments.tsv")
+  segments = read_frame(os.path.join(tables, "segments.tsv"))
   here = segments[segments["segment"] == deletion.segment].iloc[0]
   others = segments[segments["segment"] != deletion.segment]
-  cross = _read(tables, "junction_reads.tsv").set_index(
+  cross = read_frame(os.path.join(tables, "junction_reads.tsv")).set_index(
     "alignment_in_dipscan_bam")
-  classes = _read(tables, "flucut_read_classes.tsv")
-  reads = _read(tables, "reads_description.tsv")
+  classes = read_frame(os.path.join(tables, "flucut_read_classes.tsv"))
+  reads = read_frame(os.path.join(tables, "reads_description.tsv"))
   junction = cross.loc["deletion junction"]
   false_selected = [f"{s}:{p}" for s, p in zip(
     segments["segment"], segments["dipscan_other_selected"]) if p]

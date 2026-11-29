@@ -26,6 +26,7 @@ from docopt import docopt
 import flucut_outputs as flucut
 from style import DIPSCAN, FLUCUT, MUTED, TRUTH, plt, save_figure
 from truth import deletion_of
+from studylib.tables import read_frame
 
 
 def dipscan_depth(row, segment):
@@ -49,9 +50,8 @@ def flucut_depth(row, segment):
 
 
 def selected(results, sample, segment):
-  table = pd.read_csv(os.path.join(results, "samples", sample,
-                                   "segments.tsv"), sep="\t",
-                      keep_default_na=False)
+  table = read_frame(os.path.join(results, "samples", sample,
+                                  "segments.tsv"))
   row = table[table["segment"] == segment].iloc[0]
   spans = [s for column in ("dipscan_selected", "dipscan_other_selected")
       for s in str(row[column]).split(";") if s]
@@ -107,8 +107,7 @@ def plot_genome(results, rows, deletion, out, name):
 
 
 def plot_depth(samples_path, deletions, results):
-  samples = pd.read_csv(samples_path, sep="\t", dtype=str,
-                        keep_default_na=False)
+  samples = read_frame(samples_path, dtype=str)
   out = os.path.join(results, "report", "figures", "depth")
   for (subset, genome), rows in samples.groupby(["subset", "genome"]):
     sources = [os.path.join(results, "samples", s, "segments.tsv")

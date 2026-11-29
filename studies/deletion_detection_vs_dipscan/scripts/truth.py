@@ -4,6 +4,8 @@ from dataclasses import dataclass
 
 import pandas as pd
 
+from studylib.tables import read_frame
+
 # a junction is taken as the simulated one if both its ends lie within
 # this many bases of it: DIPScan merges junctions shifted by up to 15
 # bases, and the positions known on the consensus of a sample are
@@ -34,7 +36,7 @@ class Deletion:
 
 
 def deletion_of(path: str, genome: str) -> Deletion | None:
-  table = pd.read_csv(path, sep="\t", comment="#", dtype=str)
+  table = read_frame(path, comment="#", dtype=str)
   rows = table[table["genome"] == genome]
   if rows.empty:
     return None
@@ -46,7 +48,7 @@ def deletion_of(path: str, genome: str) -> Deletion | None:
 
 def sample_row(path: str, sample: str) -> pd.Series:
   """The row of a sample in the samples table."""
-  table = pd.read_csv(path, sep="\t", dtype=str, keep_default_na=False)
+  table = read_frame(path, dtype=str)
   rows = table[table["sample"] == sample]
   if rows.empty:
     raise SystemExit(f"not in {path}: {sample}")

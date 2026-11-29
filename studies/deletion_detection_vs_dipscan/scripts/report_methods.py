@@ -4,9 +4,8 @@ counts are made. The programs are those recorded by the steps
 
 import os
 
-import pandas as pd
-
 from report_html import esc
+from studylib.tables import read_frame
 
 
 def tools(results: str) -> dict[str, str]:
@@ -14,7 +13,7 @@ def tools(results: str) -> dict[str, str]:
   path = os.path.join(results, "tools.tsv")
   if not os.path.exists(path):
     return {}
-  table = pd.read_csv(path, sep="\t", dtype=str, keep_default_na=False)
+  table = read_frame(path, dtype=str)
   return dict(zip(table["tool"], table["version"]))
 
 

@@ -28,6 +28,7 @@ from docopt import docopt
 from group_counts import counts
 from sample_summary import sample_summary
 from truth import deletion_of
+from studylib.tables import read_frame
 
 
 def by_deletion(table: pd.DataFrame) -> pd.DataFrame:
@@ -55,8 +56,7 @@ def virus_of(subtype: str) -> str:
 
 def summarise_subset(samples_path: str, subset: str, deletions: str,
                      results: str) -> None:
-  samples = pd.read_csv(samples_path, sep="\t", dtype=str,
-                        keep_default_na=False)
+  samples = read_frame(samples_path, dtype=str)
   samples = samples[samples["subset"] == subset]
   out = os.path.join(results, "subsets", subset)
   os.makedirs(out, exist_ok=True)

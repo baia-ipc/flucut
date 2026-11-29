@@ -5,7 +5,8 @@ import os
 import pandas as pd
 import pysam
 
-from reads import read_fastq, reverse_complement
+from Bio.Seq import reverse_complement
+from studylib.sequences import fastq_pairs
 
 # DIPScan keeps a skipped region (CIGAR N) of at least this length as a
 # deletion junction (params.skiptodel of its main.nf)
@@ -54,7 +55,7 @@ def _mates_by_sequence(pending: dict, reads_1: str, reads_2: str) -> dict:
     comparing their sequence to the two input files."""
   mates = {}
   for mate, path in ((1, reads_1), (2, reads_2)):
-    for title, seq in read_fastq(path):
+    for title, seq in fastq_pairs(path):
       name = title.split()[0].removesuffix(f"/{mate}")
       for key in pending.get(name, ()):
         if key in (seq, reverse_complement(seq)):
