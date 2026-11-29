@@ -18,9 +18,11 @@ from report_figures import INK, plt, save_png
 from report_html import chip, esc, figure
 
 ORIGINS = [("terminal", "full", "full template"),
-           ("internal", "internal", "internally primed"),
+           ("internal_5p", "internal_5p", "internally primed (5')"),
+           ("internal_3p", "internal_3p", "internally primed (3')"),
            ("deletion", "deletion", "internal deletion"),
-           ("other", "other", "other")]
+           ("no_primer", "no_primer", "no primer"),
+           ("fragment", "fragment", "fragment")]
 LINES = [("predicted_total", INK, ":", "flucut prediction"),
          ("irma_no_flucut", "#eb6834", "--", "IRMA wo flucut"),
          ("irma_flucut", "#008300", "-", "IRMA with flucut")]

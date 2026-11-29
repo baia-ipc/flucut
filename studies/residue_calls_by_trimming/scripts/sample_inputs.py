@@ -9,6 +9,10 @@ from predictions_eval.flucut_names import WRITTEN_BY_ORIGIN, present_name
 
 import study_context as ctx
 
+# flucut's categories of written reads, in the order of its reports
+CATEGORIES = ["full", "internal_5p", "internal_3p", "deletion", "fragment",
+              "unplaced_amplicon", "unplaced_fragment"]
+
 LABELS = ["no_flucut", "flucut"]
 SITE_FIELDS = ["aa", "codon", "motif", "status", "origin",
                "primer_fraction", "fraction_{primed}", "fraction_{true}",
@@ -103,6 +107,8 @@ def read_classes(samples, rows):
                for k, o in named.items()}
     classes["other"] = sum(v for k, v in written.items()
                            if k not in taken)
+    # and each of flucut's categories on its own
+    classes.update({f"cat_{c}": written.get(c, 0) for c in CATEGORIES})
     out.append({"sample_id": sid, "reads_in": data["reads"]["in"],
                 "reads_written": data["reads"]["written"], **classes,
                 "subtype": data.get("sample", {}).get("subtype", "")})

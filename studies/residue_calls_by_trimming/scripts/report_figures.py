@@ -111,10 +111,17 @@ def primed_fraction_slopes(samples: pd.DataFrame, rules):
   return fig
 
 
-CLASS_KEYS = ["full", "internal", "deletion", "other"]
-CLASS_LABELS = {"full": "full template", "internal": "internally primed",
-                "deletion": "internal deletion",
-                "other": "fragmented amplicon (5′ primer not located)"}
+# flucut's categories, as in its reports (columns cat_<category>)
+CLASS_KEYS = ["cat_full", "cat_internal_5p", "cat_internal_3p",
+              "cat_deletion", "cat_fragment", "cat_unplaced_amplicon",
+              "cat_unplaced_fragment"]
+CLASS_LABELS = {"cat_full": "full template",
+                "cat_internal_5p": "internally primed (5′)",
+                "cat_internal_3p": "internally primed (3′)",
+                "cat_deletion": "internal deletion",
+                "cat_fragment": "fragment",
+                "cat_unplaced_amplicon": "unplaced amplicon",
+                "cat_unplaced_fragment": "unplaced fragment"}
 
 
 def _class_bars(ax, part: pd.DataFrame, shares: bool) -> None:
@@ -127,7 +134,7 @@ def _class_bars(ax, part: pd.DataFrame, shares: bool) -> None:
   x = np.arange(len(part))
   bottom = np.zeros(len(part))
   for k in CLASS_KEYS:
-    ax.bar(x, values[k], bottom=bottom, color=CLASS_COLOURS[k],
+    ax.bar(x, values[k], bottom=bottom, color=CLASS_COLOURS[k[4:]],
            width=0.9, linewidth=0, label=CLASS_LABELS[k])
     bottom += values[k].fillna(0).values
   ax.set_xlim(-1, len(part))

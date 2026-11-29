@@ -196,6 +196,7 @@ def test_collect_results_from_a_small_dataset(dataset):
   classes = pd.read_csv(out / "flucut_classes.tsv", sep="\t")
   assert classes.loc[0, ["full", "internal", "deletion", "other"]] \
       .tolist() == [5, 2, 1, 1]
+  assert classes.loc[0, "cat_internal_5p"] == 2   # stored name "internal"
   progress = pd.read_csv(out / "progress.tsv", sep="\t",
                          keep_default_na=False)
   assert progress.loc[0, "flucut"] == "✓"
@@ -218,7 +219,8 @@ def test_coverage_is_read_from_the_classifier_and_irma_summaries(dataset):
   cov = pd.read_csv(out / "ha_coverage.tsv.gz", sep="\t")
   one = cov[cov.sample_id == "run1/barcode01"]
   assert one.measured_total.tolist() == [1, 3, 6]
-  assert one.measured_internal.tolist() == [0, 1, 1]
+  assert one.measured_internal_5p.tolist() == [0, 1, 1]
+  assert one.measured_internal_3p.tolist() == [0, 0, 0]
   assert one.irma_no_flucut.tolist() == [4, 4, 4]
   assert one.irma_flucut.isna().tolist() == [False, True, False]
   assert set(cov.sample_id) == {"run1/barcode01", "run1/barcode02"}

@@ -18,16 +18,20 @@ import pandas as pd
 import study_context as ctx
 from predictions_eval import summary as predictions_summary
 
-# read origins of the post-hoc coverage, grouped as in flucut's classes
+# read origins of the coverage, grouped as flucut's categories: the
+# classes of the mapping (amplicon-classifier) and of flucut's prediction
 MEASURED = {"terminal": ["terminal+", "terminal-"],
-            "internal": ["internal+", "internal-", "internal3"],
+            "internal_5p": ["internal+", "internal-"],
+            "internal_3p": ["internal3"],
             "deletion": ["deletion"],
-            "other": ["noprimer_terminal", "noprimer_fragment"]}
+            "no_primer": ["noprimer_terminal"],
+            "fragment": ["noprimer_fragment"]}
 PREDICTED = {"terminal": ["terminal+", "terminal-"],
-             "internal": ["internal_5p+", "internal_5p-",
-                          "internal_3p+", "internal_3p-"],
+             "internal_5p": ["internal_5p+", "internal_5p-"],
+             "internal_3p": ["internal_3p+", "internal_3p-"],
              "deletion": ["deletion"],
-             "other": ["no_primer", "not_located"]}
+             "no_primer": ["no_primer"],
+             "fragment": ["not_located"]}
 
 
 def _json(path: str) -> dict:
