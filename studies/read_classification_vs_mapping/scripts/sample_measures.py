@@ -20,6 +20,7 @@ import pandas as pd
 
 from end_call_tables import end_call_measures
 from studylib.tables import read_frame
+from summaries import ORIGINS
 
 # name: (numerator column(s), denominator column(s), meaning)
 END_MEASURES = {
@@ -95,7 +96,8 @@ END_MEASURES = {
                          ["internal_ends_trimmed", "terminal_ends_trimmed"],
                          "trimmed ends where template bases were removed"),
 }
-ORIGINS = ["full", "internal", "deletion", "other"]
+# the origins compared (summaries.py), and internal at either end summed
+MEASURED_ORIGINS = ORIGINS + ["internal"]
 
 
 def class_counts(path: str) -> pd.DataFrame:
@@ -157,11 +159,11 @@ CLASS_MEASURES = {
     f"{o}_class_confirmed": ([f"{o}_both"], [f"{o}_called"],
                              f"amplicons flucut calls {o} that the mapping "
                              f"puts in the same origin")
-    for o in ORIGINS} | {
+    for o in MEASURED_ORIGINS} | {
     f"{o}_class_found": ([f"{o}_both"], [f"{o}_measured"],
                          f"amplicons the mapping calls {o} that flucut "
                          f"puts in the same origin")
-    for o in ORIGINS} | {
+    for o in MEASURED_ORIGINS} | {
     "deletion_called_full": (["full_called_mapping_deletion"],
                              ["deletion_measured"],
                              "amplicons with a deletion in the mapping that "
