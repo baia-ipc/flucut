@@ -199,6 +199,7 @@ step_assemble() {
 # arm E of one sample: amplicon-classifier on the raw reads (unless the
 # dataset gives its output), then irma-before-after correct on arm C
 correct_one() {
+  mkdir -p "$OUT/logs/correct/$(dirname "$1")" "$OUT/logs/classifier/$(dirname "$1")"   # (sample names may hold a /)
   local sid=$1 sd classifier tools work out
   sd=$OUT/results/samples/$sid
   out=$sd/irma_E
@@ -212,14 +213,14 @@ correct_one() {
     PATH=$(dirname "$PYTHON"):$PATH "$PYTHON" \
       "$tools/amplicon-classifier/amplicon-classifier" -j "$THREADS" \
       -o "$classifier" -n "$sid" "$(field "$sid" reads)" \
-      > "$OUT/logs/classifier.$sid.log" 2>&1 ||
+      > "$OUT/logs/classifier/$sid.log" 2>&1 ||
       { echo "amplicon-classifier failed: $sid" >&2; return 1; }
   fi
   work=$sd/correct_work
   rm -rf "$work" "$out"
   "$PYTHON" "$tools/irma-before-after/irma-before-after" correct \
     -c "$classifier" -o "$work" --min-full 30 "$(field "$sid" irma_c)" \
-    > "$OUT/logs/correct.$sid.log" 2>&1 ||
+    > "$OUT/logs/correct/$sid.log" 2>&1 ||
     { echo "correct failed: $sid" >&2; return 1; }
   mv "$work"/*_corrected "$out"
   rmdir "$work"
