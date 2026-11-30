@@ -8,7 +8,9 @@
 
 # flucut
 
-flucut is a comprehensive trimming, filtering and QC-tool for influenza A and B whole-genome sequencing. 
+flucut is a comprehensive QA/QC-tool for influenza whole-genome sequencing. 
+It targeted to Nanopore Flu A sequencings but compatible with Illumina and Flu B, whereas some functionalities
+are not available in them (e.g. marker search in Flu B).
 
 In about 1 minute for a typical Nanopore run, flucut will:
 - classify the amplicons, including:
@@ -31,8 +33,6 @@ In about 1 minute for a typical Nanopore run, flucut will:
   resistance (PB2 627 and 701, PA 38, NA 275, HA 226/228, M2 31, the NA stalk,
   the NS1 C-terminus and PB1-F2) straight from the reads, with the share of the
   reads carrying each residue, so that a minority a consensus would hide is seen
-
-It is mainly targeted to Nanopore reads, but also supports most functionality on Illumina reads as well.
 
 The classification of the amplicon type, subtype and markers requires reference sequences.
 These can be (1) a built-in set, which is downloaded from NCBI on first use (2) the seed
