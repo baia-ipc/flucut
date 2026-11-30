@@ -56,10 +56,13 @@ in the PATH environmental variable).
 ## Usage
 
 For the basic usage, just specify the output directory and the input file (fastq, fastq.gz, ubam) or
-directory (for Nanopore one barcode directory or a fastq-pass directory with multiple barcode subdirectories), e.g.
+directory (for Nanopore one barcode directory or a fastq-pass directory with multiple barcode subdirectories), here
+some examples
 
 ```
-flucut -o trimmed sample1.fastq.gz barcode02/
+flucut -o trimmed sample1.fastq.gz  # a single file
+flucut -o outdir barcode02/         # a single barcode
+flucut -o allout myrun/fastq_pass/  # a run directory containing barcode subdirectories
 ```
 
 To make it faster, you can use multiple threads, which can be set with the ``-j`` option (default is 4 threads).
