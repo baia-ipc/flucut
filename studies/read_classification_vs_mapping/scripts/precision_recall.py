@@ -164,7 +164,10 @@ def same_origin(stored: pd.DataFrame, chemistry: dict) -> pd.DataFrame:
   rng_stream = 1000
   for kind, name, table in groups:
     for end in ("both",) + END_NAMES:
-      t = table if end == "both" else table[table.end == end]
+      # "both": the 5' and the 3' (Uni13) ends; the Uni12 3' ends
+      # are counted on their own elsewhere
+      t = table[table.end.isin(END_NAMES)] if end == "both" \
+          else table[table.end == end]
       t = t.groupby("sample_id", as_index=False)[["agree", "ends"]].sum()
       k, n = t.agree.sum(), t.ends.sum()
       lo, hi = wilson(k, n)

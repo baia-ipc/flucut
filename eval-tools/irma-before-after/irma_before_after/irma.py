@@ -26,7 +26,9 @@ from amplicon_classifier.subtype import join
 from .irma_output import IrmaRun as IrmaOutput
 
 _CIGAR = re.compile(r"(\d+)([MIDN=X])")
-_PART = re.compile(r"_\d+$")
+# a part of a split read (<read>_<k>) or a flank of a read cut at a
+# deletion junction (<read>[_<k>]_j<n>)
+_PART = re.compile(r"(?:_\d+)?(?:_j\d+)?$")
 # the gene of each segment in IRMA's names (A_HA_H5, A_MP, ...)
 IRMA_GENES = {n: "MP" if gene == "M" else gene for n, gene in GENES.items()}
 _STEP = re.compile(r"^4-A_(HA|NA)_([HN]\d+)$")
@@ -122,8 +124,9 @@ def _read_names(bam: str, samtools: str, gene: str,
     for line in proc.stdout:
         name = line[:line.index("\t")]
         used[name] = gene
-        if _PART.search(name):
-            used.setdefault(_PART.sub("", name), gene)
+        base = _PART.sub("", name)
+        if base != name:
+            used.setdefault(base, gene)
     proc.wait()
 
 

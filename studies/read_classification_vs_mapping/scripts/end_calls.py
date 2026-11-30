@@ -117,9 +117,16 @@ def load_flucut(path: str, refs: dict, window: int, bad: Counter
     tags = dict(f.split(":Z:", 1) for f in tagtext.split("\t")
                 if ":Z:" in f)
     k = 1
+    if "jf" in tags:
+      # a flank of a read (or part) cut at a deletion junction,
+      # <name>_j<n>: the flanks carry the ends of the whole read, which
+      # is entered once
+      name = name.rpartition("_")[0]
     if "sp" in tags:
       k = int(tags["sp"].partition("/")[0])
       name = name.rpartition("_")[0]
+    if "jf" in tags and any(j == k for j, _ in parts.get(name, ())):
+      continue
     ends = tuple(flucut_end(tags, *t, refs, window, bad) for t in TAGS)
     parts.setdefault(name, []).append((k, ends))
   return {n: [e for _, e in sorted(p)] for n, p in parts.items()}

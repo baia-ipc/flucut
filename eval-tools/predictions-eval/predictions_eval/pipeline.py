@@ -64,6 +64,22 @@ def _flucut_reads(config: Config, classified) -> tuple[dict | None, bool]:
     return None, False
 
 
+def _flucut_own_references(summary_path: str | None, known) -> list:
+    """The references flucut placed the reads on (named in its summary),
+    those not among `known`: their positions are lifted onto the
+    classifier's references like those of the dataset's other records."""
+    if not summary_path:
+        return []
+    with open(summary_path) as handle:
+        path = (json.load(handle).get("references") or {}).get("file")
+    if not path or not os.path.exists(path):
+        return []
+    names = {r.name for r in known}
+    extra = [r for r in load_references(path) if r.name not in names]
+    logger.info(f"{len(extra)} references of flucut's own set ({path})")
+    return extra
+
+
 def run(config: Config) -> dict:
     """Compare flucut with the classification of one sample; returns the
     summary written."""
@@ -74,6 +90,7 @@ def run(config: Config) -> dict:
     references = classified.references
     config.references = config.references or s["inputs"]["references"]
     all_refs = load_references(config.references)
+    all_refs += _flucut_own_references(config.flucut_summary, all_refs)
     flucut, trimmed = _flucut_reads(config, classified)
     group = load_group(config.flucut_summary, config.flucut_group,
                        s["sample"]) if config.flucut_summary else None

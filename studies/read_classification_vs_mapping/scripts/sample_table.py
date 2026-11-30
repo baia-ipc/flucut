@@ -85,7 +85,8 @@ def end_measures(f: dict) -> dict:
     table = f["origin"].get(end, {})
     sc = f["scores"].get(end, {})
     get = lambda said, truth: table.get(said, {}).get(truth, 0)
-    p = name[0] + "p_"
+    # the Uni12 3' ends apart, so they do not overwrite the Uni13 ones
+    p = "3p12_" if end == "right_uni12" else name[0] + "p_"
     out.update({
         p + "called_by_both": sc.get("called", 0),
         p + "same_origin": sc.get("agree", 0),
