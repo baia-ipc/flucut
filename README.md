@@ -49,7 +49,7 @@ To compile just run:
 make
 ```
 
-The executable is ``bin/flucut`` directory and does not require any other file,
+The compiled executable is then ``bin/flucut`` and does not require any other file,
 thus it can be moved or linked to any other directory the user desires (e.g. one specified
 in the PATH environmental variable).
 
