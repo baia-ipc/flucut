@@ -45,7 +45,8 @@ class Segment:
 
   def __init__(self, row, gene):
     sid = row["sample_id"]
-    n = SEGMENT[gene]
+    # (the correction names the matrix segment M, IRMA's tables MP)
+    n = SEGMENT[{"M": "MP"}.get(gene, gene)]
     self.runs = {"A": IrmaRun(row["irma_a"]),
                  **{a.upper(): IrmaRun(irma_dir(a, sid)) for a in "bcd"}}
     self.plain = {a: r.plain(n) for a, r in self.runs.items()}
