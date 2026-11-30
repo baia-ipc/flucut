@@ -72,7 +72,8 @@ term_rows <- function(model, n, runs, est, se, lo, hi, p, method, note) {
              odds_ratio = signif(exp(est), 4),
              or_ci95_low = signif(exp(lo), 4),
              or_ci95_high = signif(exp(hi), 4),
-             p = signif(p, 3), interval = method, note = note,
+             p = signif(p, 3), interval = method,
+             note = gsub("[\r\n\t]+", " ", note),
              row.names = NULL)
 }
 
@@ -112,7 +113,10 @@ fit_glmm <- function(name, formula, d, log, points) {
     message = function(m) { warn <<- c(warn, conditionMessage(m))
                             invokeRestart("muffleMessage") })
   conv <- fit@optinfo$conv$lme4$messages
-  notes <- unique(c(warn, conv, if (isSingular(fit)) "singular fit"))
+  # one line each: a warning may hold line breaks, which would split
+  # the row of the table
+  notes <- unique(trimws(gsub("[\r\n\t]+", " ",
+                              c(warn, conv, if (isSingular(fit)) "singular fit"))))
   cat("\n=====", name, "=====\n", file = log, append = TRUE)
   capture.output(print(summary(fit)), file = log, append = TRUE)
   if (length(notes))
