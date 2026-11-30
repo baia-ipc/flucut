@@ -95,7 +95,7 @@ def end_calls_table(results: str) -> str:
       "brackets). Intervals: 95\\% bootstrap over the "
       f"{runs} sequencing runs, the samples of a run resampled together, "
       "since they share library preparation, flow cell and basecalling. "
-      "Definitions in Table~\\ref{tab:measures}.}",
+      "Definitions in Table~S3.}",
       "\\label{tab:end_calls}",
       "\\footnotesize",
       "\\setlength{\\tabcolsep}{4pt}",
