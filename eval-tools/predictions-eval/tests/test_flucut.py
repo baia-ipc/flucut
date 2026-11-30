@@ -8,7 +8,8 @@ from predictions_eval.agreement import origin_scores
 from predictions_eval.compare import compare_read
 from predictions_eval.flucut_summary import (load_group, on_references,
                                              read_coverage)
-from predictions_eval.flucut_tags import (parse_part, predicted_spans,
+from predictions_eval.flucut_tags import (load_flucut_reads, parse_part,
+                                          predicted_spans,
                                           read_categories)
 from testing import (UNI12, classified_read, exact_alignment, random_seq,
                      revcomp)
@@ -215,3 +216,19 @@ def test_outputs_with_the_names_before_the_rename(tmp_path):
         "segment": 4, "internal_5p": 0.1, "internal": 0.1}
     assert list(read_coverage(section)["ref"]) == ["internal_5p-",
                                                    "positions"]
+
+
+def test_flanks_of_a_cut_read_are_one_read(tmp_path):
+    tags = "fs:Z:+\tfl:Z:uni12r\tol:Z:terminal\tct:Z:deletion"
+    path = tmp_path / "reads.fastq"
+    path.write_text(
+        f"@r_j1 x\t{tags}\tjf:Z:1/2\nACGT\n+\nIIII\n"
+        f"@r_j2 x\t{tags}\tjf:Z:2/2\nAC\n+\nII\n"
+        f"@s_1_j1 x\t{tags}\tsp:Z:1/2\tjf:Z:1/2\nAAA\n+\nIII\n"
+        f"@s_1_j2 x\t{tags}\tsp:Z:1/2\tjf:Z:2/2\nA\n+\nI\n"
+        f"@s_2 x\t{tags}\tsp:Z:2/2\nCC\n+\nII\n")
+    reads = load_flucut_reads(str(path))
+    assert set(reads) == {"r", "s"}
+    assert [p.split("\t")[0] for p in reads["r"]] == ["6"]
+    assert [p.split("\t")[0] for p in reads["s"]] == ["4", "2"]
+    assert len(load_flucut_reads(str(path), by_record=True)) == 5

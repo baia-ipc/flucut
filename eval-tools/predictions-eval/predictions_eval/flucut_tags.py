@@ -31,17 +31,33 @@ def load_flucut_reads(path: str, by_record: bool = False
     `by_record` each record is entered under its own name (for the
     analysis of the reads written by flucut themselves, where each part
     of a split read is a read)."""
-    parts: dict[str, list[tuple[int, str]]] = {}
+    parts: dict[str, dict[int, list]] = {}
     for title, seq in fastq_records(path):
         name = read_name(title)
         tags = title.partition("\t")[2]
         k = 1
-        if not by_record and "\tsp:Z:" in "\t" + tags:
-            k = int(tags.rpartition("sp:Z:")[2].partition("/")[0])
-            name = name.rpartition("_")[0]
-        parts.setdefault(name, []).append((k, f"{len(seq)}\t{tags}"))
-    return {name: [p for _, p in sorted(items)]
+        if not by_record:
+            if "\tjf:Z:" in "\t" + tags:
+                # a flank of a read cut at a deletion junction
+                # (<read>[_<part>]_j<n>): the flanks carry the tags of
+                # the whole read (or part), entered once with the summed
+                # length of its flanks
+                name = name.rpartition("_")[0]
+            if "\tsp:Z:" in "\t" + tags:
+                k = _part_number(tags)
+                name = name.rpartition("_")[0]
+        entry = parts.setdefault(name, {}).get(k)
+        if entry is None:
+            parts[name][k] = [len(seq), tags]
+        else:
+            entry[0] += len(seq)
+    return {name: [f"{n}\t{tags}" for _, (n, tags) in sorted(items.items())]
             for name, items in parts.items()}
+
+
+def _part_number(tags: str) -> int:
+    """The number of a part of a split read (tag sp:Z:<k>/<n>)."""
+    return int(tags.rpartition("sp:Z:")[2].partition("/")[0])
 
 
 def read_categories(path: str) -> dict[str, str | None]:
