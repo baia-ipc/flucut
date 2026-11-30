@@ -105,7 +105,7 @@ The call is the amino acid of the codon in IRMA's amended consensus
 | file | content |
 |---|---|
 | `samples.tsv` | one row per sample: the sheet's data, the call, read counts and origin at the site for each IRMA run (`no_flucut_*`, `flucut_*`), the outcome, its reason and remarks |
-| `codon_shares.tsv` | the reads at the site carrying the primer-derived codon (AAA), pooled over the artefact samples (all, and those with a call in both runs) and the controls, without and with flucut; and the median ratio of the haemagglutinin depth with / without flucut |
+| `codon_shares.tsv` | the reads at the site carrying the primer-derived codon (AAA), pooled over the samples called K or I/K without flucut, the artefact samples of the sheet (all, and those with a call in both runs) and the controls, without and with flucut; and the median ratio of the haemagglutinin depth with / without flucut |
 | `site_calls.tsv` | the site tables of all samples, one row per sample and IRMA run |
 | `flucut_classes.tsv` | the reads flucut wrote, by class (full, internal, deletion, other), and its subtype |
 | `subtypes.tsv` | the subtype of each sample from the sheet, flucut and IRMA with and without flucut, and whether flucut and IRMA agree |

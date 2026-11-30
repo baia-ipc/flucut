@@ -5,6 +5,7 @@ median ratio of the haemagglutinin depth (with / without flucut)."""
 import pandas as pd
 
 CODON = "AAA"
+CALLED_PRIMER = ("K", "I/K")   # the primer's residue, or the ambiguity
 
 
 def _num(table, column):
@@ -28,12 +29,15 @@ def _row(group, table):
 
 
 def codon_shares(table):
-  """One row per group: the artefact samples, those with a call at the
-  site in both arms, and the controls."""
+  """One row per group: the samples called with the primer's residue
+  (or the ambiguity) without flucut, the artefact samples of the sheet,
+  those with a call at the site in both arms, and the controls."""
+  called = table[table.no_flucut_aa.isin(CALLED_PRIMER)]
   artefact = table[table.role == "artefact"]
   both = artefact[(artefact.no_flucut_status == "ok")
                   & (artefact.flucut_status == "ok")]
-  groups = [("artefact samples", artefact),
+  groups = [("called K or I/K without flucut", called),
+            ("artefact samples", artefact),
             ("artefact samples, a call in both arms", both),
             ("controls", table[table.role == "control"])]
   return pd.DataFrame([_row(name, t) for name, t in groups])
