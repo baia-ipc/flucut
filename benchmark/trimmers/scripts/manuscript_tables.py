@@ -21,6 +21,7 @@ Every number of the tables and of their captions comes from these files.
 """
 
 import os
+import subprocess
 import sys
 
 import yaml
@@ -333,7 +334,29 @@ def tabS09(st, out):
             "\\end{table}\n")
 
 
-VERSION_ITEMS = [("flucut", "flucut_version"), ("cutadapt", "cutadapt"),
+def tag_commit(tag):
+  """the commit of a tag of the repository holding this script, or ''"""
+  r = subprocess.run(
+      ["git", "-C", os.path.dirname(os.path.abspath(__file__)), "rev-parse",
+       "--verify", "-q", tag + "^{commit}"],
+      capture_output=True, text=True)
+  return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def flucut_release(st):
+  """flucut 0.1 (commit 840f5a76): the version flucut gave and its commit,
+  as recorded, or, when the run recorded only the checksum of the binary,
+  the commit of the release tag v<version>"""
+  version = st.v("flucut_version").split()[-1]
+  commit = st.v("flucut_commit")
+  if commit.startswith("sha256:"):
+    commit = tag_commit("v" + version) or commit
+  if commit.startswith("sha256:"):
+    return "flucut %s (binary sha256 %s)" % (version, commit[7:19])
+  return "flucut %s (commit %s)" % (version, commit[:8])
+
+
+VERSION_ITEMS = [("cutadapt", "cutadapt"),
                  ("BBTools", "bbduk"), ("IRMA-core", "irma_core"),
                  ("Porechop_ABI", "porechop_abi"), ("dorado", "dorado"),
                  ("fastp", "fastp"), ("fastplong", "fastplong"),
@@ -361,9 +384,9 @@ def tabS08(st, main, out):
     params = r"\newline ".join(tex(p) for p in sorted(
         chosen.get(c["name"], []))) or tex(c["params"]) or "defaults"
     rows.append(r"%s & %s & \texttt{%s} \\" % (label(c), params, command))
-  versions = "; ".join("%s %s" % (tex(name),
-                                  tex(st.v(item).split(",")[0].split()[-1]))
-                       for name, item in VERSION_ITEMS)
+  versions = "; ".join([tex(flucut_release(st))] + [
+      "%s %s" % (tex(name), tex(st.v(item).split(",")[0].split()[-1]))
+      for name, item in VERSION_ITEMS])
   with open(out, "w") as f:
     f.write(
         "{\\scriptsize\n\\begin{longtable}{>{\\raggedright}p{2.3cm}"
@@ -375,12 +398,11 @@ def tabS08(st, main, out):
         "(on the reads of %s; "
         "\\texttt{\\$reads} is the input, \\texttt{\\$out} the output "
         "directory, \\texttt{\\$genome} the true genome, "
-        "\\texttt{\\$threads} %s). Versions: %s; flucut at commit %s.}"
+        "\\texttt{\\$threads} %s). Versions: %s.}"
         "\\label{tab:commands}\\\\\n\\toprule\nconfiguration & parameters "
         "& commands \\\\\n\\midrule\n\\endfirsthead\n\\toprule\n"
         "configuration & parameters & commands \\\\\n\\midrule\n\\endhead\n"
-        % (st.set_words(main), st.v("threads"), versions,
-           tex(st.v("flucut_commit")[:8])))
+        % (st.set_words(main), st.v("threads"), versions))
     f.write("\n".join(rows) + "\n\\bottomrule\n\\end{longtable}\n"
             "$^a$ given the true genome: an upper bound.\n}\n")
 
