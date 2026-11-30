@@ -301,6 +301,10 @@ Advanced build settings:
 - `make SYSTEM_LIBS=1` uses the zlib and libyaml of the system instead of
 the included ones
 
+## Citation
+
+A preprint describing flucut is being prepared. Come back in a week to get its title.
+
 ## License
 
 ISC (see `LICENSE`).
