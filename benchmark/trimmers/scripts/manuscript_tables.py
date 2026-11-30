@@ -300,38 +300,41 @@ def tabS09(st, out):
   error_set = st.settings["error_set"]
   kinds_text = "; ".join("%s: %s" % (KIND_NAMES[k], KIND_CAPTIONS[k])
                          for k in kinds)
+  head_a = ("\\toprule\nconfiguration & %s \\\\\n\\midrule\n"
+            % " & ".join(KIND_NAMES[k] for k in kinds))
+  head_b = ("\\toprule\nerror & configuration & allowance & template "
+            "removed & tails kept & termini kept & flank kept & site kept "
+            "\\\\\n\\midrule\n")
   with open(out, "w") as f:
     f.write(
-        "\\begin{table}[htbp]\n\\caption{(a) Every configuration on %s "
+        "{\\scriptsize\n\\setlength{\\tabcolsep}{3pt}\n"
+        "\\begin{longtable}{>{\\raggedright\\arraybackslash}p{4cm}rrr}\n"
+        "\\caption{(a) Every configuration on %s "
         "genomes and the %s kinds of reads: template bases removed / "
         "primer-tail, flank and internal-site bases kept (medians over "
         "%s seeds; the conserved termini are not counted), and below "
         "them the seeds whose majority consensus carries the template "
         "codon ATA at the internal priming site. %s. %s. --: not run on "
-        "these reads. (b) flucut at mean error rates of %s to %s\\%%.}\n"
-        "\\label{tab:trimmers-all}\n\\scriptsize\n"
-        "\\setlength{\\tabcolsep}{3pt}\n\\begin{tabular}{p{4cm}rrr}\n"
-        "\\toprule\nconfiguration & %s \\\\\n\\midrule\n"
+        "these reads. (b) flucut at mean error rates of %s to %s\\%%.}"
+        "\\label{tab:trimmers-all}\\\\\n"
         % ("both" if len(st.genomes) == 2 else words(str(len(st.genomes))),
            words(str(len(kinds))), seeds, genomes[0].upper() + genomes[1:],
            kinds_text[0].upper() + kinds_text[1:],
-           percent(rates[0]), percent(rates[-1]),
-           " & ".join(KIND_NAMES[k] for k in kinds)))
-    f.write("\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n"
-            "\n\\smallskip\n$^a$ given the true genome: an upper bound."
-            "\n\n\\bigskip\n(b) flucut on reads of %s at %s mean error "
+           percent(rates[0]), percent(rates[-1])))
+    f.write(head_a + "\\endfirsthead\n" + head_a + "\\endhead\n")
+    f.write("\n".join(rows) + "\n\\bottomrule\n\\end{longtable}\n"
+            "$^a$ given the true genome: an upper bound.\n\n"
+            "\\begin{longtable}{l>{\\raggedright\\arraybackslash}"
+            "p{3.4cm}crrrrr}\n"
+            "\\caption*{(b) flucut on reads of %s at %s mean error "
             "rates (median over %s seeds, the range below it): the error "
             "allowance chosen by "
             "\\texttt{-e auto}, or given, the template bases removed, and "
             "the primer-tail, terminus, flank and internal-site bases kept."
-            "\n\n\\smallskip\n" % (st.set_words(error_set),
-                                    words(str(len(rates))), seeds))
-    f.write(
-        "\\begin{tabular}{lp{3.4cm}crrrrr}\n\\toprule\nerror & "
-        "configuration & allowance & template removed & tails kept & "
-        "termini kept & flank kept & site kept \\\\\n\\midrule\n")
-    f.write("\n".join(errs) + "\n\\bottomrule\n\\end{tabular}\n"
-            "\\end{table}\n")
+            "}\\\\\n" % (st.set_words(error_set),
+                         words(str(len(rates))), seeds))
+    f.write(head_b + "\\endfirsthead\n" + head_b + "\\endhead\n")
+    f.write("\n".join(errs) + "\n\\bottomrule\n\\end{longtable}\n}\n")
 
 
 def tag_commit(tag):

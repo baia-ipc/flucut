@@ -86,21 +86,26 @@ def caption(f: dict, data: str, truth: str) -> str:
 def main(subsets: str, low: str, high: str, data: str, truth: str) -> None:
   f = facts(subsets, low, high)
   pairs = [f"{n:,} read pairs" for n in f["pairs"]]
-  print(r"\begin{table}[htbp]")
-  print(r"\caption{%s}" % caption(f, data, truth))
-  print(r"""\footnotesize
-\begin{tabular}{lcccccc}
-\toprule
+  head = r"""\toprule
 reads from the & \multicolumn{3}{c}{%s} & \multicolumn{3}{c}{%s} \\
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}
 deleted genome & %s & %s \\
- & %s & %s \\""" % (pairs[0], pairs[1], HEAD, HEAD, UNDER, UNDER))
-  for name, title in PARTS:
+ & %s & %s \\
+\midrule""" % (pairs[0], pairs[1], HEAD, HEAD, UNDER, UNDER)
+  print(r"{\footnotesize")
+  print(r"\begin{longtable}{lcccccc}")
+  print(r"\caption{%s}\\" % caption(f, data, truth))
+  print(head)
+  print(r"\endfirsthead")
+  print(head)
+  print(r"\endhead")
+  for i, (name, title) in enumerate(PARTS):
     a = pd.read_csv(os.path.join(subsets, low, name), sep="\t")
     b = pd.read_csv(os.path.join(subsets, high, name), sep="\t")
     rows = a.merge(b, on="delvg_read_share", suffixes=("", "_high"))
     n = int(rows["samples"].iloc[0])
-    print(r"\midrule")
+    if i:
+      print(r"\midrule")
     print(r"\multicolumn{7}{l}{%s (%d)} \\" % (title, n))
     for _, r in rows.iterrows():
       high_row = pd.Series({k[:-5]: v for k, v in r.items()
@@ -108,8 +113,8 @@ deleted genome & %s & %s \\
       print(r"%d\%% & %s & %s \\" % (round(100 * r["delvg_read_share"]),
                                      cells(r), cells(high_row)))
   print(r"""\bottomrule
-\end{tabular}
-\end{table}""")
+\end{longtable}
+}""")
 
 
 if __name__ == "__main__":
