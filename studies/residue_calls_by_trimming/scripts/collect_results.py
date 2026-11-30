@@ -5,7 +5,7 @@ gene and how long each step took.
 
 Usage: collect_results.py <summary-dir>
 Output: samples.tsv, site_calls.tsv, flucut_classes.tsv, subtypes.tsv,
-        flucut_subtypes.tsv,
+        flucut_subtypes.tsv, codon_shares.tsv,
         ha_coverage.tsv.gz, coverage_agreement.tsv, progress.tsv
 """
 
@@ -16,6 +16,7 @@ import pandas as pd
 
 import study_context as ctx
 from outcomes import Rules
+from codon_shares import codon_shares
 from coverage import coverage_agreement, ha_coverage
 from progress import progress_table
 from sample_inputs import (collect_site, read_classes, read_manifest,
@@ -67,6 +68,7 @@ def collect_results(outdir):
   write = lambda df, name: df.to_csv(  # noqa: E731
       os.path.join(outdir, name), sep="\t", index=False)
   write(table, "samples.tsv")
+  write(codon_shares(table), "codon_shares.tsv")
   write(progress_table(every, rows), "progress.tsv")
   write(long, "site_calls.tsv")
   ids = list(samples.sample_id)
