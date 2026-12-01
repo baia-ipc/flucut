@@ -16,7 +16,7 @@ and of the segment's gene.
 
 ```bash
 code/studies/chosen_reference_identity/run.sh \
-    datasets/simulated_influenza_b/dataset.yaml \
+    code/datasets/simulated_influenza_b/dataset.yaml \
     results/chosen_reference_identity/simulated_influenza_b
 ```
 

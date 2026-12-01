@@ -11,7 +11,7 @@ compares the scheme chosen with the scheme of the protocol.
 
 ```bash
 code/studies/scheme_detection/run.sh \
-    datasets/public_protocol_runs/dataset.yaml \
+    code/datasets/public_protocol_runs/dataset.yaml \
     results/scheme_detection/public_protocol_runs
 ```
 
@@ -25,7 +25,7 @@ The timing, after the other steps:
 
 ```bash
 code/studies/scheme_detection/run.sh \
-    datasets/public_protocol_runs/dataset.yaml \
+    code/datasets/public_protocol_runs/dataset.yaml \
     results/scheme_detection/public_protocol_runs timing
 ```
 

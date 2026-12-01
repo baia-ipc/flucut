@@ -43,7 +43,7 @@ summarised over them: mean, standard deviation and range per condition.
 ```bash
 code/studies/trimming_comparison/run.sh \
     --settings code/studies/trimming_comparison/settings/primer_scheme.yaml \
-    datasets/public_protocol_runs/dataset.yaml \
+    code/datasets/public_protocol_runs/dataset.yaml \
     results/trimming_comparison/public_protocol_runs
 ```
 

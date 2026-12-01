@@ -2,10 +2,10 @@
 # processed, and what the report and its scripts read. The samples are
 # processed by eval-tools/sample-runner of the flucut repository, with the
 # settings of the dataset file
-# (/home/baia/prj/flucut/datasets/inhouse_nanopore/dataset.yaml).
+# (/home/baia/prj/flucut/code/datasets/inhouse_nanopore/dataset.yaml).
 # Paths are absolute or relative to the project folder.
 
-manifest: ../datasets/inhouse_nanopore/sample_sheet/manifest.tsv
+manifest: ../code/datasets/inhouse_nanopore/sample_sheet/manifest.tsv
 # the package sample_runner, from which the report imports the generic
 # code (lib/sample_runner_path.py)
 sample_runner: /home/baia/prj/flucut/code/eval-tools/sample-runner

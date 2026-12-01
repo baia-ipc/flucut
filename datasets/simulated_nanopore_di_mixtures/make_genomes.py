@@ -7,7 +7,7 @@ Usage:
 <consensus dir> holds the consensus of each genome DIPScan simulated
 from (<id>.fasta, 8 segments; dipscan_analysis, simulations/data/
 consensus); <deletions.tsv> is
-datasets/dipscan_simulated_mixtures/deletions.tsv, against which the draws are checked.
+code/datasets/dipscan_simulated_mixtures/deletions.tsv, against which the draws are checked.
 
 For each influenza A genome:
 

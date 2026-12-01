@@ -15,7 +15,7 @@ outputs each sample already has.
 
 ```bash
 code/studies/read_classification_vs_mapping/run.sh \
-    datasets/inhouse_nanopore/dataset.yaml \
+    code/datasets/inhouse_nanopore/dataset.yaml \
     results/read_classification_vs_mapping/inhouse_nanopore
 ```
 

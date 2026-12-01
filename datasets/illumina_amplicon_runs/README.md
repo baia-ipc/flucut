@@ -10,7 +10,7 @@ to choose how many errors flucut allows in a primer on Illumina reads.
 | SRR34913296 | H5N1 | A/cattle/CA/25-020784-009-original/2025, NextSeq 2000, downloaded by the trimmer benchmark on 2026-11-27 |
 
 The reads stay where they were downloaded:
-`datasets/dipscan_surveillance_runs/readsets/` and
+`datasets/public_runs/readsets/` and
 `public_sequencing_runs/readsets/SRR34913296/`. `samples.tsv` gives per run
 the subtype, the BioProject (`-` where not recorded), the platform, the
 options of flucut (`-p illumina`) and the reads.

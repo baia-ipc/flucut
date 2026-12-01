@@ -16,7 +16,7 @@ Options:
     --runs <list>    Comma-separated run folders, instead of all.
     --parallel <n>   Runs processed at the same time [default: 2].
     --manifest <f>   Manifest
-                     [default: ../datasets/inhouse_nanopore/sample_sheet/manifest.tsv].
+                     [default: ../code/datasets/inhouse_nanopore/sample_sheet/manifest.tsv].
     --config <f>     Settings [default: workflow/config/config.yaml].
     --results <dir>  Results folder [default: results].
     -n --dry-run     Only list the runs and their inputs.

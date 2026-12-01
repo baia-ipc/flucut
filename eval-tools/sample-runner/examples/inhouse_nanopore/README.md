@@ -2,10 +2,10 @@
 
 The report on the 104 samples is the evaluation
 `code/studies/residue_calls_by_trimming` of the flucut repository. Run
-it on the dataset file (`datasets/inhouse_nanopore/dataset.yaml`):
+it on the dataset file (`code/datasets/inhouse_nanopore/dataset.yaml`):
 
     code/studies/residue_calls_by_trimming/run.sh \
-        datasets/inhouse_nanopore/dataset.yaml \
+        code/datasets/inhouse_nanopore/dataset.yaml \
         results/residue_calls_by_trimming/inhouse_nanopore
 
 The samples are processed by `code/eval-tools/sample-runner`; the

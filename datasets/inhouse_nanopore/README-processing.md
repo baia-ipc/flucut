@@ -4,7 +4,7 @@ Checks, sample by sample, whether flucut removes the HA I351K artefact.
 The uni-12 primer also binds inside HA; reads primed there make IRMA
 call K (AAA) at aa 351 instead of the true I. IRMA runs on the raw
 reads and on the reads written by flucut, for the 104 samples of the
-dataset `/home/baia/prj/flucut/datasets/inhouse_nanopore/` (chosen from
+dataset `/home/baia/prj/flucut/code/datasets/inhouse_nanopore/` (chosen from
 the GAKA sample sheet), and this folder builds a report from the
 results.
 
@@ -61,7 +61,7 @@ To process samples (into a new folder; `results/` holds the numbers the
 manuscript quotes):
 
 ```bash
-D=/home/baia/prj/flucut/datasets/inhouse_nanopore/dataset.yaml
+D=/home/baia/prj/flucut/code/datasets/inhouse_nanopore/dataset.yaml
 /home/baia/prj/flucut/code/eval-tools/sample-runner/sample-runner run -v \
     --only 20250528_Influenza_Run_12_R10/barcode02 $D /path/to/out
 ```

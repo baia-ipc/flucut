@@ -25,7 +25,7 @@ compares them with each other and with the simulation:
 
 ```bash
 code/studies/deletion_detection_vs_dipscan/run.sh \
-    datasets/dipscan_simulated_mixtures/dataset.yaml \
+    code/datasets/dipscan_simulated_mixtures/dataset.yaml \
     results/deletion_detection_vs_dipscan/<output>
 ```
 

@@ -19,7 +19,7 @@ any read is touched.
 
 ```bash
 code/studies/fusion_peptide_anchor/run.sh \
-    datasets/ha_reference_panels/dataset.yaml \
+    code/datasets/ha_reference_panels/dataset.yaml \
     results/fusion_peptide_anchor/ha_reference_panels
 ```
 

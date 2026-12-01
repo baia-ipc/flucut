@@ -16,7 +16,7 @@ every read is aligned.
 
 ```bash
 code/studies/subtype_support_by_read_class/run.sh \
-    datasets/inhouse_conflicting_subtype_calls/dataset.yaml \
+    code/datasets/inhouse_conflicting_subtype_calls/dataset.yaml \
     results/subtype_support_by_read_class/inhouse_conflicting_subtype_calls/<build>
 ```
 

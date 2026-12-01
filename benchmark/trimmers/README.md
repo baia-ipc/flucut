@@ -27,10 +27,10 @@ The tools, and why each is configured as it is: [TOOLS.md](TOOLS.md).
     cd code/studies && make env && cd ../..     # the Python of the scripts
     code/benchmark/trimmers/run.sh              # lists the steps
     code/benchmark/trimmers/run.sh \
-        datasets/simulated_far_near_genomes/dataset.yaml \
+        code/datasets/simulated_far_near_genomes/dataset.yaml \
         results/trimmers/simulated_far_near_genomes
     code/benchmark/trimmers/run.sh \
-        datasets/simulated_far_near_genomes/dataset.yaml \
+        code/datasets/simulated_far_near_genomes/dataset.yaml \
         results/trimmers/simulated_far_near_genomes timings compression \
         tables manuscript versions        # alone, on a quiet machine
 

@@ -32,7 +32,7 @@ has already seen in all but name.
 
 ```bash
 code/studies/cleavage_site_verdicts/run.sh \
-    datasets/inhouse_nanopore/dataset.yaml \
+    code/datasets/inhouse_nanopore/dataset.yaml \
     results/cleavage_site_verdicts/inhouse_nanopore
 ```
 

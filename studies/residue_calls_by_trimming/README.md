@@ -34,7 +34,7 @@ with the tables sample-runner writes.
 
 ```bash
 code/studies/residue_calls_by_trimming/run.sh \
-    datasets/inhouse_nanopore/dataset.yaml \
+    code/datasets/inhouse_nanopore/dataset.yaml \
     results/residue_calls_by_trimming/inhouse_nanopore
 ```
 

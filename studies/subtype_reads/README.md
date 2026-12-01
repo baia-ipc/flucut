@@ -29,7 +29,7 @@ closest reference.
 
 ```bash
 code/studies/subtype_reads/run.sh \
-    datasets/inhouse_nanopore/dataset.yaml \
+    code/datasets/inhouse_nanopore/dataset.yaml \
     results/subtype_reads/inhouse_nanopore/<build>
 ```
 

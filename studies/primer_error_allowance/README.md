@@ -14,7 +14,7 @@ most the other reads with a primer found.
 
 ```bash
 code/studies/primer_error_allowance/run.sh \
-    datasets/illumina_amplicon_runs/dataset.yaml \
+    code/datasets/illumina_amplicon_runs/dataset.yaml \
     results/primer_error_allowance/illumina_amplicon_runs
 ```
 

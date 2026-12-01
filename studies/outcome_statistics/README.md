@@ -37,7 +37,7 @@ then
 
 ```bash
 code/studies/outcome_statistics/run.sh \
-    datasets/inhouse_nanopore/dataset.yaml \
+    code/datasets/inhouse_nanopore/dataset.yaml \
     results/outcome_statistics/inhouse_nanopore
 ```
 
@@ -59,7 +59,7 @@ the tests. The exact package versions are written to
 The column `run` (the sequencing run of each sample), and the resource
 `reported_statistics`: a YAML file defining the statistics on tables the
 dataset names as further resources. See
-`datasets/inhouse_nanopore/reported_statistics.yaml` for a complete
+`code/datasets/inhouse_nanopore/reported_statistics.yaml` for a complete
 example.
 
 - `proportions`: a list, each with `name`, `table` (a resource with

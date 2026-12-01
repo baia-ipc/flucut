@@ -29,7 +29,7 @@ make test                     # the tests of every evaluation
 
 cd ../..
 code/studies/scheme_detection/run.sh \
-    datasets/public_protocol_runs/dataset.yaml \
+    code/datasets/public_protocol_runs/dataset.yaml \
     results/scheme_detection/public_protocol_runs
 ```
 

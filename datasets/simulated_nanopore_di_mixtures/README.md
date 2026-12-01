@@ -23,7 +23,7 @@ its reads, which are fragmented Illumina reads.
 - the **DI genome** (`di`): the same seeded draws as DIPScan's
   `random_dips.py` (a segment among PB2, PB1, PA and a deleted stretch)
   and `random_mutations.py` (1 to 10 substitutions on that segment); they
-  give the deletions of `datasets/dipscan_simulated_mixtures/deletions.tsv`;
+  give the deletions of `code/datasets/dipscan_simulated_mixtures/deletions.tsv`;
 - the **mixtures**: 0 to 90% of the reads from the DI genome, in steps of
   10%.
 

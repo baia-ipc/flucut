@@ -2,7 +2,7 @@
 
 Nine public influenza A runs, each assembled by IRMA 1.4.0 twice: from
 the reads as downloaded and from the reads flucut wrote. They are the
-runs of `datasets/public_runs/` that have both IRMA runs; the
+runs of `code/datasets/public_runs/` that have both IRMA runs; the
 consensus sequences of both arms are those the classifiers read
 (`results/classifier_calls/public_runs_irma/README.md`).
 
@@ -20,7 +20,7 @@ Illumina run. The runs and their choice are described in
 `code/datasets/public_protocol_runs/selection/README.md`. Nothing is
 copied here: the tables point into `processed/IRMA/raw/public_runs/`
 and `processed/IRMA/flucut-default/public_runs/`. Other runs of
-`datasets/public_runs/` with both IRMA runs can be added as rows.
+`code/datasets/public_runs/` with both IRMA runs can be added as rows.
 
 ## samples.tsv (one row per run)
 

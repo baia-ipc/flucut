@@ -61,7 +61,7 @@ The table is `<out>/<sample>/site/<gene>_site.tsv`.
 ## Example: the I351K validation
 
 The Nanopore samples of the laboratory
-(`datasets/inhouse_nanopore/dataset.yaml`, outside the repository) read
+(`code/datasets/inhouse_nanopore/dataset.yaml`, outside the repository) read
 HA residue 351, where the Uni12 primer anneals and writes AAA (K) for
 ATA (I):
 
@@ -88,4 +88,4 @@ ATA (I):
 Run one sample of it:
 
     ./sample-runner run -v --only 20220629_Influenza_Run_39_Porechop/barcode32 \
-        /home/baia/prj/flucut/datasets/inhouse_nanopore/dataset.yaml out
+        /home/baia/prj/flucut/code/datasets/inhouse_nanopore/dataset.yaml out
