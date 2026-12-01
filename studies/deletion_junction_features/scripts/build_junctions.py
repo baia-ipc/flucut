@@ -6,7 +6,8 @@ For each sample: the deleted intervals of its amplicons (from `extract`)
 are grouped into junctions per reference (junction_measures.
 cluster_junctions). Each junction gets
 - its microhomology, on the record the classifier mapped to, given the
-  bases of the sample's consensus (IRMA on the trimmed reads, irma_dir;
+  bases of the sample's consensus (IRMA on the trimmed reads with the
+  deletion reads left whole, irma_uncut_dir;
   junction_sequences.adapted_sequence);
 - the distance of each breakpoint to the nearest internal priming site of
   the sample, to the nearest site merged over the samples (found in at
@@ -143,7 +144,7 @@ def process(row: dict) -> str:
   summary = json.load(open(os.path.join(row["classifier_dir"],
                                         "classifier_summary.json")))
   refs = {r["name"]: r for r in summary["references"]}
-  adapted = adapt(list(refs.values()), row["irma_dir"])
+  adapted = adapt(list(refs.values()), row["irma_uncut_dir"])
   os.makedirs(os.path.join(a.work, "adapted", os.path.dirname(sample)),
               exist_ok=True)
   with open(os.path.join(a.work, "adapted", sample + ".fasta"), "w") as f:

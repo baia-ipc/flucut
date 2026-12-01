@@ -19,7 +19,9 @@
 #   figures     results/figures/
 #   provenance  results/provenance.tsv: the builds and files behind the inputs
 #
-# The dataset gives, per sample: sample, processed_dir, irma_dir and,
+# The dataset gives, per sample: sample, classifier_dir,
+# irma_uncut_dir (IRMA on the trimmed reads with the deletion reads
+# left whole, which is the assembly whose junctions are read here) and,
 # optionally, run, barcode and mixed_with; the isolates of each sample
 # (isolates.tsv); and the resources internal_sites and recurrent_sites
 # (the internal priming sites of the mapping, per sample and merged over
@@ -29,7 +31,8 @@ source "$(dirname "$0")/../lib/study.sh"
 STEPS=(samples extract junctions summary figures provenance)
 
 study_requirements() {
-  dataset_require sample,processed_dir,irma_dir internal_sites,recurrent_sites
+  dataset_require sample,classifier_dir,irma_uncut_dir \
+      internal_sites,recurrent_sites
 }
 
 scripts() { cd "$STUDY_DIR/scripts"; }

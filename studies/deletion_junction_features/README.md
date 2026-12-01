@@ -24,7 +24,7 @@ from `read_classification_vs_mapping`. About an hour for 100 samples
 
 ```bash
 code/studies/deletion_junction_features/run.sh \
-    datasets/inhouse_nanopore/dataset.yaml \
+    code/datasets/inhouse_nanopore/dataset.yaml \
     results/deletion_junction_features/inhouse_nanopore
 ```
 
@@ -48,8 +48,8 @@ sorted, so two runs give identical files.
 | column | |
 |---|---|
 | `sample` | required |
-| `processed_dir` | required: the sample folder of sample-runner; its `classifier/` (`classifier_summary.json`, whose `inputs.references` names the reference set the reads were mapped to, and `reads.tsv.gz`) is read |
-| `irma_dir` | required: IRMA on the trimmed reads (its consensus gives the sample's bases for the microhomology) |
+| `classifier_dir` | required: the classifier folder of the sample, with `classifier_summary.json` (whose `inputs.references` names the reference set the reads were mapped to) and `reads.tsv.gz` |
+| `irma_uncut_dir` | required: IRMA on the trimmed reads with the deletion reads left whole. Its consensus gives the sample's bases for the microhomology, and only this assembly keeps the reads whose junction is measured; the default arm cuts them at the junction |
 | `run`, `barcode` | the sequencing run (a sample without one is a run of its own) and the barcode |
 | `mixed_with` | another virus the sample holds: such samples are also left out of a second summary of the recurrence |
 

@@ -26,7 +26,7 @@ runs of both assemblies, flucut's reads by class and the junctions of
 
 ```bash
 code/studies/consensus_recount_by_read_class/run.sh \
-    datasets/inhouse_nanopore/dataset.yaml \
+    code/datasets/inhouse_nanopore/dataset.yaml \
     results/consensus_recount_by_read_class/inhouse_nanopore
 ```
 
@@ -45,7 +45,7 @@ distances and IRMA's thresholds.
 | column | |
 |---|---|
 | `sample` | required |
-| `irma_dir` | IRMA on all the trimmed reads (A), with its alignments and `tables/<segment>-variants.txt` |
+| `irma_uncut_dir` | IRMA on all the trimmed reads with the deletion reads left whole (A), with its alignments and `tables/<segment>-variants.txt`. The default arm cuts those reads at the junction, which empties the class this evaluation counts |
 | `irma_full_templates_dir` | IRMA on the full templates only (B) |
 | `flucut_classes_dir` | the same reads written by flucut by class (`--by-category`), with one `*.deletion.fastq.gz` |
 

@@ -4,7 +4,8 @@ reads, and the alleles of each read class at the changed positions.
 
 The changes are those of one pair (--pair) of the table --changes: the
 positions where the consensus of all reads (A: IRMA on the trimmed
-reads, irma_dir) differs from that of the full templates only (B:
+reads with the deletion reads left whole,
+irma_uncut_dir) differs from that of the full templates only (B:
 irma_full_templates_dir). For each position, the reads of A are taken
 from its IRMA alignment, at the position in A's consensus; each read is
 put in its flucut class (the class files of flucut_classes_dir), and
@@ -165,7 +166,7 @@ def process(task: tuple[dict, pd.DataFrame]) -> tuple[list, list]:
   dists = a.distances
   a_bases, b_bases, a_var, b_var = {}, {}, {}, {}
   for irma_name, g in changes.groupby("irma_name"):
-    path = os.path.join(row["irma_dir"], irma_name + ".bam")
+    path = os.path.join(row["irma_uncut_dir"], irma_name + ".bam")
     a_bases[irma_name] = pileup_bases(
         path, contig_of(path),
         sorted(set(p for p in g["pos_before"] if p > 0)))
@@ -310,7 +311,8 @@ def samples_of_dataset() -> list[dict]:
   """The samples of the dataset file of the environment variable DATASET
   (sorted by sample), with the columns the recount reads."""
   ds = Dataset(os.environ["DATASET"])
-  return [{"sample_id": r["sample"], "irma_dir": r["irma_dir"],
+  return [{"sample_id": r["sample"],
+           "irma_uncut_dir": r["irma_uncut_dir"],
            "irma_full_templates_dir": r["irma_full_templates_dir"],
            "flucut_classes_dir": r["flucut_classes_dir"]}
           for r in ds.samples]

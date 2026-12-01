@@ -11,9 +11,10 @@
 #   recount   results/consensus_recount.tsv, haplotype_pairs.tsv
 #   summary   results/consensus_recount_summary.tsv, read_class_summary.tsv
 #
-# The dataset gives, per sample: sample, irma_dir (IRMA on all the
-# trimmed reads), irma_full_templates_dir (IRMA on the full templates
-# only) and flucut_classes_dir (flucut's reads by class); and the
+# The dataset gives, per sample: sample, irma_uncut_dir (IRMA on all
+# the trimmed reads, the deletion reads left whole),
+# irma_full_templates_dir (IRMA on the full templates only) and
+# flucut_classes_dir (flucut's reads by class); and the
 # resources consensus_changes (the changed positions of each pair of
 # assemblies) and deletion_junctions (the by_sample directory of
 # deletion_junction_features).
@@ -22,7 +23,7 @@ source "$(dirname "$0")/../lib/study.sh"
 STEPS=(recount summary)
 
 study_requirements() {
-  dataset_require sample,irma_dir,irma_full_templates_dir,flucut_classes_dir \
+  dataset_require sample,irma_uncut_dir,irma_full_templates_dir,flucut_classes_dir \
     consensus_changes,deletion_junctions
 }
 
