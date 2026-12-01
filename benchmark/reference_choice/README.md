@@ -107,8 +107,8 @@ and removed once scored; `accuracy.tsv` and `votes.tsv` remain.
 `reference_rule.py` is the rule of flucut (`auto_settings_decide_
 references()` in `src/core/auto-settings.c`) with its three constants as
 parameters, so that other values can be applied to the votes of a run
-without rebuilding the program. It reproduces the choices of flucut in
-all 3672 decisions of the study.
+without rebuilding the program. It is meant to reproduce the choices of
+flucut on the votes of a run.
 
 `reference_choice_tables.py` writes the tables of the results from
 `accuracy.tsv` and `votes.tsv`; the last argument picks one:

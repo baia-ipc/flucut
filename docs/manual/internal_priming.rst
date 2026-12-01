@@ -31,10 +31,6 @@ references) removes the artefact, without any reference. The site is still
 covered by the reads of the complete amplicons, which carry the
 template.
 
-In the benchmark (:doc:`performance`), the untrimmed simulated reads give
-AAA at the site in the IRMA consensus, and the reads trimmed by flucut
-give ATA, the truth.
-
 Reads with several amplicons
 ----------------------------
 
@@ -110,7 +106,7 @@ ambiguous read is never classified as internally primed.
 The references are indexed by their k-mers (10-mers), so that the time
 hardly depends on their number; a probe without a candidate is aligned
 to all of them. ``--exhaustive-search`` aligns every probe to all of
-them, to check the index (the outputs were identical in the benchmark).
+them, to check the index.
 
 With references, an end classified as internal (or whose origin cannot be
 determined: cut when unsure) loses its whole primer, and only an end
@@ -285,38 +281,25 @@ closer reference with ``-r``.
 The remark does not appear for every distant reference, so its absence
 does not mean that the reference is close.
 
-How small a second virus it sees was measured on simulated reads of 17
-genomes outside the built-in set and of mixes of two of them, at mean
-error rates of 4, 8 and 12% (the evaluation ``studies/subtype_reads``):
+How small a second virus it sees depends on the reads counted. flucut
+counts the first 2000 reads, in which a virus at 1% has two or three
+reads of the HA, so it is the number of reads counted which limits what
+is seen, not the statistic: the smaller the share and the fewer the
+reads, the less often a second subtype is remarked, and where the NA
+has few reads counted only a second NA subtype at a larger share is
+seen. A sample with a single subtype is not remarked. The shares and
+depths at which a second subtype is reliably remarked were measured on
+simulated reads of genomes outside the built-in set and of mixes of two
+of them, at several error rates (the evaluation ``studies/subtype_reads``).
 
-- no sample with one subtype in the gene was remarked, in 528 samples
-  for the HA and 648 for the NA; such a sample had at most 1 read of
-  another subtype among about 240 counted (up to 7 among 2700,
-  where 20,000 reads are counted);
-- a second subtype making 5% or more of the reads was remarked in every
-  sample of 3200 reads or more, in the HA and in the NA alike; one
-  making 2% in about three samples of four, and one making 1% in about
-  one of three. flucut counts the first 2000 reads, in which a virus at
-  1% has two or three reads of the HA, so it is the number of reads
-  counted which limits what is seen, not the statistic;
-- in a sample of 800 reads, 5% was remarked in 44 of 48 samples for the
-  HA and 2% in none;
-- where the NA has few reads (25 counted), only a second NA subtype at
-  10% or more is seen, and that in half of the samples.
-
-In 104 sequenced samples of 37 Nanopore runs, almost all H5N1, 10 were
-remarked, and 48 had at least one read of a second HA or NA subtype:
-mostly H9 and N2, the subtype of other samples of the same runs. In two
-runs looked at whole, the samples carried now and then 1 or 2 reads of
-the subtypes of their neighbours (0.4 to 0.7% of the reads counted),
-which is what barcode crosstalk gives, and four samples were remarked.
-The threshold of 3 reads lies above that background; the remark itself
-still does not say where its reads come from.
+Reads of the subtypes of neighbouring samples reach a sample by barcode
+crosstalk, a few reads at most. The threshold of 3 reads lies above that
+background; the remark itself still does not say where its reads come
+from.
 
 What it does not see:
 
-- two viruses of the same subtype (two H5N1 of one clade gave no remark
-  at any fraction);
+- two viruses of the same subtype: the reads are counted by subtype;
 - the other six segments: their references differ too little between
   subtypes, so the probes of a read of one virus are already divided
   among them. They are not reported;
@@ -368,6 +351,142 @@ shorter amplicons. flucut writes their lengths to ``lengths.tsv``
   internally primed amplicons can be the majority;
 - without references, the peaks of the lengths are listed.
 
-In the benchmark, 209 of the 340 complete HA amplicons were reported as
-short, most at 670-679 bases: the length from the internal site to the
-end of the segment.
+For example, an amplicon primed at an internal site has the length from
+that site to the end of the segment.
+
+Design notes
+------------
+
+This part is for readers who want to know why internal priming is
+handled as it is. The problem is one of influenza A; influenza B raises
+a different form of it, described below.
+
+The case of I351K in HA
+.......................
+
+In H5N1 sequences obtained with the universal primers, the HA segment
+carried an isoleucine to lysine change, I351K: residue 6 of HA2, at the
+start of the fusion peptide. The number is counted on the HA0 precursor
+from the initiator methionine (352 in the sequences whose cleavage site,
+just upstream, is one residue longer). The motif read
+
+.. code-block:: text
+
+   GLFGAKA   instead of   GLFGAIA
+
+with the codon ``AAA`` instead of ``ATA`` (nucleotides 1051-1053 of the
+coding sequence, where the residue is 351). The cause is a region inside
+HA similar enough to the Uni12 primer for it to anneal there. The
+primer carries its own ``AAA`` into the reads, overwriting the ``ATA`` of
+the template: a single base changes, and the codon changes from
+isoleucine to lysine. The artefact is reproducible, because the site is
+the same in every run, and it survives into the public databases.
+
+The cost of removing every primer
+.................................
+
+Removing the primer from every read removes the artefact without any
+reference, because a read started at an internal site looks exactly like
+a read of a real amplicon: the primer-derived bases are at its end. The
+cost is the termini: the consensus lacks the 12 and 13 bases under the
+primers. Nothing measured is lost, since in a normal amplicon those
+bases come from the primer and not from the sample, and with the
+degenerate Uni12 primer they can even be the base of the other primer
+variant. They lie outside the coding sequences.
+
+When complete termini are needed, giving the references keeps them. The
+bases which follow the primer (the probe) are located in the
+references: at a segment end the read is a normal amplicon and the
+primer bases are kept; at an interior position they are the artefact and
+only that prefix (or suffix) is removed, the rest of the read being
+genuine template; a read which is not located is not changed beyond the
+tail and is counted as unclassified, so that a reference set which does
+not fit the run shows in the report. Among equally good locations the
+one at a terminus wins, so that an ambiguous read is kept intact rather
+than trimmed. In this mode the references are required: without them
+flucut does not run, rather than keep the artefact.
+
+The 3' end
+..........
+
+Where the reads which span a 3' internal site outnumber those which end
+at it, the primer's bases do not change a consensus column there. At a
+lower depth, or where an amplicon drops out, they would decide the
+column. How often the 3' class occurs, and whether internal priming
+happens outside HA, is measured on the data and not assumed; the
+measurements are in ``results/three_prime_internal_priming/`` and
+``results/residue_calls_by_trimming/``, described in
+``paper_preliminary_work/internal_priming_beyond_ha.md`` of the project.
+
+Influenza B: the primer of another segment
+..........................................
+
+The conserved termini of influenza B are 9 and 10 bases, too short for a
+specific primer, so each primer of the IBV-GA2 cocktail reaches five or
+eight bases further in, into untranslated bases which only a few
+segments share; the cocktail is six pairs for the eight segments. The
+bases such a primer writes into a read are therefore the template only
+at an end of a segment it was designed for. At an end of any other
+segment they are the primer's own sequence, exactly as at an internally
+primed end, and are removed: flucut keeps the bases of a primer at an
+end only where the read was located in a segment that primer binds.
+
+Keeping only the 9 or 10 universal bases there is not possible: the
+bases which differ between the segments lie between the template and the
+universal terminus, so what is kept at an end is either the whole
+stretch of segment sequence under the primer or none of it. Whether
+influenza B also has an internal priming site of the kind the HA of
+influenza A has is not known: its primers are longer and tailed, so a
+chance match inside a segment is far less likely.
+
+Why a primer is searched only near the ends of a read
+.....................................................
+
+A match deep inside a read is not the primer which started the
+amplicon, and trimming there would remove real template, which is the
+opposite error. The primer of an end is therefore accepted only within a
+window of that end of the read (``AMPLICON_DEFAULT_WINDOW``,
+overridable). The unit tests show both sides of this: with the window, a
+read whose only primer match is deep inside it is not trimmed at all;
+without it, the same read loses everything before that match.
+
+Detection and reporting
+.......................
+
+Removing the artefact is not enough: the point is also to show that it
+happened, and how often. flucut reports it in three layers.
+
+1. **Internal matches.** The matches of a primer between the two end
+   primers are collected (``amplicon_t.internal``), with their
+   position, which primer matched and how many errors. These are the
+   sites at which the primer can anneal, and the junctions of chimeras
+   and of reads containing several amplicons. They are counted, never
+   trimmed. A run in which the Uni12 primer matches inside many reads is
+   a run in which internal priming is likely.
+2. **Start contexts** (planned). After trimming, the bases which follow
+   the removed 5' primer are the first bases of whatever the amplicon
+   started at. Reads of real amplicons start at one of sixteen places
+   (eight segments, two ends); internally primed reads start somewhere
+   else, always at the same place, so they form their own group.
+   Grouping the reads of a run by the first k bases after the trimmed
+   primer and ranking the groups would separate the real starts from the
+   internal ones without any reference sequence.
+3. **Against references.** Each read start is classified as terminal,
+   internal or unclassified against the segment references. This is the
+   measure that decides the trimming; the report gives, per segment and
+   per position, the number of internally primed reads.
+
+Measuring the effect of a trimmer
+.................................
+
+The measure which matters is not only how many primer bases are left in
+the reads, but whether the artefact reaches the consensus. A comparison
+of trimmers should therefore report, for each tool, the primer bases
+left at the ends of the reads, the template bases wrongly removed, the
+reads lost, and **the bases of the consensus which come from a primer**,
+at the termini and at internal priming sites, with the IRMA consensus of
+the trimmed reads compared with the truth. A tool which trims only what
+it recognises as an adapter at the very start of a read, or which trims
+by sequence difference instead of by position, can leave the internal
+artefact in place while looking perfect on the terminal measures. The
+comparison of trimmers is in ``results/trimming_comparison/``.

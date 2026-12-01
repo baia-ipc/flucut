@@ -99,18 +99,29 @@ Output, in `corrected/sample1_flucut_IRMA_corrected/`:
 
 ## Why 30 full templates
 
-Measured on the full templates of 608,177 columns with at least 500 of
-them (the arm of the consensus study assembled from full templates
-only): n reads are drawn from a column, 20 times each, and their majority
-is compared with the call of all of them. At columns without a real
-minority, the majority of 20 reads is wrong about 3 times in a million,
-of 25 reads 4 in ten million, and from 30 reads at most once in 12
-million draws; homopolymers and older chemistries reach that floor by
-about 25 reads. 30 is the first depth at which every kind of column is
-at the floor. At columns with a real minority of 20% or more no depth is
-safe (1.6% wrong at 100 reads), which is why a mixed-base code needs 50.
-See `paper_preliminary_work/consensus_correction_by_read_class.md` of
-the project.
+`--min-full` (30 by default) is the number of full templates needed to
+decide a column, and 50 are needed for a mixed-base code. The reasoning
+behind them is about how a majority behaves on a sample of reads.
+
+Draw n reads from the full templates of a column and compare their
+majority with the call of all of them. At a column without a real
+minority, the chance that the majority is wrong falls steeply as n
+grows and then reaches a floor, below which more reads change little;
+homopolymers and older chemistries reach that floor at a greater depth
+than other columns. The default is set where this chance stops falling
+with depth, so that a column decided from the full templates is decided
+by reads that are enough for it.
+
+At a column with a real minority of 20% or more, no depth is safe: the
+chance of a wrong majority is set by the minority and not by the depth.
+That is why a mixed-base code needs a higher count than a plain call,
+and is only written for the bases at 20% or more.
+
+How the chance of a wrong majority falls with depth, per kind of
+column, is measured in `results/consensus_by_deletion_handling/`, and
+the study is described in
+`paper_preliminary_work/consensus_correction_by_read_class.md` of the
+project.
 
 ## Limits
 

@@ -4,7 +4,7 @@
    Classification of a read against the reference segments, to tell a read
    which starts at the conserved terminus of a segment (a normal amplicon)
    from one which starts at an interior position of a segment (internal
-   priming, see docs/internal-priming.md).
+   priming, see docs/manual/internal_priming.rst).
 
    The idea
    --------

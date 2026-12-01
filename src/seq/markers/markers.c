@@ -109,7 +109,7 @@ static marker_reference_t* row(const marker_anchors_t *self, size_t ref) {
    it match. The classes keep an anchor of a position which varies
    between the subtypes specific enough not to be found elsewhere in the
    segment: without them a pattern loose enough to cover every subtype
-   also matches sequence which is not the site (docs/markers.md).
+   also matches sequence which is not the site (docs/manual/markers.rst).
 */
 
 /* the residues of <pattern>: a class counts as one */

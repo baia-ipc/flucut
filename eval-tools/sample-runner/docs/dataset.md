@@ -60,7 +60,7 @@ The table is `<out>/<sample>/site/<gene>_site.tsv`.
 
 ## Example: the I351K validation
 
-The 104 Nanopore samples of the laboratory
+The Nanopore samples of the laboratory
 (`datasets/inhouse_nanopore/dataset.yaml`, outside the repository) read
 HA residue 351, where the Uni12 primer anneals and writes AAA (K) for
 ATA (I):

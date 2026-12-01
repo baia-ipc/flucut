@@ -84,17 +84,19 @@ and 6 or 9 bases in influenza B HA. No natural genomic deletion was
 found for PB2, PB1, PA, NP, M or influenza B NA and NS.
 
 The rule keeps its thresholds (search from 70 bases, junction from 80),
-the same for every segment. On a ladder held back from the choice
-(`simulated_ladder/genotype_floor`: two H5N1 and two influenza B genomes
-and the H5N1 gull isolate that carries a 59-base NA stalk deletion), a
-floor of 60 or lower calls reads of that isolate deletion reads
-(60: 56 reads, 50: 820, 40: 975 of 45,146 reads of complete genomes),
-while 70 and 80 call none; below 50 bases the junction of a read cannot
-be told from the genotype's. A lower floor for NS and the other segments
-(the proposal of 40) would find deletions of 40 to 79 bases, of which the
-public datasets hold 5,160 reads against 2.2 million of 80 bases or more, and would leave
-less than one base of margin to the 39-base NS deletion described for
-H7N9. A table by segment is therefore not kept.
+the same for every segment. The reasoning for the floor: a floor at or
+below the length of a genotype deletion makes some reads of a sample
+that carries one count as deletion reads, while a floor above it calls
+none; well below the length of such a deletion the junction of a read
+cannot be told from the genotype's. A lower floor for NS and the other
+segments (the proposal of 40) would find deletions of 40 to 79 bases,
+but would leave less than one base of margin to the 39-base NS deletion
+described for H7N9, and the deletion reads it would add are few next to
+those of 80 bases or more. A table by segment is therefore not kept.
+The floors are measured on a ladder of simulated genomes held back from
+the choice, including an H5N1 isolate with a 59-base NA stalk deletion
+(`simulated_ladder/genotype_floor` in the results of `deletion_reads`),
+and on the junction census of the public datasets.
 
 ## Tests
 

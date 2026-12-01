@@ -188,15 +188,14 @@ A value carried by at least a tenth of the reads and by at least 3
 reads counts as one the sample holds. Where there is more than one, the
 sample holds a mixture, and the report shows each value with its share.
 Below a tenth a value is not told from the disagreement the reads
-already show at the anchor, where nothing is difficult: on 104 Nanopore
-samples that disagreement is a median of 14% of the reads on R10 and
-39% on R9.
+already show at the anchor, where nothing is difficult, and on the
+reads of the older Nanopore chemistry that disagreement is of that size.
 
-This is where reading the reads differs from reading a consensus. On
-those samples 43 residues are carried by at least a tenth of the reads
-and are not the one in the consensus of the same reads — in four
-samples the amantadine residue M2 31N, in 41% of 55,723 reads in one of
-them, where the consensus shows only serine.
+This is where reading the reads differs from reading a consensus. A
+residue carried by a tenth of the reads or more can be missing from the
+consensus of the same reads: a sample which holds two M segments, one of
+which carries the amantadine residue M2 31N, shows only the other in its
+consensus.
 
 ``PB1-F2`` and ``NA-stalk`` are read over far more than one codon, so
 one indel anywhere in the window changes what is read. On Nanopore
@@ -299,5 +298,194 @@ means — and rebuilding. The column of ``summary.tsv``, the object of the
 JSON summary and the row of the report follow from the record, and no C
 source changes.
 
-The technical account, with the anchors, the thresholds and where the
-numbers come from, is in ``docs/markers.md`` of the repository.
+The anchors, the thresholds and the files of the code are described in
+the design notes at the end of this page.
+
+Design notes
+------------
+
+This part is for readers who want to know how the anchors are built, why
+the thresholds are what they are, and where the code is.
+
+The anchor pattern
+..................
+
+The peptide of an anchor is a pattern: a residue, a ``.`` which any
+residue matches, or a class such as ``[AS]``. The classes keep an anchor
+which has to cover several subtypes specific enough not to be found
+elsewhere in the segment. The anchor of the receptor-binding site, for
+instance, is
+
+.. code-block:: text
+
+   R[IM][DENST][YFIHV][YFSH]W[TSALGMI][LIVM]
+
+which is the conserved arginine of the 220-loop, four residues which
+vary with the subtype, and the tryptophan after them: the three residues
+before it are 226, 227 and 228 in H3 numbering. Written loosely enough
+to cover the subtypes without the classes, the same pattern also matches
+sequence which is not the site.
+
+The anchor is searched with the aligner used for the primers (edlib,
+infix, the IUPAC codes equal to their bases) and with the same errors
+allowed as for a probe. A window before the anchor is counted from the
+first base of the match, one after it from the last, so an indel inside
+the anchor moves neither. An anchor which another stretch of the segment
+could answer for would report the residue of the wrong place, which is
+why both checks of the anchor are made for every reference when a run
+starts.
+
+Every anchor is checked against the whole built-in reference set, not
+only against the test data. A reference lacks a marker where its anchor
+cannot be built: the HA references of H13 and H16 have no
+receptor-binding anchor, because their 220-loop lacks the conserved
+tryptophan; some N7 neuraminidases have no oseltamivir anchor, because
+the bases of the anchor are also found, within the errors allowed, on
+the other strand elsewhere in the segment. In neither case does an
+anchor land somewhere else: the marker is simply not reported for a
+sample of that reference. In the influenza B references no anchor of the
+table is found at all.
+
+A read which shares none of the residues of the anchor gives no value.
+The margin is wide enough for a strain difference: between any two
+built-in references of the same marker, the fewest shared residues of
+the eight is two (the receptor-binding anchor, between the most distant
+subtypes).
+
+Which reads are read
+....................
+
+A read of a whole amplicon (Nanopore) is located on a reference, so only
+the markers of that reference are looked for in it, and each anchor
+first near where the read's place on the reference puts it (the whole
+read is searched only if it is not found there). A Nanopore read placed
+on no segment gives no marker, as it gives no cleavage site: what it is
+a read of is not known. A read of a fragment (Illumina) which covers a
+marker usually carries no primer and is not located at all: every marker
+is looked for, and the anchors themselves say which ones the read
+covers.
+
+A read with an internal deletion gives a marker only where the anchor
+and the window lie on the same side of its junction. Such a read is two
+flanks of the segment joined, and the bases before the junction come
+from somewhere else entirely. A read whose junction was not located
+gives no marker at all. The same holds for the short deletions beside
+the junction, which are missing stretches of the segment just as the
+junction is, and for a primer which matched inside a read. The anchor
+must also lie in the stretch of the reference the read covers, so that
+an anchor found where the read does not reach gives nothing.
+
+What a marker says does not depend on how the reads are written: the
+cuts and the kept part are those of the read as it arrived, whether or
+not ``--deletions`` writes it in pieces, and a read a category filter
+leaves out of the output is still read for its markers. Which bases of a
+read are the template is a property of the data; which reads are written
+is a choice.
+
+Why these thresholds
+....................
+
+The floors of the verdict table (20 reads, 60% to be ``firm``, 35% below
+which nothing is reported) and the tenth of the reads for a value the
+sample holds are defaults, set from Nanopore reads of one laboratory and
+compared with the IRMA consensus of the same reads. The reasoning:
+
+* The anchor is conserved, so the share of reads agreeing on its
+  residues says how much the reads of a sample agree where nothing is
+  difficult. The chemistries separate by themselves on it, as they do on
+  the control windows of the cleavage site, so the floor below which a
+  minority is not told from the errors of the reads is read from the
+  reads in hand and not from a rule naming the chemistry.
+* A value carried by less than a tenth of the reads is not counted as one
+  the sample holds because, on the reads of the older chemistry, the
+  disagreement at the anchor alone is of that size.
+* A marker is worth reading from the reads rather than the consensus
+  because a consensus rounds a minority away: residues carried by a
+  tenth of the reads or more are sometimes not the one in the consensus
+  of the same reads, and a sample holding two segments of a gene, one of
+  which resists a drug, shows only the other in its consensus.
+
+The values read as single residues agree with the consensus of the same
+reads read at the same anchored position, wherever the reads gave a
+value and the anchor peptide is in the consensus; where they differ, the
+sample is one whose reads carry both residues and the consensus has to
+pick one.
+
+The measurements are in ``results/residue_calls_by_trimming/`` and the
+study is described in
+``paper_preliminary_work/genome_wide_consensus_changes.md`` of the
+project.
+
+The markers read over a long window
+...................................
+
+``PB1-F2`` needs the position of the first stop codon in a window of 92
+codons, and ``NA-stalk`` the distance between two anchors several
+hundred bases apart. One indel anywhere in such a window changes what is
+read, so on Nanopore reads they are often ``unresolved`` or read from
+too few reads, and the distribution of their values is spread over
+neighbouring lengths. ``NA-stalk`` suffers most because it needs both of
+its anchors in one read. ``NS1-tail`` is read over 16 codons but does not
+suffer from this, because its value is read backwards from the stop
+codon.
+
+How many reads reach a marker
+.............................
+
+The markers near a segment terminus are reached by more of the reads
+searched than those in the middle of their segment (``PB2-627``,
+``HA-226-228``, ``NA-275``). Samples with many defective genomes keep
+the two ends of a segment and lose the middle, and the markers in the
+middle are also the ones whose reads an internal priming site takes
+away; the read counts reported say so. Refusing a read which shares no
+residue with the anchor costs few reads, except in a strain whose own
+anchor differs from that of every built-in reference: most of its reads
+are then refused at that marker, and the verdict rests on the rest.
+Reading a marker only from the bases flucut keeps costs reads only where
+the artefact was, for example where the anchor of ``PB2-627`` sits on an
+internal priming site of the Uni12 primer, which flucut reports in its
+own table of internal priming.
+
+What the markers do not do
+..........................
+
+A marker is a residue beside a conserved anchor, readable from one read;
+a clade is a placement on a tree. The clade work belongs to a classifier
+run on the consensus afterwards, as described above, with the dataset
+tag recorded beside the result.
+
+In the code
+...........
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 60
+
+   * - file
+     - what it holds
+   * - ``src/seq/search/anchor-site.h``, ``.c``
+     - an anchor: building it from a reference, finding it in a read,
+       reading the bases beside it. Not specific to the markers
+   * - ``metadata/markers.yaml``
+     - **the table itself**: one record per marker, with its anchor, its
+       positions, their numbering convention and its meaning. A marker
+       is added or changed here, not in the sources
+   * - ``scripts/markers-table.awk``
+     - turns that file into ``obj/markers-table.h`` when the program is
+       built (awk only, so that building flucut still needs nothing but
+       a C compiler and ``make``)
+   * - ``src/seq/markers/markers.h``, ``.c``
+     - the patterns, and the anchors of each marker in each reference
+   * - ``src/seq/markers/marker-read.h``, ``.c``
+     - reading the markers out of one read
+   * - ``src/analysis/marker-counts.h``, ``.c``
+     - the values counted over the reads of a sample, and what they say
+   * - ``src/core/trimmer.c``
+     - which reads are read, per platform, and the junction of a read
+       with an internal deletion
+   * - ``src/analysis/counter.c``
+     - the values of a group of input files, merged over the threads and
+       saved for ``--resume``
+   * - ``src/reports/json/json-markers.c``,
+       ``src/reports/html/html-report-markers.c``, ``src/io/results.c``
+     - the outputs

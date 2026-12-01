@@ -88,23 +88,16 @@ and their usual tails. Their hits are chance matches, and their rate is
 reported. A control can resemble an adapter of a library; three are
 used and the middle rate is reported.
 
-## How it was checked
+## How it is checked
 
 On reads simulated by `read-simulation simulate`, which records where each
-base of each read comes from (14,000 reads of seven segments, 4% errors
-on average, 40% of the HA reads internally primed):
-
-| measure | result |
-|---|---|
-| ends with a primer at a terminus, found as such | 24,631 of 25,164 (97.9%) |
-| ends with a primer at the internal site, found as such | 741 of 764 (97.0%) |
-| terminal taken for internal, or internal for terminal | 0 |
-| template length, both primers found: exact / within 2 bases | 88.2% / 99.8% |
-| the internal priming site | at its position, 745 reads |
-| primer dimers recognized | 116 of 128 |
-
-The primers not found are those with more than two errors (the reads of
-the simulation have more errors than R10 reads). Run it with
+base of each read comes from, the check counts the ends with a primer at
+a terminus and at the internal site that are found as such, the terminal
+ends taken for internal and the reverse, the template length with both
+primers found (exact and within 2 bases), the position of the internal
+priming site, and the primer dimers recognized. The primers not found
+are those with more than two errors (the reads of the simulation can
+have more errors than R10 reads). Run it with
 `tests/simulation_check.py`; a small version is part of the tests.
 
 ## Limits

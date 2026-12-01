@@ -27,12 +27,12 @@ Each command is run as `read-simulation <command>`; `-h` or no arguments shows i
 The combination (PR8 internal genes with an H5 HA) is constructed for
 the simulation; it is not a sequenced isolate.
 
-Why this HA: in the Cambodian H5N1 HA sequences of GenBank (30 checked),
+Why this HA: in the Cambodian H5N1 HA sequences of GenBank,
 the bases after the motif GLFGAIAG read `AGCTATAGCAGG`, which differs
 from the Uni12 primer `AGCRAAAGCAGG` at two positions: the R is on the
 third base of an Ala codon (silent), and the T of the Ile codon `ATA`
 becomes the A of `AAA` (Lys). This is the I351K artefact of
-`docs/internal-priming.md` of the repository, found in the public sequences (residue 6 of
+`docs/manual/internal_priming.rst` of the repository, found in the public sequences (residue 6 of
 HA2, at the start of the fusion peptide; 351 is counted on the HA0
 precursor from the initiator methionine). In
 KF918483.1 it is the only position with as few mismatches (2), at

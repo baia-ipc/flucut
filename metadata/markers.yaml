@@ -1,4 +1,4 @@
-# The markers flucut reads from the reads (docs/markers.md).
+# The markers flucut reads from the reads (docs/manual/markers.rst).
 #
 # One record per marker, in the order they are reported. The build turns
 # this file into the table of the program (scripts/markers-table.awk
@@ -58,7 +58,7 @@
 #
 # The cleavage site of the haemagglutinin: the last residues of HA1,
 # where the protein is cut in two, which decide the pathotype of an H5
-# or H7 virus (see docs/cleavage-site.md). HA2 begins directly after it
+# or H7 virus (see docs/manual/cleavage_site.rst). HA2 begins directly after it
 # with the fusion peptide, which every haemagglutinin has and which
 # lies outside the low-complexity stretch of the site: GLFGAIAG in
 # most, GIFGAIAG in the H3 of horses and pigs, GLLGAIAG in some others
@@ -74,7 +74,7 @@
 #
 # The sixth position is the isoleucine which internal priming by the
 # Uni12 primer turns into a lysine (I351K, residue 6 of HA2, see
-# docs/internal-priming.md); 21 of the 4484 records carry it, spelled
+# docs/manual/internal_priming.rst); 21 of the 4484 records carry it, spelled
 # AAA, in eight subtypes. A pattern accepting a lysine there would read
 # a cleavage site from a sequence whose fusion peptide is a primer.
 

@@ -34,18 +34,17 @@ low-complexity stretch. It reads ``GLFGAIAG`` in most of them,
 ``GIFGAIAG`` in the H3 of horses and pigs, ``GLLGAIAG`` in some others
 and ``GFFGAIAG`` in influenza B, so flucut looks for the pattern
 ``G..GAIAG``, leaving the two residues which vary free. It occurs
-exactly once in each of the 84 HA references of the reference sets
-flucut ships, and never more than once in 4484 HA records of every
-subtype H1 to H16 and of influenza B downloaded from GenBank, so the
-anchor cannot be found in the wrong place in a read. In 39 of those
-records it is not found at all, always because the peptide is absent
-and never because its placement is ambiguous.
+exactly once in each HA reference flucut ships, so the anchor cannot be
+found in the wrong place in a read. Where it is not found in a
+reference, it is because the peptide is absent, never because its
+placement is ambiguous.
 
 The sixth position is the isoleucine which internal priming by the
 Uni12 primer turns into a lysine (I351K, residue 6 of HA2, see
-:doc:`internal_priming`); 21 of the 4484 records carry it, spelled
-``AAA``, in eight subtypes. A pattern accepting a lysine there would
-read a cleavage site from a sequence whose fusion peptide is a primer.
+:doc:`internal_priming`); a lysine there, spelled ``AAA``, is found in
+published sequences of several subtypes. A pattern accepting a lysine
+there would read a cleavage site from a sequence whose fusion peptide
+is a primer.
 
 flucut takes those 24 bases of the HA reference as an *anchor*, finds the anchor inside each read (in
 both orientations, with the error allowance of the probes), and reads
@@ -134,11 +133,10 @@ The verdict is one of
 Neither threshold names a platform or a chemistry. The chemistry is
 still read from the basecalling model in the read titles
 (``dna_r10.4.1_…``, ``dna_r9.4.1_…``) and reported, because it is worth
-knowing, but it decides nothing: on 104 samples the control windows
-separated the chemistries by themselves, every R9 sample falling below
-the floor and the R10 samples sitting well above it. A bad flow cell, or
-a chemistry that does not exist yet, is then judged on the reads in
-front of it rather than on a label.
+knowing, but it decides nothing: the control windows separate the
+chemistries by themselves (see :ref:`cleavage-thresholds`). A bad flow
+cell, or a chemistry that does not exist yet, is then judged on the
+reads in front of it rather than on a label.
 
 The thresholds are the numbers of one laboratory's runs and are a
 starting point: a laboratory whose runs differ should look at what its
@@ -164,11 +162,8 @@ residues carried by at least 10% of the reads (and at least 2 reads).
 The number of distinct residues seen in the reads (``distinct_sites`` in
 the JSON summary) and of distinct spellings (``distinct_motifs``) is not
 that: a read with an error has a reading of its own, so both count the
-errors of single reads and are large in nearly every sample. Measured on
-the 104 Nanopore samples below, 10% leaves one site in 89 samples and
-two or three in 13, most of them holding a second haemagglutinin; at 5%
-or less the errors that recur in the same sample, one residue wrong in
-5 to 13% of the reads, are counted too.
+errors of single reads and are large in nearly every sample. Why the
+share is 10% is explained in :ref:`cleavage-supported-sites`.
 
 Where it is reported
 --------------------
@@ -207,8 +202,8 @@ stated limit is where this check begins: its result is a dominant
 consensus, not a record of what the reads disagreed about. The two are
 complementary.
 
-See ``docs/cleavage-site.md`` for the comparison in full, with
-references.
+The comparison is given in full, with references, in
+:ref:`cleavage-other-tools`.
 
 What it is not
 --------------
@@ -226,11 +221,7 @@ It reads eight codons. That covers the basic run of every reference
 flucut ships, the longest of which is six residues, but an insert
 longer than that, as some highly pathogenic H7 carry, is shown only in
 part; the site still reads as multibasic, so only the residues printed
-are cut short. Of four public H7 runs read with flucut, the highly
-pathogenic H7N3 one is such a case: an arginine sits immediately before
-the eight residues printed. It was read as multibasic all the same, as
-were the other two highly pathogenic runs, and the low pathogenic one
-as monobasic.
+are cut short.
 
 It does not assign a clade. The site and the clade are read in different
 ways and at different moments: the site from single reads beside the
@@ -284,3 +275,193 @@ A sample holding the reads of a second haemagglutinin instead reads
    Most of the reads do not read like the reference of this sample
    (LREKRRKR): it holds the reads of more than one haemagglutinin, and
    the site above is not necessarily the one of its own virus.
+
+Design notes
+------------
+
+This part is for readers who want to know why the rules are what they
+are, what other tools do, or where the code is.
+
+.. _cleavage-thresholds:
+
+Why these thresholds
+....................
+
+The three floors of the table above (20 reads, 0.45 at the site, 0.60 in
+the control windows) are the defaults of a ``firm`` verdict. They were
+set from the reads of runs of one laboratory and one protocol, run
+through flucut and compared with the consensus IRMA builds from the same
+reads. The reasoning, without the figures:
+
+* **The control windows carry the chemistry.** The reads of the older
+  Nanopore chemistry (R9) fall below the control floor and those of R10
+  sit well above it. A rule naming the chemistry would therefore do
+  nothing the reads are not already saying, so there is none. A bad
+  flow cell, or a chemistry that does not exist yet, is judged on the
+  reads in front of it rather than on a label.
+* **The support at the site is not divided by the control support.**
+  Dividing the agreement at the site by the agreement in the controls,
+  so that each sample calibrates itself, looks natural and is worse. The
+  samples which fail are not samples where the site is unusually hard;
+  they are samples that are thin, or hold two viruses, and that degrades
+  the control as much as the site, so the quotient cancels much of the
+  signal. The two measurements are worth more apart.
+* **The three floors overlap, and none is idle.** The read count, the
+  support at the site and the control support each guard against a
+  different failure: too few reads, reads which disagree at the site,
+  reads which disagree anywhere. A sample kept from ``firm`` by one of
+  them is often kept from it by another as well, so the three are not
+  separately identified by the data, and which one catches a given
+  sample depends on where the other two are set. Refitting them on part
+  of the runs and judging them on the rest (whole sequencing runs are
+  split, because errors cluster by run) did not beat the shipped values,
+  and a fit on a small set can throw away a floor which was idle on its
+  own training samples and would have caught samples in the next.
+
+The thresholds are a starting point for the reason given above: a
+laboratory whose runs differ should look at what its own clean samples
+reach.
+
+The measurements are in ``results/cleavage_site_verdicts/`` and the
+study is described in ``paper_preliminary_work/h5_cleavage_site.md`` of
+the project.
+
+.. _cleavage-supported-sites:
+
+Why 10% for a supported site
+............................
+
+A site is *supported* when at least 10% of the reads carry it
+(``CLEAVAGE_MIN_SITE_SHARE``) and at least 2 reads do
+(``CLEAVAGE_MIN_SITE_READS``). A lower share counts errors: an error of
+one residue of the site (the first residue wrong, say) recurs in the
+same sample in a few per cent of the reads, so at 1% almost every sample
+shows several sites and the number says nothing about how many
+haemagglutinins are present. At 10% most samples have one site. Where a
+second remains it is as often a recurring read error beside the same
+multibasic majority (``KRERRRKR`` beside ``QRERRRKR``, say) as a second
+virus. The number is therefore a reading aid: it picks out the samples
+worth looking at, and the sites and their reads, in ``sites``, decide
+which it is.
+
+What a ``firm`` verdict claims
+..............................
+
+A ``firm`` verdict is a claim that the reads support the reading, not a
+promise that a consensus built afterwards will agree with it. A
+consensus can be wrong at the site where the reads are not, and the rule
+does not call that: in such a sample the residues flucut reads are a
+plain multibasic site and the right ones.
+
+What ``multibasic`` means here
+..............................
+
+``multibasic`` means that the last residue of the site is R or K and at
+least four of the last six are: a reading aid, not the definition used
+by any authority. Other work uses other rules, for example the pattern
+``(R|K)[^RKH](R|K)``.
+
+.. _cleavage-other-tools:
+
+Other tools, in full
+....................
+
+Every tool below derives the site from an assembled consensus; none of
+them reads it from the reads or reports how many reads support it.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 18 22 50 10
+
+   * - tool
+     - input it uses for the site
+     - how it calls the site
+     - read support?
+   * - `nf-flu <https://github.com/CFIA-NCFAD/nf-flu>`__ (CFIA/PHAC)
+     - its own consensus, annotated by VADR
+     - residue -4 must be R or K, then counts R/K backwards, tolerating
+       one non-basic residue: 1 basic = monobasic/LPAI, 2 = multibasic
+       LP/HP, 3 or more = multibasic/HPAI
+     - no
+   * - `Nextstrain avian-flu <https://github.com/nextstrain/avian-flu>`__
+     - the HA alignment of consensus sequences
+     - finds ``GLFG``, takes the 12 bases before it and translates
+       them; calls the motif present when R at 1 and 4 and R or K at 3
+     - no
+   * - `Nextclade <https://doi.org/10.1093/ve/veaf058>`__ A(H5) datasets
+     - consensus FASTA
+     - a fixed window of HA residues 341-346; 4 or more R/K is flagged
+       polybasic
+     - no (only its general QC)
+   * - `VADR <https://github.com/ncbi/vadr>`__
+     - FASTA
+     - annotates the cleavage-site feature; makes no call
+     - no
+   * - `IRMA <https://doi.org/10.1186/s12864-016-3030-6>`__,
+       `GenoFLU <https://github.com/USDA-VS/GenoFLU>`__,
+       `LABEL <https://doi.org/10.1371/journal.pone.0086921>`__,
+       `INSaFLU <https://doi.org/10.1186/s13073-024-01334-3>`__,
+       `FluMut <https://doi.org/10.1093/ve/veaf011>`__,
+       EPI2ME ``wf-flu``
+     - -
+     - do not report the site at all
+     - -
+
+Two of them are worth reading beside this one. **Nextstrain's script
+anchors on the fusion peptide**, exactly as flucut does, and translates
+the bases before it; flucut applies the idea to the reads, one at a
+time, and counts how many of them agree.
+
+`DeGenRESOLVE <https://doi.org/10.1002/2211-5463.70371>`__ (2026) is the
+nearest work. It repairs the consensus, adjudicating the indels a
+variant caller proposes by depth, by the fraction of reads supporting
+them, and by a frame test over groups of indels within 12 bases. On
+eight isolates it recovered the site in seven against three to seven for
+the other tools it compared. Its own stated limit is where this check
+begins: the result is "a dominant consensus, not a record of
+within-sample variation", and an ambiguity survives only when the minor
+allele is above about 40%. One mends the consensus, the other says what
+the reads said before there was one. It also measures what is at stake:
+without indel calling, the cleavage site was wrong in all five of its
+isolates whose site differs in length from the reference, and the errors
+ran both ways. Three highly pathogenic H7 viruses were given a
+**monobasic** site, a low pathogenicity H5 a polybasic one. A wrong site
+is a wrong pathotype, not a wrong base.
+
+`Ratcliff et al. 2024 <https://doi.org/10.1128/spectrum.01880-24>`__
+make the same point for Nanopore chemistry: they found the correct motif
+in 60% of R9 samples against 90% of R10, with every R9 indel causing a
+frameshift which "could result in incorrectly classified virulence with
+automated pipelines". They read the motif from a Sanger consensus, with
+the pattern ``(R|K)[^RKH](R|K)``, and list minor variants as not
+addressed.
+
+Reference laboratories do not use an automated caller for this: the
+pathotype is established by RT-qPCR and Sanger sequencing of the site,
+or by reading the consensus by hand. Not confirmed: whether FluSurver
+reports the site, and whether BV-BRC annotates it.
+
+In the code
+...........
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 60
+
+   * - file
+     - what it holds
+   * - ``ext/libcbaia/src/seq/codons.h``, ``.c``
+     - the genetic code: translation, and finding a peptide in a sequence
+   * - ``src/seq/search/anchor-site.h``, ``.c``
+     - an anchor: building it from a reference, finding it in a read,
+       reading the bases beside it. Not specific to this site
+   * - ``src/seq/markers/cleavage-site.h``, ``.c``
+     - the anchors of the HA references, and how the residues of a site
+       read
+   * - ``src/analysis/cleavage-counts.h``, ``.c``
+     - the motifs counted over the reads of a sample, and what they say
+   * - ``src/core/trimmer.c``
+     - which reads are read, per platform (``read_cleavage_site()``)
+   * - ``src/analysis/counter.c``
+     - the motifs of a group of input files, merged over the threads and
+       saved for ``--resume``

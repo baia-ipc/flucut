@@ -112,9 +112,8 @@ bool marker_counts_load_line(marker_counts_t *self, char *line);
 
    A tenth, as at the cleavage site: below it a value is not told from
    the disagreement the reads of a sample already show at the anchor,
-   where nothing is difficult. On 104 Nanopore samples that
-   disagreement is a median of 14% of the reads on R10 and 39% on R9
-   (docs/markers.md).
+   where nothing is difficult, and that disagreement is markedly larger
+   on the older chemistry (docs/manual/markers.rst).
 */
 #define MARKER_MIN_SHARE 0.10
 #define MARKER_MIN_VALUE_READS 3
@@ -131,7 +130,7 @@ bool marker_counts_load_line(marker_counts_t *self, char *line);
    that state on noisy reads, because one indel anywhere in it changes
    what is read, so the markers read over a long window are often
    unresolved on Nanopore reads and resolved on Illumina ones
-   (docs/markers.md).
+   (docs/manual/markers.rst).
 */
 #define MARKER_MIN_SUPPORT 0.60
 #define MARKER_MIN_ANCHOR_SUPPORT 0.60

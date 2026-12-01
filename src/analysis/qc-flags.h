@@ -28,10 +28,10 @@
 #define QC_FLAGS_DELETION 0.5
 /* below this share of the reads placed on a segment of the references
    (counter.h), the references describe only a small part of the sample.
-   Chosen from the 104 Nanopore samples of the multisegment RT-PCR of the
-   HA I351K validation: the share has median 0.992 and is 0.63 or more in
-   102 of them; it is 0.014 and 0.154 in the two samples whose reads map
-   to influenza at 1.3% and 15% (the other 102: 63% or more). The
+   Chosen because the share separates two populations that lie far
+   apart: where the reads are mostly influenza it sits close to one, and
+   in the few samples whose reads are mostly something else it is close
+   to zero, so the exact value between them matters little. The
    threshold lies at about twice the second and half the third */
 #define QC_FLAGS_PLACED 0.3
 

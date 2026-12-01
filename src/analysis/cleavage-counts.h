@@ -25,7 +25,7 @@
    them agree on the same motif (its support). How much support is
    enough depends on how often the reads make an indel there, which
    differs between Illumina, R10 and R9 reads, so each is judged by its
-   own number (see the thresholds below and docs/cleavage-site.md).
+   own number (see the thresholds below and docs/manual/cleavage_site.rst).
 */
 
 #ifndef CLEAVAGE_COUNTS_H
@@ -43,12 +43,11 @@
    where nothing is difficult, which tells a site the reads cannot
    resolve from reads that agree nowhere.
 
-   They are reported, not used to judge the site. On 104 samples the
-   site agreed less than the control in nearly every one, in the
-   samples whose consensus was right as much as in those whose consensus
-   was wrong, so the excess does not separate them and the ratio of the
-   two is a worse test than the agreement at the site itself
-   (docs/cleavage-site.md).
+   They are reported, not used to judge the site: the site agrees less
+   than the control in nearly every sample, whether that sample's
+   consensus is right or wrong, so the excess does not separate them and
+   the ratio of the two is a worse test than the agreement at the site
+   itself (docs/manual/cleavage_site.rst).
 */
 #define CLEAVAGE_N_CONTROLS 2
 #define CLEAVAGE_CONTROL_MOTIFS 256
@@ -99,7 +98,7 @@ typedef struct {
    themselves - every R9 sample falls below the floor and the R10
    samples sit well above it - so the data says what a rule naming the
    chemistry used to say, and says it from the reads in hand
-   (docs/cleavage-site.md).
+   (docs/manual/cleavage_site.rst).
 */
 #define CLEAVAGE_MIN_SUPPORT 0.45
 #define CLEAVAGE_MIN_CONTROL_SUPPORT 0.60
@@ -122,12 +121,11 @@ enum { CLEAVAGE_CHEMISTRY_UNKNOWN,  /* Nanopore, chemistry not in the titles */
    is mostly the number of errors; the readings above this share are the
    ones worth looking at.
 
-   Chosen on 104 Nanopore samples (docs/cleavage-site.md). Errors of one
-   residue recur in the same samples at 5 to 13% of the reads, so a
-   share of 1% or 5% still counts them (86 and 20 of the 104 samples
-   have more than 4 and more than 2 readings), while at 10% most samples
-   have one reading and the others are mostly those holding a second
-   haemagglutinin.
+   Chosen because errors of one residue recur within a sample at a
+   share of several percent, so a lower floor still counts them as
+   readings, while at a tenth most samples have a single reading and the
+   rest are mostly those holding a second haemagglutinin
+   (docs/manual/cleavage_site.rst).
 */
 #define CLEAVAGE_MIN_SITE_SHARE 0.10
 #define CLEAVAGE_MIN_SITE_READS 2
