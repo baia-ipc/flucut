@@ -5,7 +5,7 @@ timing:
   # fastq_pass/barcodeNN folder (source minknow_fastq_pass)
   files:
     - gaia=minknow_fastq_pass=/storage/virology/flu_sequencing/raw_data/20250709_Influenza_Run_26_R10/20250709_Influenza_Run_26_R10/20250709_1543_X4_FBC49244_066f52db/fastq_pass/barcode01
-    - opti=file=/home/baia/prj/flucut/trimmer_benchmark_runs/reads/SRR37040770/SRR37040770.fastq.gz
+    - opti=file=../public_sequencing_runs/readsets/SRR37040770/SRR37040770.fastq.gz
   # the choice alone (flucut -D reports its processor time): the first
   # reads of each file, -j 1 -r off, repeated
   choice_reads: 20000

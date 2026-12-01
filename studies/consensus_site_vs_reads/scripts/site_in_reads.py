@@ -166,9 +166,13 @@ def mapped_reads(reference, reads, threads):
 
 
 def class_reads(directory, cls):
-  """The reads flucut wrote for one of its classes."""
+  """The reads flucut wrote for one of its classes. flucut writes a file
+  for every class, so a missing one is an error."""
   found = sorted(glob.glob(os.path.join(directory, f"*.{cls}.fastq.gz")))
-  return found[0] if found else None
+  if not found:
+    raise FileNotFoundError(f"{directory}: no *.{cls}.fastq.gz for class "
+                            f"{cls}")
+  return found[0]
 
 
 def modal_share(counter):
@@ -272,9 +276,7 @@ def main():
   for cls in run_files.classes(conf):
     c = Counts(2 * int(conf["reads"]["depth_window"]) + 1)
     reads = class_reads(sample["flucut_classes_dir"], cls)
-    if reads:
-      scan(mapped_reads(reference, reads, threads), name, start, site, conf,
-           c)
+    scan(mapped_reads(reference, reads, threads), name, start, site, conf, c)
     counts[cls] = c
   rows, motifs = summary_rows(sid, name, sequence, start, site, conf, counts)
   depth, ends, gaps = position_rows(sid, start, conf, counts)

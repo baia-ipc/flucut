@@ -1,0 +1,11 @@
+name: public_runs_irma
+description: >-
+  Nine public influenza A runs of other laboratories (eight Nanopore,
+  one Illumina), each assembled by IRMA from the untrimmed reads and from
+  the reads trimmed by flucut.
+virus: A
+samples: samples.tsv
+tools:
+  # Nextclade's H5 HA dataset and VADR's influenza models
+  nextclade_dataset: tools/nextclade_datasets/iav-h5-ha-all-clades_2026-04-14--11-55-23Z
+  vadr_models: tools/vadr_models/vadr-models-flu-1.6.3-2

@@ -1,0 +1,51 @@
+# Settings of the I351K validation: how the samples in results/ were
+# processed, and what the report and its scripts read. The samples are
+# processed by eval-tools/sample-runner of the flucut repository, with the
+# settings of the dataset file
+# (/home/baia/prj/flucut/datasets/inhouse_nanopore/dataset.yaml).
+# Paths are absolute or relative to the project folder.
+
+manifest: ../datasets/inhouse_nanopore/sample_sheet/manifest.tsv
+# the package sample_runner, from which the report imports the generic
+# code (lib/sample_runner_path.py)
+sample_runner: /home/baia/prj/flucut/code/eval-tools/sample-runner
+
+# flucut: built from commit 21ed02a of /home/baia/prj/flucut/code
+# (see workflow/TOOLS.md); the post-hoc tool comes from the same commit.
+flucut: .tools/flucut-21ed02a/bin/flucut
+flucut_commit: 21ed02acf7430a837e50d564c1028be907af561f
+posthoc: .tools/flucut-21ed02a/posthoc/flucut-posthoc
+# flucut of the reports: commit 82e65ad, built the same way; its trimming
+# is the same as that of 21ed02a, its reports have more numbers (e.g. the
+# median depth of the full templates). The stored flucut reports of the
+# samples were written with it; scripts/flucut_batches.py uses it.
+flucut_reports: .tools/flucut-82e65ad/bin/flucut
+flucut_reports_commit: 82e65ad662ac6a1dc79e0c30afa36dd4ee93f443
+# post-hoc tool of the reports: commit deeeff5 (foldable sections); the
+# stored post-hoc reports were rendered with it from the post-hoc
+# summaries, nothing mapped again
+posthoc_reports: .tools/flucut-deeeff5/posthoc/flucut-posthoc-overview
+posthoc_reports_commit: deeeff5128dd789517dc294689a2e0596aa279d1
+
+# IRMA 1.4.0, module FLU-minion, as for the earlier runs
+irma: /home/virology/users/jurre/software/irma-v1.4.0/flu-amd/IRMA
+irma_module: FLU-minion
+irma_config: workflow/config/irma_config.sh
+
+# H5 HA reference used to locate the I351K codon
+h5_reference: ../references/inhouse_nanopore/segment_references/h5_reference.fasta
+h5_reference_name: QB222559.1
+
+# The genome-wide comparison of the consensus sequences
+# (scripts/consensus_changes.py). The markers are flucut's own table,
+# metadata/markers.yaml of this repository at this commit; the second
+# consensus pair (all reads against the full templates only) comes from
+# the companion study of the deletion reads, which is only read.
+markers_repository: /home/baia/prj/flucut/code
+markers_commit: f08cebf34e2ed0e472d0a97d8e44166c6888e2e9
+dip_consensus: /home/baia/prj/flucut/results/consensus_by_deletion_handling/inhouse_nanopore
+
+threads:
+  flucut: 8
+  irma: 6        # IRMA processes (NSLOTS); 10 runs at a time on 60 cores
+  posthoc: 8

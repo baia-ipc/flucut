@@ -95,7 +95,7 @@ sections:
 - title: Agreement of the probes
   plots:
   - table: results/read_agreement.tsv
-    where: sample=20220222_Influenza_Run_21_IRMA_output/barcode28,segment=4,subtype=H5N1
+    where: sample=20220222_Influenza_Run_21_porechop/barcode28,segment=4,subtype=H5N1
     x: reference
     y:
     - votes

@@ -43,11 +43,15 @@ def flucut_classes(directory, classes):
   """flucut's own counts of the reads it wrote, by class."""
   path = os.path.join(directory, "summary.tsv")
   if not os.path.exists(path):
-    return {}
+    raise FileNotFoundError(f"flucut summary not found: {path}")
   row = read_tsv(path)[0]
   out = {"reads_written": int(row["reads_out"])}
   for cls in classes:
-    out[cls] = int(row.get(f"out_{cls}", 0))
+    column = f"out_{cls}"
+    if column not in row:
+      raise KeyError(f"{path}: no column {column} (class {cls}); "
+                     f"columns: {', '.join(row)}")
+    out[cls] = int(row[column])
   return out
 
 
@@ -208,9 +212,9 @@ def sample_rows(ds, conf, site, done, cons, reads, depth, ends, junc, irma):
       row[name] = sample.get(column, "")
     counts = flucut_classes(sample["flucut_classes_dir"], classes)
     row.update(counts)
-    written = counts.get("reads_written", 0)
+    written = counts["reads_written"]
     for cls in classes:
-      row[f"{cls}_share"] = round(counts.get(cls, 0) / written, 4) \
+      row[f"{cls}_share"] = round(counts[cls] / written, 4) \
           if written else ""
     for arm, _, _ in arms:
       arm_columns(row, sid, arm, cons)

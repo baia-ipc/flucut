@@ -14,8 +14,8 @@ For each sample the evaluation measures:
   before the anchor, whether the reading frames before and after the
   site agree, and how the motif reads (`multibasic`, `monobasic`,
   `frameshifted`, `ambiguous`, `truncated`, `other`);
-- **the reads of each flucut class** (`full`, `internal`, `deletion`,
-  `other`), mapped to the consensus of the first arm: how many cross
+- **the reads of each flucut class** (`full`, `internal_5p`, `internal_3p`,
+  `deletion`, `fragment`, `unplaced_amplicon`, `unplaced_fragment`), mapped to the consensus of the first arm: how many cross
   the site, the majority motif of the class that crosses it (the motif
   of the reads), how often the reads carry an insertion or a deletion
   at the site and in a control window of the same width upstream, depth

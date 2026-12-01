@@ -32,7 +32,8 @@ arms:
 
 reads:
   # the classes flucut writes, as its file names spell them
-  classes: [full, internal, deletion, other]
+  classes: [full, internal_5p, internal_3p, deletion, fragment,
+            unplaced_amplicon, unplaced_fragment]
   # the class the motif of the reads is taken from: the one that crosses
   # the site
   spanning: full

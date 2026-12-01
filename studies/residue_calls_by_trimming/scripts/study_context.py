@@ -9,18 +9,15 @@ the study takes, besides the samples table:
                                    notes, whether the untrimmed assembly
                                    was made before) and the selection
   resources.sample_sheet_skipped   the rows of the sheet not analysed
-  resources.run_reports            optional: a directory with
-                                   <run>/flucut_batch/flucut_report.html
   resources.classifier_reference_panel  the references the classifier's
                                    mapping chose from
   pipeline.site                    the residue read (gene, residue, motif,
                                    codons, primed_codon, record)
   processed_with                   the flucut commits of the outputs
 
-Each sample's outputs are those of its row: processed_dir (the sample
-folder of sample-runner: flucut/, classifier/, predictions/,
-irma_comparison/, site/ and consensus/), irma_dir, irma_untrimmed_dir and
-log_dir.
+Each sample's outputs are those of its row: flucut_dir (flucut's own
+output), irma_dir (IRMA on the trimmed reads) and irma_untrimmed_dir
+(IRMA on the raw reads).
 """
 
 import functools

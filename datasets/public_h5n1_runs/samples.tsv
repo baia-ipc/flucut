@@ -1,0 +1,4 @@
+sample	platform	project	isolate	isolate_records	reads_1	isolate_path
+SRR36760506	nanopore	PRJNA1400594	A/wild turkey/Massachusetts/25NE00167/2025	PZ239807.1-PZ239814.1	datasets/public_runs/readsets/SRR36760506/SRR36760506.fastq.gz	datasets/public_runs/readsets/SRR36760506/isolate.fasta
+SRR36760520	nanopore	PRJNA1400594	A/Great black-backed gull/Massachusetts/25HP00817/2025	PZ239711.1-PZ239718.1	datasets/public_runs/readsets/SRR36760520/SRR36760520.fastq.gz	datasets/public_runs/readsets/SRR36760520/isolate.fasta
+SRR36760543	nanopore	PRJNA1400594	A/Black vulture/Massachusetts/24WP00295/2025	PZ239631.1-PZ239638.1	datasets/public_runs/readsets/SRR36760543/SRR36760543.fastq.gz	datasets/public_runs/readsets/SRR36760543/isolate.fasta

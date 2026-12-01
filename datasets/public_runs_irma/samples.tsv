@@ -1,0 +1,10 @@
+sample	run	platform	project	protocol	irma_untrimmed_dir	irma_dir
+SRR34913296	SRR34913296	illumina	PRJNA1102327	-	processed/IRMA/raw/public_runs/SRR34913296	processed/IRMA/flucut-default/public_runs/SRR34913296
+SRR36760506	SRR36760506	nanopore	PRJNA1400594	universal	processed/IRMA/raw/public_runs/SRR36760506	processed/IRMA/flucut-default/public_runs/SRR36760506
+SRR36760520	SRR36760520	nanopore	PRJNA1400594	universal	processed/IRMA/raw/public_runs/SRR36760520	processed/IRMA/flucut-default/public_runs/SRR36760520
+SRR36760543	SRR36760543	nanopore	PRJNA1400594	universal	processed/IRMA/raw/public_runs/SRR36760543	processed/IRMA/flucut-default/public_runs/SRR36760543
+SRR37040743	SRR37040743	nanopore	PRJNA1416438	MBTuni	processed/IRMA/raw/public_runs/SRR37040743	processed/IRMA/flucut-default/public_runs/SRR37040743
+SRR37040744	SRR37040744	nanopore	PRJNA1416438	MBTuni	processed/IRMA/raw/public_runs/SRR37040744	processed/IRMA/flucut-default/public_runs/SRR37040744
+SRR37040746	SRR37040746	nanopore	PRJNA1416438	MBTuni	processed/IRMA/raw/public_runs/SRR37040746	processed/IRMA/flucut-default/public_runs/SRR37040746
+SRR37040752	SRR37040752	nanopore	PRJNA1416438	MBTuni	processed/IRMA/raw/public_runs/SRR37040752	processed/IRMA/flucut-default/public_runs/SRR37040752
+SRR37040753	SRR37040753	nanopore	PRJNA1416438	MBTuni	processed/IRMA/raw/public_runs/SRR37040753	processed/IRMA/flucut-default/public_runs/SRR37040753

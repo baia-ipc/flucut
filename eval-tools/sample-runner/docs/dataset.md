@@ -67,7 +67,7 @@ ATA (I):
 
     tools:
       irma: /home/virology/users/jurre/software/irma-v1.4.0/flu-amd/IRMA
-      flucut: ../../flucut_I351_validation/.tools/flucut-21ed02a/bin/flucut
+      flucut: ../../tools/flucut-d26b9b1/bin/flucut
     pipeline:
       irma_module: FLU-minion
       irma_tmpdir: /dev/shm
@@ -87,5 +87,5 @@ ATA (I):
 
 Run one sample of it:
 
-    ./sample-runner run -v --only 20220629_Influenza_Run_39/barcode32 \
+    ./sample-runner run -v --only 20220629_Influenza_Run_39_Porechop/barcode32 \
         /home/baia/prj/flucut/datasets/inhouse_nanopore/dataset.yaml out

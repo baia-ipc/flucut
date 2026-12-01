@@ -1,0 +1,9 @@
+# Environment of the study: python (standard library only) and minimap2.
+# Create it with:  conda env create -p .conda/scan -f envs/environment.yml
+name: deposited-consensus-scan
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12
+  - minimap2

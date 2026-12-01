@@ -1,0 +1,4 @@
+label	strain	lineage	accessions	why
+b_brisbane_60_2008	B/Brisbane/60/2008	Victoria	KC866603.1,KC866604.1,KC866602.1,KX058884.1,KC866605.1,FJ766841.1,KC866607.1,KC866606.1	the WHO vaccine strain of the Victoria lineage
+b_usa_13_2017	B/USA/13/2017	Yamagata	MZ604115.1,MZ604109.1,MZ604116.1,MZ604112.1,MZ604110.1,MZ604111.1,MZ604114.1,MZ604113.1	its HA is closer to that of B/Yamagata/16/1988 (OQ034432.1; 83 edits) than to that of B/Brisbane/60/2008 (182 edits)
+b_great_lakes_1739_1954	B/Great Lakes/1739/1954	before the two lineages diverged	OQ034357.1,OQ034358.1,OQ034359.1,OQ034360.1,OQ034361.1,OQ034362.1,OQ034363.1,OQ034364.1	isolated in 1954, two decades before the lineages split

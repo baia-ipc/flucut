@@ -1,0 +1,18 @@
+name: dipscan_surveillance_runs
+description: >-
+  Four public B/Victoria runs of routine influenza surveillance (BioProject
+  PRJNA1426172, French national reference centre, February to April 2025):
+  paired NextSeq 500 reads of up to 151 bases of fragmented RT-PCR
+  amplicons carrying the IBV-GA2 primer tails. They are real samples of the
+  DIPScan study (Da Silva et al., PLoS Comput Biol 2026), chosen by what
+  its curators and DIPScan say about deletions in them.
+virus: B
+samples: samples.tsv
+resources:
+  # per sample and segment: the curators' deletion flag and DIPScan's
+  # published breakpoints (from DIPScan's analysis repository, written by
+  # scripts/tabulate_real_samples.py)
+  labels: real_sample_segments.tsv
+tools:
+  # IRMA 1.4.0, module FLU
+  irma: /home/virology/users/jurre/software/irma-v1.4.0/flu-amd/IRMA

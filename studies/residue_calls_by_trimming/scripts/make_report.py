@@ -122,8 +122,8 @@ def sections_of(d, tables, rules, plots, subtype_plot, summary_dir,
               f"{len(not_selected)} control barcodes not selected",
               table(not_selected)) if len(not_selected) else "")),
       ("methods", "Methods", methods_html(
-          first, len(s), int((s.baseline_reused == "yes").sum()),
-          int((s.reads_source == "porechop").sum()), sel["methods"]))]
+          first, len(s), int((s.reads_source == "porechop").sum()),
+          sel["methods"]))]
 
 
 def make_report(summary_dir, outdir):

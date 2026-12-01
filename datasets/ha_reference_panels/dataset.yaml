@@ -1,0 +1,7 @@
+name: ha_reference_panels
+description: >-
+  Panels of influenza haemagglutinin nucleotide records downloaded from
+  NCBI nuccore, one FASTA per subtype (H1-H16 and influenza B), with the
+  Entrez query and the accession list of each.
+virus: A
+samples: samples.tsv

@@ -36,7 +36,8 @@ OK, BAD, SITE = "#0ca30c", "#d03b3b", "#c98500"
 READING_COLOURS = {"multibasic": "#0ca30c", "monobasic": "#0f8b8d",
                    "frameshifted": "#d03b3b", "ambiguous": "#c98500",
                    "truncated": "#8a8985", "other": "#03215a"}
-CLASS_COLOURS = ["#2a78d6", "#d55181", "#6250d6", "#b9b8b2"]
+CLASS_COLOURS = ["#2a78d6", "#d55181", "#6250d6", "#b9b8b2", "#0f8b8d",
+                 "#c98500", "#03215a"]
 GROUP_COLOURS = ["#0a72f5", "#d55181", "#8a8985", "#0ca30c"]
 ORDER = ["multibasic", "monobasic", "ambiguous", "frameshifted",
          "truncated", "other"]

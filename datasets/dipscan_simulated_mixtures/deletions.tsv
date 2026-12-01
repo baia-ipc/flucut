@@ -1,0 +1,27 @@
+# The deletion simulated in each genome of the DIPScan simulations
+# (https://github.com/pasteur-cnrvir/dipscan_analysis, commit a49d1a3).
+# positions: first and last deleted base (1-based).
+# coordinates: "reference" = positions on the reference genome, from
+#   other_tools/truth.tsv; "consensus" = positions on the consensus of
+#   the sample, obtained by repeating the seeded draw of
+#   simulations/random_dips.py (these four genomes are not in truth.tsv;
+#   the same draw gives the truth.tsv positions of the other eleven to
+#   within 10 bases, the shift between consensus and reference).
+# substitutions: number of substitutions added to the segment with the
+#   deletion, from the seeded draw of simulations/random_mutations.py.
+genome	subtype	segment	positions	deletion_length	substitutions	coordinates
+202503268	H3N2	H3N2_seg3_PA	1929-2124	196	8	reference
+202503272	H1N1	H1N1_seg3_PA	430-1351	922	9	reference
+202503277	H3N2	H3N2_seg1_PB2	415-777	363	2	reference
+202503279	H3N2	H3N2_seg1_PB2	888-1578	691	3	reference
+202503284	H1N1	H1N1_seg3_PA	1762-2026	265	10	reference
+202503290	H1N1	H1N1_seg1_PB2	133-1507	1375	2	reference
+202503291	H3N2	H3N2_seg3_PA	395-2098	1704	10	reference
+202503324	B/Victoria	B_Austria_1359417_2021_seg2_PB1	338-1004	667	5	reference
+202503326	B/Victoria	B_Austria_1359417_2021_seg1_PB2	2185-2240	56	4	consensus
+202503327	B/Victoria	B_Austria_1359417_2021_seg2_PB1	2071-2118	48	7	consensus
+202503331	H3N2	H3N2_seg3_PA	2083-2219	137	9	consensus
+202503341	H1N1	H1N1_seg1_PB2	677-1572	896	1	reference
+202503394	H1N1	H1N1_seg1_PB2	8-2177	2170	3	consensus
+202503439	B/Victoria	B_Austria_1359417_2021_seg2_PB1	1913-2269	357	6	reference
+202503448	B/Victoria	B_Austria_1359417_2021_seg1_PB2	1298-2135	838	3	reference

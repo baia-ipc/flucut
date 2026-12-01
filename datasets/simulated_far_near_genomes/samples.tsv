@@ -1,0 +1,7 @@
+sample	genome	genome_path	kind	simulate_options
+far_flanks	far	references/simulated_far_near_genomes/far/genome.fasta	flanks	
+far_barcoded	far	references/simulated_far_near_genomes/far/genome.fasta	barcoded	--barcodes 4
+far_plain	far	references/simulated_far_near_genomes/far/genome.fasta	plain	--flank-max 0
+near_flanks	near	references/simulated_far_near_genomes/near/genome.fasta	flanks	
+near_barcoded	near	references/simulated_far_near_genomes/near/genome.fasta	barcoded	--barcodes 4
+near_plain	near	references/simulated_far_near_genomes/near/genome.fasta	plain	--flank-max 0

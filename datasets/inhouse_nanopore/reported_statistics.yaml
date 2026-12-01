@@ -1,0 +1,111 @@
+# The statistics the manuscript reports on these samples, defined on the
+# tables this dataset names as resources (code/studies/outcome_statistics).
+# The texts are copied into the result tables as they are written here.
+#
+# A filter is "<column> in <value>,<value>" or "<column> not in <value>,...",
+# several joined by "; " (all must hold); an empty filter holds for every
+# row. The samples of a table are in its column sample_id.
+
+# Proportions, each over the rows of a table (one row per sample) or,
+# without a table, over the samples of the dataset. `among` chooses the
+# samples of the denominator; `event` those counted, either by a filter
+# on the same table or, with `event_table`, as the samples having a row
+# of that table that passes `event`.
+proportions:
+  - name: primer codon in the consensus without flucut
+    table: residue_351_calls
+    among: ""
+    event: aa without flucut in K,I/K
+    numerator_is: samples called K or I/K at HA residue 351 by IRMA on raw reads
+    denominator_is: all 104 samples
+    source: results/residue_calls_by_trimming/inhouse_nanopore/results/report/tables/samples.tsv
+  - name: primer codon removed by flucut
+    table: residue_351_calls
+    among: aa without flucut in K,I/K
+    event: aa with flucut not in K,I/K
+    numerator_is: samples not called K or I/K with flucut (called I or no call)
+    denominator_is: the samples called K or I/K on raw reads
+    source: results/residue_calls_by_trimming/inhouse_nanopore/results/report/tables/samples.tsv
+  - name: corrected call (fix rate)
+    table: residue_351_calls
+    among: aa without flucut in K,I/K; aa with flucut not in –
+    event: aa with flucut in I
+    numerator_is: samples called I with flucut
+    denominator_is: the samples called K or I/K on raw reads and with a call with flucut
+    source: results/residue_calls_by_trimming/inhouse_nanopore/results/report/tables/samples.tsv
+  - name: called bases changed without the deletion reads
+    table: ""
+    among: ""
+    event_table: consensus_differences
+    event: class in majority; kind in substitution,indel
+    numerator_is: samples with at least one substitution or inserted/deleted base (class majority) between the all-reads and the full-template consensus
+    denominator_is: all 104 samples
+    source: results/consensus_by_deletion_handling/inhouse_nanopore/report/tables/differences.tsv; results/consensus_by_deletion_handling/inhouse_nanopore/report/dip_consensus_samples.tsv
+  - name: cleavage site frameshifted in the consensus
+    table: consensus_readings
+    among: ""
+    event: reading_a in frameshifted
+    numerator_is: samples whose all-reads IRMA consensus has different HA1 and HA2 frames at the cleavage site
+    denominator_is: all 104 samples
+    source: results/consensus_site_vs_reads/inhouse_nanopore/results/samples.tsv
+  - name: frameshifted, R9 or chemistry not recorded
+    table: consensus_readings
+    among: chemistry not in R10
+    event: reading_a in frameshifted
+    numerator_is: frameshifted samples
+    denominator_is: the 10 samples basecalled with an R9.4.1 model or with no model recorded
+    source: results/consensus_site_vs_reads/inhouse_nanopore/results/samples.tsv
+  - name: frameshifted, R10
+    table: consensus_readings
+    among: chemistry in R10
+    event: reading_a in frameshifted
+    numerator_is: frameshifted samples
+    denominator_is: the 94 samples basecalled with an R10.4.1 model
+    source: results/consensus_site_vs_reads/inhouse_nanopore/results/samples.tsv
+
+# An outcome against a property of the sample, with depth as a
+# covariate and the samples clustered in runs. The property is a column
+# of the dataset: `exposed` is the level of the samples against the
+# `reference` level (the term is named `term`), `unrecorded` the level
+# of the samples whose property is not known (left out in one variant).
+chemistry_model:
+  table: consensus_readings
+  outcome: reading_a in frameshifted
+  outcome_name: consensus      # what the outcome is read from
+  outcome_label: frameshifted  # a sample with the outcome
+  outcome_noun: frameshift     # the outcome, in "runs with a ..."
+  property: chemistry
+  reference: R10
+  term: r9
+  exposed_label: R9
+  group_label: R9 or not recorded
+  unrecorded: not recorded
+  depth: spanning_full
+  depth_name: full_reads_spanning_site
+  reads_table: mapping_samples
+  reads: influenza_reads
+  medians: [deletion_share, site_indel_rate]
+
+# Per-position tests of a table of the dip consensus evaluation, with a
+# Benjamini-Hochberg correction over each family of positions. Each
+# family or subset is a union of terms "<class>" or "<class>:<kind>,...".
+tests:
+  table: consensus_differences
+  main_family: main
+  families:
+    - name: main
+      terms: [majority:substitution, threshold]
+    - name: mixed_base
+      terms: [threshold]
+    - name: all_allele
+      terms: [majority, threshold, breakpoint]
+    - name: all_columns
+      terms: [all]
+  subsets:
+    - name: substitutions
+      terms: [majority:substitution]
+    - name: mixed_base
+      terms: [threshold]
+  positions: [sample_id, segment, gene, pos_a, pos_b, class, kind,
+              amended_a, amended_b, minority_allele, minority_a, minority_b,
+              minority_left_out, alleles_a, alleles_b]

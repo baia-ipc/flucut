@@ -1,0 +1,1489 @@
+sample	series	genome	minor_genome	minor_share	error_rate	seed	minor_seed	mix_seed	reads_per_segment	na_reads	flucut_options
+reads_800/ah15_h9n2_none_0_0.04_1	reads_800	ah15_h9n2		0	0.04	1			100		--chimeras keep
+reads_800/ah15_h9n2_none_0_0.04_2	reads_800	ah15_h9n2		0	0.04	2			100		--chimeras keep
+reads_800/ah15_h9n2_none_0_0.08_1	reads_800	ah15_h9n2		0	0.08	1			100		--chimeras keep
+reads_800/ah15_h9n2_none_0_0.08_2	reads_800	ah15_h9n2		0	0.08	2			100		--chimeras keep
+reads_800/ah15_h9n2_none_0_0.12_1	reads_800	ah15_h9n2		0	0.12	1			100		--chimeras keep
+reads_800/ah15_h9n2_none_0_0.12_2	reads_800	ah15_h9n2		0	0.12	2			100		--chimeras keep
+reads_800/ca16_h3n8_none_0_0.04_1	reads_800	ca16_h3n8		0	0.04	1			100		--chimeras keep
+reads_800/ca16_h3n8_none_0_0.04_2	reads_800	ca16_h3n8		0	0.04	2			100		--chimeras keep
+reads_800/ca16_h3n8_none_0_0.08_1	reads_800	ca16_h3n8		0	0.08	1			100		--chimeras keep
+reads_800/ca16_h3n8_none_0_0.08_2	reads_800	ca16_h3n8		0	0.08	2			100		--chimeras keep
+reads_800/ca16_h3n8_none_0_0.12_1	reads_800	ca16_h3n8		0	0.12	1			100		--chimeras keep
+reads_800/ca16_h3n8_none_0_0.12_2	reads_800	ca16_h3n8		0	0.12	2			100		--chimeras keep
+reads_800/cl14_h1n2_none_0_0.04_1	reads_800	cl14_h1n2		0	0.04	1			100		--chimeras keep
+reads_800/cl14_h1n2_none_0_0.04_2	reads_800	cl14_h1n2		0	0.04	2			100		--chimeras keep
+reads_800/cl14_h1n2_none_0_0.08_1	reads_800	cl14_h1n2		0	0.08	1			100		--chimeras keep
+reads_800/cl14_h1n2_none_0_0.08_2	reads_800	cl14_h1n2		0	0.08	2			100		--chimeras keep
+reads_800/cl14_h1n2_none_0_0.12_1	reads_800	cl14_h1n2		0	0.12	1			100		--chimeras keep
+reads_800/cl14_h1n2_none_0_0.12_2	reads_800	cl14_h1n2		0	0.12	2			100		--chimeras keep
+reads_800/cl14_h3n2_none_0_0.04_1	reads_800	cl14_h3n2		0	0.04	1			100		--chimeras keep
+reads_800/cl14_h3n2_none_0_0.04_2	reads_800	cl14_h3n2		0	0.04	2			100		--chimeras keep
+reads_800/cl14_h3n2_none_0_0.08_1	reads_800	cl14_h3n2		0	0.08	1			100		--chimeras keep
+reads_800/cl14_h3n2_none_0_0.08_2	reads_800	cl14_h3n2		0	0.08	2			100		--chimeras keep
+reads_800/cl14_h3n2_none_0_0.12_1	reads_800	cl14_h3n2		0	0.12	1			100		--chimeras keep
+reads_800/cl14_h3n2_none_0_0.12_2	reads_800	cl14_h3n2		0	0.12	2			100		--chimeras keep
+reads_800/fl11_h3n8_none_0_0.04_1	reads_800	fl11_h3n8		0	0.04	1			100		--chimeras keep
+reads_800/fl11_h3n8_none_0_0.04_2	reads_800	fl11_h3n8		0	0.04	2			100		--chimeras keep
+reads_800/fl11_h3n8_none_0_0.08_1	reads_800	fl11_h3n8		0	0.08	1			100		--chimeras keep
+reads_800/fl11_h3n8_none_0_0.08_2	reads_800	fl11_h3n8		0	0.08	2			100		--chimeras keep
+reads_800/fl11_h3n8_none_0_0.12_1	reads_800	fl11_h3n8		0	0.12	1			100		--chimeras keep
+reads_800/fl11_h3n8_none_0_0.12_2	reads_800	fl11_h3n8		0	0.12	2			100		--chimeras keep
+reads_800/gd14_h5n6_none_0_0.04_1	reads_800	gd14_h5n6		0	0.04	1			100		--chimeras keep
+reads_800/gd14_h5n6_none_0_0.04_2	reads_800	gd14_h5n6		0	0.04	2			100		--chimeras keep
+reads_800/gd14_h5n6_none_0_0.08_1	reads_800	gd14_h5n6		0	0.08	1			100		--chimeras keep
+reads_800/gd14_h5n6_none_0_0.08_2	reads_800	gd14_h5n6		0	0.08	2			100		--chimeras keep
+reads_800/gd14_h5n6_none_0_0.12_1	reads_800	gd14_h5n6		0	0.12	1			100		--chimeras keep
+reads_800/gd14_h5n6_none_0_0.12_2	reads_800	gd14_h5n6		0	0.12	2			100		--chimeras keep
+reads_800/hb15_h10n8_none_0_0.04_1	reads_800	hb15_h10n8		0	0.04	1			100		--chimeras keep
+reads_800/hb15_h10n8_none_0_0.04_2	reads_800	hb15_h10n8		0	0.04	2			100		--chimeras keep
+reads_800/hb15_h10n8_none_0_0.08_1	reads_800	hb15_h10n8		0	0.08	1			100		--chimeras keep
+reads_800/hb15_h10n8_none_0_0.08_2	reads_800	hb15_h10n8		0	0.08	2			100		--chimeras keep
+reads_800/hb15_h10n8_none_0_0.12_1	reads_800	hb15_h10n8		0	0.12	1			100		--chimeras keep
+reads_800/hb15_h10n8_none_0_0.12_2	reads_800	hb15_h10n8		0	0.12	2			100		--chimeras keep
+reads_800/il15_h3n2_none_0_0.04_1	reads_800	il15_h3n2		0	0.04	1			100		--chimeras keep
+reads_800/il15_h3n2_none_0_0.04_2	reads_800	il15_h3n2		0	0.04	2			100		--chimeras keep
+reads_800/il15_h3n2_none_0_0.08_1	reads_800	il15_h3n2		0	0.08	1			100		--chimeras keep
+reads_800/il15_h3n2_none_0_0.08_2	reads_800	il15_h3n2		0	0.08	2			100		--chimeras keep
+reads_800/il15_h3n2_none_0_0.12_1	reads_800	il15_h3n2		0	0.12	1			100		--chimeras keep
+reads_800/il15_h3n2_none_0_0.12_2	reads_800	il15_h3n2		0	0.12	2			100		--chimeras keep
+reads_800/jp57_h2n2_none_0_0.04_1	reads_800	jp57_h2n2		0	0.04	1			100		--chimeras keep
+reads_800/jp57_h2n2_none_0_0.04_2	reads_800	jp57_h2n2		0	0.04	2			100		--chimeras keep
+reads_800/jp57_h2n2_none_0_0.08_1	reads_800	jp57_h2n2		0	0.08	1			100		--chimeras keep
+reads_800/jp57_h2n2_none_0_0.08_2	reads_800	jp57_h2n2		0	0.08	2			100		--chimeras keep
+reads_800/jp57_h2n2_none_0_0.12_1	reads_800	jp57_h2n2		0	0.12	1			100		--chimeras keep
+reads_800/jp57_h2n2_none_0_0.12_2	reads_800	jp57_h2n2		0	0.12	2			100		--chimeras keep
+reads_800/km17_h7n9_none_0_0.04_1	reads_800	km17_h7n9		0	0.04	1			100		--chimeras keep
+reads_800/km17_h7n9_none_0_0.04_2	reads_800	km17_h7n9		0	0.04	2			100		--chimeras keep
+reads_800/km17_h7n9_none_0_0.08_1	reads_800	km17_h7n9		0	0.08	1			100		--chimeras keep
+reads_800/km17_h7n9_none_0_0.08_2	reads_800	km17_h7n9		0	0.08	2			100		--chimeras keep
+reads_800/km17_h7n9_none_0_0.12_1	reads_800	km17_h7n9		0	0.12	1			100		--chimeras keep
+reads_800/km17_h7n9_none_0_0.12_2	reads_800	km17_h7n9		0	0.12	2			100		--chimeras keep
+reads_800/mx12_h3n2_none_0_0.04_1	reads_800	mx12_h3n2		0	0.04	1			100		--chimeras keep
+reads_800/mx12_h3n2_none_0_0.04_2	reads_800	mx12_h3n2		0	0.04	2			100		--chimeras keep
+reads_800/mx12_h3n2_none_0_0.08_1	reads_800	mx12_h3n2		0	0.08	1			100		--chimeras keep
+reads_800/mx12_h3n2_none_0_0.08_2	reads_800	mx12_h3n2		0	0.08	2			100		--chimeras keep
+reads_800/mx12_h3n2_none_0_0.12_1	reads_800	mx12_h3n2		0	0.12	1			100		--chimeras keep
+reads_800/mx12_h3n2_none_0_0.12_2	reads_800	mx12_h3n2		0	0.12	2			100		--chimeras keep
+reads_800/nl11_h7n7_none_0_0.04_1	reads_800	nl11_h7n7		0	0.04	1			100		--chimeras keep
+reads_800/nl11_h7n7_none_0_0.04_2	reads_800	nl11_h7n7		0	0.04	2			100		--chimeras keep
+reads_800/nl11_h7n7_none_0_0.08_1	reads_800	nl11_h7n7		0	0.08	1			100		--chimeras keep
+reads_800/nl11_h7n7_none_0_0.08_2	reads_800	nl11_h7n7		0	0.08	2			100		--chimeras keep
+reads_800/nl11_h7n7_none_0_0.12_1	reads_800	nl11_h7n7		0	0.12	1			100		--chimeras keep
+reads_800/nl11_h7n7_none_0_0.12_2	reads_800	nl11_h7n7		0	0.12	2			100		--chimeras keep
+reads_800/ny04_h3n2_none_0_0.04_1	reads_800	ny04_h3n2		0	0.04	1			100		--chimeras keep
+reads_800/ny04_h3n2_none_0_0.04_2	reads_800	ny04_h3n2		0	0.04	2			100		--chimeras keep
+reads_800/ny04_h3n2_none_0_0.08_1	reads_800	ny04_h3n2		0	0.08	1			100		--chimeras keep
+reads_800/ny04_h3n2_none_0_0.08_2	reads_800	ny04_h3n2		0	0.08	2			100		--chimeras keep
+reads_800/ny04_h3n2_none_0_0.12_1	reads_800	ny04_h3n2		0	0.12	1			100		--chimeras keep
+reads_800/ny04_h3n2_none_0_0.12_2	reads_800	ny04_h3n2		0	0.12	2			100		--chimeras keep
+reads_800/pr8_h1n1_none_0_0.04_1	reads_800	pr8_h1n1		0	0.04	1			100		--chimeras keep
+reads_800/pr8_h1n1_none_0_0.04_2	reads_800	pr8_h1n1		0	0.04	2			100		--chimeras keep
+reads_800/pr8_h1n1_none_0_0.08_1	reads_800	pr8_h1n1		0	0.08	1			100		--chimeras keep
+reads_800/pr8_h1n1_none_0_0.08_2	reads_800	pr8_h1n1		0	0.08	2			100		--chimeras keep
+reads_800/pr8_h1n1_none_0_0.12_1	reads_800	pr8_h1n1		0	0.12	1			100		--chimeras keep
+reads_800/pr8_h1n1_none_0_0.12_2	reads_800	pr8_h1n1		0	0.12	2			100		--chimeras keep
+reads_800/sx16_h5n8_none_0_0.04_1	reads_800	sx16_h5n8		0	0.04	1			100		--chimeras keep
+reads_800/sx16_h5n8_none_0_0.04_2	reads_800	sx16_h5n8		0	0.04	2			100		--chimeras keep
+reads_800/sx16_h5n8_none_0_0.08_1	reads_800	sx16_h5n8		0	0.08	1			100		--chimeras keep
+reads_800/sx16_h5n8_none_0_0.08_2	reads_800	sx16_h5n8		0	0.08	2			100		--chimeras keep
+reads_800/sx16_h5n8_none_0_0.12_1	reads_800	sx16_h5n8		0	0.12	1			100		--chimeras keep
+reads_800/sx16_h5n8_none_0_0.12_2	reads_800	sx16_h5n8		0	0.12	2			100		--chimeras keep
+reads_800/vn12_h5n1_none_0_0.04_1	reads_800	vn12_h5n1		0	0.04	1			100		--chimeras keep
+reads_800/vn12_h5n1_none_0_0.04_2	reads_800	vn12_h5n1		0	0.04	2			100		--chimeras keep
+reads_800/vn12_h5n1_none_0_0.08_1	reads_800	vn12_h5n1		0	0.08	1			100		--chimeras keep
+reads_800/vn12_h5n1_none_0_0.08_2	reads_800	vn12_h5n1		0	0.08	2			100		--chimeras keep
+reads_800/vn12_h5n1_none_0_0.12_1	reads_800	vn12_h5n1		0	0.12	1			100		--chimeras keep
+reads_800/vn12_h5n1_none_0_0.12_2	reads_800	vn12_h5n1		0	0.12	2			100		--chimeras keep
+reads_800/vn13_h5n1_none_0_0.04_1	reads_800	vn13_h5n1		0	0.04	1			100		--chimeras keep
+reads_800/vn13_h5n1_none_0_0.04_2	reads_800	vn13_h5n1		0	0.04	2			100		--chimeras keep
+reads_800/vn13_h5n1_none_0_0.08_1	reads_800	vn13_h5n1		0	0.08	1			100		--chimeras keep
+reads_800/vn13_h5n1_none_0_0.08_2	reads_800	vn13_h5n1		0	0.08	2			100		--chimeras keep
+reads_800/vn13_h5n1_none_0_0.12_1	reads_800	vn13_h5n1		0	0.12	1			100		--chimeras keep
+reads_800/vn13_h5n1_none_0_0.12_2	reads_800	vn13_h5n1		0	0.12	2			100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.5_0.04_1	reads_800	ny04_h3n2	vn12_h5n1	0.5	0.04	1	1001	1214416229	100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.5_0.04_2	reads_800	ny04_h3n2	vn12_h5n1	0.5	0.04	2	1002	3513504991	100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.5_0.08_1	reads_800	ny04_h3n2	vn12_h5n1	0.5	0.08	1	1001	1098415105	100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.5_0.08_2	reads_800	ny04_h3n2	vn12_h5n1	0.5	0.08	2	1002	3631295931	100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.5_0.12_1	reads_800	ny04_h3n2	vn12_h5n1	0.5	0.12	1	1001	4099120818	100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.5_0.12_2	reads_800	ny04_h3n2	vn12_h5n1	0.5	0.12	2	1002	1834667784	100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.1_0.04_1	reads_800	ny04_h3n2	vn12_h5n1	0.1	0.04	1	1001	3425209247	100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.1_0.04_2	reads_800	ny04_h3n2	vn12_h5n1	0.1	0.04	2	1002	1428281893	100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.1_0.08_1	reads_800	ny04_h3n2	vn12_h5n1	0.1	0.08	1	1001	3308417787	100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.1_0.08_2	reads_800	ny04_h3n2	vn12_h5n1	0.1	0.08	2	1002	1547379521	100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.1_0.12_1	reads_800	ny04_h3n2	vn12_h5n1	0.1	0.12	1	1001	1880723528	100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.1_0.12_2	reads_800	ny04_h3n2	vn12_h5n1	0.1	0.12	2	1002	3910189554	100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.05_0.04_1	reads_800	ny04_h3n2	vn12_h5n1	0.05	0.04	1	1001	513565282	100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.05_0.04_2	reads_800	ny04_h3n2	vn12_h5n1	0.05	0.04	2	1002	2274702296	100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.05_0.08_1	reads_800	ny04_h3n2	vn12_h5n1	0.05	0.08	1	1001	394697478	100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.05_0.08_2	reads_800	ny04_h3n2	vn12_h5n1	0.05	0.08	2	1002	2391788220	100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.05_0.12_1	reads_800	ny04_h3n2	vn12_h5n1	0.05	0.12	1	1001	2729277877	100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.05_0.12_2	reads_800	ny04_h3n2	vn12_h5n1	0.05	0.12	2	1002	1000613903	100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.02_0.04_1	reads_800	ny04_h3n2	vn12_h5n1	0.02	0.04	1	1001	341404539	100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.02_0.04_2	reads_800	ny04_h3n2	vn12_h5n1	0.02	0.04	2	1002	2370845377	100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.02_0.08_1	reads_800	ny04_h3n2	vn12_h5n1	0.02	0.08	1	1001	490967583	100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.02_0.08_2	reads_800	ny04_h3n2	vn12_h5n1	0.02	0.08	2	1002	2219492261	100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.02_0.12_1	reads_800	ny04_h3n2	vn12_h5n1	0.02	0.12	1	1001	2825416876	100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.02_0.12_2	reads_800	ny04_h3n2	vn12_h5n1	0.02	0.12	2	1002	828449046	100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.01_0.04_1	reads_800	ny04_h3n2	vn12_h5n1	0.01	0.04	1	1001	2597743768	100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.01_0.04_2	reads_800	ny04_h3n2	vn12_h5n1	0.01	0.04	2	1002	64961826	100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.01_0.08_1	reads_800	ny04_h3n2	vn12_h5n1	0.01	0.08	1	1001	2479658492	100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.01_0.08_2	reads_800	ny04_h3n2	vn12_h5n1	0.01	0.08	2	1002	180732998	100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.01_0.12_1	reads_800	ny04_h3n2	vn12_h5n1	0.01	0.12	1	1001	652703567	100		--chimeras keep
+reads_800/ny04_h3n2_vn12_h5n1_0.01_0.12_2	reads_800	ny04_h3n2	vn12_h5n1	0.01	0.12	2	1002	3220055797	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.5_0.04_1	reads_800	vn12_h5n1	ny04_h3n2	0.5	0.04	1	1001	2745444717	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.5_0.04_2	reads_800	vn12_h5n1	ny04_h3n2	0.5	0.04	2	1002	984447191	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.5_0.08_1	reads_800	vn12_h5n1	ny04_h3n2	0.5	0.08	1	1001	2864631817	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.5_0.08_2	reads_800	vn12_h5n1	ny04_h3n2	0.5	0.08	2	1002	867664307	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.5_0.12_1	reads_800	vn12_h5n1	ny04_h3n2	0.5	0.12	1	1001	529871546	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.5_0.12_2	reads_800	vn12_h5n1	ny04_h3n2	0.5	0.12	2	1002	2258395904	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.1_0.04_1	reads_800	vn12_h5n1	ny04_h3n2	0.1	0.04	1	1001	669919127	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.1_0.04_2	reads_800	vn12_h5n1	ny04_h3n2	0.1	0.04	2	1002	3202840109	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.1_0.08_1	reads_800	vn12_h5n1	ny04_h3n2	0.1	0.08	1	1001	787799795	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.1_0.08_2	reads_800	vn12_h5n1	ny04_h3n2	0.1	0.08	2	1002	3086847817	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.1_0.12_1	reads_800	vn12_h5n1	ny04_h3n2	0.1	0.12	1	1001	2615098432	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.1_0.12_2	reads_800	vn12_h5n1	ny04_h3n2	0.1	0.12	2	1002	47607290	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.05_0.04_1	reads_800	vn12_h5n1	ny04_h3n2	0.05	0.04	1	1001	279719164	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.05_0.04_2	reads_800	vn12_h5n1	ny04_h3n2	0.05	0.04	2	1002	2309324102	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.05_0.08_1	reads_800	vn12_h5n1	ny04_h3n2	0.05	0.08	1	1001	431412632	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.05_0.08_2	reads_800	vn12_h5n1	ny04_h3n2	0.05	0.08	2	1002	2160034850	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.05_0.12_1	reads_800	vn12_h5n1	ny04_h3n2	0.05	0.12	1	1001	2895984427	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.05_0.12_2	reads_800	vn12_h5n1	ny04_h3n2	0.05	0.12	2	1002	898918033	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.02_0.04_1	reads_800	vn12_h5n1	ny04_h3n2	0.02	0.04	1	1001	443098597	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.02_0.04_2	reads_800	vn12_h5n1	ny04_h3n2	0.02	0.04	2	1002	2204136543	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.02_0.08_1	reads_800	vn12_h5n1	ny04_h3n2	0.02	0.08	1	1001	326360193	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.02_0.08_2	reads_800	vn12_h5n1	ny04_h3n2	0.02	0.08	2	1002	2323287355	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.02_0.12_1	reads_800	vn12_h5n1	ny04_h3n2	0.02	0.12	1	1001	2790800946	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.02_0.12_2	reads_800	vn12_h5n1	ny04_h3n2	0.02	0.12	2	1002	1062301576	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.01_0.04_1	reads_800	vn12_h5n1	ny04_h3n2	0.01	0.04	1	1001	2498109958	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.01_0.04_2	reads_800	vn12_h5n1	ny04_h3n2	0.01	0.04	2	1002	233796540	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.01_0.08_1	reads_800	vn12_h5n1	ny04_h3n2	0.01	0.08	1	1001	2650594146	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.01_0.08_2	reads_800	vn12_h5n1	ny04_h3n2	0.01	0.08	2	1002	83200728	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.01_0.12_1	reads_800	vn12_h5n1	ny04_h3n2	0.01	0.12	1	1001	685193681	100		--chimeras keep
+reads_800/vn12_h5n1_ny04_h3n2_0.01_0.12_2	reads_800	vn12_h5n1	ny04_h3n2	0.01	0.12	2	1002	2984142955	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.5_0.04_1	reads_800	vn12_h5n1	km17_h7n9	0.5	0.04	1	1001	2800880106	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.5_0.04_2	reads_800	vn12_h5n1	km17_h7n9	0.5	0.04	2	1002	1073436752	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.5_0.08_1	reads_800	vn12_h5n1	km17_h7n9	0.5	0.08	1	1001	2951278734	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.5_0.08_2	reads_800	vn12_h5n1	km17_h7n9	0.5	0.08	2	1002	920756532	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.5_0.12_1	reads_800	vn12_h5n1	km17_h7n9	0.5	0.12	1	1001	448991805	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.5_0.12_2	reads_800	vn12_h5n1	km17_h7n9	0.5	0.12	2	1002	2211070855	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.1_0.04_1	reads_800	vn12_h5n1	km17_h7n9	0.1	0.04	1	1001	582485776	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.1_0.04_2	reads_800	vn12_h5n1	km17_h7n9	0.1	0.04	2	1002	3148961450	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.1_0.08_1	reads_800	vn12_h5n1	km17_h7n9	0.1	0.08	1	1001	732102260	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.1_0.08_2	reads_800	vn12_h5n1	km17_h7n9	0.1	0.08	2	1002	2997596110	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.1_0.12_1	reads_800	vn12_h5n1	km17_h7n9	0.1	0.12	1	1001	2659785927	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.1_0.12_2	reads_800	vn12_h5n1	km17_h7n9	0.1	0.12	2	1002	125848957	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.05_0.04_1	reads_800	vn12_h5n1	km17_h7n9	0.05	0.04	1	1001	1668639839	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.05_0.04_2	reads_800	vn12_h5n1	km17_h7n9	0.05	0.04	2	1002	4202446309	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.05_0.08_1	reads_800	vn12_h5n1	km17_h7n9	0.05	0.08	1	1001	1785697595	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.05_0.08_2	reads_800	vn12_h5n1	km17_h7n9	0.05	0.08	2	1002	4083598465	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.05_0.12_1	reads_800	vn12_h5n1	km17_h7n9	0.05	0.12	1	1001	3745806216	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.05_0.12_2	reads_800	vn12_h5n1	km17_h7n9	0.05	0.12	2	1002	1179461170	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.02_0.04_1	reads_800	vn12_h5n1	km17_h7n9	0.02	0.04	1	1001	1773167942	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.02_0.04_2	reads_800	vn12_h5n1	km17_h7n9	0.02	0.04	2	1002	4038669564	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.02_0.08_1	reads_800	vn12_h5n1	km17_h7n9	0.02	0.08	1	1001	1621793826	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.02_0.08_2	reads_800	vn12_h5n1	km17_h7n9	0.02	0.08	2	1002	4188261784	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.02_0.12_1	reads_800	vn12_h5n1	km17_h7n9	0.02	0.12	1	1001	3582033553	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.02_0.12_2	reads_800	vn12_h5n1	km17_h7n9	0.02	0.12	2	1002	1283993387	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.01_0.04_1	reads_800	vn12_h5n1	km17_h7n9	0.01	0.04	1	1001	3879690917	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.01_0.04_2	reads_800	vn12_h5n1	km17_h7n9	0.01	0.04	2	1002	2117481247	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.01_0.08_1	reads_800	vn12_h5n1	km17_h7n9	0.01	0.08	1	1001	3995442113	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.01_0.08_2	reads_800	vn12_h5n1	km17_h7n9	0.01	0.08	2	1002	1999424123	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.01_0.12_1	reads_800	vn12_h5n1	km17_h7n9	0.01	0.12	1	1001	1527675250	100		--chimeras keep
+reads_800/vn12_h5n1_km17_h7n9_0.01_0.12_2	reads_800	vn12_h5n1	km17_h7n9	0.01	0.12	2	1002	3255249096	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.5_0.04_1	reads_800	km17_h7n9	vn13_h5n1	0.5	0.04	1	1001	2291993371	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.5_0.04_2	reads_800	km17_h7n9	vn13_h5n1	0.5	0.04	2	1002	294935201	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.5_0.08_1	reads_800	km17_h7n9	vn13_h5n1	0.5	0.08	1	1001	2173170303	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.5_0.08_2	reads_800	km17_h7n9	vn13_h5n1	0.5	0.08	2	1002	412001221	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.5_0.12_1	reads_800	km17_h7n9	vn13_h5n1	0.5	0.12	1	1001	883691724	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.5_0.12_2	reads_800	km17_h7n9	vn13_h5n1	0.5	0.12	2	1002	2913288566	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.1_0.04_1	reads_800	km17_h7n9	vn13_h5n1	0.1	0.04	1	1001	215418337	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.1_0.04_2	reads_800	km17_h7n9	vn13_h5n1	0.1	0.04	2	1002	2514375771	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.1_0.08_1	reads_800	km17_h7n9	vn13_h5n1	0.1	0.08	1	1001	97385605	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.1_0.08_2	reads_800	km17_h7n9	vn13_h5n1	0.1	0.08	2	1002	2630135103	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.1_0.12_1	reads_800	km17_h7n9	vn13_h5n1	0.1	0.12	1	1001	2967871030	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.1_0.12_2	reads_800	km17_h7n9	vn13_h5n1	0.1	0.12	2	1002	703549324	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.05_0.04_1	reads_800	km17_h7n9	vn13_h5n1	0.05	0.04	1	1001	2850144727	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.05_0.04_2	reads_800	km17_h7n9	vn13_h5n1	0.05	0.04	2	1002	820547693	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.05_0.08_1	reads_800	km17_h7n9	vn13_h5n1	0.05	0.08	1	1001	2700818611	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.05_0.08_2	reads_800	km17_h7n9	vn13_h5n1	0.05	0.08	2	1002	972187913	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.05_0.12_1	reads_800	km17_h7n9	vn13_h5n1	0.05	0.12	1	1001	366008832	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.05_0.12_2	reads_800	km17_h7n9	vn13_h5n1	0.05	0.12	2	1002	2363067322	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.02_0.04_1	reads_800	km17_h7n9	vn13_h5n1	0.02	0.04	1	1001	2737096910	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.02_0.04_2	reads_800	km17_h7n9	vn13_h5n1	0.02	0.04	2	1002	976066932	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.02_0.08_1	reads_800	km17_h7n9	vn13_h5n1	0.02	0.08	1	1001	2856202666	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.02_0.08_2	reads_800	km17_h7n9	vn13_h5n1	0.02	0.08	2	1002	859267088	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.02_0.12_1	reads_800	km17_h7n9	vn13_h5n1	0.02	0.12	1	1001	521523993	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.02_0.12_2	reads_800	km17_h7n9	vn13_h5n1	0.02	0.12	2	1002	2250015395	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.01_0.04_1	reads_800	km17_h7n9	vn13_h5n1	0.01	0.04	1	1001	766234413	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.01_0.04_2	reads_800	km17_h7n9	vn13_h5n1	0.01	0.04	2	1002	3030556311	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.01_0.08_1	reads_800	km17_h7n9	vn13_h5n1	0.01	0.08	1	1001	615593545	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.01_0.08_2	reads_800	km17_h7n9	vn13_h5n1	0.01	0.08	2	1002	3182979059	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.01_0.12_1	reads_800	km17_h7n9	vn13_h5n1	0.01	0.12	1	1001	2442843386	100		--chimeras keep
+reads_800/km17_h7n9_vn13_h5n1_0.01_0.12_2	reads_800	km17_h7n9	vn13_h5n1	0.01	0.12	2	1002	143885632	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.5_0.04_1	reads_800	ah15_h9n2	vn12_h5n1	0.5	0.04	1	1001	1157001360	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.5_0.04_2	reads_800	ah15_h9n2	vn12_h5n1	0.5	0.04	2	1002	3724484906	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.5_0.08_1	reads_800	ah15_h9n2	vn12_h5n1	0.5	0.08	1	1001	1307347444	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.5_0.08_2	reads_800	ah15_h9n2	vn12_h5n1	0.5	0.08	2	1002	3571832910	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.5_0.12_1	reads_800	ah15_h9n2	vn12_h5n1	0.5	0.12	1	1001	4173818695	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.5_0.12_2	reads_800	ah15_h9n2	vn12_h5n1	0.5	0.12	2	1002	1640905469	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.1_0.04_1	reads_800	ah15_h9n2	vn12_h5n1	0.1	0.04	1	1001	3233578602	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.1_0.04_2	reads_800	ah15_h9n2	vn12_h5n1	0.1	0.04	2	1002	1505046480	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.1_0.08_1	reads_800	ah15_h9n2	vn12_h5n1	0.1	0.08	1	1001	3383133966	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.1_0.08_2	reads_800	ah15_h9n2	vn12_h5n1	0.1	0.08	2	1002	1353701044	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.1_0.12_1	reads_800	ah15_h9n2	vn12_h5n1	0.1	0.12	1	1001	2089641405	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.1_0.12_2	reads_800	ah15_h9n2	vn12_h5n1	0.1	0.12	2	1002	3850646535	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.05_0.04_1	reads_800	ah15_h9n2	vn12_h5n1	0.05	0.04	1	1001	3544707076	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.05_0.04_2	reads_800	ah15_h9n2	vn12_h5n1	0.05	0.04	2	1002	1246667198	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.05_0.08_1	reads_800	ah15_h9n2	vn12_h5n1	0.05	0.08	1	1001	3663530336	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.05_0.08_2	reads_800	ah15_h9n2	vn12_h5n1	0.05	0.08	2	1002	1129601242	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.05_0.12_1	reads_800	ah15_h9n2	vn12_h5n1	0.05	0.12	1	1001	1870064595	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.05_0.12_2	reads_800	ah15_h9n2	vn12_h5n1	0.05	0.12	2	1002	4135565929	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.02_0.04_1	reads_800	ah15_h9n2	vn12_h5n1	0.02	0.04	1	1001	3649239325	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.02_0.04_2	reads_800	ah15_h9n2	vn12_h5n1	0.02	0.04	2	1002	1082894503	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.02_0.08_1	reads_800	ah15_h9n2	vn12_h5n1	0.02	0.08	1	1001	3499622521	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.02_0.08_2	reads_800	ah15_h9n2	vn12_h5n1	0.02	0.08	2	1002	1234260419	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.02_0.12_1	reads_800	ah15_h9n2	vn12_h5n1	0.02	0.12	1	1001	1706287818	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.02_0.12_2	reads_800	ah15_h9n2	vn12_h5n1	0.02	0.12	2	1002	4240094064	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.01_0.04_1	reads_800	ah15_h9n2	vn12_h5n1	0.01	0.04	1	1001	1460535038	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.01_0.04_2	reads_800	ah15_h9n2	vn12_h5n1	0.01	0.04	2	1002	3456413508	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.01_0.08_1	reads_800	ah15_h9n2	vn12_h5n1	0.01	0.08	1	1001	1578567578	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.01_0.08_2	reads_800	ah15_h9n2	vn12_h5n1	0.01	0.08	2	1002	3340654112	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.01_0.12_1	reads_800	ah15_h9n2	vn12_h5n1	0.01	0.12	1	1001	3946636585	100		--chimeras keep
+reads_800/ah15_h9n2_vn12_h5n1_0.01_0.12_2	reads_800	ah15_h9n2	vn12_h5n1	0.01	0.12	2	1002	1916122259	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.5_0.04_1	reads_800	km17_h7n9	ah15_h9n2	0.5	0.04	1	1001	4003264875	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.5_0.04_2	reads_800	km17_h7n9	ah15_h9n2	0.5	0.04	2	1002	2006296785	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.5_0.08_1	reads_800	km17_h7n9	ah15_h9n2	0.5	0.08	1	1001	3884318735	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.5_0.08_2	reads_800	km17_h7n9	ah15_h9n2	0.5	0.08	2	1002	2123321781	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.5_0.12_1	reads_800	km17_h7n9	ah15_h9n2	0.5	0.12	1	1001	1387127484	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.5_0.12_2	reads_800	km17_h7n9	ah15_h9n2	0.5	0.12	2	1002	3416568582	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.1_0.04_1	reads_800	km17_h7n9	ah15_h9n2	0.1	0.04	1	1001	1792472977	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.1_0.04_2	reads_800	km17_h7n9	ah15_h9n2	0.1	0.04	2	1002	4091520555	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.1_0.08_1	reads_800	km17_h7n9	ah15_h9n2	0.1	0.08	1	1001	1674317557	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.1_0.08_2	reads_800	km17_h7n9	ah15_h9n2	0.1	0.08	2	1002	4207238991	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.1_0.12_1	reads_800	km17_h7n9	ah15_h9n2	0.1	0.12	1	1001	3605523526	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.1_0.12_2	reads_800	km17_h7n9	ah15_h9n2	0.1	0.12	2	1002	1341046268	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.05_0.04_1	reads_800	km17_h7n9	ah15_h9n2	0.05	0.04	1	1001	4186091801	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.05_0.04_2	reads_800	km17_h7n9	ah15_h9n2	0.05	0.04	2	1002	1619779747	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.05_0.08_1	reads_800	km17_h7n9	ah15_h9n2	0.05	0.08	1	1001	4036511869	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.05_0.08_2	reads_800	km17_h7n9	ah15_h9n2	0.05	0.08	2	1002	1771116999	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.05_0.12_1	reads_800	km17_h7n9	ah15_h9n2	0.05	0.12	1	1001	1169402574	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.05_0.12_2	reads_800	km17_h7n9	ah15_h9n2	0.05	0.12	2	1002	3703241588	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.02_0.04_1	reads_800	km17_h7n9	ah15_h9n2	0.02	0.04	1	1001	4081563648	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.02_0.04_2	reads_800	km17_h7n9	ah15_h9n2	0.02	0.04	2	1002	1783556538	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.02_0.08_1	reads_800	km17_h7n9	ah15_h9n2	0.02	0.08	1	1001	4200415588	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.02_0.08_2	reads_800	km17_h7n9	ah15_h9n2	0.02	0.08	2	1002	1666453726	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.02_0.12_1	reads_800	km17_h7n9	ah15_h9n2	0.02	0.12	1	1001	1333175255	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.02_0.12_2	reads_800	km17_h7n9	ah15_h9n2	0.02	0.12	2	1002	3598709357	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.01_0.04_1	reads_800	km17_h7n9	ah15_h9n2	0.01	0.04	1	1001	2110308323	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.01_0.04_2	reads_800	km17_h7n9	ah15_h9n2	0.01	0.04	2	1002	3837914713	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.01_0.08_1	reads_800	km17_h7n9	ah15_h9n2	0.01	0.08	1	1001	1959937671	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.01_0.08_2	reads_800	km17_h7n9	ah15_h9n2	0.01	0.08	2	1002	3990558525	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.01_0.12_1	reads_800	km17_h7n9	ah15_h9n2	0.01	0.12	1	1001	3254363188	100		--chimeras keep
+reads_800/km17_h7n9_ah15_h9n2_0.01_0.12_2	reads_800	km17_h7n9	ah15_h9n2	0.01	0.12	2	1002	1492186510	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.5_0.04_1	reads_800	pr8_h1n1	ny04_h3n2	0.5	0.04	1	1001	134974607	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.5_0.04_2	reads_800	pr8_h1n1	ny04_h3n2	0.5	0.04	2	1002	2432884021	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.5_0.08_1	reads_800	pr8_h1n1	ny04_h3n2	0.5	0.08	1	1001	17921515	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.5_0.08_2	reads_800	pr8_h1n1	ny04_h3n2	0.5	0.08	2	1002	2551718993	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.5_0.12_1	reads_800	pr8_h1n1	ny04_h3n2	0.5	0.12	1	1001	3023738712	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.5_0.12_2	reads_800	pr8_h1n1	ny04_h3n2	0.5	0.12	2	1002	758367970	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.1_0.04_1	reads_800	pr8_h1n1	ny04_h3n2	0.1	0.04	1	1001	2353103477	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.1_0.04_2	reads_800	pr8_h1n1	ny04_h3n2	0.1	0.04	2	1002	357094351	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.1_0.08_1	reads_800	pr8_h1n1	ny04_h3n2	0.1	0.08	1	1001	2237365009	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.1_0.08_2	reads_800	pr8_h1n1	ny04_h3n2	0.1	0.08	2	1002	475146923	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.1_0.12_1	reads_800	pr8_h1n1	ny04_h3n2	0.1	0.12	1	1001	812685730	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.1_0.12_2	reads_800	pr8_h1n1	ny04_h3n2	0.1	0.12	2	1002	2843330584	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.05_0.04_1	reads_800	pr8_h1n1	ny04_h3n2	0.05	0.04	1	1001	1577254925	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.05_0.04_2	reads_800	pr8_h1n1	ny04_h3n2	0.05	0.04	2	1002	3339342263	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.05_0.08_1	reads_800	pr8_h1n1	ny04_h3n2	0.05	0.08	1	1001	1461320041	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.05_0.08_2	reads_800	pr8_h1n1	ny04_h3n2	0.05	0.08	2	1002	3457198291	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.05_0.12_1	reads_800	pr8_h1n1	ny04_h3n2	0.05	0.12	1	1001	3794934746	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.05_0.12_2	reads_800	pr8_h1n1	ny04_h3n2	0.05	0.12	2	1002	2067483232	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.02_0.04_1	reads_800	pr8_h1n1	ny04_h3n2	0.02	0.04	1	1001	1422264596	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.02_0.04_2	reads_800	pr8_h1n1	ny04_h3n2	0.02	0.04	2	1002	3452917934	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.02_0.08_1	reads_800	pr8_h1n1	ny04_h3n2	0.02	0.08	1	1001	1574760560	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.02_0.08_2	reads_800	pr8_h1n1	ny04_h3n2	0.02	0.08	2	1002	3302334922	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.02_0.12_1	reads_800	pr8_h1n1	ny04_h3n2	0.02	0.12	1	1001	3908506307	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.02_0.12_2	reads_800	pr8_h1n1	ny04_h3n2	0.02	0.12	2	1002	1912488825	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.01_0.04_1	reads_800	pr8_h1n1	ny04_h3n2	0.01	0.04	1	1001	3662221047	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.01_0.04_2	reads_800	pr8_h1n1	ny04_h3n2	0.01	0.04	2	1002	1128292173	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.01_0.08_1	reads_800	pr8_h1n1	ny04_h3n2	0.01	0.08	1	1001	3545495443	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.01_0.08_2	reads_800	pr8_h1n1	ny04_h3n2	0.01	0.08	2	1002	1247454761	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.01_0.12_1	reads_800	pr8_h1n1	ny04_h3n2	0.01	0.12	1	1001	1719145760	100		--chimeras keep
+reads_800/pr8_h1n1_ny04_h3n2_0.01_0.12_2	reads_800	pr8_h1n1	ny04_h3n2	0.01	0.12	2	1002	4285613210	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.5_0.04_1	reads_800	cl14_h1n2	mx12_h3n2	0.5	0.04	1	1001	78539436	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.5_0.04_2	reads_800	cl14_h1n2	mx12_h3n2	0.5	0.04	2	1002	2644982550	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.5_0.08_1	reads_800	cl14_h1n2	mx12_h3n2	0.5	0.08	1	1001	229938120	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.5_0.08_2	reads_800	cl14_h1n2	mx12_h3n2	0.5	0.08	2	1002	2495464050	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.5_0.12_1	reads_800	cl14_h1n2	mx12_h3n2	0.5	0.12	1	1001	3097457019	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.5_0.12_2	reads_800	cl14_h1n2	mx12_h3n2	0.5	0.12	2	1002	563486913	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.1_0.04_1	reads_800	cl14_h1n2	mx12_h3n2	0.1	0.04	1	1001	2162451542	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.1_0.04_2	reads_800	cl14_h1n2	mx12_h3n2	0.1	0.04	2	1002	434976236	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.1_0.08_1	reads_800	cl14_h1n2	mx12_h3n2	0.1	0.08	1	1001	2315164978	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.1_0.08_2	reads_800	cl14_h1n2	mx12_h3n2	0.1	0.08	2	1002	284675208	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.1_0.12_1	reads_800	cl14_h1n2	mx12_h3n2	0.1	0.12	1	1001	1020624769	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.1_0.12_2	reads_800	cl14_h1n2	mx12_h3n2	0.1	0.12	2	1002	2782670395	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.05_0.04_1	reads_800	cl14_h1n2	mx12_h3n2	0.05	0.04	1	1001	4234728601	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.05_0.04_2	reads_800	cl14_h1n2	mx12_h3n2	0.05	0.04	2	1002	1700889891	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.05_0.08_1	reads_800	cl14_h1n2	mx12_h3n2	0.05	0.08	1	1001	4117900797	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.05_0.08_2	reads_800	cl14_h1n2	mx12_h3n2	0.05	0.08	2	1002	1820032071	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.05_0.12_1	reads_800	cl14_h1n2	mx12_h3n2	0.05	0.12	1	1001	1079627598	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.05_0.12_2	reads_800	cl14_h1n2	mx12_h3n2	0.05	0.12	2	1002	3645939444	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.02_0.04_1	reads_800	cl14_h1n2	mx12_h3n2	0.02	0.04	1	1001	4138589568	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.02_0.04_2	reads_800	cl14_h1n2	mx12_h3n2	0.02	0.04	2	1002	1873054778	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.02_0.08_1	reads_800	cl14_h1n2	mx12_h3n2	0.02	0.08	1	1001	4290192612	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.02_0.08_2	reads_800	cl14_h1n2	mx12_h3n2	0.02	0.08	2	1002	1723757918	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.02_0.12_1	reads_800	cl14_h1n2	mx12_h3n2	0.02	0.12	1	1001	1251788375	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.02_0.12_2	reads_800	cl14_h1n2	mx12_h3n2	0.02	0.12	2	1002	3549796333	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.01_0.04_1	reads_800	cl14_h1n2	mx12_h3n2	0.01	0.04	1	1001	2015550051	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.01_0.04_2	reads_800	cl14_h1n2	mx12_h3n2	0.01	0.04	2	1002	3777727449	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.01_0.08_1	reads_800	cl14_h1n2	mx12_h3n2	0.01	0.08	1	1001	1899504391	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.01_0.08_2	reads_800	cl14_h1n2	mx12_h3n2	0.01	0.08	2	1002	3895554749	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.01_0.12_1	reads_800	cl14_h1n2	mx12_h3n2	0.01	0.12	1	1001	3289629108	100		--chimeras keep
+reads_800/cl14_h1n2_mx12_h3n2_0.01_0.12_2	reads_800	cl14_h1n2	mx12_h3n2	0.01	0.12	2	1002	1562021902	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.5_0.04_1	reads_800	vn12_h5n1	vn13_h5n1	0.5	0.04	1	1001	3344545623	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.5_0.04_2	reads_800	vn12_h5n1	vn13_h5n1	0.5	0.04	2	1002	1582360301	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.5_0.08_1	reads_800	vn12_h5n1	vn13_h5n1	0.5	0.08	1	1001	3460517427	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.5_0.08_2	reads_800	vn12_h5n1	vn13_h5n1	0.5	0.08	2	1002	1464475529	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.5_0.12_1	reads_800	vn12_h5n1	vn13_h5n1	0.5	0.12	1	1001	2070457472	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.5_0.12_2	reads_800	vn12_h5n1	vn13_h5n1	0.5	0.12	2	1002	3798072634	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.1_0.04_1	reads_800	vn12_h5n1	vn13_h5n1	0.1	0.04	1	1001	1125366189	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.1_0.04_2	reads_800	vn12_h5n1	vn13_h5n1	0.1	0.04	2	1002	3659196439	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.1_0.08_1	reads_800	vn12_h5n1	vn13_h5n1	0.1	0.08	1	1001	1242120393	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.1_0.08_2	reads_800	vn12_h5n1	vn13_h5n1	0.1	0.08	2	1002	3539997043	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.1_0.12_1	reads_800	vn12_h5n1	vn13_h5n1	0.1	0.12	1	1001	4280459898	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.1_0.12_2	reads_800	vn12_h5n1	vn13_h5n1	0.1	0.12	2	1002	1714156480	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.05_0.04_1	reads_800	vn12_h5n1	vn13_h5n1	0.05	0.04	1	1001	3603171536	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.05_0.04_2	reads_800	vn12_h5n1	vn13_h5n1	0.05	0.04	2	1002	1338857834	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.05_0.08_1	reads_800	vn12_h5n1	vn13_h5n1	0.05	0.08	1	1001	3755930036	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.05_0.08_2	reads_800	vn12_h5n1	vn13_h5n1	0.05	0.08	2	1002	1188536334	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.05_0.12_1	reads_800	vn12_h5n1	vn13_h5n1	0.05	0.12	1	1001	1794446087	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.05_0.12_2	reads_800	vn12_h5n1	vn13_h5n1	0.05	0.12	2	1002	4093395645	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.02_0.04_1	reads_800	vn12_h5n1	vn13_h5n1	0.02	0.04	1	1001	3691053513	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.02_0.04_2	reads_800	vn12_h5n1	vn13_h5n1	0.02	0.04	2	1002	1158172787	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.02_0.08_1	reads_800	vn12_h5n1	vn13_h5n1	0.02	0.08	1	1001	3575380141	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.02_0.08_2	reads_800	vn12_h5n1	vn13_h5n1	0.02	0.08	2	1002	1276291351	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.02_0.12_1	reads_800	vn12_h5n1	vn13_h5n1	0.02	0.12	1	1001	1613765150	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.02_0.12_2	reads_800	vn12_h5n1	vn13_h5n1	0.02	0.12	2	1002	4181281700	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.01_0.04_1	reads_800	vn12_h5n1	vn13_h5n1	0.01	0.04	1	1001	1385039402	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.01_0.04_2	reads_800	vn12_h5n1	vn13_h5n1	0.01	0.04	2	1002	3414644624	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.01_0.08_1	reads_800	vn12_h5n1	vn13_h5n1	0.01	0.08	1	1001	1536491342	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.01_0.08_2	reads_800	vn12_h5n1	vn13_h5n1	0.01	0.08	2	1002	3265113844	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.01_0.12_1	reads_800	vn12_h5n1	vn13_h5n1	0.01	0.12	1	1001	4005502461	100		--chimeras keep
+reads_800/vn12_h5n1_vn13_h5n1_0.01_0.12_2	reads_800	vn12_h5n1	vn13_h5n1	0.01	0.12	2	1002	2008435783	100		--chimeras keep
+reads_3200/ah15_h9n2_none_0_0.04_1	reads_3200	ah15_h9n2		0	0.04	1			400		--chimeras keep
+reads_3200/ah15_h9n2_none_0_0.04_2	reads_3200	ah15_h9n2		0	0.04	2			400		--chimeras keep
+reads_3200/ah15_h9n2_none_0_0.08_1	reads_3200	ah15_h9n2		0	0.08	1			400		--chimeras keep
+reads_3200/ah15_h9n2_none_0_0.08_2	reads_3200	ah15_h9n2		0	0.08	2			400		--chimeras keep
+reads_3200/ah15_h9n2_none_0_0.12_1	reads_3200	ah15_h9n2		0	0.12	1			400		--chimeras keep
+reads_3200/ah15_h9n2_none_0_0.12_2	reads_3200	ah15_h9n2		0	0.12	2			400		--chimeras keep
+reads_3200/ca16_h3n8_none_0_0.04_1	reads_3200	ca16_h3n8		0	0.04	1			400		--chimeras keep
+reads_3200/ca16_h3n8_none_0_0.04_2	reads_3200	ca16_h3n8		0	0.04	2			400		--chimeras keep
+reads_3200/ca16_h3n8_none_0_0.08_1	reads_3200	ca16_h3n8		0	0.08	1			400		--chimeras keep
+reads_3200/ca16_h3n8_none_0_0.08_2	reads_3200	ca16_h3n8		0	0.08	2			400		--chimeras keep
+reads_3200/ca16_h3n8_none_0_0.12_1	reads_3200	ca16_h3n8		0	0.12	1			400		--chimeras keep
+reads_3200/ca16_h3n8_none_0_0.12_2	reads_3200	ca16_h3n8		0	0.12	2			400		--chimeras keep
+reads_3200/cl14_h1n2_none_0_0.04_1	reads_3200	cl14_h1n2		0	0.04	1			400		--chimeras keep
+reads_3200/cl14_h1n2_none_0_0.04_2	reads_3200	cl14_h1n2		0	0.04	2			400		--chimeras keep
+reads_3200/cl14_h1n2_none_0_0.08_1	reads_3200	cl14_h1n2		0	0.08	1			400		--chimeras keep
+reads_3200/cl14_h1n2_none_0_0.08_2	reads_3200	cl14_h1n2		0	0.08	2			400		--chimeras keep
+reads_3200/cl14_h1n2_none_0_0.12_1	reads_3200	cl14_h1n2		0	0.12	1			400		--chimeras keep
+reads_3200/cl14_h1n2_none_0_0.12_2	reads_3200	cl14_h1n2		0	0.12	2			400		--chimeras keep
+reads_3200/cl14_h3n2_none_0_0.04_1	reads_3200	cl14_h3n2		0	0.04	1			400		--chimeras keep
+reads_3200/cl14_h3n2_none_0_0.04_2	reads_3200	cl14_h3n2		0	0.04	2			400		--chimeras keep
+reads_3200/cl14_h3n2_none_0_0.08_1	reads_3200	cl14_h3n2		0	0.08	1			400		--chimeras keep
+reads_3200/cl14_h3n2_none_0_0.08_2	reads_3200	cl14_h3n2		0	0.08	2			400		--chimeras keep
+reads_3200/cl14_h3n2_none_0_0.12_1	reads_3200	cl14_h3n2		0	0.12	1			400		--chimeras keep
+reads_3200/cl14_h3n2_none_0_0.12_2	reads_3200	cl14_h3n2		0	0.12	2			400		--chimeras keep
+reads_3200/fl11_h3n8_none_0_0.04_1	reads_3200	fl11_h3n8		0	0.04	1			400		--chimeras keep
+reads_3200/fl11_h3n8_none_0_0.04_2	reads_3200	fl11_h3n8		0	0.04	2			400		--chimeras keep
+reads_3200/fl11_h3n8_none_0_0.08_1	reads_3200	fl11_h3n8		0	0.08	1			400		--chimeras keep
+reads_3200/fl11_h3n8_none_0_0.08_2	reads_3200	fl11_h3n8		0	0.08	2			400		--chimeras keep
+reads_3200/fl11_h3n8_none_0_0.12_1	reads_3200	fl11_h3n8		0	0.12	1			400		--chimeras keep
+reads_3200/fl11_h3n8_none_0_0.12_2	reads_3200	fl11_h3n8		0	0.12	2			400		--chimeras keep
+reads_3200/gd14_h5n6_none_0_0.04_1	reads_3200	gd14_h5n6		0	0.04	1			400		--chimeras keep
+reads_3200/gd14_h5n6_none_0_0.04_2	reads_3200	gd14_h5n6		0	0.04	2			400		--chimeras keep
+reads_3200/gd14_h5n6_none_0_0.08_1	reads_3200	gd14_h5n6		0	0.08	1			400		--chimeras keep
+reads_3200/gd14_h5n6_none_0_0.08_2	reads_3200	gd14_h5n6		0	0.08	2			400		--chimeras keep
+reads_3200/gd14_h5n6_none_0_0.12_1	reads_3200	gd14_h5n6		0	0.12	1			400		--chimeras keep
+reads_3200/gd14_h5n6_none_0_0.12_2	reads_3200	gd14_h5n6		0	0.12	2			400		--chimeras keep
+reads_3200/hb15_h10n8_none_0_0.04_1	reads_3200	hb15_h10n8		0	0.04	1			400		--chimeras keep
+reads_3200/hb15_h10n8_none_0_0.04_2	reads_3200	hb15_h10n8		0	0.04	2			400		--chimeras keep
+reads_3200/hb15_h10n8_none_0_0.08_1	reads_3200	hb15_h10n8		0	0.08	1			400		--chimeras keep
+reads_3200/hb15_h10n8_none_0_0.08_2	reads_3200	hb15_h10n8		0	0.08	2			400		--chimeras keep
+reads_3200/hb15_h10n8_none_0_0.12_1	reads_3200	hb15_h10n8		0	0.12	1			400		--chimeras keep
+reads_3200/hb15_h10n8_none_0_0.12_2	reads_3200	hb15_h10n8		0	0.12	2			400		--chimeras keep
+reads_3200/il15_h3n2_none_0_0.04_1	reads_3200	il15_h3n2		0	0.04	1			400		--chimeras keep
+reads_3200/il15_h3n2_none_0_0.04_2	reads_3200	il15_h3n2		0	0.04	2			400		--chimeras keep
+reads_3200/il15_h3n2_none_0_0.08_1	reads_3200	il15_h3n2		0	0.08	1			400		--chimeras keep
+reads_3200/il15_h3n2_none_0_0.08_2	reads_3200	il15_h3n2		0	0.08	2			400		--chimeras keep
+reads_3200/il15_h3n2_none_0_0.12_1	reads_3200	il15_h3n2		0	0.12	1			400		--chimeras keep
+reads_3200/il15_h3n2_none_0_0.12_2	reads_3200	il15_h3n2		0	0.12	2			400		--chimeras keep
+reads_3200/jp57_h2n2_none_0_0.04_1	reads_3200	jp57_h2n2		0	0.04	1			400		--chimeras keep
+reads_3200/jp57_h2n2_none_0_0.04_2	reads_3200	jp57_h2n2		0	0.04	2			400		--chimeras keep
+reads_3200/jp57_h2n2_none_0_0.08_1	reads_3200	jp57_h2n2		0	0.08	1			400		--chimeras keep
+reads_3200/jp57_h2n2_none_0_0.08_2	reads_3200	jp57_h2n2		0	0.08	2			400		--chimeras keep
+reads_3200/jp57_h2n2_none_0_0.12_1	reads_3200	jp57_h2n2		0	0.12	1			400		--chimeras keep
+reads_3200/jp57_h2n2_none_0_0.12_2	reads_3200	jp57_h2n2		0	0.12	2			400		--chimeras keep
+reads_3200/km17_h7n9_none_0_0.04_1	reads_3200	km17_h7n9		0	0.04	1			400		--chimeras keep
+reads_3200/km17_h7n9_none_0_0.04_2	reads_3200	km17_h7n9		0	0.04	2			400		--chimeras keep
+reads_3200/km17_h7n9_none_0_0.08_1	reads_3200	km17_h7n9		0	0.08	1			400		--chimeras keep
+reads_3200/km17_h7n9_none_0_0.08_2	reads_3200	km17_h7n9		0	0.08	2			400		--chimeras keep
+reads_3200/km17_h7n9_none_0_0.12_1	reads_3200	km17_h7n9		0	0.12	1			400		--chimeras keep
+reads_3200/km17_h7n9_none_0_0.12_2	reads_3200	km17_h7n9		0	0.12	2			400		--chimeras keep
+reads_3200/mx12_h3n2_none_0_0.04_1	reads_3200	mx12_h3n2		0	0.04	1			400		--chimeras keep
+reads_3200/mx12_h3n2_none_0_0.04_2	reads_3200	mx12_h3n2		0	0.04	2			400		--chimeras keep
+reads_3200/mx12_h3n2_none_0_0.08_1	reads_3200	mx12_h3n2		0	0.08	1			400		--chimeras keep
+reads_3200/mx12_h3n2_none_0_0.08_2	reads_3200	mx12_h3n2		0	0.08	2			400		--chimeras keep
+reads_3200/mx12_h3n2_none_0_0.12_1	reads_3200	mx12_h3n2		0	0.12	1			400		--chimeras keep
+reads_3200/mx12_h3n2_none_0_0.12_2	reads_3200	mx12_h3n2		0	0.12	2			400		--chimeras keep
+reads_3200/nl11_h7n7_none_0_0.04_1	reads_3200	nl11_h7n7		0	0.04	1			400		--chimeras keep
+reads_3200/nl11_h7n7_none_0_0.04_2	reads_3200	nl11_h7n7		0	0.04	2			400		--chimeras keep
+reads_3200/nl11_h7n7_none_0_0.08_1	reads_3200	nl11_h7n7		0	0.08	1			400		--chimeras keep
+reads_3200/nl11_h7n7_none_0_0.08_2	reads_3200	nl11_h7n7		0	0.08	2			400		--chimeras keep
+reads_3200/nl11_h7n7_none_0_0.12_1	reads_3200	nl11_h7n7		0	0.12	1			400		--chimeras keep
+reads_3200/nl11_h7n7_none_0_0.12_2	reads_3200	nl11_h7n7		0	0.12	2			400		--chimeras keep
+reads_3200/ny04_h3n2_none_0_0.04_1	reads_3200	ny04_h3n2		0	0.04	1			400		--chimeras keep
+reads_3200/ny04_h3n2_none_0_0.04_2	reads_3200	ny04_h3n2		0	0.04	2			400		--chimeras keep
+reads_3200/ny04_h3n2_none_0_0.08_1	reads_3200	ny04_h3n2		0	0.08	1			400		--chimeras keep
+reads_3200/ny04_h3n2_none_0_0.08_2	reads_3200	ny04_h3n2		0	0.08	2			400		--chimeras keep
+reads_3200/ny04_h3n2_none_0_0.12_1	reads_3200	ny04_h3n2		0	0.12	1			400		--chimeras keep
+reads_3200/ny04_h3n2_none_0_0.12_2	reads_3200	ny04_h3n2		0	0.12	2			400		--chimeras keep
+reads_3200/pr8_h1n1_none_0_0.04_1	reads_3200	pr8_h1n1		0	0.04	1			400		--chimeras keep
+reads_3200/pr8_h1n1_none_0_0.04_2	reads_3200	pr8_h1n1		0	0.04	2			400		--chimeras keep
+reads_3200/pr8_h1n1_none_0_0.08_1	reads_3200	pr8_h1n1		0	0.08	1			400		--chimeras keep
+reads_3200/pr8_h1n1_none_0_0.08_2	reads_3200	pr8_h1n1		0	0.08	2			400		--chimeras keep
+reads_3200/pr8_h1n1_none_0_0.12_1	reads_3200	pr8_h1n1		0	0.12	1			400		--chimeras keep
+reads_3200/pr8_h1n1_none_0_0.12_2	reads_3200	pr8_h1n1		0	0.12	2			400		--chimeras keep
+reads_3200/sx16_h5n8_none_0_0.04_1	reads_3200	sx16_h5n8		0	0.04	1			400		--chimeras keep
+reads_3200/sx16_h5n8_none_0_0.04_2	reads_3200	sx16_h5n8		0	0.04	2			400		--chimeras keep
+reads_3200/sx16_h5n8_none_0_0.08_1	reads_3200	sx16_h5n8		0	0.08	1			400		--chimeras keep
+reads_3200/sx16_h5n8_none_0_0.08_2	reads_3200	sx16_h5n8		0	0.08	2			400		--chimeras keep
+reads_3200/sx16_h5n8_none_0_0.12_1	reads_3200	sx16_h5n8		0	0.12	1			400		--chimeras keep
+reads_3200/sx16_h5n8_none_0_0.12_2	reads_3200	sx16_h5n8		0	0.12	2			400		--chimeras keep
+reads_3200/vn12_h5n1_none_0_0.04_1	reads_3200	vn12_h5n1		0	0.04	1			400		--chimeras keep
+reads_3200/vn12_h5n1_none_0_0.04_2	reads_3200	vn12_h5n1		0	0.04	2			400		--chimeras keep
+reads_3200/vn12_h5n1_none_0_0.08_1	reads_3200	vn12_h5n1		0	0.08	1			400		--chimeras keep
+reads_3200/vn12_h5n1_none_0_0.08_2	reads_3200	vn12_h5n1		0	0.08	2			400		--chimeras keep
+reads_3200/vn12_h5n1_none_0_0.12_1	reads_3200	vn12_h5n1		0	0.12	1			400		--chimeras keep
+reads_3200/vn12_h5n1_none_0_0.12_2	reads_3200	vn12_h5n1		0	0.12	2			400		--chimeras keep
+reads_3200/vn13_h5n1_none_0_0.04_1	reads_3200	vn13_h5n1		0	0.04	1			400		--chimeras keep
+reads_3200/vn13_h5n1_none_0_0.04_2	reads_3200	vn13_h5n1		0	0.04	2			400		--chimeras keep
+reads_3200/vn13_h5n1_none_0_0.08_1	reads_3200	vn13_h5n1		0	0.08	1			400		--chimeras keep
+reads_3200/vn13_h5n1_none_0_0.08_2	reads_3200	vn13_h5n1		0	0.08	2			400		--chimeras keep
+reads_3200/vn13_h5n1_none_0_0.12_1	reads_3200	vn13_h5n1		0	0.12	1			400		--chimeras keep
+reads_3200/vn13_h5n1_none_0_0.12_2	reads_3200	vn13_h5n1		0	0.12	2			400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.5_0.04_1	reads_3200	ny04_h3n2	vn12_h5n1	0.5	0.04	1	1001	1214416229	400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.5_0.04_2	reads_3200	ny04_h3n2	vn12_h5n1	0.5	0.04	2	1002	3513504991	400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.5_0.08_1	reads_3200	ny04_h3n2	vn12_h5n1	0.5	0.08	1	1001	1098415105	400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.5_0.08_2	reads_3200	ny04_h3n2	vn12_h5n1	0.5	0.08	2	1002	3631295931	400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.5_0.12_1	reads_3200	ny04_h3n2	vn12_h5n1	0.5	0.12	1	1001	4099120818	400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.5_0.12_2	reads_3200	ny04_h3n2	vn12_h5n1	0.5	0.12	2	1002	1834667784	400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.1_0.04_1	reads_3200	ny04_h3n2	vn12_h5n1	0.1	0.04	1	1001	3425209247	400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.1_0.04_2	reads_3200	ny04_h3n2	vn12_h5n1	0.1	0.04	2	1002	1428281893	400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.1_0.08_1	reads_3200	ny04_h3n2	vn12_h5n1	0.1	0.08	1	1001	3308417787	400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.1_0.08_2	reads_3200	ny04_h3n2	vn12_h5n1	0.1	0.08	2	1002	1547379521	400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.1_0.12_1	reads_3200	ny04_h3n2	vn12_h5n1	0.1	0.12	1	1001	1880723528	400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.1_0.12_2	reads_3200	ny04_h3n2	vn12_h5n1	0.1	0.12	2	1002	3910189554	400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.05_0.04_1	reads_3200	ny04_h3n2	vn12_h5n1	0.05	0.04	1	1001	513565282	400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.05_0.04_2	reads_3200	ny04_h3n2	vn12_h5n1	0.05	0.04	2	1002	2274702296	400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.05_0.08_1	reads_3200	ny04_h3n2	vn12_h5n1	0.05	0.08	1	1001	394697478	400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.05_0.08_2	reads_3200	ny04_h3n2	vn12_h5n1	0.05	0.08	2	1002	2391788220	400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.05_0.12_1	reads_3200	ny04_h3n2	vn12_h5n1	0.05	0.12	1	1001	2729277877	400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.05_0.12_2	reads_3200	ny04_h3n2	vn12_h5n1	0.05	0.12	2	1002	1000613903	400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.02_0.04_1	reads_3200	ny04_h3n2	vn12_h5n1	0.02	0.04	1	1001	341404539	400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.02_0.04_2	reads_3200	ny04_h3n2	vn12_h5n1	0.02	0.04	2	1002	2370845377	400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.02_0.08_1	reads_3200	ny04_h3n2	vn12_h5n1	0.02	0.08	1	1001	490967583	400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.02_0.08_2	reads_3200	ny04_h3n2	vn12_h5n1	0.02	0.08	2	1002	2219492261	400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.02_0.12_1	reads_3200	ny04_h3n2	vn12_h5n1	0.02	0.12	1	1001	2825416876	400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.02_0.12_2	reads_3200	ny04_h3n2	vn12_h5n1	0.02	0.12	2	1002	828449046	400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.01_0.04_1	reads_3200	ny04_h3n2	vn12_h5n1	0.01	0.04	1	1001	2597743768	400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.01_0.04_2	reads_3200	ny04_h3n2	vn12_h5n1	0.01	0.04	2	1002	64961826	400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.01_0.08_1	reads_3200	ny04_h3n2	vn12_h5n1	0.01	0.08	1	1001	2479658492	400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.01_0.08_2	reads_3200	ny04_h3n2	vn12_h5n1	0.01	0.08	2	1002	180732998	400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.01_0.12_1	reads_3200	ny04_h3n2	vn12_h5n1	0.01	0.12	1	1001	652703567	400		--chimeras keep
+reads_3200/ny04_h3n2_vn12_h5n1_0.01_0.12_2	reads_3200	ny04_h3n2	vn12_h5n1	0.01	0.12	2	1002	3220055797	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.5_0.04_1	reads_3200	vn12_h5n1	ny04_h3n2	0.5	0.04	1	1001	2745444717	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.5_0.04_2	reads_3200	vn12_h5n1	ny04_h3n2	0.5	0.04	2	1002	984447191	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.5_0.08_1	reads_3200	vn12_h5n1	ny04_h3n2	0.5	0.08	1	1001	2864631817	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.5_0.08_2	reads_3200	vn12_h5n1	ny04_h3n2	0.5	0.08	2	1002	867664307	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.5_0.12_1	reads_3200	vn12_h5n1	ny04_h3n2	0.5	0.12	1	1001	529871546	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.5_0.12_2	reads_3200	vn12_h5n1	ny04_h3n2	0.5	0.12	2	1002	2258395904	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.1_0.04_1	reads_3200	vn12_h5n1	ny04_h3n2	0.1	0.04	1	1001	669919127	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.1_0.04_2	reads_3200	vn12_h5n1	ny04_h3n2	0.1	0.04	2	1002	3202840109	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.1_0.08_1	reads_3200	vn12_h5n1	ny04_h3n2	0.1	0.08	1	1001	787799795	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.1_0.08_2	reads_3200	vn12_h5n1	ny04_h3n2	0.1	0.08	2	1002	3086847817	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.1_0.12_1	reads_3200	vn12_h5n1	ny04_h3n2	0.1	0.12	1	1001	2615098432	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.1_0.12_2	reads_3200	vn12_h5n1	ny04_h3n2	0.1	0.12	2	1002	47607290	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.05_0.04_1	reads_3200	vn12_h5n1	ny04_h3n2	0.05	0.04	1	1001	279719164	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.05_0.04_2	reads_3200	vn12_h5n1	ny04_h3n2	0.05	0.04	2	1002	2309324102	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.05_0.08_1	reads_3200	vn12_h5n1	ny04_h3n2	0.05	0.08	1	1001	431412632	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.05_0.08_2	reads_3200	vn12_h5n1	ny04_h3n2	0.05	0.08	2	1002	2160034850	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.05_0.12_1	reads_3200	vn12_h5n1	ny04_h3n2	0.05	0.12	1	1001	2895984427	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.05_0.12_2	reads_3200	vn12_h5n1	ny04_h3n2	0.05	0.12	2	1002	898918033	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.02_0.04_1	reads_3200	vn12_h5n1	ny04_h3n2	0.02	0.04	1	1001	443098597	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.02_0.04_2	reads_3200	vn12_h5n1	ny04_h3n2	0.02	0.04	2	1002	2204136543	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.02_0.08_1	reads_3200	vn12_h5n1	ny04_h3n2	0.02	0.08	1	1001	326360193	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.02_0.08_2	reads_3200	vn12_h5n1	ny04_h3n2	0.02	0.08	2	1002	2323287355	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.02_0.12_1	reads_3200	vn12_h5n1	ny04_h3n2	0.02	0.12	1	1001	2790800946	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.02_0.12_2	reads_3200	vn12_h5n1	ny04_h3n2	0.02	0.12	2	1002	1062301576	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.01_0.04_1	reads_3200	vn12_h5n1	ny04_h3n2	0.01	0.04	1	1001	2498109958	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.01_0.04_2	reads_3200	vn12_h5n1	ny04_h3n2	0.01	0.04	2	1002	233796540	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.01_0.08_1	reads_3200	vn12_h5n1	ny04_h3n2	0.01	0.08	1	1001	2650594146	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.01_0.08_2	reads_3200	vn12_h5n1	ny04_h3n2	0.01	0.08	2	1002	83200728	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.01_0.12_1	reads_3200	vn12_h5n1	ny04_h3n2	0.01	0.12	1	1001	685193681	400		--chimeras keep
+reads_3200/vn12_h5n1_ny04_h3n2_0.01_0.12_2	reads_3200	vn12_h5n1	ny04_h3n2	0.01	0.12	2	1002	2984142955	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.5_0.04_1	reads_3200	vn12_h5n1	km17_h7n9	0.5	0.04	1	1001	2800880106	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.5_0.04_2	reads_3200	vn12_h5n1	km17_h7n9	0.5	0.04	2	1002	1073436752	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.5_0.08_1	reads_3200	vn12_h5n1	km17_h7n9	0.5	0.08	1	1001	2951278734	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.5_0.08_2	reads_3200	vn12_h5n1	km17_h7n9	0.5	0.08	2	1002	920756532	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.5_0.12_1	reads_3200	vn12_h5n1	km17_h7n9	0.5	0.12	1	1001	448991805	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.5_0.12_2	reads_3200	vn12_h5n1	km17_h7n9	0.5	0.12	2	1002	2211070855	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.1_0.04_1	reads_3200	vn12_h5n1	km17_h7n9	0.1	0.04	1	1001	582485776	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.1_0.04_2	reads_3200	vn12_h5n1	km17_h7n9	0.1	0.04	2	1002	3148961450	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.1_0.08_1	reads_3200	vn12_h5n1	km17_h7n9	0.1	0.08	1	1001	732102260	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.1_0.08_2	reads_3200	vn12_h5n1	km17_h7n9	0.1	0.08	2	1002	2997596110	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.1_0.12_1	reads_3200	vn12_h5n1	km17_h7n9	0.1	0.12	1	1001	2659785927	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.1_0.12_2	reads_3200	vn12_h5n1	km17_h7n9	0.1	0.12	2	1002	125848957	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.05_0.04_1	reads_3200	vn12_h5n1	km17_h7n9	0.05	0.04	1	1001	1668639839	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.05_0.04_2	reads_3200	vn12_h5n1	km17_h7n9	0.05	0.04	2	1002	4202446309	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.05_0.08_1	reads_3200	vn12_h5n1	km17_h7n9	0.05	0.08	1	1001	1785697595	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.05_0.08_2	reads_3200	vn12_h5n1	km17_h7n9	0.05	0.08	2	1002	4083598465	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.05_0.12_1	reads_3200	vn12_h5n1	km17_h7n9	0.05	0.12	1	1001	3745806216	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.05_0.12_2	reads_3200	vn12_h5n1	km17_h7n9	0.05	0.12	2	1002	1179461170	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.02_0.04_1	reads_3200	vn12_h5n1	km17_h7n9	0.02	0.04	1	1001	1773167942	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.02_0.04_2	reads_3200	vn12_h5n1	km17_h7n9	0.02	0.04	2	1002	4038669564	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.02_0.08_1	reads_3200	vn12_h5n1	km17_h7n9	0.02	0.08	1	1001	1621793826	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.02_0.08_2	reads_3200	vn12_h5n1	km17_h7n9	0.02	0.08	2	1002	4188261784	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.02_0.12_1	reads_3200	vn12_h5n1	km17_h7n9	0.02	0.12	1	1001	3582033553	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.02_0.12_2	reads_3200	vn12_h5n1	km17_h7n9	0.02	0.12	2	1002	1283993387	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.01_0.04_1	reads_3200	vn12_h5n1	km17_h7n9	0.01	0.04	1	1001	3879690917	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.01_0.04_2	reads_3200	vn12_h5n1	km17_h7n9	0.01	0.04	2	1002	2117481247	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.01_0.08_1	reads_3200	vn12_h5n1	km17_h7n9	0.01	0.08	1	1001	3995442113	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.01_0.08_2	reads_3200	vn12_h5n1	km17_h7n9	0.01	0.08	2	1002	1999424123	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.01_0.12_1	reads_3200	vn12_h5n1	km17_h7n9	0.01	0.12	1	1001	1527675250	400		--chimeras keep
+reads_3200/vn12_h5n1_km17_h7n9_0.01_0.12_2	reads_3200	vn12_h5n1	km17_h7n9	0.01	0.12	2	1002	3255249096	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.5_0.04_1	reads_3200	km17_h7n9	vn13_h5n1	0.5	0.04	1	1001	2291993371	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.5_0.04_2	reads_3200	km17_h7n9	vn13_h5n1	0.5	0.04	2	1002	294935201	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.5_0.08_1	reads_3200	km17_h7n9	vn13_h5n1	0.5	0.08	1	1001	2173170303	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.5_0.08_2	reads_3200	km17_h7n9	vn13_h5n1	0.5	0.08	2	1002	412001221	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.5_0.12_1	reads_3200	km17_h7n9	vn13_h5n1	0.5	0.12	1	1001	883691724	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.5_0.12_2	reads_3200	km17_h7n9	vn13_h5n1	0.5	0.12	2	1002	2913288566	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.1_0.04_1	reads_3200	km17_h7n9	vn13_h5n1	0.1	0.04	1	1001	215418337	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.1_0.04_2	reads_3200	km17_h7n9	vn13_h5n1	0.1	0.04	2	1002	2514375771	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.1_0.08_1	reads_3200	km17_h7n9	vn13_h5n1	0.1	0.08	1	1001	97385605	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.1_0.08_2	reads_3200	km17_h7n9	vn13_h5n1	0.1	0.08	2	1002	2630135103	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.1_0.12_1	reads_3200	km17_h7n9	vn13_h5n1	0.1	0.12	1	1001	2967871030	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.1_0.12_2	reads_3200	km17_h7n9	vn13_h5n1	0.1	0.12	2	1002	703549324	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.05_0.04_1	reads_3200	km17_h7n9	vn13_h5n1	0.05	0.04	1	1001	2850144727	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.05_0.04_2	reads_3200	km17_h7n9	vn13_h5n1	0.05	0.04	2	1002	820547693	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.05_0.08_1	reads_3200	km17_h7n9	vn13_h5n1	0.05	0.08	1	1001	2700818611	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.05_0.08_2	reads_3200	km17_h7n9	vn13_h5n1	0.05	0.08	2	1002	972187913	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.05_0.12_1	reads_3200	km17_h7n9	vn13_h5n1	0.05	0.12	1	1001	366008832	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.05_0.12_2	reads_3200	km17_h7n9	vn13_h5n1	0.05	0.12	2	1002	2363067322	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.02_0.04_1	reads_3200	km17_h7n9	vn13_h5n1	0.02	0.04	1	1001	2737096910	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.02_0.04_2	reads_3200	km17_h7n9	vn13_h5n1	0.02	0.04	2	1002	976066932	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.02_0.08_1	reads_3200	km17_h7n9	vn13_h5n1	0.02	0.08	1	1001	2856202666	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.02_0.08_2	reads_3200	km17_h7n9	vn13_h5n1	0.02	0.08	2	1002	859267088	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.02_0.12_1	reads_3200	km17_h7n9	vn13_h5n1	0.02	0.12	1	1001	521523993	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.02_0.12_2	reads_3200	km17_h7n9	vn13_h5n1	0.02	0.12	2	1002	2250015395	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.01_0.04_1	reads_3200	km17_h7n9	vn13_h5n1	0.01	0.04	1	1001	766234413	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.01_0.04_2	reads_3200	km17_h7n9	vn13_h5n1	0.01	0.04	2	1002	3030556311	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.01_0.08_1	reads_3200	km17_h7n9	vn13_h5n1	0.01	0.08	1	1001	615593545	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.01_0.08_2	reads_3200	km17_h7n9	vn13_h5n1	0.01	0.08	2	1002	3182979059	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.01_0.12_1	reads_3200	km17_h7n9	vn13_h5n1	0.01	0.12	1	1001	2442843386	400		--chimeras keep
+reads_3200/km17_h7n9_vn13_h5n1_0.01_0.12_2	reads_3200	km17_h7n9	vn13_h5n1	0.01	0.12	2	1002	143885632	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.5_0.04_1	reads_3200	ah15_h9n2	vn12_h5n1	0.5	0.04	1	1001	1157001360	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.5_0.04_2	reads_3200	ah15_h9n2	vn12_h5n1	0.5	0.04	2	1002	3724484906	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.5_0.08_1	reads_3200	ah15_h9n2	vn12_h5n1	0.5	0.08	1	1001	1307347444	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.5_0.08_2	reads_3200	ah15_h9n2	vn12_h5n1	0.5	0.08	2	1002	3571832910	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.5_0.12_1	reads_3200	ah15_h9n2	vn12_h5n1	0.5	0.12	1	1001	4173818695	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.5_0.12_2	reads_3200	ah15_h9n2	vn12_h5n1	0.5	0.12	2	1002	1640905469	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.1_0.04_1	reads_3200	ah15_h9n2	vn12_h5n1	0.1	0.04	1	1001	3233578602	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.1_0.04_2	reads_3200	ah15_h9n2	vn12_h5n1	0.1	0.04	2	1002	1505046480	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.1_0.08_1	reads_3200	ah15_h9n2	vn12_h5n1	0.1	0.08	1	1001	3383133966	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.1_0.08_2	reads_3200	ah15_h9n2	vn12_h5n1	0.1	0.08	2	1002	1353701044	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.1_0.12_1	reads_3200	ah15_h9n2	vn12_h5n1	0.1	0.12	1	1001	2089641405	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.1_0.12_2	reads_3200	ah15_h9n2	vn12_h5n1	0.1	0.12	2	1002	3850646535	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.05_0.04_1	reads_3200	ah15_h9n2	vn12_h5n1	0.05	0.04	1	1001	3544707076	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.05_0.04_2	reads_3200	ah15_h9n2	vn12_h5n1	0.05	0.04	2	1002	1246667198	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.05_0.08_1	reads_3200	ah15_h9n2	vn12_h5n1	0.05	0.08	1	1001	3663530336	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.05_0.08_2	reads_3200	ah15_h9n2	vn12_h5n1	0.05	0.08	2	1002	1129601242	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.05_0.12_1	reads_3200	ah15_h9n2	vn12_h5n1	0.05	0.12	1	1001	1870064595	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.05_0.12_2	reads_3200	ah15_h9n2	vn12_h5n1	0.05	0.12	2	1002	4135565929	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.02_0.04_1	reads_3200	ah15_h9n2	vn12_h5n1	0.02	0.04	1	1001	3649239325	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.02_0.04_2	reads_3200	ah15_h9n2	vn12_h5n1	0.02	0.04	2	1002	1082894503	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.02_0.08_1	reads_3200	ah15_h9n2	vn12_h5n1	0.02	0.08	1	1001	3499622521	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.02_0.08_2	reads_3200	ah15_h9n2	vn12_h5n1	0.02	0.08	2	1002	1234260419	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.02_0.12_1	reads_3200	ah15_h9n2	vn12_h5n1	0.02	0.12	1	1001	1706287818	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.02_0.12_2	reads_3200	ah15_h9n2	vn12_h5n1	0.02	0.12	2	1002	4240094064	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.01_0.04_1	reads_3200	ah15_h9n2	vn12_h5n1	0.01	0.04	1	1001	1460535038	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.01_0.04_2	reads_3200	ah15_h9n2	vn12_h5n1	0.01	0.04	2	1002	3456413508	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.01_0.08_1	reads_3200	ah15_h9n2	vn12_h5n1	0.01	0.08	1	1001	1578567578	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.01_0.08_2	reads_3200	ah15_h9n2	vn12_h5n1	0.01	0.08	2	1002	3340654112	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.01_0.12_1	reads_3200	ah15_h9n2	vn12_h5n1	0.01	0.12	1	1001	3946636585	400		--chimeras keep
+reads_3200/ah15_h9n2_vn12_h5n1_0.01_0.12_2	reads_3200	ah15_h9n2	vn12_h5n1	0.01	0.12	2	1002	1916122259	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.5_0.04_1	reads_3200	km17_h7n9	ah15_h9n2	0.5	0.04	1	1001	4003264875	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.5_0.04_2	reads_3200	km17_h7n9	ah15_h9n2	0.5	0.04	2	1002	2006296785	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.5_0.08_1	reads_3200	km17_h7n9	ah15_h9n2	0.5	0.08	1	1001	3884318735	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.5_0.08_2	reads_3200	km17_h7n9	ah15_h9n2	0.5	0.08	2	1002	2123321781	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.5_0.12_1	reads_3200	km17_h7n9	ah15_h9n2	0.5	0.12	1	1001	1387127484	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.5_0.12_2	reads_3200	km17_h7n9	ah15_h9n2	0.5	0.12	2	1002	3416568582	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.1_0.04_1	reads_3200	km17_h7n9	ah15_h9n2	0.1	0.04	1	1001	1792472977	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.1_0.04_2	reads_3200	km17_h7n9	ah15_h9n2	0.1	0.04	2	1002	4091520555	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.1_0.08_1	reads_3200	km17_h7n9	ah15_h9n2	0.1	0.08	1	1001	1674317557	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.1_0.08_2	reads_3200	km17_h7n9	ah15_h9n2	0.1	0.08	2	1002	4207238991	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.1_0.12_1	reads_3200	km17_h7n9	ah15_h9n2	0.1	0.12	1	1001	3605523526	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.1_0.12_2	reads_3200	km17_h7n9	ah15_h9n2	0.1	0.12	2	1002	1341046268	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.05_0.04_1	reads_3200	km17_h7n9	ah15_h9n2	0.05	0.04	1	1001	4186091801	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.05_0.04_2	reads_3200	km17_h7n9	ah15_h9n2	0.05	0.04	2	1002	1619779747	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.05_0.08_1	reads_3200	km17_h7n9	ah15_h9n2	0.05	0.08	1	1001	4036511869	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.05_0.08_2	reads_3200	km17_h7n9	ah15_h9n2	0.05	0.08	2	1002	1771116999	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.05_0.12_1	reads_3200	km17_h7n9	ah15_h9n2	0.05	0.12	1	1001	1169402574	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.05_0.12_2	reads_3200	km17_h7n9	ah15_h9n2	0.05	0.12	2	1002	3703241588	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.02_0.04_1	reads_3200	km17_h7n9	ah15_h9n2	0.02	0.04	1	1001	4081563648	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.02_0.04_2	reads_3200	km17_h7n9	ah15_h9n2	0.02	0.04	2	1002	1783556538	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.02_0.08_1	reads_3200	km17_h7n9	ah15_h9n2	0.02	0.08	1	1001	4200415588	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.02_0.08_2	reads_3200	km17_h7n9	ah15_h9n2	0.02	0.08	2	1002	1666453726	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.02_0.12_1	reads_3200	km17_h7n9	ah15_h9n2	0.02	0.12	1	1001	1333175255	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.02_0.12_2	reads_3200	km17_h7n9	ah15_h9n2	0.02	0.12	2	1002	3598709357	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.01_0.04_1	reads_3200	km17_h7n9	ah15_h9n2	0.01	0.04	1	1001	2110308323	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.01_0.04_2	reads_3200	km17_h7n9	ah15_h9n2	0.01	0.04	2	1002	3837914713	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.01_0.08_1	reads_3200	km17_h7n9	ah15_h9n2	0.01	0.08	1	1001	1959937671	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.01_0.08_2	reads_3200	km17_h7n9	ah15_h9n2	0.01	0.08	2	1002	3990558525	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.01_0.12_1	reads_3200	km17_h7n9	ah15_h9n2	0.01	0.12	1	1001	3254363188	400		--chimeras keep
+reads_3200/km17_h7n9_ah15_h9n2_0.01_0.12_2	reads_3200	km17_h7n9	ah15_h9n2	0.01	0.12	2	1002	1492186510	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.5_0.04_1	reads_3200	pr8_h1n1	ny04_h3n2	0.5	0.04	1	1001	134974607	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.5_0.04_2	reads_3200	pr8_h1n1	ny04_h3n2	0.5	0.04	2	1002	2432884021	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.5_0.08_1	reads_3200	pr8_h1n1	ny04_h3n2	0.5	0.08	1	1001	17921515	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.5_0.08_2	reads_3200	pr8_h1n1	ny04_h3n2	0.5	0.08	2	1002	2551718993	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.5_0.12_1	reads_3200	pr8_h1n1	ny04_h3n2	0.5	0.12	1	1001	3023738712	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.5_0.12_2	reads_3200	pr8_h1n1	ny04_h3n2	0.5	0.12	2	1002	758367970	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.1_0.04_1	reads_3200	pr8_h1n1	ny04_h3n2	0.1	0.04	1	1001	2353103477	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.1_0.04_2	reads_3200	pr8_h1n1	ny04_h3n2	0.1	0.04	2	1002	357094351	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.1_0.08_1	reads_3200	pr8_h1n1	ny04_h3n2	0.1	0.08	1	1001	2237365009	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.1_0.08_2	reads_3200	pr8_h1n1	ny04_h3n2	0.1	0.08	2	1002	475146923	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.1_0.12_1	reads_3200	pr8_h1n1	ny04_h3n2	0.1	0.12	1	1001	812685730	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.1_0.12_2	reads_3200	pr8_h1n1	ny04_h3n2	0.1	0.12	2	1002	2843330584	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.05_0.04_1	reads_3200	pr8_h1n1	ny04_h3n2	0.05	0.04	1	1001	1577254925	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.05_0.04_2	reads_3200	pr8_h1n1	ny04_h3n2	0.05	0.04	2	1002	3339342263	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.05_0.08_1	reads_3200	pr8_h1n1	ny04_h3n2	0.05	0.08	1	1001	1461320041	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.05_0.08_2	reads_3200	pr8_h1n1	ny04_h3n2	0.05	0.08	2	1002	3457198291	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.05_0.12_1	reads_3200	pr8_h1n1	ny04_h3n2	0.05	0.12	1	1001	3794934746	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.05_0.12_2	reads_3200	pr8_h1n1	ny04_h3n2	0.05	0.12	2	1002	2067483232	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.02_0.04_1	reads_3200	pr8_h1n1	ny04_h3n2	0.02	0.04	1	1001	1422264596	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.02_0.04_2	reads_3200	pr8_h1n1	ny04_h3n2	0.02	0.04	2	1002	3452917934	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.02_0.08_1	reads_3200	pr8_h1n1	ny04_h3n2	0.02	0.08	1	1001	1574760560	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.02_0.08_2	reads_3200	pr8_h1n1	ny04_h3n2	0.02	0.08	2	1002	3302334922	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.02_0.12_1	reads_3200	pr8_h1n1	ny04_h3n2	0.02	0.12	1	1001	3908506307	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.02_0.12_2	reads_3200	pr8_h1n1	ny04_h3n2	0.02	0.12	2	1002	1912488825	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.01_0.04_1	reads_3200	pr8_h1n1	ny04_h3n2	0.01	0.04	1	1001	3662221047	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.01_0.04_2	reads_3200	pr8_h1n1	ny04_h3n2	0.01	0.04	2	1002	1128292173	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.01_0.08_1	reads_3200	pr8_h1n1	ny04_h3n2	0.01	0.08	1	1001	3545495443	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.01_0.08_2	reads_3200	pr8_h1n1	ny04_h3n2	0.01	0.08	2	1002	1247454761	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.01_0.12_1	reads_3200	pr8_h1n1	ny04_h3n2	0.01	0.12	1	1001	1719145760	400		--chimeras keep
+reads_3200/pr8_h1n1_ny04_h3n2_0.01_0.12_2	reads_3200	pr8_h1n1	ny04_h3n2	0.01	0.12	2	1002	4285613210	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.5_0.04_1	reads_3200	cl14_h1n2	mx12_h3n2	0.5	0.04	1	1001	78539436	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.5_0.04_2	reads_3200	cl14_h1n2	mx12_h3n2	0.5	0.04	2	1002	2644982550	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.5_0.08_1	reads_3200	cl14_h1n2	mx12_h3n2	0.5	0.08	1	1001	229938120	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.5_0.08_2	reads_3200	cl14_h1n2	mx12_h3n2	0.5	0.08	2	1002	2495464050	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.5_0.12_1	reads_3200	cl14_h1n2	mx12_h3n2	0.5	0.12	1	1001	3097457019	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.5_0.12_2	reads_3200	cl14_h1n2	mx12_h3n2	0.5	0.12	2	1002	563486913	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.1_0.04_1	reads_3200	cl14_h1n2	mx12_h3n2	0.1	0.04	1	1001	2162451542	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.1_0.04_2	reads_3200	cl14_h1n2	mx12_h3n2	0.1	0.04	2	1002	434976236	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.1_0.08_1	reads_3200	cl14_h1n2	mx12_h3n2	0.1	0.08	1	1001	2315164978	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.1_0.08_2	reads_3200	cl14_h1n2	mx12_h3n2	0.1	0.08	2	1002	284675208	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.1_0.12_1	reads_3200	cl14_h1n2	mx12_h3n2	0.1	0.12	1	1001	1020624769	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.1_0.12_2	reads_3200	cl14_h1n2	mx12_h3n2	0.1	0.12	2	1002	2782670395	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.05_0.04_1	reads_3200	cl14_h1n2	mx12_h3n2	0.05	0.04	1	1001	4234728601	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.05_0.04_2	reads_3200	cl14_h1n2	mx12_h3n2	0.05	0.04	2	1002	1700889891	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.05_0.08_1	reads_3200	cl14_h1n2	mx12_h3n2	0.05	0.08	1	1001	4117900797	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.05_0.08_2	reads_3200	cl14_h1n2	mx12_h3n2	0.05	0.08	2	1002	1820032071	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.05_0.12_1	reads_3200	cl14_h1n2	mx12_h3n2	0.05	0.12	1	1001	1079627598	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.05_0.12_2	reads_3200	cl14_h1n2	mx12_h3n2	0.05	0.12	2	1002	3645939444	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.02_0.04_1	reads_3200	cl14_h1n2	mx12_h3n2	0.02	0.04	1	1001	4138589568	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.02_0.04_2	reads_3200	cl14_h1n2	mx12_h3n2	0.02	0.04	2	1002	1873054778	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.02_0.08_1	reads_3200	cl14_h1n2	mx12_h3n2	0.02	0.08	1	1001	4290192612	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.02_0.08_2	reads_3200	cl14_h1n2	mx12_h3n2	0.02	0.08	2	1002	1723757918	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.02_0.12_1	reads_3200	cl14_h1n2	mx12_h3n2	0.02	0.12	1	1001	1251788375	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.02_0.12_2	reads_3200	cl14_h1n2	mx12_h3n2	0.02	0.12	2	1002	3549796333	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.01_0.04_1	reads_3200	cl14_h1n2	mx12_h3n2	0.01	0.04	1	1001	2015550051	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.01_0.04_2	reads_3200	cl14_h1n2	mx12_h3n2	0.01	0.04	2	1002	3777727449	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.01_0.08_1	reads_3200	cl14_h1n2	mx12_h3n2	0.01	0.08	1	1001	1899504391	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.01_0.08_2	reads_3200	cl14_h1n2	mx12_h3n2	0.01	0.08	2	1002	3895554749	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.01_0.12_1	reads_3200	cl14_h1n2	mx12_h3n2	0.01	0.12	1	1001	3289629108	400		--chimeras keep
+reads_3200/cl14_h1n2_mx12_h3n2_0.01_0.12_2	reads_3200	cl14_h1n2	mx12_h3n2	0.01	0.12	2	1002	1562021902	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.5_0.04_1	reads_3200	vn12_h5n1	vn13_h5n1	0.5	0.04	1	1001	3344545623	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.5_0.04_2	reads_3200	vn12_h5n1	vn13_h5n1	0.5	0.04	2	1002	1582360301	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.5_0.08_1	reads_3200	vn12_h5n1	vn13_h5n1	0.5	0.08	1	1001	3460517427	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.5_0.08_2	reads_3200	vn12_h5n1	vn13_h5n1	0.5	0.08	2	1002	1464475529	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.5_0.12_1	reads_3200	vn12_h5n1	vn13_h5n1	0.5	0.12	1	1001	2070457472	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.5_0.12_2	reads_3200	vn12_h5n1	vn13_h5n1	0.5	0.12	2	1002	3798072634	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.1_0.04_1	reads_3200	vn12_h5n1	vn13_h5n1	0.1	0.04	1	1001	1125366189	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.1_0.04_2	reads_3200	vn12_h5n1	vn13_h5n1	0.1	0.04	2	1002	3659196439	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.1_0.08_1	reads_3200	vn12_h5n1	vn13_h5n1	0.1	0.08	1	1001	1242120393	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.1_0.08_2	reads_3200	vn12_h5n1	vn13_h5n1	0.1	0.08	2	1002	3539997043	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.1_0.12_1	reads_3200	vn12_h5n1	vn13_h5n1	0.1	0.12	1	1001	4280459898	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.1_0.12_2	reads_3200	vn12_h5n1	vn13_h5n1	0.1	0.12	2	1002	1714156480	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.05_0.04_1	reads_3200	vn12_h5n1	vn13_h5n1	0.05	0.04	1	1001	3603171536	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.05_0.04_2	reads_3200	vn12_h5n1	vn13_h5n1	0.05	0.04	2	1002	1338857834	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.05_0.08_1	reads_3200	vn12_h5n1	vn13_h5n1	0.05	0.08	1	1001	3755930036	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.05_0.08_2	reads_3200	vn12_h5n1	vn13_h5n1	0.05	0.08	2	1002	1188536334	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.05_0.12_1	reads_3200	vn12_h5n1	vn13_h5n1	0.05	0.12	1	1001	1794446087	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.05_0.12_2	reads_3200	vn12_h5n1	vn13_h5n1	0.05	0.12	2	1002	4093395645	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.02_0.04_1	reads_3200	vn12_h5n1	vn13_h5n1	0.02	0.04	1	1001	3691053513	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.02_0.04_2	reads_3200	vn12_h5n1	vn13_h5n1	0.02	0.04	2	1002	1158172787	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.02_0.08_1	reads_3200	vn12_h5n1	vn13_h5n1	0.02	0.08	1	1001	3575380141	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.02_0.08_2	reads_3200	vn12_h5n1	vn13_h5n1	0.02	0.08	2	1002	1276291351	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.02_0.12_1	reads_3200	vn12_h5n1	vn13_h5n1	0.02	0.12	1	1001	1613765150	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.02_0.12_2	reads_3200	vn12_h5n1	vn13_h5n1	0.02	0.12	2	1002	4181281700	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.01_0.04_1	reads_3200	vn12_h5n1	vn13_h5n1	0.01	0.04	1	1001	1385039402	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.01_0.04_2	reads_3200	vn12_h5n1	vn13_h5n1	0.01	0.04	2	1002	3414644624	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.01_0.08_1	reads_3200	vn12_h5n1	vn13_h5n1	0.01	0.08	1	1001	1536491342	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.01_0.08_2	reads_3200	vn12_h5n1	vn13_h5n1	0.01	0.08	2	1002	3265113844	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.01_0.12_1	reads_3200	vn12_h5n1	vn13_h5n1	0.01	0.12	1	1001	4005502461	400		--chimeras keep
+reads_3200/vn12_h5n1_vn13_h5n1_0.01_0.12_2	reads_3200	vn12_h5n1	vn13_h5n1	0.01	0.12	2	1002	2008435783	400		--chimeras keep
+reads_32000/ah15_h9n2_none_0_0.04_1	reads_32000	ah15_h9n2		0	0.04	1			4000		--chimeras keep
+reads_32000/ah15_h9n2_none_0_0.04_2	reads_32000	ah15_h9n2		0	0.04	2			4000		--chimeras keep
+reads_32000/ah15_h9n2_none_0_0.08_1	reads_32000	ah15_h9n2		0	0.08	1			4000		--chimeras keep
+reads_32000/ah15_h9n2_none_0_0.08_2	reads_32000	ah15_h9n2		0	0.08	2			4000		--chimeras keep
+reads_32000/ah15_h9n2_none_0_0.12_1	reads_32000	ah15_h9n2		0	0.12	1			4000		--chimeras keep
+reads_32000/ah15_h9n2_none_0_0.12_2	reads_32000	ah15_h9n2		0	0.12	2			4000		--chimeras keep
+reads_32000/ca16_h3n8_none_0_0.04_1	reads_32000	ca16_h3n8		0	0.04	1			4000		--chimeras keep
+reads_32000/ca16_h3n8_none_0_0.04_2	reads_32000	ca16_h3n8		0	0.04	2			4000		--chimeras keep
+reads_32000/ca16_h3n8_none_0_0.08_1	reads_32000	ca16_h3n8		0	0.08	1			4000		--chimeras keep
+reads_32000/ca16_h3n8_none_0_0.08_2	reads_32000	ca16_h3n8		0	0.08	2			4000		--chimeras keep
+reads_32000/ca16_h3n8_none_0_0.12_1	reads_32000	ca16_h3n8		0	0.12	1			4000		--chimeras keep
+reads_32000/ca16_h3n8_none_0_0.12_2	reads_32000	ca16_h3n8		0	0.12	2			4000		--chimeras keep
+reads_32000/cl14_h1n2_none_0_0.04_1	reads_32000	cl14_h1n2		0	0.04	1			4000		--chimeras keep
+reads_32000/cl14_h1n2_none_0_0.04_2	reads_32000	cl14_h1n2		0	0.04	2			4000		--chimeras keep
+reads_32000/cl14_h1n2_none_0_0.08_1	reads_32000	cl14_h1n2		0	0.08	1			4000		--chimeras keep
+reads_32000/cl14_h1n2_none_0_0.08_2	reads_32000	cl14_h1n2		0	0.08	2			4000		--chimeras keep
+reads_32000/cl14_h1n2_none_0_0.12_1	reads_32000	cl14_h1n2		0	0.12	1			4000		--chimeras keep
+reads_32000/cl14_h1n2_none_0_0.12_2	reads_32000	cl14_h1n2		0	0.12	2			4000		--chimeras keep
+reads_32000/cl14_h3n2_none_0_0.04_1	reads_32000	cl14_h3n2		0	0.04	1			4000		--chimeras keep
+reads_32000/cl14_h3n2_none_0_0.04_2	reads_32000	cl14_h3n2		0	0.04	2			4000		--chimeras keep
+reads_32000/cl14_h3n2_none_0_0.08_1	reads_32000	cl14_h3n2		0	0.08	1			4000		--chimeras keep
+reads_32000/cl14_h3n2_none_0_0.08_2	reads_32000	cl14_h3n2		0	0.08	2			4000		--chimeras keep
+reads_32000/cl14_h3n2_none_0_0.12_1	reads_32000	cl14_h3n2		0	0.12	1			4000		--chimeras keep
+reads_32000/cl14_h3n2_none_0_0.12_2	reads_32000	cl14_h3n2		0	0.12	2			4000		--chimeras keep
+reads_32000/fl11_h3n8_none_0_0.04_1	reads_32000	fl11_h3n8		0	0.04	1			4000		--chimeras keep
+reads_32000/fl11_h3n8_none_0_0.04_2	reads_32000	fl11_h3n8		0	0.04	2			4000		--chimeras keep
+reads_32000/fl11_h3n8_none_0_0.08_1	reads_32000	fl11_h3n8		0	0.08	1			4000		--chimeras keep
+reads_32000/fl11_h3n8_none_0_0.08_2	reads_32000	fl11_h3n8		0	0.08	2			4000		--chimeras keep
+reads_32000/fl11_h3n8_none_0_0.12_1	reads_32000	fl11_h3n8		0	0.12	1			4000		--chimeras keep
+reads_32000/fl11_h3n8_none_0_0.12_2	reads_32000	fl11_h3n8		0	0.12	2			4000		--chimeras keep
+reads_32000/gd14_h5n6_none_0_0.04_1	reads_32000	gd14_h5n6		0	0.04	1			4000		--chimeras keep
+reads_32000/gd14_h5n6_none_0_0.04_2	reads_32000	gd14_h5n6		0	0.04	2			4000		--chimeras keep
+reads_32000/gd14_h5n6_none_0_0.08_1	reads_32000	gd14_h5n6		0	0.08	1			4000		--chimeras keep
+reads_32000/gd14_h5n6_none_0_0.08_2	reads_32000	gd14_h5n6		0	0.08	2			4000		--chimeras keep
+reads_32000/gd14_h5n6_none_0_0.12_1	reads_32000	gd14_h5n6		0	0.12	1			4000		--chimeras keep
+reads_32000/gd14_h5n6_none_0_0.12_2	reads_32000	gd14_h5n6		0	0.12	2			4000		--chimeras keep
+reads_32000/hb15_h10n8_none_0_0.04_1	reads_32000	hb15_h10n8		0	0.04	1			4000		--chimeras keep
+reads_32000/hb15_h10n8_none_0_0.04_2	reads_32000	hb15_h10n8		0	0.04	2			4000		--chimeras keep
+reads_32000/hb15_h10n8_none_0_0.08_1	reads_32000	hb15_h10n8		0	0.08	1			4000		--chimeras keep
+reads_32000/hb15_h10n8_none_0_0.08_2	reads_32000	hb15_h10n8		0	0.08	2			4000		--chimeras keep
+reads_32000/hb15_h10n8_none_0_0.12_1	reads_32000	hb15_h10n8		0	0.12	1			4000		--chimeras keep
+reads_32000/hb15_h10n8_none_0_0.12_2	reads_32000	hb15_h10n8		0	0.12	2			4000		--chimeras keep
+reads_32000/il15_h3n2_none_0_0.04_1	reads_32000	il15_h3n2		0	0.04	1			4000		--chimeras keep
+reads_32000/il15_h3n2_none_0_0.04_2	reads_32000	il15_h3n2		0	0.04	2			4000		--chimeras keep
+reads_32000/il15_h3n2_none_0_0.08_1	reads_32000	il15_h3n2		0	0.08	1			4000		--chimeras keep
+reads_32000/il15_h3n2_none_0_0.08_2	reads_32000	il15_h3n2		0	0.08	2			4000		--chimeras keep
+reads_32000/il15_h3n2_none_0_0.12_1	reads_32000	il15_h3n2		0	0.12	1			4000		--chimeras keep
+reads_32000/il15_h3n2_none_0_0.12_2	reads_32000	il15_h3n2		0	0.12	2			4000		--chimeras keep
+reads_32000/jp57_h2n2_none_0_0.04_1	reads_32000	jp57_h2n2		0	0.04	1			4000		--chimeras keep
+reads_32000/jp57_h2n2_none_0_0.04_2	reads_32000	jp57_h2n2		0	0.04	2			4000		--chimeras keep
+reads_32000/jp57_h2n2_none_0_0.08_1	reads_32000	jp57_h2n2		0	0.08	1			4000		--chimeras keep
+reads_32000/jp57_h2n2_none_0_0.08_2	reads_32000	jp57_h2n2		0	0.08	2			4000		--chimeras keep
+reads_32000/jp57_h2n2_none_0_0.12_1	reads_32000	jp57_h2n2		0	0.12	1			4000		--chimeras keep
+reads_32000/jp57_h2n2_none_0_0.12_2	reads_32000	jp57_h2n2		0	0.12	2			4000		--chimeras keep
+reads_32000/km17_h7n9_none_0_0.04_1	reads_32000	km17_h7n9		0	0.04	1			4000		--chimeras keep
+reads_32000/km17_h7n9_none_0_0.04_2	reads_32000	km17_h7n9		0	0.04	2			4000		--chimeras keep
+reads_32000/km17_h7n9_none_0_0.08_1	reads_32000	km17_h7n9		0	0.08	1			4000		--chimeras keep
+reads_32000/km17_h7n9_none_0_0.08_2	reads_32000	km17_h7n9		0	0.08	2			4000		--chimeras keep
+reads_32000/km17_h7n9_none_0_0.12_1	reads_32000	km17_h7n9		0	0.12	1			4000		--chimeras keep
+reads_32000/km17_h7n9_none_0_0.12_2	reads_32000	km17_h7n9		0	0.12	2			4000		--chimeras keep
+reads_32000/mx12_h3n2_none_0_0.04_1	reads_32000	mx12_h3n2		0	0.04	1			4000		--chimeras keep
+reads_32000/mx12_h3n2_none_0_0.04_2	reads_32000	mx12_h3n2		0	0.04	2			4000		--chimeras keep
+reads_32000/mx12_h3n2_none_0_0.08_1	reads_32000	mx12_h3n2		0	0.08	1			4000		--chimeras keep
+reads_32000/mx12_h3n2_none_0_0.08_2	reads_32000	mx12_h3n2		0	0.08	2			4000		--chimeras keep
+reads_32000/mx12_h3n2_none_0_0.12_1	reads_32000	mx12_h3n2		0	0.12	1			4000		--chimeras keep
+reads_32000/mx12_h3n2_none_0_0.12_2	reads_32000	mx12_h3n2		0	0.12	2			4000		--chimeras keep
+reads_32000/nl11_h7n7_none_0_0.04_1	reads_32000	nl11_h7n7		0	0.04	1			4000		--chimeras keep
+reads_32000/nl11_h7n7_none_0_0.04_2	reads_32000	nl11_h7n7		0	0.04	2			4000		--chimeras keep
+reads_32000/nl11_h7n7_none_0_0.08_1	reads_32000	nl11_h7n7		0	0.08	1			4000		--chimeras keep
+reads_32000/nl11_h7n7_none_0_0.08_2	reads_32000	nl11_h7n7		0	0.08	2			4000		--chimeras keep
+reads_32000/nl11_h7n7_none_0_0.12_1	reads_32000	nl11_h7n7		0	0.12	1			4000		--chimeras keep
+reads_32000/nl11_h7n7_none_0_0.12_2	reads_32000	nl11_h7n7		0	0.12	2			4000		--chimeras keep
+reads_32000/ny04_h3n2_none_0_0.04_1	reads_32000	ny04_h3n2		0	0.04	1			4000		--chimeras keep
+reads_32000/ny04_h3n2_none_0_0.04_2	reads_32000	ny04_h3n2		0	0.04	2			4000		--chimeras keep
+reads_32000/ny04_h3n2_none_0_0.08_1	reads_32000	ny04_h3n2		0	0.08	1			4000		--chimeras keep
+reads_32000/ny04_h3n2_none_0_0.08_2	reads_32000	ny04_h3n2		0	0.08	2			4000		--chimeras keep
+reads_32000/ny04_h3n2_none_0_0.12_1	reads_32000	ny04_h3n2		0	0.12	1			4000		--chimeras keep
+reads_32000/ny04_h3n2_none_0_0.12_2	reads_32000	ny04_h3n2		0	0.12	2			4000		--chimeras keep
+reads_32000/pr8_h1n1_none_0_0.04_1	reads_32000	pr8_h1n1		0	0.04	1			4000		--chimeras keep
+reads_32000/pr8_h1n1_none_0_0.04_2	reads_32000	pr8_h1n1		0	0.04	2			4000		--chimeras keep
+reads_32000/pr8_h1n1_none_0_0.08_1	reads_32000	pr8_h1n1		0	0.08	1			4000		--chimeras keep
+reads_32000/pr8_h1n1_none_0_0.08_2	reads_32000	pr8_h1n1		0	0.08	2			4000		--chimeras keep
+reads_32000/pr8_h1n1_none_0_0.12_1	reads_32000	pr8_h1n1		0	0.12	1			4000		--chimeras keep
+reads_32000/pr8_h1n1_none_0_0.12_2	reads_32000	pr8_h1n1		0	0.12	2			4000		--chimeras keep
+reads_32000/sx16_h5n8_none_0_0.04_1	reads_32000	sx16_h5n8		0	0.04	1			4000		--chimeras keep
+reads_32000/sx16_h5n8_none_0_0.04_2	reads_32000	sx16_h5n8		0	0.04	2			4000		--chimeras keep
+reads_32000/sx16_h5n8_none_0_0.08_1	reads_32000	sx16_h5n8		0	0.08	1			4000		--chimeras keep
+reads_32000/sx16_h5n8_none_0_0.08_2	reads_32000	sx16_h5n8		0	0.08	2			4000		--chimeras keep
+reads_32000/sx16_h5n8_none_0_0.12_1	reads_32000	sx16_h5n8		0	0.12	1			4000		--chimeras keep
+reads_32000/sx16_h5n8_none_0_0.12_2	reads_32000	sx16_h5n8		0	0.12	2			4000		--chimeras keep
+reads_32000/vn12_h5n1_none_0_0.04_1	reads_32000	vn12_h5n1		0	0.04	1			4000		--chimeras keep
+reads_32000/vn12_h5n1_none_0_0.04_2	reads_32000	vn12_h5n1		0	0.04	2			4000		--chimeras keep
+reads_32000/vn12_h5n1_none_0_0.08_1	reads_32000	vn12_h5n1		0	0.08	1			4000		--chimeras keep
+reads_32000/vn12_h5n1_none_0_0.08_2	reads_32000	vn12_h5n1		0	0.08	2			4000		--chimeras keep
+reads_32000/vn12_h5n1_none_0_0.12_1	reads_32000	vn12_h5n1		0	0.12	1			4000		--chimeras keep
+reads_32000/vn12_h5n1_none_0_0.12_2	reads_32000	vn12_h5n1		0	0.12	2			4000		--chimeras keep
+reads_32000/vn13_h5n1_none_0_0.04_1	reads_32000	vn13_h5n1		0	0.04	1			4000		--chimeras keep
+reads_32000/vn13_h5n1_none_0_0.04_2	reads_32000	vn13_h5n1		0	0.04	2			4000		--chimeras keep
+reads_32000/vn13_h5n1_none_0_0.08_1	reads_32000	vn13_h5n1		0	0.08	1			4000		--chimeras keep
+reads_32000/vn13_h5n1_none_0_0.08_2	reads_32000	vn13_h5n1		0	0.08	2			4000		--chimeras keep
+reads_32000/vn13_h5n1_none_0_0.12_1	reads_32000	vn13_h5n1		0	0.12	1			4000		--chimeras keep
+reads_32000/vn13_h5n1_none_0_0.12_2	reads_32000	vn13_h5n1		0	0.12	2			4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.5_0.04_1	reads_32000	ny04_h3n2	vn12_h5n1	0.5	0.04	1	1001	1214416229	4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.5_0.04_2	reads_32000	ny04_h3n2	vn12_h5n1	0.5	0.04	2	1002	3513504991	4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.5_0.08_1	reads_32000	ny04_h3n2	vn12_h5n1	0.5	0.08	1	1001	1098415105	4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.5_0.08_2	reads_32000	ny04_h3n2	vn12_h5n1	0.5	0.08	2	1002	3631295931	4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.5_0.12_1	reads_32000	ny04_h3n2	vn12_h5n1	0.5	0.12	1	1001	4099120818	4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.5_0.12_2	reads_32000	ny04_h3n2	vn12_h5n1	0.5	0.12	2	1002	1834667784	4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.1_0.04_1	reads_32000	ny04_h3n2	vn12_h5n1	0.1	0.04	1	1001	3425209247	4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.1_0.04_2	reads_32000	ny04_h3n2	vn12_h5n1	0.1	0.04	2	1002	1428281893	4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.1_0.08_1	reads_32000	ny04_h3n2	vn12_h5n1	0.1	0.08	1	1001	3308417787	4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.1_0.08_2	reads_32000	ny04_h3n2	vn12_h5n1	0.1	0.08	2	1002	1547379521	4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.1_0.12_1	reads_32000	ny04_h3n2	vn12_h5n1	0.1	0.12	1	1001	1880723528	4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.1_0.12_2	reads_32000	ny04_h3n2	vn12_h5n1	0.1	0.12	2	1002	3910189554	4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.05_0.04_1	reads_32000	ny04_h3n2	vn12_h5n1	0.05	0.04	1	1001	513565282	4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.05_0.04_2	reads_32000	ny04_h3n2	vn12_h5n1	0.05	0.04	2	1002	2274702296	4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.05_0.08_1	reads_32000	ny04_h3n2	vn12_h5n1	0.05	0.08	1	1001	394697478	4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.05_0.08_2	reads_32000	ny04_h3n2	vn12_h5n1	0.05	0.08	2	1002	2391788220	4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.05_0.12_1	reads_32000	ny04_h3n2	vn12_h5n1	0.05	0.12	1	1001	2729277877	4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.05_0.12_2	reads_32000	ny04_h3n2	vn12_h5n1	0.05	0.12	2	1002	1000613903	4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.02_0.04_1	reads_32000	ny04_h3n2	vn12_h5n1	0.02	0.04	1	1001	341404539	4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.02_0.04_2	reads_32000	ny04_h3n2	vn12_h5n1	0.02	0.04	2	1002	2370845377	4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.02_0.08_1	reads_32000	ny04_h3n2	vn12_h5n1	0.02	0.08	1	1001	490967583	4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.02_0.08_2	reads_32000	ny04_h3n2	vn12_h5n1	0.02	0.08	2	1002	2219492261	4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.02_0.12_1	reads_32000	ny04_h3n2	vn12_h5n1	0.02	0.12	1	1001	2825416876	4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.02_0.12_2	reads_32000	ny04_h3n2	vn12_h5n1	0.02	0.12	2	1002	828449046	4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.01_0.04_1	reads_32000	ny04_h3n2	vn12_h5n1	0.01	0.04	1	1001	2597743768	4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.01_0.04_2	reads_32000	ny04_h3n2	vn12_h5n1	0.01	0.04	2	1002	64961826	4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.01_0.08_1	reads_32000	ny04_h3n2	vn12_h5n1	0.01	0.08	1	1001	2479658492	4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.01_0.08_2	reads_32000	ny04_h3n2	vn12_h5n1	0.01	0.08	2	1002	180732998	4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.01_0.12_1	reads_32000	ny04_h3n2	vn12_h5n1	0.01	0.12	1	1001	652703567	4000		--chimeras keep
+reads_32000/ny04_h3n2_vn12_h5n1_0.01_0.12_2	reads_32000	ny04_h3n2	vn12_h5n1	0.01	0.12	2	1002	3220055797	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.5_0.04_1	reads_32000	vn12_h5n1	ny04_h3n2	0.5	0.04	1	1001	2745444717	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.5_0.04_2	reads_32000	vn12_h5n1	ny04_h3n2	0.5	0.04	2	1002	984447191	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.5_0.08_1	reads_32000	vn12_h5n1	ny04_h3n2	0.5	0.08	1	1001	2864631817	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.5_0.08_2	reads_32000	vn12_h5n1	ny04_h3n2	0.5	0.08	2	1002	867664307	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.5_0.12_1	reads_32000	vn12_h5n1	ny04_h3n2	0.5	0.12	1	1001	529871546	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.5_0.12_2	reads_32000	vn12_h5n1	ny04_h3n2	0.5	0.12	2	1002	2258395904	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.1_0.04_1	reads_32000	vn12_h5n1	ny04_h3n2	0.1	0.04	1	1001	669919127	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.1_0.04_2	reads_32000	vn12_h5n1	ny04_h3n2	0.1	0.04	2	1002	3202840109	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.1_0.08_1	reads_32000	vn12_h5n1	ny04_h3n2	0.1	0.08	1	1001	787799795	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.1_0.08_2	reads_32000	vn12_h5n1	ny04_h3n2	0.1	0.08	2	1002	3086847817	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.1_0.12_1	reads_32000	vn12_h5n1	ny04_h3n2	0.1	0.12	1	1001	2615098432	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.1_0.12_2	reads_32000	vn12_h5n1	ny04_h3n2	0.1	0.12	2	1002	47607290	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.05_0.04_1	reads_32000	vn12_h5n1	ny04_h3n2	0.05	0.04	1	1001	279719164	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.05_0.04_2	reads_32000	vn12_h5n1	ny04_h3n2	0.05	0.04	2	1002	2309324102	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.05_0.08_1	reads_32000	vn12_h5n1	ny04_h3n2	0.05	0.08	1	1001	431412632	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.05_0.08_2	reads_32000	vn12_h5n1	ny04_h3n2	0.05	0.08	2	1002	2160034850	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.05_0.12_1	reads_32000	vn12_h5n1	ny04_h3n2	0.05	0.12	1	1001	2895984427	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.05_0.12_2	reads_32000	vn12_h5n1	ny04_h3n2	0.05	0.12	2	1002	898918033	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.02_0.04_1	reads_32000	vn12_h5n1	ny04_h3n2	0.02	0.04	1	1001	443098597	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.02_0.04_2	reads_32000	vn12_h5n1	ny04_h3n2	0.02	0.04	2	1002	2204136543	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.02_0.08_1	reads_32000	vn12_h5n1	ny04_h3n2	0.02	0.08	1	1001	326360193	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.02_0.08_2	reads_32000	vn12_h5n1	ny04_h3n2	0.02	0.08	2	1002	2323287355	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.02_0.12_1	reads_32000	vn12_h5n1	ny04_h3n2	0.02	0.12	1	1001	2790800946	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.02_0.12_2	reads_32000	vn12_h5n1	ny04_h3n2	0.02	0.12	2	1002	1062301576	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.01_0.04_1	reads_32000	vn12_h5n1	ny04_h3n2	0.01	0.04	1	1001	2498109958	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.01_0.04_2	reads_32000	vn12_h5n1	ny04_h3n2	0.01	0.04	2	1002	233796540	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.01_0.08_1	reads_32000	vn12_h5n1	ny04_h3n2	0.01	0.08	1	1001	2650594146	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.01_0.08_2	reads_32000	vn12_h5n1	ny04_h3n2	0.01	0.08	2	1002	83200728	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.01_0.12_1	reads_32000	vn12_h5n1	ny04_h3n2	0.01	0.12	1	1001	685193681	4000		--chimeras keep
+reads_32000/vn12_h5n1_ny04_h3n2_0.01_0.12_2	reads_32000	vn12_h5n1	ny04_h3n2	0.01	0.12	2	1002	2984142955	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.5_0.04_1	reads_32000	vn12_h5n1	km17_h7n9	0.5	0.04	1	1001	2800880106	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.5_0.04_2	reads_32000	vn12_h5n1	km17_h7n9	0.5	0.04	2	1002	1073436752	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.5_0.08_1	reads_32000	vn12_h5n1	km17_h7n9	0.5	0.08	1	1001	2951278734	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.5_0.08_2	reads_32000	vn12_h5n1	km17_h7n9	0.5	0.08	2	1002	920756532	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.5_0.12_1	reads_32000	vn12_h5n1	km17_h7n9	0.5	0.12	1	1001	448991805	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.5_0.12_2	reads_32000	vn12_h5n1	km17_h7n9	0.5	0.12	2	1002	2211070855	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.1_0.04_1	reads_32000	vn12_h5n1	km17_h7n9	0.1	0.04	1	1001	582485776	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.1_0.04_2	reads_32000	vn12_h5n1	km17_h7n9	0.1	0.04	2	1002	3148961450	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.1_0.08_1	reads_32000	vn12_h5n1	km17_h7n9	0.1	0.08	1	1001	732102260	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.1_0.08_2	reads_32000	vn12_h5n1	km17_h7n9	0.1	0.08	2	1002	2997596110	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.1_0.12_1	reads_32000	vn12_h5n1	km17_h7n9	0.1	0.12	1	1001	2659785927	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.1_0.12_2	reads_32000	vn12_h5n1	km17_h7n9	0.1	0.12	2	1002	125848957	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.05_0.04_1	reads_32000	vn12_h5n1	km17_h7n9	0.05	0.04	1	1001	1668639839	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.05_0.04_2	reads_32000	vn12_h5n1	km17_h7n9	0.05	0.04	2	1002	4202446309	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.05_0.08_1	reads_32000	vn12_h5n1	km17_h7n9	0.05	0.08	1	1001	1785697595	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.05_0.08_2	reads_32000	vn12_h5n1	km17_h7n9	0.05	0.08	2	1002	4083598465	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.05_0.12_1	reads_32000	vn12_h5n1	km17_h7n9	0.05	0.12	1	1001	3745806216	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.05_0.12_2	reads_32000	vn12_h5n1	km17_h7n9	0.05	0.12	2	1002	1179461170	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.02_0.04_1	reads_32000	vn12_h5n1	km17_h7n9	0.02	0.04	1	1001	1773167942	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.02_0.04_2	reads_32000	vn12_h5n1	km17_h7n9	0.02	0.04	2	1002	4038669564	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.02_0.08_1	reads_32000	vn12_h5n1	km17_h7n9	0.02	0.08	1	1001	1621793826	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.02_0.08_2	reads_32000	vn12_h5n1	km17_h7n9	0.02	0.08	2	1002	4188261784	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.02_0.12_1	reads_32000	vn12_h5n1	km17_h7n9	0.02	0.12	1	1001	3582033553	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.02_0.12_2	reads_32000	vn12_h5n1	km17_h7n9	0.02	0.12	2	1002	1283993387	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.01_0.04_1	reads_32000	vn12_h5n1	km17_h7n9	0.01	0.04	1	1001	3879690917	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.01_0.04_2	reads_32000	vn12_h5n1	km17_h7n9	0.01	0.04	2	1002	2117481247	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.01_0.08_1	reads_32000	vn12_h5n1	km17_h7n9	0.01	0.08	1	1001	3995442113	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.01_0.08_2	reads_32000	vn12_h5n1	km17_h7n9	0.01	0.08	2	1002	1999424123	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.01_0.12_1	reads_32000	vn12_h5n1	km17_h7n9	0.01	0.12	1	1001	1527675250	4000		--chimeras keep
+reads_32000/vn12_h5n1_km17_h7n9_0.01_0.12_2	reads_32000	vn12_h5n1	km17_h7n9	0.01	0.12	2	1002	3255249096	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.5_0.04_1	reads_32000	km17_h7n9	vn13_h5n1	0.5	0.04	1	1001	2291993371	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.5_0.04_2	reads_32000	km17_h7n9	vn13_h5n1	0.5	0.04	2	1002	294935201	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.5_0.08_1	reads_32000	km17_h7n9	vn13_h5n1	0.5	0.08	1	1001	2173170303	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.5_0.08_2	reads_32000	km17_h7n9	vn13_h5n1	0.5	0.08	2	1002	412001221	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.5_0.12_1	reads_32000	km17_h7n9	vn13_h5n1	0.5	0.12	1	1001	883691724	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.5_0.12_2	reads_32000	km17_h7n9	vn13_h5n1	0.5	0.12	2	1002	2913288566	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.1_0.04_1	reads_32000	km17_h7n9	vn13_h5n1	0.1	0.04	1	1001	215418337	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.1_0.04_2	reads_32000	km17_h7n9	vn13_h5n1	0.1	0.04	2	1002	2514375771	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.1_0.08_1	reads_32000	km17_h7n9	vn13_h5n1	0.1	0.08	1	1001	97385605	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.1_0.08_2	reads_32000	km17_h7n9	vn13_h5n1	0.1	0.08	2	1002	2630135103	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.1_0.12_1	reads_32000	km17_h7n9	vn13_h5n1	0.1	0.12	1	1001	2967871030	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.1_0.12_2	reads_32000	km17_h7n9	vn13_h5n1	0.1	0.12	2	1002	703549324	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.05_0.04_1	reads_32000	km17_h7n9	vn13_h5n1	0.05	0.04	1	1001	2850144727	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.05_0.04_2	reads_32000	km17_h7n9	vn13_h5n1	0.05	0.04	2	1002	820547693	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.05_0.08_1	reads_32000	km17_h7n9	vn13_h5n1	0.05	0.08	1	1001	2700818611	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.05_0.08_2	reads_32000	km17_h7n9	vn13_h5n1	0.05	0.08	2	1002	972187913	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.05_0.12_1	reads_32000	km17_h7n9	vn13_h5n1	0.05	0.12	1	1001	366008832	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.05_0.12_2	reads_32000	km17_h7n9	vn13_h5n1	0.05	0.12	2	1002	2363067322	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.02_0.04_1	reads_32000	km17_h7n9	vn13_h5n1	0.02	0.04	1	1001	2737096910	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.02_0.04_2	reads_32000	km17_h7n9	vn13_h5n1	0.02	0.04	2	1002	976066932	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.02_0.08_1	reads_32000	km17_h7n9	vn13_h5n1	0.02	0.08	1	1001	2856202666	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.02_0.08_2	reads_32000	km17_h7n9	vn13_h5n1	0.02	0.08	2	1002	859267088	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.02_0.12_1	reads_32000	km17_h7n9	vn13_h5n1	0.02	0.12	1	1001	521523993	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.02_0.12_2	reads_32000	km17_h7n9	vn13_h5n1	0.02	0.12	2	1002	2250015395	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.01_0.04_1	reads_32000	km17_h7n9	vn13_h5n1	0.01	0.04	1	1001	766234413	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.01_0.04_2	reads_32000	km17_h7n9	vn13_h5n1	0.01	0.04	2	1002	3030556311	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.01_0.08_1	reads_32000	km17_h7n9	vn13_h5n1	0.01	0.08	1	1001	615593545	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.01_0.08_2	reads_32000	km17_h7n9	vn13_h5n1	0.01	0.08	2	1002	3182979059	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.01_0.12_1	reads_32000	km17_h7n9	vn13_h5n1	0.01	0.12	1	1001	2442843386	4000		--chimeras keep
+reads_32000/km17_h7n9_vn13_h5n1_0.01_0.12_2	reads_32000	km17_h7n9	vn13_h5n1	0.01	0.12	2	1002	143885632	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.5_0.04_1	reads_32000	ah15_h9n2	vn12_h5n1	0.5	0.04	1	1001	1157001360	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.5_0.04_2	reads_32000	ah15_h9n2	vn12_h5n1	0.5	0.04	2	1002	3724484906	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.5_0.08_1	reads_32000	ah15_h9n2	vn12_h5n1	0.5	0.08	1	1001	1307347444	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.5_0.08_2	reads_32000	ah15_h9n2	vn12_h5n1	0.5	0.08	2	1002	3571832910	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.5_0.12_1	reads_32000	ah15_h9n2	vn12_h5n1	0.5	0.12	1	1001	4173818695	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.5_0.12_2	reads_32000	ah15_h9n2	vn12_h5n1	0.5	0.12	2	1002	1640905469	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.1_0.04_1	reads_32000	ah15_h9n2	vn12_h5n1	0.1	0.04	1	1001	3233578602	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.1_0.04_2	reads_32000	ah15_h9n2	vn12_h5n1	0.1	0.04	2	1002	1505046480	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.1_0.08_1	reads_32000	ah15_h9n2	vn12_h5n1	0.1	0.08	1	1001	3383133966	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.1_0.08_2	reads_32000	ah15_h9n2	vn12_h5n1	0.1	0.08	2	1002	1353701044	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.1_0.12_1	reads_32000	ah15_h9n2	vn12_h5n1	0.1	0.12	1	1001	2089641405	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.1_0.12_2	reads_32000	ah15_h9n2	vn12_h5n1	0.1	0.12	2	1002	3850646535	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.05_0.04_1	reads_32000	ah15_h9n2	vn12_h5n1	0.05	0.04	1	1001	3544707076	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.05_0.04_2	reads_32000	ah15_h9n2	vn12_h5n1	0.05	0.04	2	1002	1246667198	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.05_0.08_1	reads_32000	ah15_h9n2	vn12_h5n1	0.05	0.08	1	1001	3663530336	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.05_0.08_2	reads_32000	ah15_h9n2	vn12_h5n1	0.05	0.08	2	1002	1129601242	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.05_0.12_1	reads_32000	ah15_h9n2	vn12_h5n1	0.05	0.12	1	1001	1870064595	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.05_0.12_2	reads_32000	ah15_h9n2	vn12_h5n1	0.05	0.12	2	1002	4135565929	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.02_0.04_1	reads_32000	ah15_h9n2	vn12_h5n1	0.02	0.04	1	1001	3649239325	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.02_0.04_2	reads_32000	ah15_h9n2	vn12_h5n1	0.02	0.04	2	1002	1082894503	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.02_0.08_1	reads_32000	ah15_h9n2	vn12_h5n1	0.02	0.08	1	1001	3499622521	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.02_0.08_2	reads_32000	ah15_h9n2	vn12_h5n1	0.02	0.08	2	1002	1234260419	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.02_0.12_1	reads_32000	ah15_h9n2	vn12_h5n1	0.02	0.12	1	1001	1706287818	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.02_0.12_2	reads_32000	ah15_h9n2	vn12_h5n1	0.02	0.12	2	1002	4240094064	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.01_0.04_1	reads_32000	ah15_h9n2	vn12_h5n1	0.01	0.04	1	1001	1460535038	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.01_0.04_2	reads_32000	ah15_h9n2	vn12_h5n1	0.01	0.04	2	1002	3456413508	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.01_0.08_1	reads_32000	ah15_h9n2	vn12_h5n1	0.01	0.08	1	1001	1578567578	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.01_0.08_2	reads_32000	ah15_h9n2	vn12_h5n1	0.01	0.08	2	1002	3340654112	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.01_0.12_1	reads_32000	ah15_h9n2	vn12_h5n1	0.01	0.12	1	1001	3946636585	4000		--chimeras keep
+reads_32000/ah15_h9n2_vn12_h5n1_0.01_0.12_2	reads_32000	ah15_h9n2	vn12_h5n1	0.01	0.12	2	1002	1916122259	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.5_0.04_1	reads_32000	km17_h7n9	ah15_h9n2	0.5	0.04	1	1001	4003264875	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.5_0.04_2	reads_32000	km17_h7n9	ah15_h9n2	0.5	0.04	2	1002	2006296785	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.5_0.08_1	reads_32000	km17_h7n9	ah15_h9n2	0.5	0.08	1	1001	3884318735	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.5_0.08_2	reads_32000	km17_h7n9	ah15_h9n2	0.5	0.08	2	1002	2123321781	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.5_0.12_1	reads_32000	km17_h7n9	ah15_h9n2	0.5	0.12	1	1001	1387127484	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.5_0.12_2	reads_32000	km17_h7n9	ah15_h9n2	0.5	0.12	2	1002	3416568582	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.1_0.04_1	reads_32000	km17_h7n9	ah15_h9n2	0.1	0.04	1	1001	1792472977	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.1_0.04_2	reads_32000	km17_h7n9	ah15_h9n2	0.1	0.04	2	1002	4091520555	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.1_0.08_1	reads_32000	km17_h7n9	ah15_h9n2	0.1	0.08	1	1001	1674317557	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.1_0.08_2	reads_32000	km17_h7n9	ah15_h9n2	0.1	0.08	2	1002	4207238991	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.1_0.12_1	reads_32000	km17_h7n9	ah15_h9n2	0.1	0.12	1	1001	3605523526	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.1_0.12_2	reads_32000	km17_h7n9	ah15_h9n2	0.1	0.12	2	1002	1341046268	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.05_0.04_1	reads_32000	km17_h7n9	ah15_h9n2	0.05	0.04	1	1001	4186091801	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.05_0.04_2	reads_32000	km17_h7n9	ah15_h9n2	0.05	0.04	2	1002	1619779747	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.05_0.08_1	reads_32000	km17_h7n9	ah15_h9n2	0.05	0.08	1	1001	4036511869	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.05_0.08_2	reads_32000	km17_h7n9	ah15_h9n2	0.05	0.08	2	1002	1771116999	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.05_0.12_1	reads_32000	km17_h7n9	ah15_h9n2	0.05	0.12	1	1001	1169402574	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.05_0.12_2	reads_32000	km17_h7n9	ah15_h9n2	0.05	0.12	2	1002	3703241588	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.02_0.04_1	reads_32000	km17_h7n9	ah15_h9n2	0.02	0.04	1	1001	4081563648	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.02_0.04_2	reads_32000	km17_h7n9	ah15_h9n2	0.02	0.04	2	1002	1783556538	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.02_0.08_1	reads_32000	km17_h7n9	ah15_h9n2	0.02	0.08	1	1001	4200415588	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.02_0.08_2	reads_32000	km17_h7n9	ah15_h9n2	0.02	0.08	2	1002	1666453726	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.02_0.12_1	reads_32000	km17_h7n9	ah15_h9n2	0.02	0.12	1	1001	1333175255	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.02_0.12_2	reads_32000	km17_h7n9	ah15_h9n2	0.02	0.12	2	1002	3598709357	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.01_0.04_1	reads_32000	km17_h7n9	ah15_h9n2	0.01	0.04	1	1001	2110308323	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.01_0.04_2	reads_32000	km17_h7n9	ah15_h9n2	0.01	0.04	2	1002	3837914713	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.01_0.08_1	reads_32000	km17_h7n9	ah15_h9n2	0.01	0.08	1	1001	1959937671	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.01_0.08_2	reads_32000	km17_h7n9	ah15_h9n2	0.01	0.08	2	1002	3990558525	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.01_0.12_1	reads_32000	km17_h7n9	ah15_h9n2	0.01	0.12	1	1001	3254363188	4000		--chimeras keep
+reads_32000/km17_h7n9_ah15_h9n2_0.01_0.12_2	reads_32000	km17_h7n9	ah15_h9n2	0.01	0.12	2	1002	1492186510	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.5_0.04_1	reads_32000	pr8_h1n1	ny04_h3n2	0.5	0.04	1	1001	134974607	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.5_0.04_2	reads_32000	pr8_h1n1	ny04_h3n2	0.5	0.04	2	1002	2432884021	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.5_0.08_1	reads_32000	pr8_h1n1	ny04_h3n2	0.5	0.08	1	1001	17921515	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.5_0.08_2	reads_32000	pr8_h1n1	ny04_h3n2	0.5	0.08	2	1002	2551718993	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.5_0.12_1	reads_32000	pr8_h1n1	ny04_h3n2	0.5	0.12	1	1001	3023738712	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.5_0.12_2	reads_32000	pr8_h1n1	ny04_h3n2	0.5	0.12	2	1002	758367970	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.1_0.04_1	reads_32000	pr8_h1n1	ny04_h3n2	0.1	0.04	1	1001	2353103477	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.1_0.04_2	reads_32000	pr8_h1n1	ny04_h3n2	0.1	0.04	2	1002	357094351	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.1_0.08_1	reads_32000	pr8_h1n1	ny04_h3n2	0.1	0.08	1	1001	2237365009	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.1_0.08_2	reads_32000	pr8_h1n1	ny04_h3n2	0.1	0.08	2	1002	475146923	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.1_0.12_1	reads_32000	pr8_h1n1	ny04_h3n2	0.1	0.12	1	1001	812685730	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.1_0.12_2	reads_32000	pr8_h1n1	ny04_h3n2	0.1	0.12	2	1002	2843330584	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.05_0.04_1	reads_32000	pr8_h1n1	ny04_h3n2	0.05	0.04	1	1001	1577254925	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.05_0.04_2	reads_32000	pr8_h1n1	ny04_h3n2	0.05	0.04	2	1002	3339342263	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.05_0.08_1	reads_32000	pr8_h1n1	ny04_h3n2	0.05	0.08	1	1001	1461320041	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.05_0.08_2	reads_32000	pr8_h1n1	ny04_h3n2	0.05	0.08	2	1002	3457198291	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.05_0.12_1	reads_32000	pr8_h1n1	ny04_h3n2	0.05	0.12	1	1001	3794934746	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.05_0.12_2	reads_32000	pr8_h1n1	ny04_h3n2	0.05	0.12	2	1002	2067483232	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.02_0.04_1	reads_32000	pr8_h1n1	ny04_h3n2	0.02	0.04	1	1001	1422264596	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.02_0.04_2	reads_32000	pr8_h1n1	ny04_h3n2	0.02	0.04	2	1002	3452917934	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.02_0.08_1	reads_32000	pr8_h1n1	ny04_h3n2	0.02	0.08	1	1001	1574760560	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.02_0.08_2	reads_32000	pr8_h1n1	ny04_h3n2	0.02	0.08	2	1002	3302334922	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.02_0.12_1	reads_32000	pr8_h1n1	ny04_h3n2	0.02	0.12	1	1001	3908506307	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.02_0.12_2	reads_32000	pr8_h1n1	ny04_h3n2	0.02	0.12	2	1002	1912488825	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.01_0.04_1	reads_32000	pr8_h1n1	ny04_h3n2	0.01	0.04	1	1001	3662221047	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.01_0.04_2	reads_32000	pr8_h1n1	ny04_h3n2	0.01	0.04	2	1002	1128292173	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.01_0.08_1	reads_32000	pr8_h1n1	ny04_h3n2	0.01	0.08	1	1001	3545495443	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.01_0.08_2	reads_32000	pr8_h1n1	ny04_h3n2	0.01	0.08	2	1002	1247454761	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.01_0.12_1	reads_32000	pr8_h1n1	ny04_h3n2	0.01	0.12	1	1001	1719145760	4000		--chimeras keep
+reads_32000/pr8_h1n1_ny04_h3n2_0.01_0.12_2	reads_32000	pr8_h1n1	ny04_h3n2	0.01	0.12	2	1002	4285613210	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.5_0.04_1	reads_32000	cl14_h1n2	mx12_h3n2	0.5	0.04	1	1001	78539436	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.5_0.04_2	reads_32000	cl14_h1n2	mx12_h3n2	0.5	0.04	2	1002	2644982550	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.5_0.08_1	reads_32000	cl14_h1n2	mx12_h3n2	0.5	0.08	1	1001	229938120	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.5_0.08_2	reads_32000	cl14_h1n2	mx12_h3n2	0.5	0.08	2	1002	2495464050	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.5_0.12_1	reads_32000	cl14_h1n2	mx12_h3n2	0.5	0.12	1	1001	3097457019	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.5_0.12_2	reads_32000	cl14_h1n2	mx12_h3n2	0.5	0.12	2	1002	563486913	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.1_0.04_1	reads_32000	cl14_h1n2	mx12_h3n2	0.1	0.04	1	1001	2162451542	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.1_0.04_2	reads_32000	cl14_h1n2	mx12_h3n2	0.1	0.04	2	1002	434976236	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.1_0.08_1	reads_32000	cl14_h1n2	mx12_h3n2	0.1	0.08	1	1001	2315164978	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.1_0.08_2	reads_32000	cl14_h1n2	mx12_h3n2	0.1	0.08	2	1002	284675208	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.1_0.12_1	reads_32000	cl14_h1n2	mx12_h3n2	0.1	0.12	1	1001	1020624769	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.1_0.12_2	reads_32000	cl14_h1n2	mx12_h3n2	0.1	0.12	2	1002	2782670395	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.05_0.04_1	reads_32000	cl14_h1n2	mx12_h3n2	0.05	0.04	1	1001	4234728601	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.05_0.04_2	reads_32000	cl14_h1n2	mx12_h3n2	0.05	0.04	2	1002	1700889891	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.05_0.08_1	reads_32000	cl14_h1n2	mx12_h3n2	0.05	0.08	1	1001	4117900797	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.05_0.08_2	reads_32000	cl14_h1n2	mx12_h3n2	0.05	0.08	2	1002	1820032071	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.05_0.12_1	reads_32000	cl14_h1n2	mx12_h3n2	0.05	0.12	1	1001	1079627598	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.05_0.12_2	reads_32000	cl14_h1n2	mx12_h3n2	0.05	0.12	2	1002	3645939444	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.02_0.04_1	reads_32000	cl14_h1n2	mx12_h3n2	0.02	0.04	1	1001	4138589568	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.02_0.04_2	reads_32000	cl14_h1n2	mx12_h3n2	0.02	0.04	2	1002	1873054778	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.02_0.08_1	reads_32000	cl14_h1n2	mx12_h3n2	0.02	0.08	1	1001	4290192612	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.02_0.08_2	reads_32000	cl14_h1n2	mx12_h3n2	0.02	0.08	2	1002	1723757918	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.02_0.12_1	reads_32000	cl14_h1n2	mx12_h3n2	0.02	0.12	1	1001	1251788375	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.02_0.12_2	reads_32000	cl14_h1n2	mx12_h3n2	0.02	0.12	2	1002	3549796333	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.01_0.04_1	reads_32000	cl14_h1n2	mx12_h3n2	0.01	0.04	1	1001	2015550051	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.01_0.04_2	reads_32000	cl14_h1n2	mx12_h3n2	0.01	0.04	2	1002	3777727449	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.01_0.08_1	reads_32000	cl14_h1n2	mx12_h3n2	0.01	0.08	1	1001	1899504391	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.01_0.08_2	reads_32000	cl14_h1n2	mx12_h3n2	0.01	0.08	2	1002	3895554749	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.01_0.12_1	reads_32000	cl14_h1n2	mx12_h3n2	0.01	0.12	1	1001	3289629108	4000		--chimeras keep
+reads_32000/cl14_h1n2_mx12_h3n2_0.01_0.12_2	reads_32000	cl14_h1n2	mx12_h3n2	0.01	0.12	2	1002	1562021902	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.5_0.04_1	reads_32000	vn12_h5n1	vn13_h5n1	0.5	0.04	1	1001	3344545623	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.5_0.04_2	reads_32000	vn12_h5n1	vn13_h5n1	0.5	0.04	2	1002	1582360301	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.5_0.08_1	reads_32000	vn12_h5n1	vn13_h5n1	0.5	0.08	1	1001	3460517427	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.5_0.08_2	reads_32000	vn12_h5n1	vn13_h5n1	0.5	0.08	2	1002	1464475529	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.5_0.12_1	reads_32000	vn12_h5n1	vn13_h5n1	0.5	0.12	1	1001	2070457472	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.5_0.12_2	reads_32000	vn12_h5n1	vn13_h5n1	0.5	0.12	2	1002	3798072634	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.1_0.04_1	reads_32000	vn12_h5n1	vn13_h5n1	0.1	0.04	1	1001	1125366189	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.1_0.04_2	reads_32000	vn12_h5n1	vn13_h5n1	0.1	0.04	2	1002	3659196439	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.1_0.08_1	reads_32000	vn12_h5n1	vn13_h5n1	0.1	0.08	1	1001	1242120393	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.1_0.08_2	reads_32000	vn12_h5n1	vn13_h5n1	0.1	0.08	2	1002	3539997043	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.1_0.12_1	reads_32000	vn12_h5n1	vn13_h5n1	0.1	0.12	1	1001	4280459898	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.1_0.12_2	reads_32000	vn12_h5n1	vn13_h5n1	0.1	0.12	2	1002	1714156480	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.05_0.04_1	reads_32000	vn12_h5n1	vn13_h5n1	0.05	0.04	1	1001	3603171536	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.05_0.04_2	reads_32000	vn12_h5n1	vn13_h5n1	0.05	0.04	2	1002	1338857834	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.05_0.08_1	reads_32000	vn12_h5n1	vn13_h5n1	0.05	0.08	1	1001	3755930036	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.05_0.08_2	reads_32000	vn12_h5n1	vn13_h5n1	0.05	0.08	2	1002	1188536334	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.05_0.12_1	reads_32000	vn12_h5n1	vn13_h5n1	0.05	0.12	1	1001	1794446087	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.05_0.12_2	reads_32000	vn12_h5n1	vn13_h5n1	0.05	0.12	2	1002	4093395645	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.02_0.04_1	reads_32000	vn12_h5n1	vn13_h5n1	0.02	0.04	1	1001	3691053513	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.02_0.04_2	reads_32000	vn12_h5n1	vn13_h5n1	0.02	0.04	2	1002	1158172787	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.02_0.08_1	reads_32000	vn12_h5n1	vn13_h5n1	0.02	0.08	1	1001	3575380141	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.02_0.08_2	reads_32000	vn12_h5n1	vn13_h5n1	0.02	0.08	2	1002	1276291351	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.02_0.12_1	reads_32000	vn12_h5n1	vn13_h5n1	0.02	0.12	1	1001	1613765150	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.02_0.12_2	reads_32000	vn12_h5n1	vn13_h5n1	0.02	0.12	2	1002	4181281700	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.01_0.04_1	reads_32000	vn12_h5n1	vn13_h5n1	0.01	0.04	1	1001	1385039402	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.01_0.04_2	reads_32000	vn12_h5n1	vn13_h5n1	0.01	0.04	2	1002	3414644624	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.01_0.08_1	reads_32000	vn12_h5n1	vn13_h5n1	0.01	0.08	1	1001	1536491342	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.01_0.08_2	reads_32000	vn12_h5n1	vn13_h5n1	0.01	0.08	2	1002	3265113844	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.01_0.12_1	reads_32000	vn12_h5n1	vn13_h5n1	0.01	0.12	1	1001	4005502461	4000		--chimeras keep
+reads_32000/vn12_h5n1_vn13_h5n1_0.01_0.12_2	reads_32000	vn12_h5n1	vn13_h5n1	0.01	0.12	2	1002	2008435783	4000		--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_none_0_0.04_1	reads_32000_scarce_na	ah15_h9n2		0	0.04	1			4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_none_0_0.04_2	reads_32000_scarce_na	ah15_h9n2		0	0.04	2			4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_none_0_0.08_1	reads_32000_scarce_na	ah15_h9n2		0	0.08	1			4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_none_0_0.08_2	reads_32000_scarce_na	ah15_h9n2		0	0.08	2			4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_none_0_0.12_1	reads_32000_scarce_na	ah15_h9n2		0	0.12	1			4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_none_0_0.12_2	reads_32000_scarce_na	ah15_h9n2		0	0.12	2			4000	40	--chimeras keep
+reads_32000_scarce_na/ca16_h3n8_none_0_0.04_1	reads_32000_scarce_na	ca16_h3n8		0	0.04	1			4000	40	--chimeras keep
+reads_32000_scarce_na/ca16_h3n8_none_0_0.04_2	reads_32000_scarce_na	ca16_h3n8		0	0.04	2			4000	40	--chimeras keep
+reads_32000_scarce_na/ca16_h3n8_none_0_0.08_1	reads_32000_scarce_na	ca16_h3n8		0	0.08	1			4000	40	--chimeras keep
+reads_32000_scarce_na/ca16_h3n8_none_0_0.08_2	reads_32000_scarce_na	ca16_h3n8		0	0.08	2			4000	40	--chimeras keep
+reads_32000_scarce_na/ca16_h3n8_none_0_0.12_1	reads_32000_scarce_na	ca16_h3n8		0	0.12	1			4000	40	--chimeras keep
+reads_32000_scarce_na/ca16_h3n8_none_0_0.12_2	reads_32000_scarce_na	ca16_h3n8		0	0.12	2			4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_none_0_0.04_1	reads_32000_scarce_na	cl14_h1n2		0	0.04	1			4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_none_0_0.04_2	reads_32000_scarce_na	cl14_h1n2		0	0.04	2			4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_none_0_0.08_1	reads_32000_scarce_na	cl14_h1n2		0	0.08	1			4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_none_0_0.08_2	reads_32000_scarce_na	cl14_h1n2		0	0.08	2			4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_none_0_0.12_1	reads_32000_scarce_na	cl14_h1n2		0	0.12	1			4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_none_0_0.12_2	reads_32000_scarce_na	cl14_h1n2		0	0.12	2			4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h3n2_none_0_0.04_1	reads_32000_scarce_na	cl14_h3n2		0	0.04	1			4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h3n2_none_0_0.04_2	reads_32000_scarce_na	cl14_h3n2		0	0.04	2			4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h3n2_none_0_0.08_1	reads_32000_scarce_na	cl14_h3n2		0	0.08	1			4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h3n2_none_0_0.08_2	reads_32000_scarce_na	cl14_h3n2		0	0.08	2			4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h3n2_none_0_0.12_1	reads_32000_scarce_na	cl14_h3n2		0	0.12	1			4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h3n2_none_0_0.12_2	reads_32000_scarce_na	cl14_h3n2		0	0.12	2			4000	40	--chimeras keep
+reads_32000_scarce_na/fl11_h3n8_none_0_0.04_1	reads_32000_scarce_na	fl11_h3n8		0	0.04	1			4000	40	--chimeras keep
+reads_32000_scarce_na/fl11_h3n8_none_0_0.04_2	reads_32000_scarce_na	fl11_h3n8		0	0.04	2			4000	40	--chimeras keep
+reads_32000_scarce_na/fl11_h3n8_none_0_0.08_1	reads_32000_scarce_na	fl11_h3n8		0	0.08	1			4000	40	--chimeras keep
+reads_32000_scarce_na/fl11_h3n8_none_0_0.08_2	reads_32000_scarce_na	fl11_h3n8		0	0.08	2			4000	40	--chimeras keep
+reads_32000_scarce_na/fl11_h3n8_none_0_0.12_1	reads_32000_scarce_na	fl11_h3n8		0	0.12	1			4000	40	--chimeras keep
+reads_32000_scarce_na/fl11_h3n8_none_0_0.12_2	reads_32000_scarce_na	fl11_h3n8		0	0.12	2			4000	40	--chimeras keep
+reads_32000_scarce_na/gd14_h5n6_none_0_0.04_1	reads_32000_scarce_na	gd14_h5n6		0	0.04	1			4000	40	--chimeras keep
+reads_32000_scarce_na/gd14_h5n6_none_0_0.04_2	reads_32000_scarce_na	gd14_h5n6		0	0.04	2			4000	40	--chimeras keep
+reads_32000_scarce_na/gd14_h5n6_none_0_0.08_1	reads_32000_scarce_na	gd14_h5n6		0	0.08	1			4000	40	--chimeras keep
+reads_32000_scarce_na/gd14_h5n6_none_0_0.08_2	reads_32000_scarce_na	gd14_h5n6		0	0.08	2			4000	40	--chimeras keep
+reads_32000_scarce_na/gd14_h5n6_none_0_0.12_1	reads_32000_scarce_na	gd14_h5n6		0	0.12	1			4000	40	--chimeras keep
+reads_32000_scarce_na/gd14_h5n6_none_0_0.12_2	reads_32000_scarce_na	gd14_h5n6		0	0.12	2			4000	40	--chimeras keep
+reads_32000_scarce_na/hb15_h10n8_none_0_0.04_1	reads_32000_scarce_na	hb15_h10n8		0	0.04	1			4000	40	--chimeras keep
+reads_32000_scarce_na/hb15_h10n8_none_0_0.04_2	reads_32000_scarce_na	hb15_h10n8		0	0.04	2			4000	40	--chimeras keep
+reads_32000_scarce_na/hb15_h10n8_none_0_0.08_1	reads_32000_scarce_na	hb15_h10n8		0	0.08	1			4000	40	--chimeras keep
+reads_32000_scarce_na/hb15_h10n8_none_0_0.08_2	reads_32000_scarce_na	hb15_h10n8		0	0.08	2			4000	40	--chimeras keep
+reads_32000_scarce_na/hb15_h10n8_none_0_0.12_1	reads_32000_scarce_na	hb15_h10n8		0	0.12	1			4000	40	--chimeras keep
+reads_32000_scarce_na/hb15_h10n8_none_0_0.12_2	reads_32000_scarce_na	hb15_h10n8		0	0.12	2			4000	40	--chimeras keep
+reads_32000_scarce_na/il15_h3n2_none_0_0.04_1	reads_32000_scarce_na	il15_h3n2		0	0.04	1			4000	40	--chimeras keep
+reads_32000_scarce_na/il15_h3n2_none_0_0.04_2	reads_32000_scarce_na	il15_h3n2		0	0.04	2			4000	40	--chimeras keep
+reads_32000_scarce_na/il15_h3n2_none_0_0.08_1	reads_32000_scarce_na	il15_h3n2		0	0.08	1			4000	40	--chimeras keep
+reads_32000_scarce_na/il15_h3n2_none_0_0.08_2	reads_32000_scarce_na	il15_h3n2		0	0.08	2			4000	40	--chimeras keep
+reads_32000_scarce_na/il15_h3n2_none_0_0.12_1	reads_32000_scarce_na	il15_h3n2		0	0.12	1			4000	40	--chimeras keep
+reads_32000_scarce_na/il15_h3n2_none_0_0.12_2	reads_32000_scarce_na	il15_h3n2		0	0.12	2			4000	40	--chimeras keep
+reads_32000_scarce_na/jp57_h2n2_none_0_0.04_1	reads_32000_scarce_na	jp57_h2n2		0	0.04	1			4000	40	--chimeras keep
+reads_32000_scarce_na/jp57_h2n2_none_0_0.04_2	reads_32000_scarce_na	jp57_h2n2		0	0.04	2			4000	40	--chimeras keep
+reads_32000_scarce_na/jp57_h2n2_none_0_0.08_1	reads_32000_scarce_na	jp57_h2n2		0	0.08	1			4000	40	--chimeras keep
+reads_32000_scarce_na/jp57_h2n2_none_0_0.08_2	reads_32000_scarce_na	jp57_h2n2		0	0.08	2			4000	40	--chimeras keep
+reads_32000_scarce_na/jp57_h2n2_none_0_0.12_1	reads_32000_scarce_na	jp57_h2n2		0	0.12	1			4000	40	--chimeras keep
+reads_32000_scarce_na/jp57_h2n2_none_0_0.12_2	reads_32000_scarce_na	jp57_h2n2		0	0.12	2			4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_none_0_0.04_1	reads_32000_scarce_na	km17_h7n9		0	0.04	1			4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_none_0_0.04_2	reads_32000_scarce_na	km17_h7n9		0	0.04	2			4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_none_0_0.08_1	reads_32000_scarce_na	km17_h7n9		0	0.08	1			4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_none_0_0.08_2	reads_32000_scarce_na	km17_h7n9		0	0.08	2			4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_none_0_0.12_1	reads_32000_scarce_na	km17_h7n9		0	0.12	1			4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_none_0_0.12_2	reads_32000_scarce_na	km17_h7n9		0	0.12	2			4000	40	--chimeras keep
+reads_32000_scarce_na/mx12_h3n2_none_0_0.04_1	reads_32000_scarce_na	mx12_h3n2		0	0.04	1			4000	40	--chimeras keep
+reads_32000_scarce_na/mx12_h3n2_none_0_0.04_2	reads_32000_scarce_na	mx12_h3n2		0	0.04	2			4000	40	--chimeras keep
+reads_32000_scarce_na/mx12_h3n2_none_0_0.08_1	reads_32000_scarce_na	mx12_h3n2		0	0.08	1			4000	40	--chimeras keep
+reads_32000_scarce_na/mx12_h3n2_none_0_0.08_2	reads_32000_scarce_na	mx12_h3n2		0	0.08	2			4000	40	--chimeras keep
+reads_32000_scarce_na/mx12_h3n2_none_0_0.12_1	reads_32000_scarce_na	mx12_h3n2		0	0.12	1			4000	40	--chimeras keep
+reads_32000_scarce_na/mx12_h3n2_none_0_0.12_2	reads_32000_scarce_na	mx12_h3n2		0	0.12	2			4000	40	--chimeras keep
+reads_32000_scarce_na/nl11_h7n7_none_0_0.04_1	reads_32000_scarce_na	nl11_h7n7		0	0.04	1			4000	40	--chimeras keep
+reads_32000_scarce_na/nl11_h7n7_none_0_0.04_2	reads_32000_scarce_na	nl11_h7n7		0	0.04	2			4000	40	--chimeras keep
+reads_32000_scarce_na/nl11_h7n7_none_0_0.08_1	reads_32000_scarce_na	nl11_h7n7		0	0.08	1			4000	40	--chimeras keep
+reads_32000_scarce_na/nl11_h7n7_none_0_0.08_2	reads_32000_scarce_na	nl11_h7n7		0	0.08	2			4000	40	--chimeras keep
+reads_32000_scarce_na/nl11_h7n7_none_0_0.12_1	reads_32000_scarce_na	nl11_h7n7		0	0.12	1			4000	40	--chimeras keep
+reads_32000_scarce_na/nl11_h7n7_none_0_0.12_2	reads_32000_scarce_na	nl11_h7n7		0	0.12	2			4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_none_0_0.04_1	reads_32000_scarce_na	ny04_h3n2		0	0.04	1			4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_none_0_0.04_2	reads_32000_scarce_na	ny04_h3n2		0	0.04	2			4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_none_0_0.08_1	reads_32000_scarce_na	ny04_h3n2		0	0.08	1			4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_none_0_0.08_2	reads_32000_scarce_na	ny04_h3n2		0	0.08	2			4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_none_0_0.12_1	reads_32000_scarce_na	ny04_h3n2		0	0.12	1			4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_none_0_0.12_2	reads_32000_scarce_na	ny04_h3n2		0	0.12	2			4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_none_0_0.04_1	reads_32000_scarce_na	pr8_h1n1		0	0.04	1			4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_none_0_0.04_2	reads_32000_scarce_na	pr8_h1n1		0	0.04	2			4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_none_0_0.08_1	reads_32000_scarce_na	pr8_h1n1		0	0.08	1			4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_none_0_0.08_2	reads_32000_scarce_na	pr8_h1n1		0	0.08	2			4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_none_0_0.12_1	reads_32000_scarce_na	pr8_h1n1		0	0.12	1			4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_none_0_0.12_2	reads_32000_scarce_na	pr8_h1n1		0	0.12	2			4000	40	--chimeras keep
+reads_32000_scarce_na/sx16_h5n8_none_0_0.04_1	reads_32000_scarce_na	sx16_h5n8		0	0.04	1			4000	40	--chimeras keep
+reads_32000_scarce_na/sx16_h5n8_none_0_0.04_2	reads_32000_scarce_na	sx16_h5n8		0	0.04	2			4000	40	--chimeras keep
+reads_32000_scarce_na/sx16_h5n8_none_0_0.08_1	reads_32000_scarce_na	sx16_h5n8		0	0.08	1			4000	40	--chimeras keep
+reads_32000_scarce_na/sx16_h5n8_none_0_0.08_2	reads_32000_scarce_na	sx16_h5n8		0	0.08	2			4000	40	--chimeras keep
+reads_32000_scarce_na/sx16_h5n8_none_0_0.12_1	reads_32000_scarce_na	sx16_h5n8		0	0.12	1			4000	40	--chimeras keep
+reads_32000_scarce_na/sx16_h5n8_none_0_0.12_2	reads_32000_scarce_na	sx16_h5n8		0	0.12	2			4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_none_0_0.04_1	reads_32000_scarce_na	vn12_h5n1		0	0.04	1			4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_none_0_0.04_2	reads_32000_scarce_na	vn12_h5n1		0	0.04	2			4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_none_0_0.08_1	reads_32000_scarce_na	vn12_h5n1		0	0.08	1			4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_none_0_0.08_2	reads_32000_scarce_na	vn12_h5n1		0	0.08	2			4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_none_0_0.12_1	reads_32000_scarce_na	vn12_h5n1		0	0.12	1			4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_none_0_0.12_2	reads_32000_scarce_na	vn12_h5n1		0	0.12	2			4000	40	--chimeras keep
+reads_32000_scarce_na/vn13_h5n1_none_0_0.04_1	reads_32000_scarce_na	vn13_h5n1		0	0.04	1			4000	40	--chimeras keep
+reads_32000_scarce_na/vn13_h5n1_none_0_0.04_2	reads_32000_scarce_na	vn13_h5n1		0	0.04	2			4000	40	--chimeras keep
+reads_32000_scarce_na/vn13_h5n1_none_0_0.08_1	reads_32000_scarce_na	vn13_h5n1		0	0.08	1			4000	40	--chimeras keep
+reads_32000_scarce_na/vn13_h5n1_none_0_0.08_2	reads_32000_scarce_na	vn13_h5n1		0	0.08	2			4000	40	--chimeras keep
+reads_32000_scarce_na/vn13_h5n1_none_0_0.12_1	reads_32000_scarce_na	vn13_h5n1		0	0.12	1			4000	40	--chimeras keep
+reads_32000_scarce_na/vn13_h5n1_none_0_0.12_2	reads_32000_scarce_na	vn13_h5n1		0	0.12	2			4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.5_0.04_1	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.5	0.04	1	1001	1214416229	4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.5_0.04_2	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.5	0.04	2	1002	3513504991	4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.5_0.08_1	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.5	0.08	1	1001	1098415105	4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.5_0.08_2	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.5	0.08	2	1002	3631295931	4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.5_0.12_1	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.5	0.12	1	1001	4099120818	4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.5_0.12_2	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.5	0.12	2	1002	1834667784	4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.1_0.04_1	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.1	0.04	1	1001	3425209247	4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.1_0.04_2	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.1	0.04	2	1002	1428281893	4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.1_0.08_1	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.1	0.08	1	1001	3308417787	4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.1_0.08_2	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.1	0.08	2	1002	1547379521	4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.1_0.12_1	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.1	0.12	1	1001	1880723528	4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.1_0.12_2	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.1	0.12	2	1002	3910189554	4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.05_0.04_1	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.05	0.04	1	1001	513565282	4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.05_0.04_2	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.05	0.04	2	1002	2274702296	4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.05_0.08_1	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.05	0.08	1	1001	394697478	4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.05_0.08_2	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.05	0.08	2	1002	2391788220	4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.05_0.12_1	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.05	0.12	1	1001	2729277877	4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.05_0.12_2	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.05	0.12	2	1002	1000613903	4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.02_0.04_1	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.02	0.04	1	1001	341404539	4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.02_0.04_2	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.02	0.04	2	1002	2370845377	4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.02_0.08_1	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.02	0.08	1	1001	490967583	4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.02_0.08_2	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.02	0.08	2	1002	2219492261	4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.02_0.12_1	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.02	0.12	1	1001	2825416876	4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.02_0.12_2	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.02	0.12	2	1002	828449046	4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.01_0.04_1	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.01	0.04	1	1001	2597743768	4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.01_0.04_2	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.01	0.04	2	1002	64961826	4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.01_0.08_1	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.01	0.08	1	1001	2479658492	4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.01_0.08_2	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.01	0.08	2	1002	180732998	4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.01_0.12_1	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.01	0.12	1	1001	652703567	4000	40	--chimeras keep
+reads_32000_scarce_na/ny04_h3n2_vn12_h5n1_0.01_0.12_2	reads_32000_scarce_na	ny04_h3n2	vn12_h5n1	0.01	0.12	2	1002	3220055797	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.5_0.04_1	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.5	0.04	1	1001	2745444717	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.5_0.04_2	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.5	0.04	2	1002	984447191	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.5_0.08_1	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.5	0.08	1	1001	2864631817	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.5_0.08_2	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.5	0.08	2	1002	867664307	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.5_0.12_1	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.5	0.12	1	1001	529871546	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.5_0.12_2	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.5	0.12	2	1002	2258395904	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.1_0.04_1	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.1	0.04	1	1001	669919127	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.1_0.04_2	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.1	0.04	2	1002	3202840109	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.1_0.08_1	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.1	0.08	1	1001	787799795	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.1_0.08_2	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.1	0.08	2	1002	3086847817	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.1_0.12_1	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.1	0.12	1	1001	2615098432	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.1_0.12_2	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.1	0.12	2	1002	47607290	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.05_0.04_1	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.05	0.04	1	1001	279719164	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.05_0.04_2	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.05	0.04	2	1002	2309324102	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.05_0.08_1	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.05	0.08	1	1001	431412632	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.05_0.08_2	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.05	0.08	2	1002	2160034850	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.05_0.12_1	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.05	0.12	1	1001	2895984427	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.05_0.12_2	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.05	0.12	2	1002	898918033	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.02_0.04_1	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.02	0.04	1	1001	443098597	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.02_0.04_2	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.02	0.04	2	1002	2204136543	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.02_0.08_1	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.02	0.08	1	1001	326360193	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.02_0.08_2	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.02	0.08	2	1002	2323287355	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.02_0.12_1	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.02	0.12	1	1001	2790800946	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.02_0.12_2	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.02	0.12	2	1002	1062301576	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.01_0.04_1	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.01	0.04	1	1001	2498109958	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.01_0.04_2	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.01	0.04	2	1002	233796540	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.01_0.08_1	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.01	0.08	1	1001	2650594146	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.01_0.08_2	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.01	0.08	2	1002	83200728	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.01_0.12_1	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.01	0.12	1	1001	685193681	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_ny04_h3n2_0.01_0.12_2	reads_32000_scarce_na	vn12_h5n1	ny04_h3n2	0.01	0.12	2	1002	2984142955	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.5_0.04_1	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.5	0.04	1	1001	2800880106	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.5_0.04_2	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.5	0.04	2	1002	1073436752	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.5_0.08_1	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.5	0.08	1	1001	2951278734	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.5_0.08_2	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.5	0.08	2	1002	920756532	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.5_0.12_1	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.5	0.12	1	1001	448991805	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.5_0.12_2	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.5	0.12	2	1002	2211070855	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.1_0.04_1	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.1	0.04	1	1001	582485776	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.1_0.04_2	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.1	0.04	2	1002	3148961450	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.1_0.08_1	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.1	0.08	1	1001	732102260	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.1_0.08_2	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.1	0.08	2	1002	2997596110	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.1_0.12_1	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.1	0.12	1	1001	2659785927	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.1_0.12_2	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.1	0.12	2	1002	125848957	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.05_0.04_1	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.05	0.04	1	1001	1668639839	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.05_0.04_2	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.05	0.04	2	1002	4202446309	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.05_0.08_1	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.05	0.08	1	1001	1785697595	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.05_0.08_2	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.05	0.08	2	1002	4083598465	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.05_0.12_1	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.05	0.12	1	1001	3745806216	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.05_0.12_2	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.05	0.12	2	1002	1179461170	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.02_0.04_1	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.02	0.04	1	1001	1773167942	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.02_0.04_2	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.02	0.04	2	1002	4038669564	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.02_0.08_1	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.02	0.08	1	1001	1621793826	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.02_0.08_2	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.02	0.08	2	1002	4188261784	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.02_0.12_1	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.02	0.12	1	1001	3582033553	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.02_0.12_2	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.02	0.12	2	1002	1283993387	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.01_0.04_1	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.01	0.04	1	1001	3879690917	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.01_0.04_2	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.01	0.04	2	1002	2117481247	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.01_0.08_1	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.01	0.08	1	1001	3995442113	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.01_0.08_2	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.01	0.08	2	1002	1999424123	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.01_0.12_1	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.01	0.12	1	1001	1527675250	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_km17_h7n9_0.01_0.12_2	reads_32000_scarce_na	vn12_h5n1	km17_h7n9	0.01	0.12	2	1002	3255249096	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.5_0.04_1	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.5	0.04	1	1001	2291993371	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.5_0.04_2	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.5	0.04	2	1002	294935201	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.5_0.08_1	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.5	0.08	1	1001	2173170303	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.5_0.08_2	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.5	0.08	2	1002	412001221	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.5_0.12_1	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.5	0.12	1	1001	883691724	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.5_0.12_2	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.5	0.12	2	1002	2913288566	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.1_0.04_1	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.1	0.04	1	1001	215418337	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.1_0.04_2	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.1	0.04	2	1002	2514375771	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.1_0.08_1	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.1	0.08	1	1001	97385605	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.1_0.08_2	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.1	0.08	2	1002	2630135103	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.1_0.12_1	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.1	0.12	1	1001	2967871030	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.1_0.12_2	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.1	0.12	2	1002	703549324	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.05_0.04_1	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.05	0.04	1	1001	2850144727	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.05_0.04_2	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.05	0.04	2	1002	820547693	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.05_0.08_1	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.05	0.08	1	1001	2700818611	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.05_0.08_2	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.05	0.08	2	1002	972187913	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.05_0.12_1	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.05	0.12	1	1001	366008832	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.05_0.12_2	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.05	0.12	2	1002	2363067322	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.02_0.04_1	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.02	0.04	1	1001	2737096910	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.02_0.04_2	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.02	0.04	2	1002	976066932	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.02_0.08_1	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.02	0.08	1	1001	2856202666	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.02_0.08_2	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.02	0.08	2	1002	859267088	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.02_0.12_1	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.02	0.12	1	1001	521523993	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.02_0.12_2	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.02	0.12	2	1002	2250015395	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.01_0.04_1	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.01	0.04	1	1001	766234413	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.01_0.04_2	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.01	0.04	2	1002	3030556311	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.01_0.08_1	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.01	0.08	1	1001	615593545	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.01_0.08_2	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.01	0.08	2	1002	3182979059	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.01_0.12_1	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.01	0.12	1	1001	2442843386	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_vn13_h5n1_0.01_0.12_2	reads_32000_scarce_na	km17_h7n9	vn13_h5n1	0.01	0.12	2	1002	143885632	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.5_0.04_1	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.5	0.04	1	1001	1157001360	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.5_0.04_2	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.5	0.04	2	1002	3724484906	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.5_0.08_1	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.5	0.08	1	1001	1307347444	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.5_0.08_2	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.5	0.08	2	1002	3571832910	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.5_0.12_1	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.5	0.12	1	1001	4173818695	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.5_0.12_2	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.5	0.12	2	1002	1640905469	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.1_0.04_1	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.1	0.04	1	1001	3233578602	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.1_0.04_2	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.1	0.04	2	1002	1505046480	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.1_0.08_1	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.1	0.08	1	1001	3383133966	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.1_0.08_2	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.1	0.08	2	1002	1353701044	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.1_0.12_1	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.1	0.12	1	1001	2089641405	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.1_0.12_2	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.1	0.12	2	1002	3850646535	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.05_0.04_1	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.05	0.04	1	1001	3544707076	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.05_0.04_2	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.05	0.04	2	1002	1246667198	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.05_0.08_1	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.05	0.08	1	1001	3663530336	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.05_0.08_2	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.05	0.08	2	1002	1129601242	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.05_0.12_1	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.05	0.12	1	1001	1870064595	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.05_0.12_2	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.05	0.12	2	1002	4135565929	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.02_0.04_1	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.02	0.04	1	1001	3649239325	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.02_0.04_2	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.02	0.04	2	1002	1082894503	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.02_0.08_1	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.02	0.08	1	1001	3499622521	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.02_0.08_2	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.02	0.08	2	1002	1234260419	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.02_0.12_1	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.02	0.12	1	1001	1706287818	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.02_0.12_2	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.02	0.12	2	1002	4240094064	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.01_0.04_1	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.01	0.04	1	1001	1460535038	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.01_0.04_2	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.01	0.04	2	1002	3456413508	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.01_0.08_1	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.01	0.08	1	1001	1578567578	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.01_0.08_2	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.01	0.08	2	1002	3340654112	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.01_0.12_1	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.01	0.12	1	1001	3946636585	4000	40	--chimeras keep
+reads_32000_scarce_na/ah15_h9n2_vn12_h5n1_0.01_0.12_2	reads_32000_scarce_na	ah15_h9n2	vn12_h5n1	0.01	0.12	2	1002	1916122259	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.5_0.04_1	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.5	0.04	1	1001	4003264875	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.5_0.04_2	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.5	0.04	2	1002	2006296785	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.5_0.08_1	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.5	0.08	1	1001	3884318735	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.5_0.08_2	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.5	0.08	2	1002	2123321781	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.5_0.12_1	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.5	0.12	1	1001	1387127484	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.5_0.12_2	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.5	0.12	2	1002	3416568582	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.1_0.04_1	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.1	0.04	1	1001	1792472977	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.1_0.04_2	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.1	0.04	2	1002	4091520555	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.1_0.08_1	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.1	0.08	1	1001	1674317557	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.1_0.08_2	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.1	0.08	2	1002	4207238991	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.1_0.12_1	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.1	0.12	1	1001	3605523526	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.1_0.12_2	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.1	0.12	2	1002	1341046268	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.05_0.04_1	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.05	0.04	1	1001	4186091801	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.05_0.04_2	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.05	0.04	2	1002	1619779747	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.05_0.08_1	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.05	0.08	1	1001	4036511869	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.05_0.08_2	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.05	0.08	2	1002	1771116999	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.05_0.12_1	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.05	0.12	1	1001	1169402574	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.05_0.12_2	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.05	0.12	2	1002	3703241588	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.02_0.04_1	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.02	0.04	1	1001	4081563648	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.02_0.04_2	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.02	0.04	2	1002	1783556538	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.02_0.08_1	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.02	0.08	1	1001	4200415588	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.02_0.08_2	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.02	0.08	2	1002	1666453726	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.02_0.12_1	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.02	0.12	1	1001	1333175255	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.02_0.12_2	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.02	0.12	2	1002	3598709357	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.01_0.04_1	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.01	0.04	1	1001	2110308323	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.01_0.04_2	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.01	0.04	2	1002	3837914713	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.01_0.08_1	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.01	0.08	1	1001	1959937671	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.01_0.08_2	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.01	0.08	2	1002	3990558525	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.01_0.12_1	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.01	0.12	1	1001	3254363188	4000	40	--chimeras keep
+reads_32000_scarce_na/km17_h7n9_ah15_h9n2_0.01_0.12_2	reads_32000_scarce_na	km17_h7n9	ah15_h9n2	0.01	0.12	2	1002	1492186510	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.5_0.04_1	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.5	0.04	1	1001	134974607	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.5_0.04_2	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.5	0.04	2	1002	2432884021	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.5_0.08_1	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.5	0.08	1	1001	17921515	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.5_0.08_2	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.5	0.08	2	1002	2551718993	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.5_0.12_1	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.5	0.12	1	1001	3023738712	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.5_0.12_2	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.5	0.12	2	1002	758367970	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.1_0.04_1	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.1	0.04	1	1001	2353103477	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.1_0.04_2	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.1	0.04	2	1002	357094351	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.1_0.08_1	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.1	0.08	1	1001	2237365009	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.1_0.08_2	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.1	0.08	2	1002	475146923	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.1_0.12_1	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.1	0.12	1	1001	812685730	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.1_0.12_2	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.1	0.12	2	1002	2843330584	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.05_0.04_1	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.05	0.04	1	1001	1577254925	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.05_0.04_2	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.05	0.04	2	1002	3339342263	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.05_0.08_1	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.05	0.08	1	1001	1461320041	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.05_0.08_2	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.05	0.08	2	1002	3457198291	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.05_0.12_1	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.05	0.12	1	1001	3794934746	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.05_0.12_2	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.05	0.12	2	1002	2067483232	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.02_0.04_1	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.02	0.04	1	1001	1422264596	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.02_0.04_2	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.02	0.04	2	1002	3452917934	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.02_0.08_1	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.02	0.08	1	1001	1574760560	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.02_0.08_2	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.02	0.08	2	1002	3302334922	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.02_0.12_1	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.02	0.12	1	1001	3908506307	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.02_0.12_2	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.02	0.12	2	1002	1912488825	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.01_0.04_1	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.01	0.04	1	1001	3662221047	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.01_0.04_2	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.01	0.04	2	1002	1128292173	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.01_0.08_1	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.01	0.08	1	1001	3545495443	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.01_0.08_2	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.01	0.08	2	1002	1247454761	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.01_0.12_1	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.01	0.12	1	1001	1719145760	4000	40	--chimeras keep
+reads_32000_scarce_na/pr8_h1n1_ny04_h3n2_0.01_0.12_2	reads_32000_scarce_na	pr8_h1n1	ny04_h3n2	0.01	0.12	2	1002	4285613210	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.5_0.04_1	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.5	0.04	1	1001	78539436	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.5_0.04_2	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.5	0.04	2	1002	2644982550	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.5_0.08_1	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.5	0.08	1	1001	229938120	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.5_0.08_2	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.5	0.08	2	1002	2495464050	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.5_0.12_1	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.5	0.12	1	1001	3097457019	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.5_0.12_2	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.5	0.12	2	1002	563486913	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.1_0.04_1	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.1	0.04	1	1001	2162451542	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.1_0.04_2	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.1	0.04	2	1002	434976236	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.1_0.08_1	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.1	0.08	1	1001	2315164978	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.1_0.08_2	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.1	0.08	2	1002	284675208	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.1_0.12_1	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.1	0.12	1	1001	1020624769	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.1_0.12_2	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.1	0.12	2	1002	2782670395	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.05_0.04_1	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.05	0.04	1	1001	4234728601	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.05_0.04_2	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.05	0.04	2	1002	1700889891	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.05_0.08_1	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.05	0.08	1	1001	4117900797	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.05_0.08_2	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.05	0.08	2	1002	1820032071	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.05_0.12_1	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.05	0.12	1	1001	1079627598	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.05_0.12_2	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.05	0.12	2	1002	3645939444	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.02_0.04_1	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.02	0.04	1	1001	4138589568	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.02_0.04_2	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.02	0.04	2	1002	1873054778	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.02_0.08_1	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.02	0.08	1	1001	4290192612	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.02_0.08_2	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.02	0.08	2	1002	1723757918	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.02_0.12_1	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.02	0.12	1	1001	1251788375	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.02_0.12_2	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.02	0.12	2	1002	3549796333	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.01_0.04_1	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.01	0.04	1	1001	2015550051	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.01_0.04_2	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.01	0.04	2	1002	3777727449	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.01_0.08_1	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.01	0.08	1	1001	1899504391	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.01_0.08_2	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.01	0.08	2	1002	3895554749	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.01_0.12_1	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.01	0.12	1	1001	3289629108	4000	40	--chimeras keep
+reads_32000_scarce_na/cl14_h1n2_mx12_h3n2_0.01_0.12_2	reads_32000_scarce_na	cl14_h1n2	mx12_h3n2	0.01	0.12	2	1002	1562021902	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.5_0.04_1	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.5	0.04	1	1001	3344545623	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.5_0.04_2	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.5	0.04	2	1002	1582360301	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.5_0.08_1	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.5	0.08	1	1001	3460517427	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.5_0.08_2	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.5	0.08	2	1002	1464475529	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.5_0.12_1	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.5	0.12	1	1001	2070457472	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.5_0.12_2	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.5	0.12	2	1002	3798072634	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.1_0.04_1	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.1	0.04	1	1001	1125366189	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.1_0.04_2	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.1	0.04	2	1002	3659196439	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.1_0.08_1	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.1	0.08	1	1001	1242120393	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.1_0.08_2	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.1	0.08	2	1002	3539997043	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.1_0.12_1	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.1	0.12	1	1001	4280459898	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.1_0.12_2	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.1	0.12	2	1002	1714156480	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.05_0.04_1	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.05	0.04	1	1001	3603171536	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.05_0.04_2	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.05	0.04	2	1002	1338857834	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.05_0.08_1	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.05	0.08	1	1001	3755930036	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.05_0.08_2	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.05	0.08	2	1002	1188536334	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.05_0.12_1	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.05	0.12	1	1001	1794446087	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.05_0.12_2	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.05	0.12	2	1002	4093395645	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.02_0.04_1	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.02	0.04	1	1001	3691053513	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.02_0.04_2	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.02	0.04	2	1002	1158172787	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.02_0.08_1	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.02	0.08	1	1001	3575380141	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.02_0.08_2	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.02	0.08	2	1002	1276291351	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.02_0.12_1	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.02	0.12	1	1001	1613765150	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.02_0.12_2	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.02	0.12	2	1002	4181281700	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.01_0.04_1	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.01	0.04	1	1001	1385039402	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.01_0.04_2	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.01	0.04	2	1002	3414644624	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.01_0.08_1	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.01	0.08	1	1001	1536491342	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.01_0.08_2	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.01	0.08	2	1002	3265113844	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.01_0.12_1	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.01	0.12	1	1001	4005502461	4000	40	--chimeras keep
+reads_32000_scarce_na/vn12_h5n1_vn13_h5n1_0.01_0.12_2	reads_32000_scarce_na	vn12_h5n1	vn13_h5n1	0.01	0.12	2	1002	2008435783	4000	40	--chimeras keep

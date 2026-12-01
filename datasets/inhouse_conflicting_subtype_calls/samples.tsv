@@ -1,0 +1,4 @@
+sample	label	run	barcode	subtype	reads_1	conflict
+20220503_Influenza_Run_35_porechop/barcode43	2022-05-03 Run 35 bc43	20220503_Influenza_Run_35_porechop	barcode43	H5N1	/storage/virology/flu_sequencing/analysis/20220503_Influenza_Run_35_porechop/BC43.fastq.gz	IRMA assembles the NA on an N1 reference from all reads and on an N2 reference from the full templates alone
+20220629_Influenza_Run_39_Porechop/barcode27	2022-06-29 Run 39 bc27	20220629_Influenza_Run_39_Porechop	barcode27	H5N8	/storage/virology/flu_sequencing/raw_data/20220629_Influenza_Run_39_Porechop/BC27.fastq.gz	flucut with a 40-record reference set without N8 names H5N2; the sample sheet records H5N8
+20220629_Influenza_Run_39_Porechop/barcode32	2022-06-29 Run 39 bc32	20220629_Influenza_Run_39_Porechop	barcode32	H5N8	/storage/virology/flu_sequencing/raw_data/20220629_Influenza_Run_39_Porechop/BC32.fastq.gz	flucut with a 40-record reference set without N8 names H5N2; the sample sheet records H5N8

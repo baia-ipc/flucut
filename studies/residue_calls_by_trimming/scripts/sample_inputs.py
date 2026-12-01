@@ -31,16 +31,14 @@ def join(values):
 
 def sample_table(manifest, samples):
   """One row per sample of the dataset (<samples>: its rows, by sample)
-  with the isolates, the notes and the baseline of the sheet's
-  manifest, and the columns the dataset gives."""
+  with the isolates and the notes of the sheet's manifest, and the
+  columns the dataset gives."""
   m = manifest[manifest.sample_id.isin(samples)
              & (manifest.selected == "yes")]
   grouped = m.groupby("sample_id", sort=False)
   out = grouped.agg(isolates=("isolate", join), host=("host", join),
                     in_old_analysis=("in_old_analysis", "first"),
-                    baseline=("baseline_irma_path", "first"),
                     notes=("notes", join)).reset_index()
-  out["baseline_reused"] = ["yes" if b else "no" for b in out.baseline]
   s = out.sample_id.map(samples)
   out["run"] = [r["run"] for r in s]
   out["barcode"] = [r["barcode"] for r in s]
@@ -51,7 +49,7 @@ def sample_table(manifest, samples):
   out["host"] = [r["host"] for r in s]
   columns = ["sample_id", "run", "barcode", "isolates", "host",
              "reads_source", "reads_path", "in_old_analysis",
-             "baseline_reused", "selection", "notes", "role"]
+             "selection", "notes", "role"]
   return out[columns].sort_values("sample_id", ignore_index=True)
 
 

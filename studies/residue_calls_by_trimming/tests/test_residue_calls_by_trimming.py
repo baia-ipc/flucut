@@ -171,15 +171,16 @@ def dataset(tmp_path, monkeypatch):
   (tmp_path / "samples.tsv").write_text("\n".join(
       "\t".join(r) for r in [header] + samples) + "\n")
   manifest = ["sample_id\tisolate\thost\tin_old_analysis\t"
-              "baseline_irma_path\tnotes\tselected"]
+              "notes\tselected"]
   for r in samples:
-    manifest.append(f"{r[0]}\tisolate {r[0]}\t\tno\t\ta typo\tyes")
+    manifest.append(f"{r[0]}\tisolate {r[0]}\t\tno\ta typo\tyes")
   (tmp_path / "manifest.tsv").write_text("\n".join(manifest) + "\n")
   (tmp_path / "dataset.yaml").write_text(
       "name: t\nsamples: samples.tsv\nresources:\n"
       "  sample_sheet_manifest: manifest.tsv\n"
       f"pipeline:\n  site: {json.dumps(SITE)}\n")
   (tmp_path / "settings.yaml").write_text(SETTINGS)
+  monkeypatch.setenv("FLUCUT_DATA", str(tmp_path))
   monkeypatch.setenv("DATASET", str(tmp_path / "dataset.yaml"))
   monkeypatch.setenv("SETTINGS", str(tmp_path / "settings.yaml"))
   return tmp_path

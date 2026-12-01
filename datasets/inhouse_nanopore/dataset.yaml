@@ -1,0 +1,89 @@
+name: inhouse_nanopore
+description: >-
+  104 Nanopore samples of influenza A of the laboratory, sequenced
+  2022-2026 in 37 runs: 90 samples whose sample sheet reads K at HA
+  residue 351 and 14 controls reading I.
+virus: A
+samples: samples.tsv
+isolates: isolates.tsv
+resources:
+  # flucut's built-in influenza A reference set of November 2026 (136
+  # records, four per HA and NA subtype), as written to its cache
+  reference_panel: references/inhouse_nanopore/segment_references/flu-a-references-v3.fasta
+  # the reference set the classifier maps the reads to
+  classifier_reference_panel: references/inhouse_nanopore/segment_references/flu-a-references-v1.fasta
+  # the consensus positions that differ between the arms of each pair
+  # (trimming: raw reads against flucut; deletion_reads: all reads
+  # against the full templates only), and flucut's marker calls in each
+  # arm: the genome-wide comparison of the processing of these samples
+  consensus_changes: results/sample-runner/raw/inhouse_nanopore/tables/consensus_changes.tsv
+  consensus_markers: results/sample-runner/raw/inhouse_nanopore/tables/consensus_markers.tsv
+  # the internal priming sites the mapping finds in each sample (the 200
+  # largest), and the same merged over the samples
+  # (read_classification_vs_mapping)
+  internal_sites: results/read_classification_vs_mapping/inhouse_nanopore/results/internal_sites.tsv
+  recurrent_sites: results/read_classification_vs_mapping/inhouse_nanopore/results/recurrent_sites.tsv
+  # every internal priming site of every sample, with its place on the
+  # segment (read_classification_vs_mapping: results/sites/)
+  listed_sites: results/read_classification_vs_mapping/inhouse_nanopore/results/sites/listed_sites.tsv
+  # the deletion junctions of each sample, and the junctions of each read
+  # (deletion_junction_features: by_sample/)
+  deletion_junctions: results/deletion_junction_features/inhouse_nanopore/results/by_sample
+  # the same junctions in one table (at least 2 reads each)
+  deletion_junction_table: results/deletion_junction_features/inhouse_nanopore/results/junctions.tsv.gz
+  # how the IRMA consensus of each sample reads at the haemagglutinin
+  # cleavage site, and how far it departs from the reads there
+  # (consensus_site_vs_reads)
+  consensus_readings: results/consensus_site_vs_reads/inhouse_nanopore/results/samples.tsv
+  # per sample: the residue IRMA calls at HA 351 without and with flucut
+  # (the processing of these samples)
+  residue_351_calls: results/residue_calls_by_trimming/inhouse_nanopore/results/report/tables/samples.tsv
+  # the rows of the sample sheet (isolates, notes, baselines, selection),
+  # and those not analysed (residue_calls_by_trimming)
+  sample_sheet_manifest: code/datasets/inhouse_nanopore/sample_sheet/manifest.tsv
+  sample_sheet_skipped: code/datasets/inhouse_nanopore/sample_sheet/skipped.tsv
+  # the subtype flucut names for each sample, from a run of its own on the
+  # reads (residue_calls_by_trimming)
+  flucut_subtypes: results/residue_calls_by_trimming/inhouse_nanopore/results/summary/flucut_subtypes.tsv
+  # one row per position where the consensus of all reads and that of
+  # the full templates only differ, with the allele counts of both and
+  # the test of the minority-allele shift (consensus_by_deletion_handling)
+  consensus_differences: results/consensus_by_deletion_handling/inhouse_nanopore/results/tables/differences_b.tsv
+  # per sample: reads, influenza reads, chemistry and the read-end
+  # measures of read_classification_vs_mapping
+  mapping_samples: results/read_classification_vs_mapping/inhouse_nanopore/results/samples.tsv
+  # the proportions, the model and the tests the manuscript reports on
+  # these samples, defined on the tables above (outcome_statistics)
+  reported_statistics: reported_statistics.yaml
+tools:
+  # IRMA 1.4.0
+  irma: /home/virology/users/jurre/software/irma-v1.4.0/flu-amd/IRMA
+  # the released flucut
+  flucut: rerun/build/bin/flucut
+  # Nextclade's H5 HA dataset and VADR's influenza models
+  nextclade_dataset: tools/nextclade_datasets/iav-h5-ha-all-clades_2026-04-14--11-55-23Z
+  vadr_models: tools/vadr_models/vadr-models-flu-1.6.3-2
+# the settings of eval-tools/sample-runner, which processes these
+# samples (flucut, IRMA before and after, the mapping check, the site,
+# the whole-genome consensus changes)
+pipeline:
+  irma_module: FLU-minion
+  irma_tmpdir: /dev/shm     # the largest samples need more than /tmp
+  # the reference set the classifier chooses each segment's reference from
+  # (resource classifier_reference_panel)
+  classifier_references: references/inhouse_nanopore/segment_references/flu-a-references-v1.fasta
+  # flucut's marker table, metadata/markers.yaml at this commit
+  markers_commit: f08cebf34e2ed0e472d0a97d8e44166c6888e2e9
+  threads: {flucut: 8, irma: 6, classifier: 8}
+  # the codon of HA residue 351 of the H5 HA (motif GLFGAIA, 346-352);
+  # the Uni12 primer anneals just before it and writes AAA (K) for ATA
+  site:
+    reference: references/inhouse_nanopore/segment_references/h5_reference.fasta
+    record: QB222559.1
+    gene: HA
+    residue: 351
+    motif: [346, 352]
+    codons: [AAA, ATA]
+    primed_codon: AAA
+    primer_window: 8
+    contig: A_HA_H5

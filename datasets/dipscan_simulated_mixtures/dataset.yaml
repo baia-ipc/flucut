@@ -1,0 +1,25 @@
+name: dipscan_simulated_mixtures
+description: >-
+  The simulated paired Illumina reads published with DIPScan (Da Silva et
+  al., PLoS Comput Biol 2026): 15 genomes (5 H1N1, 5 H3N2, 5 B/Victoria),
+  each mixed with the same genome carrying one internal deletion in ten
+  proportions, at 50,000 (simulated_1pc) and 500,000 (simulated_10pc) read
+  pairs per sample; and the test sample shipped with DIPScan (bundled).
+  Influenza A and B: the type of each sample is in its column subtype.
+samples: samples.tsv
+resources:
+  # the simulated deletion of each genome: from DIPScan's published
+  # analysis repository (Zenodo 20511607), written by make_deletions.py
+  deletions: deletions.tsv
+tools:
+  # DIPScan, commit 2c02213, and this machine's settings for it
+  dipscan: tools/dipscan/dipscan
+  dipscan_config: tools/dipscan/local.config
+  # Nextflow, and a Java of version 17 or later for it (the stored DIPScan
+  # runs used the conda environment nextflow-java, Java 17, since removed)
+  nextflow: /home/baia/users/giorgio/software/bin/nextflow
+  java_home: /usr/lib/jvm/java-21-openjdk-amd64
+# the words of the manuscript table for these data: what they are, and
+# where the simulated deletions come from
+caption_data: the simulated paired Illumina datasets published with DIPScan
+caption_truth: the DIPScan analysis

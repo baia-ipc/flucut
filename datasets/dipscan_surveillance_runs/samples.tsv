@@ -1,0 +1,5 @@
+sample	label	subtype	platform	flucut_options	chosen_as	curators_segments	dipscan_segments	dipscan_max_delvg_share	read_pairs	reads_1	reads_2
+SRR37298962	FLU_202503174_B_S28	B/Victoria	illumina	-p illumina	deletion, low share		PB1	0.276	2843069	datasets/public_runs/readsets/SRR37298962/SRR37298962_1.fastq.gz	datasets/public_runs/readsets/SRR37298962/SRR37298962_2.fastq.gz
+SRR37299073	FLU_202502374_B_S76	B/Victoria	illumina	-p illumina	deletion, curators only	PB2			2623461	datasets/public_runs/readsets/SRR37299073/SRR37299073_1.fastq.gz	datasets/public_runs/readsets/SRR37299073/SRR37299073_2.fastq.gz
+SRR37299179	FLU_202502660_B_S20	B/Victoria	illumina	-p illumina	deletion, high share	PB2,PB1	PB2,PB1	0.847	1779138	datasets/public_runs/readsets/SRR37299179/SRR37299179_1.fastq.gz	datasets/public_runs/readsets/SRR37299179/SRR37299179_2.fastq.gz
+SRR37299327	FLU_202503821_B_S90	B/Victoria	illumina	-p illumina	no deletion				1562268	datasets/public_runs/readsets/SRR37299327/SRR37299327_1.fastq.gz	datasets/public_runs/readsets/SRR37299327/SRR37299327_2.fastq.gz

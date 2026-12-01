@@ -64,7 +64,7 @@ log of the step.
 
 | key | |
 |---|---|
-| `resources.sample_sheet_manifest` | the sheet's rows, one per isolate: `sample_id`, `isolate`, `host`, `in_old_analysis`, `baseline_irma_path` (set where the raw-read assembly was made before), `notes`, `selected`, `selection`, `run_dir` |
+| `resources.sample_sheet_manifest` | the sheet's rows, one per isolate: `sample_id`, `isolate`, `host`, `in_old_analysis`, `notes`, `selected`, `selection`, `run_dir` |
 | `resources.sample_sheet_skipped` | the rows not analysed, with `reason` |
 | `resources.classifier_reference_panel` | the references of the classifier's mapping, to place the residue on each sample's reference |
 | `resources.run_reports` | optional: the folder with the combined flucut reports of the runs, `<run>/flucut_batch/flucut_report.html` and `flucut_dashboard.html` |

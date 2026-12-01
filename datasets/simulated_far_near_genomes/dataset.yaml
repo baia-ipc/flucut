@@ -1,0 +1,18 @@
+name: simulated_far_near_genomes
+description: >-
+  Two influenza A genomes, one far from flucut's built-in references and
+  one near them (a circulating H5N1 virus read from a sequencing run), and
+  the kinds of simulated Nanopore reads made of each: random flanks,
+  native barcoding adapters, no flanks.
+virus: A
+# one row per set of reads: the genome, the kind of reads, the options of
+# benchmark/simulation/simulate.py (the seeds are settings of the
+# evaluation)
+samples: samples.tsv
+resources:
+  genomes: genomes.tsv
+# the programs of this machine the trimmer benchmark runs
+tools:
+  irma: /home/virology/users/jurre/software/irma-v1.4.0/flu-amd/IRMA
+  irma_core: /home/virology/users/jurre/software/irma-v1.4.0/flu-amd/IRMA_RES/scripts/irma-core_Linux_x86_64
+  dorado: tools/dorado-2.1.2-linux-x64/bin/dorado

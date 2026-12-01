@@ -1,0 +1,9 @@
+name: simulated_influenza_b
+description: >-
+  Reads of the influenza B multisegment RT-PCR (IBV-GA2 primers) of three
+  genomes at graded distances from flucut's built-in references, simulated
+  at three error rates, with and without amplicons primed by the primer
+  pair of other segments, five seeds each (benchmark/simulation/
+  simulate.py --virus b), with the origin of every base known.
+virus: B
+samples: samples.tsv

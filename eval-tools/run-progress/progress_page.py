@@ -254,7 +254,7 @@ def hosts_html(hosts: list[dict], esc) -> str:
 
 
 REPORT_ROOTS = os.environ.get(
-    "RUN_PROGRESS_REPORT_ROOTS", "../results ../flucut_I351_validation ../datasets").split()
+    "RUN_PROGRESS_REPORT_ROOTS", "../results ../processed").split()
 SKIP = re.compile(r"/(work|irma|logs|intermediate|figures|tables|scripts|"
                   r"locks|previous_results|run_info|\.snakemake)(/|$)")
 

@@ -53,7 +53,7 @@ def versions(first):
   return out
 
 
-def reading_text(n_reused):
+def reading_text():
   """How the site is read, from pipeline.site of the dataset."""
   spec = ctx.site_spec()
   true, primed = ctx.residues()
@@ -79,13 +79,11 @@ primed by {esc(primer)} inside {spec['gene']}, and the primer's bases put
 the primer site, and <i>reads</i> otherwise.</p>
 
 <p><b>Baselines.</b> The baseline is IRMA on the raw reads, which does not
-depend on flucut, in the directory of each sample; {n_reused} of them
-were made before the processing of these samples and reused (the
-manifest's baseline_irma_path).</p>
+depend on flucut, in the directory of each sample.</p>
 """
 
 
-def methods_html(first, n_samples, n_reused, n_porechop, selection=""):
+def methods_html(first, n_samples, n_porechop, selection=""):
   ds = ctx.dataset()
   pipeline = ds.meta.get("pipeline") or {}
   tools = "".join(f"<li><b>{esc(k)}</b>: {esc(v)}</li>"
@@ -107,4 +105,4 @@ true residue are <b>controls</b>. One sample is one barcode of one run
 classifier's mapping, the site and the whole-genome comparison), with IRMA's
 module {esc(pipeline.get('irma_module', ''))} and its default
 parameters; threads: {esc(threads)}. This report reads those outputs.</p>
-{reading_text(n_reused)}"""
+{reading_text()}"""

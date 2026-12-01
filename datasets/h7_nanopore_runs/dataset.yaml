@@ -1,0 +1,7 @@
+name: h7_nanopore_runs
+description: >-
+  Four public Nanopore runs of H7 influenza A, one low pathogenic and
+  three highly pathogenic, each with the haemagglutinin deposited for the
+  same virus.
+virus: A
+samples: samples.tsv

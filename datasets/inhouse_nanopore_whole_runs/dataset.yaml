@@ -1,0 +1,7 @@
+name: inhouse_nanopore_whole_runs
+description: >-
+  Every barcode of two Nanopore runs of the laboratory (Run 30 of
+  2024-09-03 and Run 24 of 2025-07-03, 24 barcodes each), five of which
+  are samples of inhouse_nanopore.
+virus: A
+samples: samples.tsv

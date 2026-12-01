@@ -1,0 +1,11 @@
+name: simulated_mixed_strains
+description: >-
+  Simulated Nanopore-like reads of 17 influenza A genomes absent from the
+  reference set, alone and as mixes of two strains with the second at 1 to
+  50% of the reads, at three error rates, in four series of read depth.
+  The reads are simulated by the evaluation for each sample (not stored).
+virus: A
+samples: samples.tsv
+resources:
+  genomes: genomes.tsv
+  flucut_references: references/simulated_mixed_strains/segment_references/flu-a-references-v3.fasta

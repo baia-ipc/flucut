@@ -1,0 +1,57 @@
+# Machine-readable source for the platform support matrix.
+# Status vocabulary: supported and measured | supported but not measured |
+# works in principle, nothing tested | not available | not applicable
+axes:
+  platform: [nanopore, illumina]
+  virus: [influenza_a, influenza_b]
+cells:
+  nanopore_influenza_a:
+    detection: 'supported and measured: -p auto works for A'
+    scheme: 'supported and measured: -s auto picks A; B added for --virus both'
+    trimming: 'supported and measured: placed reads; full/internal/internal_3p/deletion/fragment plus unplaced_amplicon/unplaced_fragment'
+    markers: 'supported and measured: located reads restrict marker search to segment'
+    cleavage: 'supported and measured: full located reads on HA cleavage reference'
+    subtype: 'supported and measured: HA/NA subtype calls'
+    tests: 'in-house and public nanopore runs; simulated benchmark'
+  nanopore_influenza_b:
+    detection: 'supported and measured: -p auto is virus-independent (real and simulated runs)'
+    scheme: 'supported and measured: B uses IBV-GA2; both adds it to chosen A scheme'
+    trimming: 'supported and measured: placed B amplicons; B segment numbering'
+    markers: 'not applicable: nine markers are influenza A markers; B references have no marker anchors'
+    cleavage: 'not applicable: influenza B HA has no polybasic cleavage site'
+    subtype: 'supported and measured: B lineage reported where reference names it'
+    tests: 'real runs and divergent simulations'
+  illumina_influenza_a:
+    detection: 'supported and measured: -p auto'
+    scheme: 'supported and measured: -s auto observes sparse terminal reads'
+    trimming: 'supported and measured: fragments; seed search; a minority of reads placed'
+    markers: 'supported and measured: --markers off skips anchors'
+    cleavage: 'supported and measured: every read searched for HA anchor'
+    subtype: 'supported and measured: reference-based subtype calls'
+    tests: 'public Illumina runs'
+  illumina_influenza_b:
+    detection: 'supported and measured: virus-independent check'
+    scheme: 'supported and measured: B-only uses IBV-GA2; both adds B to chosen A scheme'
+    trimming: 'supported and measured: fragments'
+    markers: 'not applicable: influenza A markers; not useful for B sample'
+    cleavage: 'not applicable: influenza B HA has no polybasic cleavage site'
+    subtype: 'supported but not measured: lineage calls'
+    tests: 'B/Victoria runs; error-setting runs'
+performance:
+  note: 'Run times, peak memory, the share of reads placed per platform and the cost of the marker search are measured by the studies, not recorded here. See results/trimming_comparison/ and results/trimmers/, with paper_preliminary_work/benchmark_against_other_trimmers.md.'
+  detection_evidence: 'The platform read from the read lengths (-p auto) is checked in the trimmer benchmark, which records the platform chosen and whether the trimmed reads match those of the platform given explicitly: results/trimmers/simulated_far_near_genomes/results/platform_check.tsv.'
+work_items:
+  - 'Before claiming full Illumina support, measure sensitivity of marker suppression on unknown reads, including divergent A and B; implement no suppression until decided.'
+  - 'Measure per-platform marker-on/off time on a controlled matching build and fixed inputs; compare marker counts and trimming outputs.'
+  - 'Evaluate a k-mer preselection for marker anchors on divergent simulations before deciding whether to implement.'
+  - 'If adopting new unplaced category names, update FASTQ filenames, ct tags, JSON keys, summary columns, CLI help/options and docs together; this is a schema change and is deferred under the item 01 freeze.'
+  - 'Add explicit tags for left/right primer presence and complete-amplicon-length evidence if those three independent facts must be available per read; two boolean tags add about 26 uncompressed title bytes per record (field name, type, separator, value, tab), before compression.'
+  - 'Keep --unplaced and --unknown separate: they select different tests and independent filtering actions; replacing them with one full/fragment/both/none interface would be a breaking CLI change.'
+  - 'Measure deletion junction inference on paired fragments; junction_expected requires mapped-end distance and is not meaningful without a placed, spanning read.'
+observed_undocumented_differences:
+  - 'Read deletion/junction calls require two mapped ends and distance; Illumina fragments usually lack placement, so internal deletions are not reliably classified. The manual does not present this as an explicit platform limitation.'
+  - 'Illumina marker reading applies all A markers to each read, while nanopore limits markers to the located segment; the technical marker page describes the mechanism but the user manual has not plainly framed Illumina as narrower.'
+  - 'Illumina cleavage-site search considers every read, while Nanopore searches only full located reads on the HA cleavage reference; per-platform eligibility is documented technically but not in a consolidated support statement.'
+  - 'The six category meanings have different tests: placed full is based on the mapped 5-prime terminus; unplaced is both primers plus segment-like length. The two names do not encode placement, primer count and length evidence.'
+  - 'The read-category-name comment was stale (omitted fragment and said other); fixed in this change.'
+report_paragraph_for_giorgio: 'The Illumina path is narrower than the Nanopore path. Illumina fragments can be trimmed, but they are often not placed on a segment, so flucut cannot assign most reads the full, internal-priming or deletion categories and cannot infer an internal-deletion junction from mapped-end distance. Its default marker analysis searches the influenza A anchors in every read, including reads with no placement; this costs runtime, and disabling it removes marker values and related flags. Nanopore reads are usually placed and can be restricted to the markers of their segment, and deletion junctions can be located when both ends map. Influenza B trimming is available on both platforms; the influenza A marker panel and polybasic HA cleavage-site analysis do not apply to influenza B.'

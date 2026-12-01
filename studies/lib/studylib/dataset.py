@@ -21,9 +21,22 @@ dataset.yaml:
   pipeline:                # optional: the settings of
     irma_module: ...       # eval-tools/sample-runner (its docs/dataset.md)
 
-Paths in dataset.yaml, and in the path columns of the tables (PATH_COLUMNS,
-and any column ending in _path or _dir), are absolute or relative to the
-directory of dataset.yaml; they are returned absolute.
+Two kinds of path appear. The files of the definition itself (`samples`,
+`isolates`, and the other keys of PATH_KEYS) sit beside dataset.yaml, and a
+relative one is read from there. Everything that points into the data tree,
+that is the path columns of the tables (PATH_COLUMNS, and any column ending
+in _path or _dir) and the entries of `resources`, is written from the root
+of the data tree, as in
+
+  datasets/public_runs/readsets/SRR36760506/SRR36760506.fastq.gz
+  processed/IRMA/flucut-default/public_runs/SRR36760506
+  references/flucut_builtin_references/flu-ab-references-v3-v1.fasta
+
+so that it does not depend on where the definition is kept. The root is
+$FLUCUT_DATA if set, otherwise the first directory above dataset.yaml that
+holds both `datasets/` and `processed/`, and failing that the directory of
+dataset.yaml, so that a dataset kept whole in one directory still works. Absolute paths are taken as they
+are, and all paths are returned absolute.
 
 Command line (for the run.sh of the evaluations):
 
@@ -78,6 +91,7 @@ class Dataset:
   def __init__(self, path):
     self.path = os.path.abspath(path)
     self.dir = os.path.dirname(self.path)
+    self._data_root = None
     with open(self.path) as f:
       self.meta = yaml.safe_load(f) or {}
     for key in ("name", "samples"):
@@ -101,20 +115,51 @@ class Dataset:
         if "isolates" in self.meta else []
 
   def resolve(self, path):
-    """<path> absolute (relative ones: to the directory of dataset.yaml);
+    """<path> absolute (relative ones: beside dataset.yaml); empty stays
+    empty"""
+    return self._absolute(path, self.dir)
+
+  def in_data(self, path):
+    """<path> absolute (relative ones: from the root of the data tree);
     empty stays empty"""
+    return self._absolute(path, self.data_root())
+
+  def data_root(self):
+    """the root of the data tree: $FLUCUT_DATA, the first directory above
+    dataset.yaml holding both `datasets/` and `processed/`, or the
+    directory of dataset.yaml"""
+    if self._data_root is None:
+      given = os.environ.get("FLUCUT_DATA")
+      if given:
+        self._data_root = os.path.abspath(os.path.expanduser(given))
+      else:
+        d = os.path.abspath(self.dir)
+        self._data_root = d
+        while True:
+          if all(os.path.isdir(os.path.join(d, n))
+                 for n in ("datasets", "processed")):
+            self._data_root = d
+            break
+          up = os.path.dirname(d)
+          if up == d:
+            break
+          d = up
+    return self._data_root
+
+  @staticmethod
+  def _absolute(path, base):
     if not path:
       return path
     path = os.path.expanduser(str(path))
     return path if os.path.isabs(path) else \
-        os.path.normpath(os.path.join(self.dir, path))
+        os.path.normpath(os.path.join(base, path))
 
   def _table(self, key):
     columns, rows = read_table(self.resolve(self.meta[key]))
     for row in rows:
       for c in columns:
         if is_path_column(c):
-          row[c] = self.resolve(row[c])
+          row[c] = self.in_data(row[c])
     return columns, rows
 
   def get(self, key):
@@ -125,7 +170,8 @@ class Dataset:
       have = self.meta.get(section) or {}
       if name not in have:
         raise DatasetError(f"{self.path}: no {SECTIONS[section]} '{name}'")
-      return self.resolve(have[name])
+      return (self.in_data if section == "resources" else self.resolve)(
+          have[name])
     if key not in self.meta:
       raise DatasetError(f"{self.path}: no '{key}'")
     value = self.meta[key]

@@ -1,0 +1,7 @@
+sample	error_rate	joined_share	reads_1	truth
+error_0.01	0.01	0	datasets/simulated_error_rates/readsets/error_0.01/reads.fastq.gz	readsets/error_0.01
+error_0.02	0.02	0	datasets/simulated_error_rates/readsets/error_0.02/reads.fastq.gz	readsets/error_0.02
+error_0.04	0.04	0	datasets/simulated_error_rates/readsets/error_0.04/reads.fastq.gz	readsets/error_0.04
+error_0.08	0.08	0	datasets/simulated_error_rates/readsets/error_0.08/reads.fastq.gz	readsets/error_0.08
+error_0.12	0.12	0	datasets/simulated_error_rates/readsets/error_0.12/reads.fastq.gz	readsets/error_0.12
+joined_error_0.04	0.04	0.05	datasets/simulated_error_rates/readsets/joined_error_0.04/reads.fastq.gz	readsets/joined_error_0.04

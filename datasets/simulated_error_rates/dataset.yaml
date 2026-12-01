@@ -1,0 +1,8 @@
+name: simulated_error_rates
+description: >-
+  Nanopore-like reads of one influenza A genome, simulated at mean error
+  rates of 1 to 12% and, at 4%, with 5% of the reads two amplicons joined
+  end to end (benchmark/simulation/simulate.py), with the origin of every
+  base known.
+virus: A
+samples: samples.tsv

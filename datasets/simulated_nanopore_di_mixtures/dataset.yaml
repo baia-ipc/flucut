@@ -1,0 +1,18 @@
+name: simulated_nanopore_di_mixtures
+description: >-
+  Simulated Nanopore reads of whole influenza A amplicons: one segment of
+  a full genome mixed with the same segment carrying an internal deletion
+  (a DI genome), 0 to 90% of the reads from the DI genome, 3,000 reads
+  per sample. The genomes and deletions are those of the DIPScan
+  simulations (Da Silva et al., PLoS Comput Biol 2026); 10 genomes x 9
+  mixtures x 2 DI genomes (with and without a second, short deletion),
+  and each genome alone: 190 samples.
+virus: A
+samples: samples.tsv
+resources:
+  # the truth: the full and DI genomes of each sample, and genomes.tsv
+  # (segment, deletion, second deletion and substitutions of each)
+  truth_genomes: references/simulated_nanopore_di_mixtures/genomes/genomes.tsv
+tools:
+  # IRMA 1.4.0
+  irma: /home/virology/users/jurre/software/irma-v1.4.0/flu-amd/IRMA

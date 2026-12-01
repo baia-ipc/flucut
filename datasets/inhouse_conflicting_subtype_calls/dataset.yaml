@@ -1,0 +1,11 @@
+name: inhouse_conflicting_subtype_calls
+description: >-
+  Three in-house Nanopore samples (2022) whose HA or NA subtype was called
+  differently by two methods or reference sets: Run 35 barcode 43 and
+  Run 39 barcodes 27 and 32, all samples of inhouse_nanopore.
+virus: A
+samples: samples.tsv
+resources:
+  # flucut's built-in influenza A reference set of November 2026 (136
+  # records, four per HA and NA subtype), as written to its cache
+  reference_panel: references/inhouse_conflicting_subtype_calls/segment_references/flu-a-references-v3.fasta

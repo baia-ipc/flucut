@@ -1,0 +1,20 @@
+# Python environment of the analysis scripts in workflow/scripts/
+# (manifest, site extraction, codon counts, report).
+# Create it inside the project with:
+#   mamba env create -p .conda/analysis -f workflow/envs/analysis.yml
+name: flucut-i351-analysis
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12
+  - pandas
+  - openpyxl
+  - numpy
+  - scipy
+  - matplotlib
+  - biopython
+  - pysam
+  - docopt
+  - loguru
+  - jinja2

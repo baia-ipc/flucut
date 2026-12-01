@@ -1,0 +1,8 @@
+name: illumina_amplicon_runs
+description: >-
+  Five public Illumina runs of amplicons made with tailed primers: four
+  B/Victoria runs of routine surveillance (BioProject PRJNA1426172, paired
+  NextSeq 500 reads of fragmented amplicons with the IBV-GA2 tails) and one
+  H5N1 run (SRR34913296, A/cattle/CA/25-020784-009-original/2025, NextSeq
+  2000). Influenza A and B: the type of each run is in its column subtype.
+samples: samples.tsv

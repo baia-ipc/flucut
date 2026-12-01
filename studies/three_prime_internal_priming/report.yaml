@@ -59,7 +59,7 @@ sections:
   text: base counts of the reads ending at a site and of the reads spanning it, over the primer footprint
   plots:
   - table: results/recurrent_3p_pileups.tsv
-    where: gene=PA,site_position=2116,sample_id=20230605_Influenza_Run_11_R10_20fmol/barcode42
+    where: gene=PA,site_position=2116,sample_id=20230605_Influenza_Run_11_porechop/barcode42
     x: offset_from_site
     y:
     - n_end

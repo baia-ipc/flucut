@@ -1,0 +1,6 @@
+sample	protocol	primer_scheme	reads_1	truth
+mbt	mbt	mbt	datasets/simulated_primer_schemes/readsets/mbt/reads.fastq.gz	mbt
+opti	opti	opti	datasets/simulated_primer_schemes/readsets/opti/reads.fastq.gz	opti
+uni	uni	untailed	datasets/simulated_primer_schemes/readsets/uni/reads.fastq.gz	uni
+uni-inf	uni-inf	uni-inf	datasets/simulated_primer_schemes/readsets/uni-inf/reads.fastq.gz	uni-inf
+uni12-mbt13	uni12-mbt13	uni12-mbt13	datasets/simulated_primer_schemes/readsets/uni12-mbt13/reads.fastq.gz	uni12-mbt13

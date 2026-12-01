@@ -41,8 +41,7 @@ def progress_table(samples, rows):
     row = rows[s.sample_id]
     line = {"run": s.run, "barcode": s.barcode, "role": s.role}
     for step, path in step_outputs(row).items():
-      reused = step == "IRMA wo flucut" and s.baseline_reused == "yes"
-      if not (reused or os.path.exists(path)):
+      if not os.path.exists(path):
         line[step] = ""
         continue
       key = (s.sample_id, ctx.STEP_LOGS[step])
