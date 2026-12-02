@@ -107,7 +107,7 @@ finds the same markers, but takes longer than the aligner it spares, so
 it is not used.
 
 The measurements behind the support matrix, the platform defaults and
-the marker cost are in ``results/trimming_comparison/``, described in
+the marker cost are in ``results/studies/trimming_comparison/``, described in
 ``manuscript-preparatory-work/study-result-summaries/benchmark_against_other_trimmers.md`` of the
 project.
 

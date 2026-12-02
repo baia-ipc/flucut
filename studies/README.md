@@ -30,7 +30,7 @@ make test                     # the tests of every evaluation
 cd ../..
 code/studies/scheme_detection/run.sh \
     code/datasets/public_protocol_runs/dataset.yaml \
-    results/scheme_detection/public_protocol_runs
+    results/studies/scheme_detection/public_protocol_runs
 ```
 
 Every evaluation runs the same way:

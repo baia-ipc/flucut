@@ -2,11 +2,11 @@ title: Across the genome, trimming changes little, and one reportable residue
 claim: outside the priming site, trimming changes few consensus positions, and among them one residue that a report would carry.
 studies:
   - study: studies/residue_calls_by_trimming
-    output: results/residue_calls_by_trimming/inhouse_nanopore
+    output: results/studies/residue_calls_by_trimming/inhouse_nanopore
     unit: residue_calls_by_trimming
     sections: [Consensus changes]
   - study: studies/consensus_changes_by_trimming
-    output: results/consensus_changes_by_trimming/public_h5n1_runs
+    output: results/studies/consensus_changes_by_trimming/public_h5n1_runs
     unit: consensus_changes_by_trimming
     tiles: [positions where the consensus differs, residues that change]
     sections: [The differences, Evidence of internal priming]

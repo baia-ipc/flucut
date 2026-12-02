@@ -45,7 +45,7 @@ evaluation that uses this dataset is
 | `reads_1`, `reads_2` | the reads |
 | `reference_path` | the reference genome DIPScan maps to (H1N1, H3N2, or B/Austria/1359417/2021 for B/Victoria) |
 | `consensus_path` | the bundled sample only: the consensus DIPScan corrects |
-| `dipscan_dir` | DIPScan's output of the subset (commit 2c02213; 23 min for `simulated_1pc`, 2 h 9 min for `simulated_10pc` on 6 processors), in `results/deletion_detection_vs_dipscan/dipscan_simulated_mixtures/dipscan/` |
+| `dipscan_dir` | DIPScan's output of the subset (commit 2c02213; 23 min for `simulated_1pc`, 2 h 9 min for `simulated_10pc` on 6 processors), in `results/studies/deletion_detection_vs_dipscan/dipscan_simulated_mixtures/dipscan/` |
 | `flucut_options` | `-p illumina` |
 
 ## The truth: deletions.tsv

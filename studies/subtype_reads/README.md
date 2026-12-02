@@ -30,7 +30,7 @@ closest reference.
 ```bash
 code/studies/subtype_reads/run.sh \
     code/datasets/inhouse_nanopore/dataset.yaml \
-    results/subtype_reads/inhouse_nanopore/<build>
+    results/studies/subtype_reads/inhouse_nanopore/<build>
 ```
 
 | step | what it does |

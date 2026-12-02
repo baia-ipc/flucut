@@ -18,7 +18,7 @@ frame, and the HA cleavage site). The same is done for the second pair
 of consensus sequences, all reads against the full templates only, whose
 differing positions come from the companion evaluation
 `code/studies/consensus_by_deletion_handling`, whose results are under
-`results/consensus_by_deletion_handling/inhouse_nanopore/`.
+`results/studies/consensus_by_deletion_handling/inhouse_nanopore/`.
 
 **The result:** `results/report/flucut_I351K_report.html` (one file;
 figures in `results/report/figures/` as PDF and PNG, tables in

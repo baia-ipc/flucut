@@ -26,7 +26,7 @@ runs that the dataset gives. About five minutes for three runs.
 ```bash
 code/studies/consensus_changes_by_trimming/run.sh \
     code/datasets/public_h5n1_runs/dataset.yaml \
-    results/consensus_changes_by_trimming/public_h5n1_runs
+    results/studies/consensus_changes_by_trimming/public_h5n1_runs
 ```
 
 | step | what it does |

@@ -6,7 +6,7 @@ it on the dataset file (`code/datasets/inhouse_nanopore/dataset.yaml`):
 
     code/studies/residue_calls_by_trimming/run.sh \
         code/datasets/inhouse_nanopore/dataset.yaml \
-        results/residue_calls_by_trimming/inhouse_nanopore
+        results/studies/residue_calls_by_trimming/inhouse_nanopore
 
 The samples are processed by `code/eval-tools/sample-runner`; the
 dataset folder describes them. `results/` (the per-sample outputs, the

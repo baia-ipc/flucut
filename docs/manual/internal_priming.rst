@@ -414,8 +414,8 @@ at it, the primer's bases do not change a consensus column there. At a
 lower depth, or where an amplicon drops out, they would decide the
 column. How often the 3' class occurs, and whether internal priming
 happens outside HA, is measured on the data and not assumed; the
-measurements are in ``results/three_prime_internal_priming/`` and
-``results/residue_calls_by_trimming/``, described in
+measurements are in ``results/studies/three_prime_internal_priming/`` and
+``results/studies/residue_calls_by_trimming/``, described in
 ``manuscript-preparatory-work/study-result-summaries/internal_priming_beyond_ha.md`` of the project.
 
 Influenza B: the primer of another segment
@@ -489,4 +489,4 @@ the trimmed reads compared with the truth. A tool which trims only what
 it recognises as an adapter at the very start of a read, or which trims
 by sequence difference instead of by position, can leave the internal
 artefact in place while looking perfect on the terminal measures. The
-comparison of trimmers is in ``results/trimming_comparison/``.
+comparison of trimmers is in ``results/studies/trimming_comparison/``.

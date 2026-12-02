@@ -18,7 +18,7 @@ import re
 ANALYSIS = "publication/dipscan_analysis/pasteur-cnrvir-dipscan_analysis-97bdf63"
 TEST_DATA = "../../tools/dipscan/dipscan/test_data"
 # DIPScan's outputs of the samples: one run per subset
-DIPSCAN_RUNS = ("../../results/deletion_detection_vs_dipscan/"
+DIPSCAN_RUNS = ("../../results/studies/deletion_detection_vs_dipscan/"
                 "dipscan_simulated_mixtures/dipscan")
 SUBSETS = {"simulated_1pc": "reads/Simulated_Data_1pc",
            "simulated_10pc": "reads/Simulated_Data_10pc"}

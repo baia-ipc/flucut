@@ -2,16 +2,16 @@ title: The reads say what the cleavage site is, and when they do not settle it
 claim: at the haemagglutinin cleavage site the reads decide the motif where the consensus may not, and flucut says when they do not settle it.
 studies:
   - study: studies/cleavage_site_verdicts
-    output: results/cleavage_site_verdicts/inhouse_nanopore
+    output: results/studies/cleavage_site_verdicts/inhouse_nanopore
     unit: cleavage_site_verdicts
     tiles: [samples, sensitivity of the fitted thresholds, firm rate among correct readings]
     sections: [Verdicts by group, Thresholds]
   - study: studies/consensus_site_vs_reads
-    output: results/consensus_site_vs_reads/inhouse_nanopore
+    output: results/studies/consensus_site_vs_reads/inhouse_nanopore
     unit: consensus_site_vs_reads
     tiles: [mean indel rate at the site, mean indel rate beside the site]
     sections: [Consensus motifs, Reads at the site]
   - study: studies/fusion_peptide_anchor
-    output: results/fusion_peptide_anchor/ha_reference_panels
+    output: results/studies/fusion_peptide_anchor/ha_reference_panels
     unit: cheap_flucut_studies
     mention: the fusion-peptide anchor flucut finds in HA records

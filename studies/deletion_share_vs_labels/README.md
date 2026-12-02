@@ -13,7 +13,7 @@ junction, not a share of genomes.
 ```bash
 code/studies/deletion_share_vs_labels/run.sh \
     code/datasets/dipscan_surveillance_runs/dataset.yaml \
-    results/deletion_share_vs_labels/dipscan_surveillance_runs
+    results/studies/deletion_share_vs_labels/dipscan_surveillance_runs
 ```
 
 | step | what it does |

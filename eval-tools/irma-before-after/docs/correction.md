@@ -118,7 +118,7 @@ That is why a mixed-base code needs a higher count than a plain call,
 and is only written for the bases at 20% or more.
 
 How the chance of a wrong majority falls with depth, per kind of
-column, is measured in `results/consensus_by_deletion_handling/`, and
+column, is measured in `results/studies/consensus_by_deletion_handling/`, and
 the study is described in
 `manuscript-preparatory-work/study-result-summaries/consensus_correction_by_read_class.md` of the
 project.

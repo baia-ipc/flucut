@@ -411,7 +411,7 @@ value and the anchor peptide is in the consensus; where they differ, the
 sample is one whose reads carry both residues and the consensus has to
 pick one.
 
-The measurements are in ``results/residue_calls_by_trimming/`` and the
+The measurements are in ``results/studies/residue_calls_by_trimming/`` and the
 study is described in
 ``manuscript-preparatory-work/study-result-summaries/genome_wide_consensus_changes.md`` of the
 project.

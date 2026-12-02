@@ -43,7 +43,7 @@ h5_reference_name: QB222559.1
 # the companion study of the deletion reads, which is only read.
 markers_repository: /home/baia/prj/flucut/code
 markers_commit: f08cebf34e2ed0e472d0a97d8e44166c6888e2e9
-dip_consensus: /home/baia/prj/flucut/results/consensus_by_deletion_handling/inhouse_nanopore
+dip_consensus: /home/baia/prj/flucut/results/studies/consensus_by_deletion_handling/inhouse_nanopore
 
 threads:
   flucut: 8

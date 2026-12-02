@@ -25,7 +25,7 @@ from `read_classification_vs_mapping`. About an hour for 100 samples
 ```bash
 code/studies/deletion_junction_features/run.sh \
     code/datasets/inhouse_nanopore/dataset.yaml \
-    results/deletion_junction_features/inhouse_nanopore
+    results/studies/deletion_junction_features/inhouse_nanopore
 ```
 
 | step | what it does |

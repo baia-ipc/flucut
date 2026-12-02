@@ -15,7 +15,7 @@ removed, cleavage site, internal priming sites) come with them.
 ```bash
 code/studies/trimmed_consensus/run.sh \
     code/datasets/dipscan_surveillance_runs/dataset.yaml \
-    results/trimmed_consensus/dipscan_surveillance_runs
+    results/studies/trimmed_consensus/dipscan_surveillance_runs
 ```
 
 | step | what it does |

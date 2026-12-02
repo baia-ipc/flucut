@@ -11,12 +11,12 @@ A section file (code/studies/sections/<n>_<name>.yaml):
     claim: one sentence, what the section shows
     studies:
       - study: studies/priming_site_codon        # its report.yaml
-        output: results/priming_site_codon/public_protocol_runs
+        output: results/studies/priming_site_codon/public_protocol_runs
         unit: priming_site_codon                 # its unit of the rerun
         tiles: [runs, primed reads carrying the primer codon]
         sections: [By run]
       - study: studies/scheme_detection
-        output: results/scheme_detection/public_protocol_runs
+        output: results/studies/scheme_detection/public_protocol_runs
         unit: scheme_detection_public
         mention: the scheme chosen from the reads in the same runs
 

@@ -27,7 +27,7 @@ runs of both assemblies, flucut's reads by class and the junctions of
 ```bash
 code/studies/consensus_recount_by_read_class/run.sh \
     code/datasets/inhouse_nanopore/dataset.yaml \
-    results/consensus_recount_by_read_class/inhouse_nanopore
+    results/studies/consensus_recount_by_read_class/inhouse_nanopore
 ```
 
 | step | what it does |

@@ -38,8 +38,8 @@ cells:
     subtype: 'supported but not measured: lineage calls'
     tests: 'B/Victoria runs; error-setting runs'
 performance:
-  note: 'Run times, peak memory, the share of reads placed per platform and the cost of the marker search are measured by the studies, not recorded here. See results/trimming_comparison/ and results/trimmers/, with manuscript-preparatory-work/study-result-summaries/benchmark_against_other_trimmers.md.'
-  detection_evidence: 'The platform read from the read lengths (-p auto) is checked in the trimmer benchmark, which records the platform chosen and whether the trimmed reads match those of the platform given explicitly: results/trimmers/simulated_far_near_genomes/results/platform_check.tsv.'
+  note: 'Run times, peak memory, the share of reads placed per platform and the cost of the marker search are measured by the studies, not recorded here. See results/studies/trimming_comparison/ and results/benchmarks/trimmers/, with manuscript-preparatory-work/study-result-summaries/benchmark_against_other_trimmers.md.'
+  detection_evidence: 'The platform read from the read lengths (-p auto) is checked in the trimmer benchmark, which records the platform chosen and whether the trimmed reads match those of the platform given explicitly: results/benchmarks/trimmers/simulated_far_near_genomes/results/platform_check.tsv.'
 work_items:
   - 'Before claiming full Illumina support, measure sensitivity of marker suppression on unknown reads, including divergent A and B; implement no suppression until decided.'
   - 'Measure per-platform marker-on/off time on a controlled matching build and fixed inputs; compare marker counts and trimming outputs.'

@@ -32,7 +32,7 @@ must be `B`); the thresholds are constants of `scripts/primer_starts.py`.
 ```bash
 code/studies/primer_starts_by_mapping/run.sh \
     code/datasets/dipscan_surveillance_runs/dataset.yaml \
-    results/primer_starts_by_mapping/dipscan_surveillance_runs
+    results/studies/primer_starts_by_mapping/dipscan_surveillance_runs
 ```
 
 | step | what it does |

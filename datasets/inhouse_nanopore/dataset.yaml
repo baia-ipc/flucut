@@ -16,42 +16,42 @@ resources:
   # (trimming: raw reads against flucut; deletion_reads: all reads
   # against the full templates only), and flucut's marker calls in each
   # arm: the genome-wide comparison of the processing of these samples
-  consensus_changes: results/sample-runner/raw/inhouse_nanopore/tables/consensus_changes.tsv
-  consensus_markers: results/sample-runner/raw/inhouse_nanopore/tables/consensus_markers.tsv
+  consensus_changes: results/processing/sample-runner/raw/inhouse_nanopore/tables/consensus_changes.tsv
+  consensus_markers: results/processing/sample-runner/raw/inhouse_nanopore/tables/consensus_markers.tsv
   # the internal priming sites the mapping finds in each sample (the 200
   # largest), and the same merged over the samples
   # (read_classification_vs_mapping)
-  internal_sites: results/read_classification_vs_mapping/inhouse_nanopore/results/internal_sites.tsv
-  recurrent_sites: results/read_classification_vs_mapping/inhouse_nanopore/results/recurrent_sites.tsv
+  internal_sites: results/studies/read_classification_vs_mapping/inhouse_nanopore/results/internal_sites.tsv
+  recurrent_sites: results/studies/read_classification_vs_mapping/inhouse_nanopore/results/recurrent_sites.tsv
   # every internal priming site of every sample, with its place on the
   # segment (read_classification_vs_mapping: results/sites/)
-  listed_sites: results/read_classification_vs_mapping/inhouse_nanopore/results/sites/listed_sites.tsv
+  listed_sites: results/studies/read_classification_vs_mapping/inhouse_nanopore/results/sites/listed_sites.tsv
   # the deletion junctions of each sample, and the junctions of each read
   # (deletion_junction_features: by_sample/)
-  deletion_junctions: results/deletion_junction_features/inhouse_nanopore/results/by_sample
+  deletion_junctions: results/studies/deletion_junction_features/inhouse_nanopore/results/by_sample
   # the same junctions in one table (at least 2 reads each)
-  deletion_junction_table: results/deletion_junction_features/inhouse_nanopore/results/junctions.tsv.gz
+  deletion_junction_table: results/studies/deletion_junction_features/inhouse_nanopore/results/junctions.tsv.gz
   # how the IRMA consensus of each sample reads at the haemagglutinin
   # cleavage site, and how far it departs from the reads there
   # (consensus_site_vs_reads)
-  consensus_readings: results/consensus_site_vs_reads/inhouse_nanopore/results/samples.tsv
+  consensus_readings: results/studies/consensus_site_vs_reads/inhouse_nanopore/results/samples.tsv
   # per sample: the residue IRMA calls at HA 351 without and with flucut
   # (the processing of these samples)
-  residue_351_calls: results/residue_calls_by_trimming/inhouse_nanopore/results/report/tables/samples.tsv
+  residue_351_calls: results/studies/residue_calls_by_trimming/inhouse_nanopore/results/report/tables/samples.tsv
   # the rows of the sample sheet (isolates, notes, baselines, selection),
   # and those not analysed (residue_calls_by_trimming)
   sample_sheet_manifest: code/datasets/inhouse_nanopore/sample_sheet/manifest.tsv
   sample_sheet_skipped: code/datasets/inhouse_nanopore/sample_sheet/skipped.tsv
   # the subtype flucut names for each sample, from a run of its own on the
   # reads (residue_calls_by_trimming)
-  flucut_subtypes: results/residue_calls_by_trimming/inhouse_nanopore/results/summary/flucut_subtypes.tsv
+  flucut_subtypes: results/studies/residue_calls_by_trimming/inhouse_nanopore/results/summary/flucut_subtypes.tsv
   # one row per position where the consensus of all reads and that of
   # the full templates only differ, with the allele counts of both and
   # the test of the minority-allele shift (consensus_by_deletion_handling)
-  consensus_differences: results/consensus_by_deletion_handling/inhouse_nanopore/results/tables/differences_b.tsv
+  consensus_differences: results/studies/consensus_by_deletion_handling/inhouse_nanopore/results/tables/differences_b.tsv
   # per sample: reads, influenza reads, chemistry and the read-end
   # measures of read_classification_vs_mapping
-  mapping_samples: results/read_classification_vs_mapping/inhouse_nanopore/results/samples.tsv
+  mapping_samples: results/studies/read_classification_vs_mapping/inhouse_nanopore/results/samples.tsv
   # the proportions, the model and the tests the manuscript reports on
   # these samples, defined on the tables above (outcome_statistics)
   reported_statistics: reported_statistics.yaml

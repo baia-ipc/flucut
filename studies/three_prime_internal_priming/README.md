@@ -29,7 +29,7 @@ a dataset processed with and without flucut:
 ```bash
 code/studies/three_prime_internal_priming/run.sh \
     code/datasets/inhouse_nanopore/dataset.yaml \
-    results/three_prime_internal_priming/inhouse_nanopore
+    results/studies/three_prime_internal_priming/inhouse_nanopore
 ```
 
 | step | what it does |

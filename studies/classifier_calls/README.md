@@ -39,10 +39,10 @@ pathotype call; these are the classifiers' calls on the consensus.
 code/studies/classifier_calls/run.sh \
     --settings code/studies/classifier_calls/settings/trimming_and_full_templates.yaml \
     code/datasets/inhouse_nanopore/dataset.yaml \
-    results/classifier_calls/inhouse_nanopore
+    results/studies/classifier_calls/inhouse_nanopore
 
 code/studies/classifier_calls/run.sh \
-    code/datasets/public_runs_irma/dataset.yaml results/classifier_calls/public_runs_irma
+    code/datasets/public_runs_irma/dataset.yaml results/studies/classifier_calls/public_runs_irma
 ```
 
 The classifiers come from their own conda environment, made once:

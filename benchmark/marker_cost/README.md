@@ -25,5 +25,5 @@ Illumina), SRR36760543 (H5N1, Nanopore).
 ## Results
 
 The median wall seconds of each configuration and data set, over the
-rounds, are written to `results/marker_cost/medians.tsv` (every run in
+rounds, are written to `results/benchmarks/marker_cost/medians.tsv` (every run in
 `times.tsv`, the machine in `machine.txt`).

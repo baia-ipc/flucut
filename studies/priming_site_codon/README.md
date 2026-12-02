@@ -29,7 +29,7 @@ the IRMA runs the dataset gives. About two minutes for 52 runs
 ```bash
 code/studies/priming_site_codon/run.sh \
     code/datasets/public_protocol_runs/dataset.yaml \
-    results/priming_site_codon/public_protocol_runs
+    results/studies/priming_site_codon/public_protocol_runs
 ```
 
 | step | what it does |

@@ -28,10 +28,10 @@ The tools, and why each is configured as it is: [TOOLS.md](TOOLS.md).
     code/benchmark/trimmers/run.sh              # lists the steps
     code/benchmark/trimmers/run.sh \
         code/datasets/simulated_far_near_genomes/dataset.yaml \
-        results/trimmers/simulated_far_near_genomes
+        results/benchmarks/trimmers/simulated_far_near_genomes
     code/benchmark/trimmers/run.sh \
         code/datasets/simulated_far_near_genomes/dataset.yaml \
-        results/trimmers/simulated_far_near_genomes timings compression \
+        results/benchmarks/trimmers/simulated_far_near_genomes timings compression \
         tables manuscript versions        # alone, on a quiet machine
 
 `run.sh` takes a dataset file and an output directory, like the

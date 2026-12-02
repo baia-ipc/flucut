@@ -38,7 +38,7 @@ then
 ```bash
 code/studies/outcome_statistics/run.sh \
     code/datasets/inhouse_nanopore/dataset.yaml \
-    results/outcome_statistics/inhouse_nanopore
+    results/studies/outcome_statistics/inhouse_nanopore
 ```
 
 | step | writes |

@@ -18,21 +18,21 @@ proportions:
     event: aa without flucut in K,I/K
     numerator_is: samples called K or I/K at HA residue 351 by IRMA on raw reads
     denominator_is: all 104 samples
-    source: results/residue_calls_by_trimming/inhouse_nanopore/results/report/tables/samples.tsv
+    source: results/studies/residue_calls_by_trimming/inhouse_nanopore/results/report/tables/samples.tsv
   - name: primer codon removed by flucut
     table: residue_351_calls
     among: aa without flucut in K,I/K
     event: aa with flucut not in K,I/K
     numerator_is: samples not called K or I/K with flucut (called I or no call)
     denominator_is: the samples called K or I/K on raw reads
-    source: results/residue_calls_by_trimming/inhouse_nanopore/results/report/tables/samples.tsv
+    source: results/studies/residue_calls_by_trimming/inhouse_nanopore/results/report/tables/samples.tsv
   - name: corrected call (fix rate)
     table: residue_351_calls
     among: aa without flucut in K,I/K; aa with flucut not in –
     event: aa with flucut in I
     numerator_is: samples called I with flucut
     denominator_is: the samples called K or I/K on raw reads and with a call with flucut
-    source: results/residue_calls_by_trimming/inhouse_nanopore/results/report/tables/samples.tsv
+    source: results/studies/residue_calls_by_trimming/inhouse_nanopore/results/report/tables/samples.tsv
   - name: called bases changed without the deletion reads
     table: ""
     among: ""
@@ -40,28 +40,28 @@ proportions:
     event: class in majority; kind in substitution,indel
     numerator_is: samples with at least one substitution or inserted/deleted base (class majority) between the all-reads and the full-template consensus
     denominator_is: all 104 samples
-    source: results/consensus_by_deletion_handling/inhouse_nanopore/report/tables/differences.tsv; results/consensus_by_deletion_handling/inhouse_nanopore/report/dip_consensus_samples.tsv
+    source: results/studies/consensus_by_deletion_handling/inhouse_nanopore/report/tables/differences.tsv; results/studies/consensus_by_deletion_handling/inhouse_nanopore/report/dip_consensus_samples.tsv
   - name: cleavage site frameshifted in the consensus
     table: consensus_readings
     among: ""
     event: reading_a in frameshifted
     numerator_is: samples whose all-reads IRMA consensus has different HA1 and HA2 frames at the cleavage site
     denominator_is: all 104 samples
-    source: results/consensus_site_vs_reads/inhouse_nanopore/results/samples.tsv
+    source: results/studies/consensus_site_vs_reads/inhouse_nanopore/results/samples.tsv
   - name: frameshifted, R9 or chemistry not recorded
     table: consensus_readings
     among: chemistry not in R10
     event: reading_a in frameshifted
     numerator_is: frameshifted samples
     denominator_is: the 10 samples basecalled with an R9.4.1 model or with no model recorded
-    source: results/consensus_site_vs_reads/inhouse_nanopore/results/samples.tsv
+    source: results/studies/consensus_site_vs_reads/inhouse_nanopore/results/samples.tsv
   - name: frameshifted, R10
     table: consensus_readings
     among: chemistry in R10
     event: reading_a in frameshifted
     numerator_is: frameshifted samples
     denominator_is: the 94 samples basecalled with an R10.4.1 model
-    source: results/consensus_site_vs_reads/inhouse_nanopore/results/samples.tsv
+    source: results/studies/consensus_site_vs_reads/inhouse_nanopore/results/samples.tsv
 
 # An outcome against a property of the sample, with depth as a
 # covariate and the samples clustered in runs. The property is a column

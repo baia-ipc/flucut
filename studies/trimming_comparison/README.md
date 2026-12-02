@@ -44,7 +44,7 @@ summarised over them: mean, standard deviation and range per condition.
 code/studies/trimming_comparison/run.sh \
     --settings code/studies/trimming_comparison/settings/primer_scheme.yaml \
     code/datasets/public_protocol_runs/dataset.yaml \
-    results/trimming_comparison/public_protocol_runs
+    results/studies/trimming_comparison/public_protocol_runs
 ```
 
 | step | what it does |

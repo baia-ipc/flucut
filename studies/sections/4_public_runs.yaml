@@ -2,11 +2,11 @@ title: The artefact in 52 public runs of other laboratories
 claim: the primer codon written at the HA internal priming site appears in the reads of other laboratories' runs, and trimming removes it from the consensus.
 studies:
   - study: studies/priming_site_codon
-    output: results/priming_site_codon/public_protocol_runs
+    output: results/studies/priming_site_codon/public_protocol_runs
     unit: priming_site_codon
     tiles: [runs, primed reads carrying the primer codon, spanning reads carrying the template codon, primed reads left after trimming]
     sections: [By run, By group]
   - study: studies/scheme_detection
-    output: results/scheme_detection/public_protocol_runs
+    output: results/studies/scheme_detection/public_protocol_runs
     unit: scheme_detection_public
     mention: the primer scheme flucut chose in each of these runs

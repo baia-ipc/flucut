@@ -2,16 +2,16 @@ title: The alignment-free classification agrees with full read mappings
 claim: the class flucut gives each read end, without aligning the read, agrees with what a full mapping of the reads shows.
 studies:
   - study: studies/read_classification_vs_mapping
-    output: results/read_classification_vs_mapping/inhouse_nanopore
+    output: results/studies/read_classification_vs_mapping/inhouse_nanopore
     unit: read_classification_vs_mapping
     tiles: [samples, ends with the same origin in both methods, "precision of terminal 5' calls", "recall of terminal 5' calls"]
     sections: [Agreement and precision, Read classes]
   - study: studies/three_prime_internal_priming
-    output: results/three_prime_internal_priming/inhouse_nanopore
+    output: results/studies/three_prime_internal_priming/inhouse_nanopore
     unit: three_prime_internal_priming
     tiles: [recurrent 3' sites, trimming consensus changes at a 3' site]
     sections: [Recurrent sites]
   - study: studies/primer_starts_by_mapping
-    output: results/primer_starts_by_mapping/dipscan_surveillance_runs
+    output: results/studies/primer_starts_by_mapping/dipscan_surveillance_runs
     unit: cheap_flucut_studies
     mention: where the reads that begin with a primer were primed (Illumina surveillance runs)

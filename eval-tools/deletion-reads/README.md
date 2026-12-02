@@ -55,7 +55,7 @@ Each script states its usage and output columns at its top.
 
 ```bash
 B=eval-tools/deletion-reads
-R=/home/baia/prj/flucut/results/deletion_reads
+R=/home/baia/prj/flucut/results/benchmarks/deletion_reads
 $B/build-diagnostics.sh . <commit> /tmp/flucut-diag
 $B/simulate-ladder.sh genomes $R/simulated_ladder/tuning 21 <genome.fasta>...
 $B/simulate-ladder.sh samples $R/simulated_ladder/tuning 22

@@ -322,7 +322,7 @@ The thresholds are a starting point for the reason given above: a
 laboratory whose runs differ should look at what its own clean samples
 reach.
 
-The measurements are in ``results/cleavage_site_verdicts/`` and the
+The measurements are in ``results/studies/cleavage_site_verdicts/`` and the
 study is described in ``manuscript-preparatory-work/study-result-summaries/h5_cleavage_site.md`` of
 the project.
 

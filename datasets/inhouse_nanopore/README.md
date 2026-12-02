@@ -50,14 +50,14 @@ from `pipeline:` (below).
 | `subset` | `ten samples of the timed run` for the ten samples first processed to measure the processing time (summarised apart) |
 | `subtype` | the subtype in the isolate names of the sample sheet (`isolates.tsv`), joined with `+` where a barcode's isolates differ |
 | `full_templates_differences_path` | the positions where IRMA on all of flucut's reads (`irma_dir`) and on its full templates only (`irma_full_templates_dir`) differ, classified by `consensus_by_deletion_handling` (`.../results/<run>/<barcode>/comparison/differences.tsv`); sample-runner takes them as its `deletion_reads` pair |
-| `irma_full_templates_dir` | IRMA on the full templates only: the reads of the same flucut build written by read class (`--by-category`), class full (arm B of `consensus_by_deletion_handling`, in `results/consensus_by_deletion_handling/inhouse_nanopore/results/<run>/<barcode>/irma/`) |
+| `irma_full_templates_dir` | IRMA on the full templates only: the reads of the same flucut build written by read class (`--by-category`), class full (arm B of `consensus_by_deletion_handling`, in `results/studies/consensus_by_deletion_handling/inhouse_nanopore/results/<run>/<barcode>/irma/`) |
 | `flucut_classes_dir` | the reads of the same flucut build written by read class (`--by-category`: `<name>.full.fastq.gz`, `.internal.`, `.deletion.`, `.other.`), in `.../results/<run>/<barcode>/flucut/` of the same results |
 | `flucut_deletions_cut_dir` | the reads of flucut commit 21ed02a with a patch that cuts each deletion read at its junction into its two flanks (`<name>.fastq.gz`; arm C of `consensus_by_deletion_handling`), in `.../results/<run>/<barcode>/arm_c/flucut/` |
 | `irma_deletions_cut_dir` | IRMA on those reads (arm C), in `.../arm_c/irma/` |
 | `irma_no_deletion_reads_dir` | IRMA on the reads of `flucut_dir` without those of the class deletion (arm D), in `.../arm_d/irma/` |
 | `irma_log_path` | the log of the IRMA run of `irma_dir`, with the measures of GNU time |
 | `mixed_with` | another virus the barcode also holds, if any: Run 35 barcode 43 holds the H9N2 virus of its run beside its H5N1 (`manuscript-preparatory-work/study-result-summaries/unresolved_subtype_calls.md`, 3.1) |
-| `chemistry` | the flow-cell chemistry as the basecalling model in the read headers gives it: `R10` (R10.4.1), `R9` (R9.4.1) or `not recorded` (the Porechop-demultiplexed files of five 2022 samples, which name no model); taken from `results/read_classification_vs_mapping/inhouse_nanopore/results/samples.tsv` |
+| `chemistry` | the flow-cell chemistry as the basecalling model in the read headers gives it: `R10` (R10.4.1), `R9` (R9.4.1) or `not recorded` (the Porechop-demultiplexed files of five 2022 samples, which name no model); taken from `results/studies/read_classification_vs_mapping/inhouse_nanopore/results/samples.tsv` |
 
 ## isolates.tsv (one row per isolate)
 
@@ -71,15 +71,15 @@ isolate), `sheet_residue` the one the sample sheet gives.
 |---|---|
 | `reference_panel` | flucut's built-in influenza A reference set (`references/inhouse_nanopore/segment_references/`) |
 | `posthoc_reference_panel` | the reference set flucut-posthoc mapped the reads to (`references/inhouse_nanopore/segment_references/`), in whose coordinates its deletion junctions are given |
-| `consensus_changes` | the consensus positions that differ between raw reads and flucut (`trimming`) and between all reads and full templates only (`deletion_reads`), one row per position, with the markers whose window holds it (`results/sample-runner/raw/inhouse_nanopore/tables/`) |
+| `consensus_changes` | the consensus positions that differ between raw reads and flucut (`trimming`) and between all reads and full templates only (`deletion_reads`), one row per position, with the markers whose window holds it (`results/processing/sample-runner/raw/inhouse_nanopore/tables/`) |
 | `consensus_markers` | flucut's marker calls on the consensus of each arm of the same pairs (same directory) |
-| `internal_sites`, `recurrent_sites` | the internal priming sites the mapping finds in each sample, and merged over the samples (`results/read_classification_vs_mapping/inhouse_nanopore/results/`) |
-| `deletion_junctions` | the deletion junctions of each sample and the junctions of each read (`results/deletion_junction_features/inhouse_nanopore/results/by_sample/`) |
-| `deletion_junction_table` | the same junctions in one table, at least 2 reads each (`results/deletion_junction_features/inhouse_nanopore/results/junctions.tsv.gz`) |
-| `consensus_differences` | one row per position where the consensus of all reads (arm A) and that of the full templates only (arm B) differ, with the allele counts of both and the test of the minority-allele shift (`results/consensus_by_deletion_handling/inhouse_nanopore/report/tables/differences.tsv`) |
+| `internal_sites`, `recurrent_sites` | the internal priming sites the mapping finds in each sample, and merged over the samples (`results/studies/read_classification_vs_mapping/inhouse_nanopore/results/`) |
+| `deletion_junctions` | the deletion junctions of each sample and the junctions of each read (`results/studies/deletion_junction_features/inhouse_nanopore/results/by_sample/`) |
+| `deletion_junction_table` | the same junctions in one table, at least 2 reads each (`results/studies/deletion_junction_features/inhouse_nanopore/results/junctions.tsv.gz`) |
+| `consensus_differences` | one row per position where the consensus of all reads (arm A) and that of the full templates only (arm B) differ, with the allele counts of both and the test of the minority-allele shift (`results/studies/consensus_by_deletion_handling/inhouse_nanopore/report/tables/differences.tsv`) |
 | `sample_sheet_manifest`, `sample_sheet_skipped` | the manifest and the skipped rows of the sample sheet (`sample_sheet/`) |
-| `flucut_subtypes` | the subtype flucut names for each sample, from a run of its own on the reads (`results/residue_calls_by_trimming/inhouse_nanopore/results/summary/`) |
-| `consensus_readings` | how the IRMA consensus of each sample reads at the haemagglutinin cleavage site, with the reading frames of HA1 and HA2, the motif taken from the reads and how far the consensus departs from them there (`results/consensus_site_vs_reads/inhouse_nanopore/results/samples.tsv`) |
+| `flucut_subtypes` | the subtype flucut names for each sample, from a run of its own on the reads (`results/studies/residue_calls_by_trimming/inhouse_nanopore/results/summary/`) |
+| `consensus_readings` | how the IRMA consensus of each sample reads at the haemagglutinin cleavage site, with the reading frames of HA1 and HA2, the motif taken from the reads and how far the consensus departs from them there (`results/studies/consensus_site_vs_reads/inhouse_nanopore/results/samples.tsv`) |
 
 `processed_with` gives the flucut commit of the outputs in the
 per-sample directories.

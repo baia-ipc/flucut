@@ -34,7 +34,7 @@ produced and not kept.
 ```bash
 code/studies/consensus_site_vs_reads/run.sh \
     code/datasets/inhouse_nanopore/dataset.yaml \
-    results/consensus_site_vs_reads/inhouse_nanopore
+    results/studies/consensus_site_vs_reads/inhouse_nanopore
 ```
 
 | step | what it does |

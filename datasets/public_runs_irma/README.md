@@ -4,7 +4,7 @@ Nine public influenza A runs, each assembled by IRMA 1.4.0 twice: from
 the reads as downloaded and from the reads flucut wrote. They are the
 runs of `code/datasets/public_runs/` that have both IRMA runs; the
 consensus sequences of both arms are those the classifiers read
-(`results/classifier_calls/public_runs_irma/README.md`).
+(`results/studies/classifier_calls/public_runs_irma/README.md`).
 
 - **SRR36760506, SRR36760520, SRR36760543** (PRJNA1400594, Nanopore,
   universal influenza A primers) and **SRR34913296** (PRJNA1102327,

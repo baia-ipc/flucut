@@ -29,7 +29,7 @@ simulated samples the truth is known, and each arm is scored against it
 ```bash
 code/studies/consensus_by_deletion_handling/run.sh \
     code/datasets/simulated_nanopore_di_mixtures/dataset.yaml \
-    results/consensus_by_deletion_handling/simulated_nanopore_di_mixtures/run
+    results/studies/consensus_by_deletion_handling/simulated_nanopore_di_mixtures/run
 ```
 
 | step | what it does |

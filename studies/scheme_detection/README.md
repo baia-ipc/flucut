@@ -12,7 +12,7 @@ compares the scheme chosen with the scheme of the protocol.
 ```bash
 code/studies/scheme_detection/run.sh \
     code/datasets/public_protocol_runs/dataset.yaml \
-    results/scheme_detection/public_protocol_runs
+    results/studies/scheme_detection/public_protocol_runs
 ```
 
 | step | what it does |
@@ -26,7 +26,7 @@ The timing, after the other steps:
 ```bash
 code/studies/scheme_detection/run.sh \
     code/datasets/public_protocol_runs/dataset.yaml \
-    results/scheme_detection/public_protocol_runs timing
+    results/studies/scheme_detection/public_protocol_runs timing
 ```
 
 The flucut program is `bin/flucut` of the repository, or `FLUCUT`.
