@@ -91,7 +91,7 @@ per-sample directories.
 | `nextclade_dataset` | Nextclade's H5 HA dataset (`tools/nextclade_datasets/`) |
 | `vadr_models` | VADR's influenza models 1.6.3-2 (`tools/vadr_models/`) |
 | `irma` | IRMA 1.4.0 |
-| `flucut` | the flucut build the samples were processed with (`rerun/build/bin/flucut`) |
+| `flucut` | the flucut build the samples were processed with (`tools/flucut-9fa07bf/bin/flucut`) |
 
 ## pipeline (settings of sample-runner)
 
