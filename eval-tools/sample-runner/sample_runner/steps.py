@@ -12,10 +12,16 @@ again. What "finished" means:
     after their summary;
   - site, consensus: their tables (segments.tsv last).
 
-The runner works in the directory holding the output directory, so the
-paths in the commands, and those the outputs record, are relative to
-it: <output-dir>/<sample>/... Logs go to
-<output-dir>/logs/<sample>/<step>.log, each command timed by GNU time.
+Where each step writes: the dataset may name the place, in the column
+that belongs to the step (flucut_dir, irma_untrimmed_dir, irma_dir,
+classifier_dir, irma_comparison_dir, predictions_dir, site_dir,
+consensus_dir). A step whose place is named writes there, so a run
+finds what is already there and does not repeat it, however the
+outputs are arranged. A step whose column the dataset does not give
+writes under <output-dir>/<sample>/, and the runner works in the
+directory holding the output directory, so those paths are relative to
+it. Logs go to <output-dir>/logs/<sample>/<step>.log, each command
+timed by GNU time.
 """
 
 import json
@@ -94,17 +100,25 @@ class Sample:
         self.raw = f"{self.base}/reads/{self.name}{end1}.fastq.gz"
         self.raw2 = f"{self.base}/reads/{self.name}{end2}.fastq.gz" \
             if self.paired else ""
-        # IRMA on the raw reads does not depend on flucut: a run made
-        # elsewhere (column irma_untrimmed_dir) is used, not repeated
+        # a step writes where the dataset says, else under the sample
         self.irma_raw = row.get("irma_untrimmed_dir") or \
             f"{self.base}/irma/{self.name}_IRMA"
-        self.flucut_dir = f"{self.base}/flucut"
+        self.flucut_dir = row.get("flucut_dir") or f"{self.base}/flucut"
         self.flucut_reads = f"{self.flucut_dir}/{self.name}{end1}.fastq.gz"
         self.flucut_reads2 = f"{self.flucut_dir}/{self.name}{end2}.fastq.gz" \
             if self.paired else ""
         self.flucut_summary = f"{self.flucut_dir}/flucut_summary.json"
-        self.irma_flucut = f"{self.base}/irma/{self.name}_flucut_IRMA"
-        self.classifier = f"{self.base}/classifier"
+        self.irma_flucut = row.get("irma_dir") or \
+            f"{self.base}/irma/{self.name}_flucut_IRMA"
+        self.classifier = row.get("classifier_dir") or \
+            f"{self.base}/classifier"
+        self.irma_comparison = row.get("irma_comparison_dir") or \
+            f"{self.base}/irma_comparison"
+        self.predictions = row.get("predictions_dir") or \
+            f"{self.base}/predictions"
+        self.site_dir = row.get("site_dir") or f"{self.base}/site"
+        self.consensus_dir = row.get("consensus_dir") or \
+            f"{self.base}/consensus"
         # optional: IRMA on the full templates only, and the positions
         # where it differs from IRMA on flucut's reads, compared elsewhere
         self.irma_full = row.get("irma_full_templates_dir", "")
@@ -174,7 +188,7 @@ class Sample:
         refs = f"-r {s.classifier_references} " \
             if s.classifier_references else ""
         tool = f"{TIME} {PYTHON} {EVAL_TOOLS}"
-        comparison = f"{self.base}/irma_comparison"
+        comparison = self.irma_comparison
         return [
             Step("classifier",
                  f"{tool}/amplicon-classifier/amplicon-classifier -v "
@@ -190,20 +204,20 @@ class Sample:
                  f"{comparison}/irma_report.html", _exists),
             Step("predictions",
                  f"{tool}/predictions-eval/predictions-eval -v "
-                 f"-c {self.classifier} -o {self.base}/predictions "
+                 f"-c {self.classifier} -o {self.predictions} "
                  f"-f {self.flucut_reads} -s {self.flucut_summary} "
                  f"-i {comparison}",
                  self._log("predictions"),
-                 f"{self.base}/predictions/predictions_report.html", _exists)]
+                 f"{self.predictions}/predictions_report.html", _exists)]
 
     def _consensus_steps(self) -> list[Step]:
         s = self.settings
         steps = []
         if s.site is not None:
-            table = f"{self.base}/site/{s.site.table_name}"
+            table = f"{self.site_dir}/{s.site.table_name}"
             steps.append(Step(
                 "site",
-                f"mkdir -p {self.base}/site && {PYTHON} {COMMAND} site -v "
+                f"mkdir -p {self.site_dir} && {PYTHON} {COMMAND} site -v "
                 f"--sample {self.sid} "
                 f"{s.dataset.path} {table} no_flucut={self.irma_raw} "
                 f"flucut={self.irma_flucut}",
@@ -214,9 +228,9 @@ class Sample:
             f"--sample {self.sid} "
             f"--classifier {self.classifier}/classifier_summary.json "
             f"--markers-commit {s.markers_commit} "
-            f"{self.base}/consensus {self.consensus_pairs()}",
+            f"{self.consensus_dir} {self.consensus_pairs()}",
             self._log("consensus_changes"),
-            f"{self.base}/consensus/segments.tsv", _exists))
+            f"{self.consensus_dir}/segments.tsv", _exists))
         return steps
 
     def steps(self) -> list[Step]:

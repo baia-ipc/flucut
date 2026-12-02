@@ -1,63 +1,69 @@
 #!/bin/bash
-# flucut in its default configuration on each downloaded run, then IRMA on
-# the trimmed reads. The untrimmed IRMA of each run is already in
-# public_runs/<run>/irma_untrimmed and is not repeated.
-#   public_runs/<run>/flucut/        flucut output, trimmed reads included
-#   public_runs/<run>/irma_flucut/   IRMA on the trimmed reads
+# flucut in its default configuration on each downloaded run, then IRMA
+# on the trimmed reads. The untrimmed IRMA of each run is made by
+# irma_untrimmed.sh and is not repeated here.
+#
+# Reads the dataset's samples.tsv: each run's reads (reads_1, reads_2)
+# and where its outputs belong (flucut_dir, irma_dir). A step already
+# done is not repeated, so this can be run again after new runs are
+# added, and two sheets naming the same run give the same directories
+# and do the work once.
+#
+#   flucut_irma.sh [<samples.tsv>]
+#
+# Run it from the root of the data tree (the paths of the sheet are
+# written from there). The programs come from $FLUCUT and $IRMA.
 set -uo pipefail
 
-MANIFEST=${1:?manifest.tsv}
-BASE=/home/baia/prj/flucut/processed
-. "$BASE/env.sh"
-# A copy of the binary, not the one in code/bin: that tree is built by
-# other sessions while this runs, which makes the executable vanish for
-# the moment of the link and would otherwise let different runs use
-# different builds. The commit it was taken from is beside it.
-FLUCUT=$BASE/public_runs/bin/flucut
+SHEET=${1:-code/datasets/public_protocol_runs/samples.tsv}
+FLUCUT=${FLUCUT:?set FLUCUT to the flucut executable}
+IRMA=${IRMA:?set IRMA to the IRMA executable}
 export NSLOTS=${NSLOTS:-4}
 JOBS=${IRMA_JOBS:-4}
-R=$BASE/reads
-P=$BASE/public_runs
 
-while IFS=$'\t' read -r run plat proj arm sample; do
-  [ "$run" = run ] && continue
-  [ -z "$run" ] && continue
-  out=$P/$run
-  mkdir -p "$out"
+col() { head -1 "$SHEET" | tr '\t' '\n' | grep -nx "$1" | cut -d: -f1; }
+c_plat=$(col platform); c_r1=$(col reads_1); c_r2=$(col reads_2)
+c_flucut=$(col flucut_dir); c_irma=$(col irma_dir); c_sample=$(col sample)
+
+tail -n +2 "$SHEET" | while IFS=$'\t' read -r -a f; do
+  run=${f[$((c_sample-1))]}; plat=${f[$((c_plat-1))]}
+  r1=${f[$((c_r1-1))]}; r2=${f[$((c_r2-1))]:-}
+  out=${f[$((c_flucut-1))]}; irma_out=${f[$((c_irma-1))]}
 
   # 1. flucut, default configuration
-  if [ ! -s "$out/flucut/flucut_summary.json" ]; then
-    rm -rf "$out/flucut"
+  if [ ! -s "$out/flucut_summary.json" ]; then
+    mkdir -p "$(dirname "$out")"
+    # flucut does not infer the platform from the input: without -p an
+    # Illumina run is trimmed with the nanopore window and reports no
+    # cleavage site.
     if [ "$plat" = nanopore ]; then
-      "$FLUCUT" -o "$out/flucut" "$R/$run/$run.fastq.gz" \
-        > "$out/flucut.log" 2>&1
+      "$FLUCUT" -o "$out" "$r1" > "$out.flucut.log" 2>&1
     else
-      # flucut does not infer the platform from the input: without -p an
-      # Illumina run is trimmed with the nanopore window and reports no
-      # cleavage site.
-      "$FLUCUT" -p illumina -o "$out/flucut" "$R/$run/${run}_1.fastq.gz" "$R/$run/${run}_2.fastq.gz" \
-        > "$out/flucut.log" 2>&1
+      "$FLUCUT" -p illumina -o "$out" "$r1" "$r2" > "$out.flucut.log" 2>&1
     fi
-    [ -s "$out/flucut/flucut_summary.json" ] || { echo "FLUCUT FAIL $run"; continue; }
-    echo "flucut ok  $run  $plat  $arm"
+    [ -s "$out/flucut_summary.json" ] || { echo "FLUCUT FAIL $run"; continue; }
+    echo "flucut ok  $run  $plat"
   fi
 
   # 2. IRMA on the trimmed reads
-  if ls "$out/irma_flucut/"*HA*.fasta >/dev/null 2>&1; then
-    echo "skip irma  $run (done)"; continue
+  # IRMA has run when it left its tables, or, where it assembled
+  # nothing, its read report; a finished run may have no HA
+  if [ -d "$irma_out/tables" ] || [ -f "$irma_out/read_QC_filtering.txt" ]; then
+    echo "skip irma  $run (already assembled)"; continue
   fi
-  rm -rf "$out/irma_flucut"
+  mkdir -p "$(dirname "$irma_out")"
+  log="$(dirname "$irma_out")/$(basename "$irma_out").irma_flucut.log"
   if [ "$plat" = nanopore ]; then
-    t="$out/flucut/$run.fastq.gz"
+    t="$out/$run.fastq.gz"
     [ -s "$t" ] || { echo "NO TRIMMED READS $run"; continue; }
-    "$IRMA" FLU-minion "$t" "$out/irma_flucut" > "$out/irma_flucut.log" 2>&1 &
+    "$IRMA" FLU-minion "$t" "$irma_out" > "$log" 2>&1 &
   else
-    t1="$out/flucut/${run}_1.fastq.gz"; t2="$out/flucut/${run}_2.fastq.gz"
+    t1="$out/${run}_1.fastq.gz"; t2="$out/${run}_2.fastq.gz"
     [ -s "$t1" ] && [ -s "$t2" ] || { echo "NO TRIMMED READS $run"; continue; }
-    "$IRMA" FLU "$t1" "$t2" "$out/irma_flucut" > "$out/irma_flucut.log" 2>&1 &
+    "$IRMA" FLU "$t1" "$t2" "$irma_out" > "$log" 2>&1 &
   fi
-  echo "irma start $run  $plat  $arm"
+  echo "irma start $run  $plat"
   while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do wait -n; done
-done < "$MANIFEST"
+done
 wait
 echo "all flucut and IRMA runs finished"

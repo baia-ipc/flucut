@@ -25,8 +25,8 @@ Two kinds of path appear. The files of the definition itself (`samples`,
 `isolates`, and the other keys of PATH_KEYS) sit beside dataset.yaml, and a
 relative one is read from there. Everything that points into the data tree,
 that is the path columns of the tables (PATH_COLUMNS, and any column ending
-in _path or _dir) and the entries of `resources`, is written from the root
-of the data tree, as in
+in _path or _dir) and the entries of `resources` and `tools`, is written
+from the root of the data tree, as in
 
   datasets/public_runs/readsets/SRR36760506/SRR36760506.fastq.gz
   processed/IRMA/flucut-default/public_runs/SRR36760506
@@ -170,8 +170,7 @@ class Dataset:
       have = self.meta.get(section) or {}
       if name not in have:
         raise DatasetError(f"{self.path}: no {SECTIONS[section]} '{name}'")
-      return (self.in_data if section == "resources" else self.resolve)(
-          have[name])
+      return self.in_data(have[name])
     if key not in self.meta:
       raise DatasetError(f"{self.path}: no '{key}'")
     value = self.meta[key]

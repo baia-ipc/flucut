@@ -52,11 +52,15 @@ the evaluation `priming_site_codon`.
 `processing/` holds the scripts that make the processed outputs (they
 read the programs of `code/benchmark/env.sh`):
 
-- `irma_untrimmed.sh selection/manifest.tsv`: IRMA 1.4.0 on the reads
-  as downloaded (`FLU-minion` for Nanopore, `FLU` for Illumina);
-- `flucut_irma.sh selection/manifest.tsv`: flucut on each run (with
-  `-p illumina` for the Illumina runs), then IRMA on the reads it
-  wrote.
+- `irma_untrimmed.sh`: IRMA 1.4.0 on the reads as downloaded
+  (`FLU-minion` for Nanopore, `FLU` for Illumina);
+- `flucut_irma.sh`: flucut on each run (with `-p illumina` for the
+  Illumina runs), then IRMA on the reads it wrote.
+
+Both read `samples.tsv` for each run's reads and for the directories
+its outputs belong in, and skip a step already done, so they can be run
+again after new runs are added. Run them from the root of the data
+tree, with `FLUCUT` and `IRMA` set.
 
 The outputs were made on 2026-11-28 with flucut f7cd0172
 (`processing/flucut.commit`); every `flucut_summary.json` names the
