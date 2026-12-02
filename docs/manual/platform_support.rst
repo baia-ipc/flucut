@@ -108,7 +108,7 @@ it is not used.
 
 The measurements behind the support matrix, the platform defaults and
 the marker cost are in ``results/trimming_comparison/``, described in
-``paper_preliminary_work/benchmark_against_other_trimmers.md`` of the
+``manuscript-preparatory-work/study-result-summaries/benchmark_against_other_trimmers.md`` of the
 project.
 
 Influenza B has no polybasic haemagglutinin cleavage site, and the nine

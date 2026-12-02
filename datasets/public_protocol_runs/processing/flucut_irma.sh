@@ -21,14 +21,15 @@ IRMA=${IRMA:?set IRMA to the IRMA executable}
 export NSLOTS=${NSLOTS:-4}
 JOBS=${IRMA_JOBS:-4}
 
-col() { head -1 "$SHEET" | tr '\t' '\n' | grep -nx "$1" | cut -d: -f1; }
-c_plat=$(col platform); c_r1=$(col reads_1); c_r2=$(col reads_2)
-c_flucut=$(col flucut_dir); c_irma=$(col irma_dir); c_sample=$(col sample)
+# the columns this needs, in a fixed order, so that empty ones are kept
+fields() {
+  awk -F'\t' -v OFS='\t' -v want="$1" '
+    NR == 1 { n = split(want, w, ","); for (i = 1; i <= NF; i++) c[$i] = i; next }
+    { for (i = 1; i <= n; i++) printf "%s%s", $(c[w[i]]), (i < n ? OFS : ORS) }' "$SHEET"
+}
 
-tail -n +2 "$SHEET" | while IFS=$'\t' read -r -a f; do
-  run=${f[$((c_sample-1))]}; plat=${f[$((c_plat-1))]}
-  r1=${f[$((c_r1-1))]}; r2=${f[$((c_r2-1))]:-}
-  out=${f[$((c_flucut-1))]}; irma_out=${f[$((c_irma-1))]}
+fields sample,platform,reads_1,reads_2,flucut_dir,irma_dir |
+while IFS=$'\t' read -r run plat r1 r2 out irma_out; do
 
   # 1. flucut, default configuration
   if [ ! -s "$out/flucut_summary.json" ]; then

@@ -323,7 +323,7 @@ laboratory whose runs differ should look at what its own clean samples
 reach.
 
 The measurements are in ``results/cleavage_site_verdicts/`` and the
-study is described in ``paper_preliminary_work/h5_cleavage_site.md`` of
+study is described in ``manuscript-preparatory-work/study-result-summaries/h5_cleavage_site.md`` of
 the project.
 
 .. _cleavage-supported-sites:

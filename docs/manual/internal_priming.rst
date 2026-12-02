@@ -416,7 +416,7 @@ column. How often the 3' class occurs, and whether internal priming
 happens outside HA, is measured on the data and not assumed; the
 measurements are in ``results/three_prime_internal_priming/`` and
 ``results/residue_calls_by_trimming/``, described in
-``paper_preliminary_work/internal_priming_beyond_ha.md`` of the project.
+``manuscript-preparatory-work/study-result-summaries/internal_priming_beyond_ha.md`` of the project.
 
 Influenza B: the primer of another segment
 ..........................................

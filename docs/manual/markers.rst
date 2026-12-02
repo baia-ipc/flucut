@@ -413,7 +413,7 @@ pick one.
 
 The measurements are in ``results/residue_calls_by_trimming/`` and the
 study is described in
-``paper_preliminary_work/genome_wide_consensus_changes.md`` of the
+``manuscript-preparatory-work/study-result-summaries/genome_wide_consensus_changes.md`` of the
 project.
 
 The markers read over a long window

@@ -16,14 +16,34 @@ SHEET=${1:-code/datasets/public_protocol_runs/samples.tsv}
 IRMA=${IRMA:?set IRMA to the IRMA executable}
 JOBS=${IRMA_JOBS:-4}
 
-col() { head -1 "$SHEET" | tr '\t' '\n' | grep -nx "$1" | cut -d: -f1; }
-c_plat=$(col platform); c_r1=$(col reads_1); c_r2=$(col reads_2)
-c_out=$(col irma_untrimmed_dir); c_sample=$(col sample)
+# the columns this needs, in a fixed order. An empty value is printed as
+# "-": read(1) treats a tab as whitespace and would collapse two of them,
+# which would shift every later field of a run without a second read file.
+fields() {
+  awk -F'\t' -v OFS='\t' -v want="$1" '
+    NR == 1 { n = split(want, w, ","); for (i = 1; i <= NF; i++) c[$i] = i; next }
+    { for (i = 1; i <= n; i++) {
+        v = $(c[w[i]]); if (v == "") v = "-"
+        printf "%s%s", v, (i < n ? OFS : ORS) } }' "$SHEET"
+}
+undash() { [ "$1" = "-" ] && echo "" || echo "$1"; }
 
-tail -n +2 "$SHEET" | while IFS=$'\t' read -r -a f; do
-  run=${f[$((c_sample-1))]}; plat=${f[$((c_plat-1))]}
-  r1=${f[$((c_r1-1))]}; r2=${f[$((c_r2-1))]:-}
-  out=${f[$((c_out-1))]}
+# IRMA moves its finished project into place at the end. The move is made
+# from the directory it is given the output name in, so the output is
+# named there and the read files are given absolutely; a relative output
+# path would be resolved against IRMA's own working directory.
+run_irma() {
+  local module=$1 out=$2 log=$3 reads1=$4 reads2=${5:-}
+  local where name
+  where=$(cd "$(dirname "$out")" && pwd); name=$(basename "$out")
+  reads1=$(readlink -f "$reads1")
+  [ -n "$reads2" ] && reads2=$(readlink -f "$reads2")
+  ( cd "$where" && "$IRMA" "$module" "$reads1" $reads2 "$name" ) > "$log" 2>&1
+}
+
+fields sample,platform,reads_1,reads_2,irma_untrimmed_dir |
+while IFS=$'\t' read -r run plat r1 r2 out; do
+  r2=$(undash "$r2"); out=$(undash "$out")
   [ -n "$out" ] || { echo "no irma_untrimmed_dir  $run"; continue; }
   # IRMA has run when it left its tables, or, where it assembled
   # nothing, its read report; a finished run may have no HA
@@ -33,9 +53,9 @@ tail -n +2 "$SHEET" | while IFS=$'\t' read -r -a f; do
   mkdir -p "$(dirname "$out")"
   log="$(dirname "$out")/$(basename "$out").irma_untrimmed.log"
   if [ "$plat" = nanopore ]; then
-    "$IRMA" FLU-minion "$r1" "$out" > "$log" 2>&1 &
+    run_irma FLU-minion "$out" "$log" "$r1" &
   else
-    "$IRMA" FLU "$r1" "$r2" "$out" > "$log" 2>&1 &
+    run_irma FLU "$out" "$log" "$r1" "$r2" &
   fi
   echo "irma start $run  $plat"
   while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do wait -n; done

@@ -7,7 +7,7 @@ across the set. The purpose is to measure the internal Uni12 priming
 site in the H5 haemagglutinin (`../site/priming_site.yaml`) on more
 than one laboratory's protocol. The site is specific to H5 (the match
 to the primer's 3' end is made by silent third-position bases only H5
-carries; see `paper_preliminary_work/priming_site_across_protocols.md`),
+carries; see `manuscript-preparatory-work/study-result-summaries/priming_site_across_protocols.md`),
 so H5N1 was the admission rule.
 
 ## Files

@@ -5,7 +5,7 @@ Three public Nanopore runs of H5N1 from wild birds of Massachusetts
 untrimmed reads. They are the Nanopore runs of the trimmer benchmark
 (`code/benchmark/public_runs/run-real-nanopore.sh`), run on 2026-11-27
 with flucut d26b9b1. Their choice is described in
-`paper_preliminary_work/public_data_and_database_scan.md` (section 2.3).
+`manuscript-preparatory-work/study-result-summaries/public_data_and_database_scan.md` (section 2.3).
 
 Nothing is copied here. The reads are in
 `datasets/public_runs/readsets/<run>/`; each trimmer's output is in

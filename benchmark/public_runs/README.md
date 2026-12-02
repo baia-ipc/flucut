@@ -36,4 +36,4 @@ and for those that link to SRA runs. The runs found are from the USDA
 surveillance of H5N1 in dairy cattle (PRJNA1102327; Illumina NextSeq
 2000, paired, 148 bases). The scan is described in the methods
 (`docs/methods/methods.md`, SCAN_RECORDS); its counts are in
-`paper_preliminary_work/public_data_and_database_scan.md`.
+`manuscript-preparatory-work/study-result-summaries/public_data_and_database_scan.md`.
