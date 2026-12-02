@@ -30,12 +30,13 @@
 #
 # The dataset gives, per sample: sample and reads_1; optionally
 # flucut_options, classifier_dir (amplicon-classifier's output on the
-# raw reads, for arm E), processed_dir (sample-runner's sample
-# folder: its classifier/ gives the junctions), subtype and chemistry; for simulated samples genome,
-# mixture and variant. Where it gives the outputs of an arm made
+# raw reads: it gives arm E its read classes and the junctions),
+# subtype and chemistry; for simulated samples genome, mixture and
+# variant. Where it gives the outputs of an arm made
 # elsewhere, they are read and not made again: flucut_classes_dir,
-# flucut_deletions_cut_dir, irma_dir (arm A, with irma_log_path, its log,
-# and flucut_dir, the reads it was assembled from), irma_full_templates_dir,
+# flucut_deletions_cut_dir, irma_uncut_dir (arm A: IRMA on the trimmed
+# reads with the deletion reads left whole, with irma_log_path, its log;
+# its reads are those of flucut_classes_dir), irma_full_templates_dir,
 # irma_deletions_cut_dir, irma_no_deletion_reads_dir. Resources
 # (optional): classifier_reference_panel,
 # deletion_junction_table, truth_genomes. Programs: irma.
@@ -52,7 +53,7 @@ study_requirements() {
 
 # the dataset columns of the outputs of the arms: a sample whose
 # dataset row gives one of them is not trimmed or assembled for it again
-GIVEN=(flucut_classes_dir flucut_deletions_cut_dir irma_dir
+GIVEN=(flucut_classes_dir flucut_deletions_cut_dir irma_uncut_dir
        irma_full_templates_dir irma_deletions_cut_dir
        irma_no_deletion_reads_dir)
 
@@ -60,8 +61,8 @@ GIVEN=(flucut_classes_dir flucut_deletions_cut_dir irma_dir
 # dataset's, or those this run makes) and the other inputs of each
 study_setup() {
   local optional
-  optional=$(IFS=,; echo "${GIVEN[*]}"),irma_log_path,flucut_dir
-  optional+=,processed_dir,subtype,chemistry,genome,mixture,variant
+  optional=$(IFS=,; echo "${GIVEN[*]}"),irma_log_path
+  optional+=,subtype,chemistry,genome,mixture,variant
   optional+=,flucut_options,classifier_dir
   dataset_samples sample,reads_1 "$optional" | awk -F'\t' -v OFS='\t' \
       -v out="$OUT/results/samples" '
@@ -74,9 +75,9 @@ study_setup() {
     { s = out "/" $1
       print $1, $2, given($3, s "/flucut_keep"), given($4, s "/flucut_cut"),
         given($5, s "/irma_A"), given($6, s "/irma_B"), given($7, s "/irma_C"),
-        given($8, s "/irma_D"), ($5 != "" ? $9 : ""), ($5 != "" ? $10 : ""),
-        ($11 != "" ? $11 "/classifier" : ""), $12, $13, $14,
-        $15, $16, $17, given($18, s "/classifier") }' > "$OUT/work/samples.tsv"
+        given($8, s "/irma_D"), ($5 != "" ? $9 : ""), ($5 != "" ? $3 : ""),
+        $16, $10, $11, $12,
+        $13, $14, $15, given($16, s "/classifier") }' > "$OUT/work/samples.tsv"
   cd "$STUDY_DIR/scripts"
 }
 
