@@ -30,8 +30,8 @@ static const int band_of_cover[COVER_N_CATEGORIES] = {
 static const char *const band_class[N_BANDS] = {
   "c-frag", "c-full", "c-int", "c-int3", "c-del"};
 static const char *const band_label[N_BANDS] = {
-  "fragment", "full template", "internally primed",
-  "internally primed at the 3' end", "internal deletion"};
+  "fragment", "full template", "5' internally primed",
+  "3' internally primed", "internal deletion"};
 
 void plots_coverage_legend(html_writer_t *w, size_t min_depth) {
   char low[40];

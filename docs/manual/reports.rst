@@ -84,8 +84,8 @@ A few conventions hold everywhere:
   reads are still being added.
 * **Reads have one of seven origins**, always in the same colours: *full
   template* (blue: the amplicon started at an end of the segment, and
-  its 3' end was not internally primed), *internally primed* (magenta:
-  it started inside the segment), *internally primed at the 3' end*
+  its 3' end was not internally primed), *5' internally primed* (magenta:
+  it started inside the segment), *3' internally primed*
   (light magenta: the primer of its other end annealed inside the
   segment), *internal deletion* (violet: the two ends of the read lie
   much farther apart on the segment than the read is long, as in

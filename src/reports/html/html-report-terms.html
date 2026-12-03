@@ -10,8 +10,8 @@
     <tr><td>depth, coverage</td><td>Estimated from where flucut locates each read on its reference (start and length), not from a base-by-base mapping.</td></tr>
     <tr><td>complete segment</td><td>An estimate, not a consensus: at least {{complete}}% of its positions at a depth of {{depth}}&times; or more.</td></tr>
     <tr><td>full template</td><td>The amplicon started at an end of the segment, and its 3' end was not internally primed.</td></tr>
-    <tr><td>internally primed</td><td>The amplicon started inside the segment, where the primer annealed to a similar sequence. Its primer bases are removed whole.</td></tr>
-    <tr><td>internally primed at the 3' end</td><td>The primer of the 3' end (Uni13 side) annealed inside the segment, and the 5' end did not: the primer found there, its bases after it located inside the segment. A read that merely ends inside a segment is not one. Its primer bases are removed whole.</td></tr>
+    <tr><td>5' internally primed</td><td>The amplicon started inside the segment, where the primer annealed to a similar sequence. Its primer bases are removed whole.</td></tr>
+    <tr><td>3' internally primed</td><td>The primer of the 3' end (Uni13 side) annealed inside the segment, and the 5' end did not: the primer found there, its bases after it located inside the segment. A read that merely ends inside a segment is not one. Its primer bases are removed whole.</td></tr>
     <tr><td>internal deletion</td><td>The two ends of the read lie much farther apart on the segment than the read is long, as in defective interfering genomes.</td></tr>
     <tr><td>unplaced amplicon</td><td>A complete amplicon of the length of a segment, which no reference places on a segment: it is counted here and drawn nowhere, as its segment is a guess from its length alone.</td></tr>
     <tr><td>unplaced fragment</td><td>Any other read which no reference places on a segment: reads that are not influenza, and reads of influenza too far from the references to be placed. flucut does not tell these apart.</td></tr>
