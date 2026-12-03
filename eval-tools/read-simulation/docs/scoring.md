@@ -1,7 +1,7 @@
 # Scoring against the truth
 
 The scorers read the simulation directory written by `read-simulation simulate`
-(its truth gives the origin of every base) and the output of a tool.
+(its truth gives the origin of every base and every read end) and the output of a tool.
 
 ## The reads of a tool: `score-reads`
 
@@ -39,5 +39,25 @@ For each simulated read end with a primer it checks that flucut found it,
 that the origin it reports (terminal or internal) is right and that its
 position on the reference is within 5 bases of the true one (the true
 position is carried to the reference by a global alignment of the
-simulated segment with it). Run flucut with `--no-split`. One line per
-segment. As a module: `read_simulation.score_read_ends.score()`.
+simulated segment with it), at both ends and at internal sites of
+every segment. Run flucut with `--no-split`. One line per segment. As a
+module: `read_simulation.score_read_ends.score()`.
+
+## The end origins and categories flucut gave: `score-end-calls`
+
+    read-simulation score-end-calls work/sim work/flucut/reads.fastq.gz \
+        [work/scores]
+
+For each read it compares the origin flucut gives each end (`ol`, `or`
+tags: terminal, internal; no primer if it found none) and the category of
+the read (`ct`) with the truth of `ends.tsv.gz` and `truth.tsv.gz`.
+Primer dimers and joined reads are left out; a read flucut did not
+write is `not written`, one it wrote as several is `split` (run flucut
+with `--no-split`). It prints, for the internal origin of each end and
+for each category, the reads which agree, those flucut gave it, those
+with it in the truth, the precision and the recall. With an output
+directory it writes `confusion.tsv` (truth against flucut, per end and
+for the category) and `per_read.tsv` (truth and calls of each read with
+the site, distance from the terminus, mismatches, tail and primer bases
+kept, to find what the misses have in common).
+

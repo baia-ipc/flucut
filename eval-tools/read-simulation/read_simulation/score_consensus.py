@@ -17,8 +17,9 @@ following are reported:
                          where fewer reads than MIN_CONS_SUPPORT of IRMA
                          support a base: 50 with FLU-minion)
   site_errors            for the segment of the internal priming site
-                         (site.tsv): differences in the replaced bases
-                         (NA for the other segments)
+                         (site.tsv, written with --internal-share):
+                         differences in the replaced bases (NA for the
+                         other segments)
   site_codon             the consensus bases aligned to the codon of the
                          internal priming site, its bases 5 to 7 (the
                          Ile codon ATA of the template, AAA in the
@@ -122,12 +123,13 @@ def main(argv=None):
   truth = {}
   for _, seq, header in read_fasta(os.path.join(simdir, "genome.fasta")):
     truth[segment_number(header)] = (header.split()[0], seq)
-  site = None
-  with open(os.path.join(simdir, "site.tsv")) as f:
-    f.readline()
-    fields = f.readline().split("\t")
-    site_segment, site_start = fields[0], int(fields[1])
-    site_len = len(fields[2])
+  site_segment = site_start = site_len = None
+  if os.path.exists(os.path.join(simdir, "site.tsv")):
+    with open(os.path.join(simdir, "site.tsv")) as f:
+      f.readline()
+      fields = f.readline().split("\t")
+      site_segment, site_start = fields[0], int(fields[1])
+      site_len = len(fields[2])
   if "--no-header" not in argv:
     print("\t".join(["label", "segment"] + COLUMNS))
   for n in sorted(truth):

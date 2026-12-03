@@ -2,6 +2,7 @@
 
 import os
 import random
+import subprocess
 import sys
 
 import pytest
@@ -29,3 +30,10 @@ def genome(tmp_path):
       seq = UNI12 + random_seq(length - 25, segment) + UNI13_RC
       out.write(">seg%d test virus segment %d\n%s\n" % (segment, segment, seq))
   return path
+
+
+def run(*args):
+  """Run read-simulation with the arguments and return its output."""
+  command = [sys.executable, "-I", COMMAND] + [str(a) for a in args]
+  return subprocess.run(command, check=True, capture_output=True,
+                        text=True).stdout

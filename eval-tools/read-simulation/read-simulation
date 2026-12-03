@@ -16,6 +16,7 @@ or, for those without options, when run without arguments):
     score-reads         the reads a tool wrote against the truth
     score-consensus     an IRMA consensus against the true genome
     score-read-ends     the read ends flucut classified against the truth
+    score-end-calls     flucut's end origins and categories against the truth
 """
 
 import importlib
@@ -30,7 +31,8 @@ COMMANDS = {"simulate": "simulate", "mix": "mix",
             "genome-from-run": "genome_from_run",
             "score-reads": "score_reads",
             "score-consensus": "score_consensus",
-            "score-read-ends": "score_read_ends"}
+            "score-read-ends": "score_read_ends",
+            "score-end-calls": "score_end_calls"}
 
 
 def main():

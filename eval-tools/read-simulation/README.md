@@ -19,19 +19,31 @@ others).
     read-simulation score-reads work/sim work/flucut/reads.fastq.gz flucut
 
 `work/sim` holds `reads.fastq.gz`, `truth.tsv.gz` (the origin of every
-base) and `site.tsv` (the internal priming site found in HA). The last
-command prints the reads written and lost, the template bases removed
-and the primer bases kept.
+base and the category of each read), `ends.tsv.gz` (the origin, site and
+primer of each read end) and `sites.tsv` (the internal priming sites
+found in every segment). The last command prints the reads written and
+lost, the template bases removed and the primer bases kept.
+
+Primers also anneal inside the segments. To simulate it at both ends,
+with the right primer untailed or tailed, and to score the end origins
+and categories flucut gives (run flucut with `--no-split`):
+
+    read-simulation simulate genome.fasta work/sim2 --reads-per-segment 2000 \
+        --internal-share 0 --internal-5p-share 0.04 --internal-3p-share 0.04 \
+        --right-tails none:0.5,CGGGTTATT:0.5
+    flucut --no-split -o work/flucut2 work/sim2/reads.fastq.gz
+    read-simulation score-end-calls work/sim2 work/flucut2/reads.fastq.gz
 
 ## Commands
 
 | command | what it does |
 |---|---|
-| `simulate` | amplicons of a genome as reads: sequencing errors, flanks, barcodes, joined amplicons, internal priming |
+| `simulate` | amplicons of a genome as reads: sequencing errors, flanks, barcodes, joined amplicons, internal priming at both ends, tails of the right primer |
 | `mix` | joins simulations into samples of two strains |
 | `score-reads` | what a trimmer kept and removed, against the truth |
 | `score-consensus` | an IRMA consensus against the true genome: missing and extra ends, substitutions, indels, the codon of the internal priming site |
 | `score-read-ends` | the origin and position of the read ends flucut reports (module `read_simulation.score_read_ends`) |
+| `score-end-calls` | the end origins and read categories flucut gives, against the truth: precision, recall, confusion tables |
 | `make-genome-set`, `find-genomes`, `genome-from-run` | choose or build the genomes to simulate from |
 
 `read-simulation <command> -h` shows the usage of each. More in

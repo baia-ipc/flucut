@@ -2,9 +2,9 @@
 """Score the read ends classified by flucut against a simulation.
 
 For each simulated read end with a primer, the truth is known
-(read-simulation simulate): the Uni12 end of an amplicon is
-terminal (the start of the segment) or internal (the internal priming
-site of HA), the Uni13 end is terminal (the end of the segment). flucut
+(read-simulation simulate, ends.tsv.gz): the Uni12 end of an amplicon is
+terminal (the start of the segment) or internal (an internal priming
+site), and so is the Uni13 end. flucut
 reports the origin of each end and where it lies on the reference (the
 tags ol, ml, or, mr of the trimmed reads; run flucut with --no-split).
 The true
@@ -43,8 +43,6 @@ TOLERANCE = 5
 # place they are written, so a renaming in flucut is one edit here
 INTERNAL_ORIGIN = "internal"
 TERMINAL_ORIGIN = "terminal"
-UNI12_LEN = 12
-UNI13_LEN = 13
 
 
 def read_segments(path):
@@ -54,33 +52,26 @@ def read_segments(path):
 
 def true_ends(simdir, genome):
   """For each read, its segment number and the true (side, origin,
-  position) of its ends with a primer; the position is that of the
-  first base of the segment after the primer (1-based, on the plus
-  strand of the simulated segment), as flucut reports it."""
+  position) of its ends with a primer, from ends.tsv.gz; the position
+  is that of the first base of the segment after the primer (1-based,
+  on the plus strand of the simulated segment), as flucut reports it.
+  Primer dimers and joined reads are left out."""
   number = {name: n for name, _, n in genome}
-  length = {name: len(seq) for name, seq, _ in genome}
-  with open(simdir + "/site.tsv") as f:
-    f.readline()
-    site = int(f.readline().split("\t")[1])
-  ends = {}
+  segments = {}
   with gzip.open(simdir + "/truth.tsv.gz", "rt") as f:
     f.readline()
     for line in f:
-      name, segment, kind, strand, labels = line.rstrip("\n").split("\t")[:5]
-      if kind == "dimer" or "T" not in labels:
-        continue
-      if strand == "-":
-        labels = labels[::-1]
-      left = labels[:labels.index("T")]
-      right = labels[labels.rindex("T"):]
-      read_ends = []
-      if "i" in left:
-        read_ends.append(("l", INTERNAL_ORIGIN, site + UNI12_LEN + 1))
-      elif "p" in left:
-        read_ends.append(("l", TERMINAL_ORIGIN, UNI12_LEN + 1))
-      if "p" in right:
-        read_ends.append(("r", TERMINAL_ORIGIN, length[segment] - UNI13_LEN))
-      ends[name] = (number[segment], read_ends)
+      name, segment, kind = line.split("\t")[:3]
+      if kind not in ("dimer", "joined"):
+        segments[name] = number[segment]
+  ends = {name: (n, []) for name, n in segments.items()}
+  with gzip.open(simdir + "/ends.tsv.gz", "rt") as f:
+    f.readline()
+    for line in f:
+      name, end, origin, _, position = line.split("\t")[:5]
+      if name in ends and origin in (TERMINAL_ORIGIN, INTERNAL_ORIGIN):
+        ends[name][1].append(("l" if end == "5p" else "r", origin,
+                              int(position)))
   return ends
 
 
