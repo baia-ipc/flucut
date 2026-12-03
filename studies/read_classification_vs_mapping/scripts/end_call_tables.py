@@ -2,12 +2,14 @@
 from a table of end counts (columns end, flucut, mapping, ends).
 
 Precision, recall and F1 are those of flucut's calls, with the mapping
-as the yardstick, over the ends the mapping compares (it calls them
-terminal or internal, or finds no primer there):
+as the yardstick, over the ends compared (paired by their place in the
+read). Both methods call an end in the same words: terminal, internal,
+not located (a primer whose site cannot be told), no primer.
 
 - precision of class c: of the ends flucut calls c, those the mapping
-  calls c; an end where the mapping finds no primer counts against
-  flucut (`precision`), or is left out (`precision_primer_seen`);
+  calls c; an end the mapping leaves not located, or where it finds no
+  primer, counts against flucut (`precision`), or is left out
+  (`precision_primer_seen`);
 - recall of class c: of the ends the mapping calls c, those flucut
   calls c; an end flucut leaves not located, or where it finds no
   primer, counts as missed.
@@ -21,7 +23,7 @@ import pandas as pd
 from summaries import sample_rows
 from studylib.tables import read_frame
 
-COMPARED = ("terminal", "internal", "no primer")
+COMPARED = ("terminal", "internal", "not located", "no primer")
 CLASSES = ("terminal", "internal")
 END_NAMES = ("5'", "3'")
 SEED = 20261128          # of every bootstrap
@@ -75,6 +77,8 @@ def class_counts(table: pd.DataFrame, end: str, cls: str) -> dict:
   other = [c for c in CLASSES if c != cls][0]
   return {"tp": t.ends[said & truth].sum(),
           "fp_other_origin": t.ends[said & (t.mapping == other)].sum(),
+          "fp_not_located": t.ends[said & (t.mapping == "not located")]
+          .sum(),
           "fp_no_primer": t.ends[said & (t.mapping == "no primer")].sum(),
           "fn": t.ends[truth & ~said].sum(),
           "fn_other_origin": t.ends[truth & (t.flucut == other)].sum(),
@@ -87,7 +91,7 @@ def scores(c) -> dict:
   """Precision, recall and F1 from counts (scalars or arrays)."""
   with np.errstate(invalid="ignore", divide="ignore"):
     tp = np.asarray(c["tp"], float)
-    fp = c["fp_other_origin"] + c["fp_no_primer"]
+    fp = c["fp_other_origin"] + c["fp_not_located"] + c["fp_no_primer"]
     p = tp / (tp + fp)
     p_seen = tp / (tp + c["fp_other_origin"])
     r = tp / (tp + c["fn"])
@@ -136,14 +140,14 @@ def end_call_measures() -> list[dict]:
       rows += [
           {"measure": f"precision_{cls}_{short}",
            "meaning": f"{said} that the mapping calls {cls} (an end "
-                      "where the mapping finds no primer counts "
-                      "against flucut)",
+                      "the mapping leaves not located, or where it "
+                      "finds no primer, counts against flucut)",
            "numerator": both,
-           "denominator": f"{short}: flucut {cls}, mapping terminal, "
-                          "internal or no primer"},
+           "denominator": f"{short}: flucut {cls}, any call of the "
+                          "mapping"},
           {"measure": f"precision_primer_seen_{cls}_{short}",
-           "meaning": f"the same, over the ends where the mapping "
-                      "finds a primer",
+           "meaning": f"the same, over the ends the mapping calls "
+                      "terminal or internal",
            "numerator": both,
            "denominator": f"{short}: flucut {cls}, mapping terminal "
                           "or internal"},

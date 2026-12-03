@@ -17,17 +17,14 @@ import sys
 
 import pandas as pd
 
-from summaries import (ENDS, FLUCUT_ORIGIN, MEASURED_ORIGIN, ORIGINS,
+from summaries import (CALL_WORDS, CATEGORY_ORIGIN, ENDS, ORIGINS,
                        load_summaries)
-
-END_CALLS = {"terminal": "terminal", "internal": "internal",
-             "unknown": "not located", "no primer": "no primer"}
 
 
 def mapping_outcome(truth: str) -> str:
   """The four read origins, or why the amplicon was not compared."""
-  if truth in MEASURED_ORIGIN:
-    return MEASURED_ORIGIN[truth]
+  if truth in CATEGORY_ORIGIN:
+    return CATEGORY_ORIGIN[truth]
   if truth.startswith("unmapped: "):
     return "not influenza: " + truth[10:].replace("_", " ").replace(
         "offtarget", "other amplicon")
@@ -40,13 +37,14 @@ def sample_counts(sid: str, f: dict) -> tuple[list, list]:
     for said, row in table.items():
       for truth, n in row.items():
         ends.append({"sample_id": sid, "end": ENDS[end],
-                     "flucut": END_CALLS[said], "mapping": truth,
+                     "flucut": CALL_WORDS[said],
+                     "mapping": CALL_WORDS.get(truth, truth),
                      "ends": n})
   for said, row in f["category"].items():
     for truth, n in row.items():
       classes.append({"sample_id": sid, "flucut_category": said,
                       "mapping_category": truth,
-                      "flucut_origin": FLUCUT_ORIGIN[said],
+                      "flucut_origin": CATEGORY_ORIGIN[said],
                       "mapping_origin": mapping_outcome(truth),
                       "amplicons": n})
   return ends, classes
@@ -86,7 +84,7 @@ def main(out: str) -> None:
                                      sep="\t", index=False,
                                      float_format="%.0f")
   pooled(classes, "flucut_category", "mapping_category", "amplicons",
-         list(FLUCUT_ORIGIN), list(MEASURED_ORIGIN)).to_csv(
+         list(CATEGORY_ORIGIN), list(CATEGORY_ORIGIN)).to_csv(
       f"{out}/read_class_pooled.tsv", sep="\t", index=False)
   pooled(classes, "flucut_origin", "mapping_origin", "amplicons",
          ORIGINS, ORIGINS).to_csv(f"{out}/read_origin_pooled.tsv", sep="\t",

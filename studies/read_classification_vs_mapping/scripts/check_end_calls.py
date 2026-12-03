@@ -23,13 +23,17 @@ import pandas as pd
 from end_call_tables import COMPARED, load_ends, sample_ids
 from studylib.tables import read_frame
 
-JOINED = ("split differently", "joined amplicon, not influenza")
+# the ends of the summaries not compared, by the name end_calls.py gives
+# them
+NOT_COMPARED = {"split differently": "split otherwise",
+                "joined amplicon, not influenza": "split otherwise"}
 
 
 def stored_counts(results: str) -> pd.DataFrame:
   table = read_frame(f"{results}/end_origin_counts.tsv", empty_is_missing=True)
-  table["mapping"] = table.mapping.where(
-      ~table.mapping.isin(JOINED), "not compared: parts and amplicons differ")
+  table["mapping"] = table.mapping.replace(NOT_COMPARED)
+  table.loc[table.mapping.str.startswith("unmapped: "), "mapping"] = \
+      "not influenza"
   return table.groupby(["sample_id", "end", "flucut", "mapping"],
                        as_index=False).ends.sum()
 

@@ -14,7 +14,7 @@ import sys
 
 import pandas as pd
 
-from summaries import (ENDS, FLUCUT_ORIGIN, MEASURED_ORIGIN, chemistry,
+from summaries import (CATEGORY_ORIGIN, ENDS, chemistry,
                        label, load_summaries, ratio)
 
 NEAR = ("0", "1-2", "3-5", "6-20")
@@ -85,8 +85,7 @@ def end_measures(f: dict) -> dict:
     table = f["origin"].get(end, {})
     sc = f["scores"].get(end, {})
     get = lambda said, truth: table.get(said, {}).get(truth, 0)
-    # the Uni12 3' ends apart, so they do not overwrite the Uni13 ones
-    p = "3p12_" if end == "right_uni12" else name[0] + "p_"
+    p = name[0] + "p_"
     out.update({
         p + "called_by_both": sc.get("called", 0),
         p + "same_origin": sc.get("agree", 0),
@@ -100,7 +99,7 @@ def end_measures(f: dict) -> dict:
         p + "internal_measured_flucut_terminal":
             get("terminal", "internal"),
         p + "internal_measured_flucut_not_located":
-            get("unknown", "internal"),
+            get("not_located", "internal"),
         p + "internal_measured_flucut_no_primer":
             get("no primer", "internal"),
         p + "terminal_called": sc.get("terminal_called", 0),
@@ -109,7 +108,7 @@ def end_measures(f: dict) -> dict:
             get("terminal", "no primer"),
         p + "terminal_measured": sc.get("terminal_measured", 0),
         p + "terminal_measured_flucut_not_located":
-            get("unknown", "terminal"),
+            get("not_located", "terminal"),
         p + "terminal_measured_flucut_no_primer":
             get("no primer", "terminal")})
     counts = f["position"].get(end, {})
@@ -124,9 +123,9 @@ def read_measures(f: dict) -> dict:
   compared = same = 0
   for said, row in f["category"].items():
     for truth, n in row.items():
-      if truth in MEASURED_ORIGIN:
+      if truth in CATEGORY_ORIGIN:
         compared += n
-        same += n * (FLUCUT_ORIGIN[said] == MEASURED_ORIGIN[truth])
+        same += n * (CATEGORY_ORIGIN[said] == CATEGORY_ORIGIN[truth])
   split = {tuple(k.split(",")): n for k, n in f["split"].items()}
   internal = f["trim"].get("internal", {})
   terminal = f["trim"].get("terminal", {})

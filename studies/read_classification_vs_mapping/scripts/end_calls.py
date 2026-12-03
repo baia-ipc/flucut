@@ -5,44 +5,44 @@ its distance from the segment terminus, from the stored per-read tables
 (nothing is mapped and flucut is not run again).
 
 For each sample this joins, read by read, the amplicons of the mapping
-(`reads.tsv.gz` of the mapping check) with the tags flucut wrote in the
-titles of its reads, as the mapping check does (flucut_tags.compare_read):
-the parts of a read are compared with its amplicons when there are as
-many of each. Each end is counted with
+(`reads.tsv.gz` of amplicon-classifier) with the tags flucut wrote in
+the titles of its reads: the parts of a read are compared with its
+amplicons when there are as many of each, and the two ends of a part
+are paired with those of its amplicon by their place in the read
+(predictions_eval.end_pairs, as the mapping check does). Each end is
+counted under the side the mapping gives it (5' or 3'), with
 
 - the call of flucut (terminal, internal, not located, no primer) and
   the distance of its probe from the terminus, in template bases after
-  the conserved terminus (flucut counts from the first base of its
-  reference record; the bases of the terminus a record carries are
-  subtracted, see flucut_references.py);
-- the call of the mapping (terminal, internal, no primer) at the end
-  with the primer of that terminus, and the distance of that end from
-  the terminus in the same units; or why it was not compared.
+  the conserved terminus (flucut's positions are on its own reference
+  records; the bases of the terminus a record carries are subtracted,
+  see flucut_references.py);
+- the call of the mapping, in the same words and by the same rules
+  (amplicon_classifier.flucut_rules), and the distance of its end from
+  the terminus.
 
-Distances are clipped to [-20, 61]; 61 stands for "more than 60". An end
-the mapping calls terminal is given a distance of at most 10 (its own
-window), which keeps the few ends whose flank was too short to align
-(placed at the terminus by the check) terminal at every window.
+Distances are clipped to [-20, 61]; 61 stands for "more than 60".
 
-The stored mapping rows do not say where a read held an amplicon that
-does not map, so a read whose parts flucut writes in another number
-than the mapping's influenza amplicons is "not compared" here, whether
-the mapping check counted it as split differently or as joined to an
-amplicon that is not influenza. check_end_calls.py measures how far
-this moves the counts from those of the summaries.
+An end not compared is counted under the side flucut takes it for, with
+why: the read does not map (not influenza), or flucut writes another
+number of parts than the mapping finds amplicons (split otherwise; the
+stored rows do not say where a read held an amplicon that does not
+map, so a part next to one is split otherwise here too).
+check_end_calls.py measures how far this moves the counts from those of
+the summaries.
 
 Usage:
-    end_calls.py [-j <n>] <flucut_references.tsv> <out_dir>
+    end_calls.py [-j <n>] [-t <samples.tsv>] <flucut_references.tsv> <out_dir>
 
 Writes, for each sample, <out_dir>/<run>__<barcode>.ends.tsv.gz (counts
 by end, segment, both calls and both distances) and .sites.tsv.gz (the
-ends either method calls internal, or flucut internal and the mapping
-without a primer, by position on each method's reference), and
-<out_dir>/consistency.tsv (per sample: ends whose stored call differs
-from the one recomputed from their distance).
+ends either method calls internal, by position on each method's
+reference), and <out_dir>/consistency.tsv (per sample: ends whose
+stored call differs from the one recomputed from their distance).
 """
 
 import csv
+import dataclasses
 import gzip
 import json
 import os
@@ -51,15 +51,16 @@ import sys
 from collections import Counter
 from multiprocessing import Pool
 
-from summaries import load_summaries
+from amplicon_classifier.flucut_rules import DEFAULT_RULES, origin_of_distance
+from amplicon_classifier.table import read_table
+from predictions_eval.end_pairs import flucut_ends, paired_ends
+from predictions_eval.flucut_tags import parse_part
+from summaries import CALL_WORDS, load_summaries
 
 DMIN, DMAX = -20, 61
-MAPPING_WINDOW = 10        # the window of the mapping summaries
-NOT_COMPARED = "not compared: parts and amplicons differ"
-KIND = {"Uni12": "12", "Uni13": "13"}
-TAGS = (("fl", "ol", "ml"), ("fr", "or", "mr"))   # 5', 3'
-CALL = {"terminal": "terminal", "internal": "internal",
-        "unknown": "not located"}
+NOT_COMPARED = "split otherwise"
+NOT_INFLUENZA = "not influenza"
+SIDE_NAMES = {"left": "5'", "right": "3'"}
 
 
 def clip(d: int) -> int:
@@ -87,29 +88,24 @@ def titles(path: str):
     raise RuntimeError(f"cannot read {path}")
 
 
-def flucut_end(tags: dict, found: str, origin: str, mapped: str,
-               refs: dict, window: int, bad: Counter) -> tuple:
-  """(call, distance, reference, 1-based position) of one end."""
-  if found not in tags:
-    return ("no primer", None, ".", ".")
-  call = CALL[tags.get(origin, "unknown")]
-  if mapped not in tags:
-    return (call, None, ".", ".")
-  ref, pos, strand = tags[mapped].rsplit(":", 2)
+def flucut_distance(position: tuple | None, refs: dict, window: int,
+                    call: str, bad: Counter) -> tuple:
+  """(distance from the terminus, reference, 1-based position) of the
+  probe of an end of flucut (`position` as parse_part() gives it)."""
+  if position is None:
+    return (None, ".", ".")
+  ref, at, reverse = position
   length, t12, t13 = refs[ref]
-  at = int(pos) - 1
-  raw = at if strand == "+" else length - 1 - at
+  raw = length - 1 - at if reverse else at
   bad["flucut ends located"] += 1
   if (call == "terminal") != (raw < window):
     bad["flucut call not that of its distance"] += 1
-  return (call, clip(raw - (t12 if strand == "+" else t13)), ref,
-          int(pos))
+  return (clip(raw - (t13 if reverse else t12)), ref, at + 1)
 
 
-def load_flucut(path: str, refs: dict, window: int, bad: Counter
-                ) -> dict[str, list]:
-  """The parts flucut wrote for each read, in order: for each part the
-  5' and the 3' end as given by flucut_end()."""
+def load_flucut(path: str) -> dict[str, list]:
+  """The parts flucut wrote for each read, in order, each as
+  parse_part() gives it."""
   parts: dict[str, list] = {}
   for title in titles(path):
     head, _, tagtext = title.partition("\t")
@@ -127,85 +123,57 @@ def load_flucut(path: str, refs: dict, window: int, bad: Counter
       name = name.rpartition("_")[0]
     if "jf" in tags and any(j == k for j, _ in parts.get(name, ())):
       continue
-    ends = tuple(flucut_end(tags, *t, refs, window, bad) for t in TAGS)
-    parts.setdefault(name, []).append((k, ends))
+    parts.setdefault(name, []).append((k, parse_part("0\t" + tagtext)))
   return {n: [e for _, e in sorted(p)] for n, p in parts.items()}
 
 
-def mapping_rows(path: str):
-  """The rows of reads.tsv.gz, grouped by read: (name, rows)."""
-  with gzip.open(path, "rt") as handle:
-    reader = csv.reader(handle, delimiter="\t")
-    next(reader)
-    name, group = None, []
-    for row in reader:
-      if row[0] != name:
-        if group:
-          yield name, group
-        name, group = row[0], []
-      group.append(row)
-    if group:
-      yield name, group
-
-
-def mapping_end(row: list, kind: str, ref: tuple, bad: Counter) -> tuple:
-  """(call, distance, 1-based position) of the end of a unit with the
-  primer of terminus `kind` (12: 5', 13: 3'), the usual side first;
-  without such a primer, the position of the usual side."""
-  length, t12, t13 = ref
-  sides = ((6, 7, 9, "left"), (10, 11, 13, "right"))
-  if kind == "13":
-    sides = sides[::-1]
-  for pos_i, primer_i, origin_i, side in sides:
-    if KIND.get(row[primer_i]) == kind:
-      at = int(row[pos_i]) - 1
-      d = at - t12 if side == "left" else length - 1 - t13 - at
-      origin = row[origin_i]
-      bad["mapping ends with a primer"] += 1
-      if (origin == "terminal") != (d <= MAPPING_WINDOW):
-        bad["mapping call not that of its distance"] += 1
-      if origin == "terminal":
-        d = min(d, MAPPING_WINDOW)
-      return (origin, clip(d), int(row[pos_i]))
-  return ("no primer", None, int(row[sides[0][0]]))
+def mapping_call(end, bad: Counter, rules) -> tuple:
+  """(call, distance, 1-based position) of an end of the mapping."""
+  if end.call == "no primer":
+    return ("no primer", None, end.pos + 1)
+  bad["mapping ends with a primer"] += 1
+  if end.origin in ("terminal", "internal") and \
+          end.origin != origin_of_distance(rules, end.distance):
+    bad["mapping call not that of its distance"] += 1
+  return (CALL_WORDS[end.call], clip(end.distance), end.pos + 1)
 
 
 def sample_tables(job: tuple) -> tuple[str, Counter]:
   sid, classifier_dir, flucut_reads, flucut_refs, window, out = job
-  s_refs = {}
   with open(os.path.join(classifier_dir, "classifier_summary.json")) \
           as handle:
     summary = json.load(handle)
-  for r in summary["references"]:
-    s_refs[r["name"]] = (r["length"], r["terminus_12_bases"],
-                         r["terminus_13_bases"], r["gene"])
+  genes = {r["name"]: r["gene"] for r in summary["references"]}
+  rules = mapping_rules(summary)
   bad: Counter = Counter()
-  flucut = load_flucut(flucut_reads, flucut_refs, window, bad)
+  flucut = load_flucut(flucut_reads)
   ends: Counter = Counter()
   sites: Counter = Counter()
-  for name, rows in mapping_rows(os.path.join(classifier_dir,
-                                              "reads.tsv.gz")):
-    parts = flucut.get(name)
+  for read in read_table(os.path.join(classifier_dir, "reads.tsv.gz")):
+    parts = flucut.get(read.name)
     if parts is None:
       continue
-    unmapped = rows[0][1] == "0"
-    same = not unmapped and len(parts) == len(rows)
+    same = not read.unmapped and len(parts) == len(read.units)
     for i, part in enumerate(parts):
-      for e, (end, kind) in enumerate((("5'", "12"), ("3'", "13"))):
-        f_call, f_d, f_ref, f_pos = part[e]
-        if not same:
-          truth = "unmapped: " + rows[0][16] if unmapped \
-              else NOT_COMPARED
-          ends[end, ".", f_call, f_d, truth, None] += 1
-          continue
-        row = rows[i]
-        length, t12, t13, gene = s_refs[row[4]]
-        m_call, m_d, m_pos = mapping_end(row, kind,
-                                         (length, t12, t13), bad)
+      if not same:
+        truth = NOT_INFLUENZA if read.unmapped else NOT_COMPARED
+        for side, _, call in flucut_ends(part):
+          ends[SIDE_NAMES[side], ".", CALL_WORDS[call], None, truth,
+               None] += 1
+        continue
+      unit = read.units[i]
+      gene = genes[unit.reference]
+      for pair in paired_ends(part, unit):
+        f_call = CALL_WORDS[pair.flucut_call]
+        f_d, f_ref, f_pos = flucut_distance(
+            pair.flucut_position, flucut_refs, window, pair.flucut_call,
+            bad)
+        m_call, m_d, m_pos = mapping_call(pair.mapping, bad, rules)
+        end = SIDE_NAMES[pair.side]
         ends[end, gene, f_call, f_d, m_call, m_d] += 1
         if "internal" in (m_call, f_call):
-          sites[end, gene, row[4], m_pos, m_call, m_d, row[16],
-                f_call, f_d, f_ref, f_pos] += 1
+          sites[end, gene, unit.reference, m_pos, m_call, m_d,
+                unit.category, f_call, f_d, f_ref, f_pos] += 1
   name = sid.replace("/", "__")
   write(os.path.join(out, name + ".ends.tsv.gz"),
         "end\tsegment\tflucut\tflucut_distance\tmapping"
@@ -215,6 +183,15 @@ def sample_tables(job: tuple) -> tuple[str, Counter]:
         "\tmapping_distance\tmapping_category\tflucut\tflucut_distance"
         "\tflucut_reference\tflucut_position\tends", sites)
   return sid, bad
+
+
+def mapping_rules(summary: dict):
+  """The rules of flucut the mapping used (its summary's settings)."""
+  settings = summary["settings"]
+  return dataclasses.replace(DEFAULT_RULES, **{
+      k: settings[k] for k in ("terminal_window", "error_rate",
+                               "min_truncated", "min_edge_bases",
+                               "read_end_window") if k in settings})
 
 
 def _text(v) -> str:
@@ -229,36 +206,66 @@ def write(path: str, header: str, counts: Counter) -> None:
     handle.write((header + "\n" + "".join(lines)).encode())
 
 
-def jobs(refs_path: str, out: str):
+def jobs(refs_path: str, out: str, samples_path: str | None = None):
+  """The samples to read. Without <samples_path> they come from the
+  dataset; with it, from a table naming the folders of the stored
+  outputs (sample, flucut_dir, classifier_dir), which is what a run
+  whose dataset has since moved is read with."""
   flucut_refs = load_flucut_refs(refs_path)
-  for row, s in load_summaries():
-    classifier_dir = os.path.join(row["processed_dir"], "classifier")
-    inputs = s["inputs"]
-    # the files predictions-eval read, in the sample's flucut directory
-    flucut_reads = os.path.join(row["flucut_dir"],
-                                os.path.basename(inputs["flucut_reads"]))
-    f_summary = os.path.join(row["flucut_dir"], "flucut_summary.json")
+
+  def one(sid, classifier_dir, flucut_dir, reads_name, mapping_refs):
+    f_summary = os.path.join(flucut_dir, "flucut_summary.json")
     with open(f_summary) as handle:
       f = json.load(handle)
     window = f["settings"]["terminal_window"]
     # flucut's ends are placed on flucut's own reference set (its summary
     # names the file), which need not be the set the classifier maps to
-    own = (f.get("references") or {}).get("file") or inputs["references"]
-    yield (row["sample_id"], classifier_dir, flucut_reads,
-           flucut_refs[own], window, out)
+    own = (f.get("references") or {}).get("file") or mapping_refs
+    return (sid, classifier_dir, os.path.join(flucut_dir, reads_name),
+            flucut_refs[own], window, out)
+
+  if samples_path:
+    with open(samples_path) as handle:
+      rows = list(csv.DictReader(handle, delimiter="\t"))
+    for row in rows:
+      folder = row.get("classifier_dir") or os.path.join(
+          row["processed_dir"], "classifier")
+      flucut_dir = row["flucut_dir"]
+      found = [f for f in sorted(os.listdir(flucut_dir))
+               if f.endswith(".fastq.gz")] \
+          if os.path.isdir(flucut_dir) else []
+      summary = os.path.join(folder, "classifier_summary.json")
+      if not found or not os.path.exists(summary):
+        print(f"no stored output: {row['sample']}", file=sys.stderr)
+        continue
+      with open(summary) as handle:
+        mapping_refs = json.load(handle)["inputs"]["references"]
+      yield one(row["sample"], folder, flucut_dir, found[0], mapping_refs)
+    return
+
+  for row, s in load_summaries():
+    classifier_dir = os.path.join(row["processed_dir"], "classifier")
+    inputs = s["inputs"]
+    yield one(row["sample_id"], classifier_dir, row["flucut_dir"],
+              os.path.basename(inputs["flucut_reads"]),
+              inputs["references"])
 
 
 def main(args: list[str]) -> None:
-  threads = 1
-  if args[:1] == ["-j"]:
-    threads, args = int(args[1]), args[2:]
+  threads, samples_path = 1, None
+  while args[:1] in (["-j"], ["-t"]):
+    if args[0] == "-j":
+      threads, args = int(args[1]), args[2:]
+    else:
+      samples_path, args = args[1], args[2:]
   if len(args) != 2:
     sys.exit(__doc__)
   refs_path, out = args
   os.makedirs(out, exist_ok=True)
   checks = []
   with Pool(threads) as pool:
-    for sid, bad in pool.imap(sample_tables, list(jobs(refs_path, out))):
+    for sid, bad in pool.imap(sample_tables,
+                              list(jobs(refs_path, out, samples_path))):
       checks.append((sid, bad))
       print(f"{sid}: done", flush=True)
   keys = ["flucut ends located", "flucut call not that of its distance",

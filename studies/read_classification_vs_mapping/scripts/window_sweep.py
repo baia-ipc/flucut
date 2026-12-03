@@ -3,26 +3,26 @@
 Agreement, precision and recall of the end calls as a function of the
 terminal window, from the ends of end_calls/ (nothing is run again).
 
-An end is terminal when it begins at most w template bases from the
-conserved terminus, internal beyond; the calls are recomputed from the
-distance each method measured. Ends either method does not locate, or
+An end is terminal when its first template base lies fewer than w
+template bases from the conserved terminus, internal beyond (the rule
+of both methods, amplicon_classifier.flucut_rules); the calls are
+recomputed from the distance each method measured. Ends either method does not locate, or
 where it finds no primer, keep that call. Two settings are swept, for
 w from 10 to 60:
 
 - "both at w": both methods with the same window, so that what is left
   of the disagreement is not a difference of definition;
-- "flucut as run": flucut's calls as written (window of 60 bases from
-  the first base of its reference record, that is 47 to 59 template
-  bases, depending on whether the record carries the terminus), the
-  mapping at w. At w = 10 these are the published comparisons.
+- "flucut as run": flucut's calls as written (with the window of its
+  run, flucut_summary.json), the mapping at w.
 
 Usage:
     window_sweep.py <results_dir>
 
 Writes, in window_sweep/: sweep.tsv (per setting, window, end and
 measure: counts, pooled value with its run-bootstrap interval, median
-over samples) and near_terminus.tsv (the ends the mapping places 11 to
-60 bases from the terminus, by segment, distance and flucut's call).
+over samples) and near_terminus.tsv (the ends the mapping calls
+internal up to 60 bases from the terminus, by segment, distance and
+flucut's call).
 """
 
 import sys
@@ -52,7 +52,7 @@ def all_ends(results: str) -> pd.DataFrame:
 
 def at_window(call: pd.Series, distance: pd.Series, w: int) -> pd.Series:
   located = call.isin(CLASSES) & distance.notna()
-  return call.where(~located, np.where(distance <= w, "terminal",
+  return call.where(~located, np.where(distance < w, "terminal",
                                        "internal"))
 
 

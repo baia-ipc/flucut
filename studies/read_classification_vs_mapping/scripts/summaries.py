@@ -14,22 +14,27 @@ import sys
 from predictions_eval import summary as predictions_summary
 from studylib.dataset import Dataset
 
-ENDS = {"left": "5'", "right": "3'", "right_uni12": "3' (Uni12)"}
+# the sides of an amplicon (the ends are paired by their place in the
+# read, and named by the side the mapping gives them)
+ENDS = {"left": "5'", "right": "3'"}
 
-# categories of the mapping and of flucut, as the read origins of the
-# flucut report (internally primed at the 5' and at the 3' end apart; the
-# names of flucut's earlier outputs, internal+/-, are 5' ones)
-MEASURED_ORIGIN = {"terminal+": "full", "terminal-": "full",
-                   "internal+": "internal_5p", "internal-": "internal_5p",
-                   "internal3": "internal_3p", "deletion": "deletion",
-                   "noprimer_terminal": "other",
-                   "noprimer_fragment": "other"}
-FLUCUT_ORIGIN = {"terminal+": "full", "terminal-": "full",
-                 "internal_5p+": "internal_5p", "internal_5p-": "internal_5p",
-                 "internal_3p+": "internal_3p", "internal_3p-": "internal_3p",
-                 "internal+": "internal_5p", "internal-": "internal_5p",
-                 "deletion": "deletion", "no_primer": "other",
-                 "not_located": "other"}
+# flucut's categories (tag ct), which the mapping uses too, as the read
+# origins of the flucut report (internally primed at the 5' and at the
+# 3' end apart)
+CATEGORY_ORIGIN = {"full": "full", "internal_5p": "internal_5p",
+                   "internal_3p": "internal_3p", "deletion": "deletion",
+                   "fragment": "other", "unplaced_amplicon": "other",
+                   "unplaced_fragment": "other"}
+# flucut's cover classes (the bands of the coverage), which the mapping
+# uses too, as read origins
+COVER_ORIGIN = {"terminal+": "full", "terminal-": "full",
+                "internal_5p+": "internal_5p", "internal_5p-": "internal_5p",
+                "internal_3p+": "internal_3p", "internal_3p-": "internal_3p",
+                "deletion": "deletion", "no_primer": "other",
+                "not_located": "other"}
+# the words of the end calls in the tables of the study
+CALL_WORDS = {"terminal": "terminal", "internal": "internal",
+              "not_located": "not located", "no primer": "no primer"}
 ORIGINS = ["full", "internal_5p", "internal_3p", "deletion", "other"]
 
 

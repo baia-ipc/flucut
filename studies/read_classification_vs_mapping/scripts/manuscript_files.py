@@ -33,8 +33,8 @@ import pandas as pd
 
 from studylib.tables import read_frame
 
-COLUMNS = ["terminal", "internal", "no primer",
-           "parts and amplicons differ", "not influenza"]
+COLUMNS = ["terminal", "internal", "not located", "no primer",
+           "split otherwise", "not influenza"]
 READ_END_ROWS = [
     ("same_origin", "ends classified identically by both methods"),
     ("same_origin_5p", "\\quad 5$'$ ends only"),
@@ -85,31 +85,35 @@ def end_calls_table(results: str) -> str:
       "\\caption{The origin flucut gives each read end against the "
       f"origin found by mapping the read, pooled over the {samples} "
       "samples. "
+      "Both methods call an end in the same terms (terminal, internal, "
+      "not located, no primer), by the same rules, and the ends are "
+      "paired by their place in the read. "
       "Above, the counts: one row per call of flucut, one column per "
       "call of the mapping, and the ends not compared. Below, "
       "precision, recall and F1 of each class, over the compared ends "
-      "(the first three columns): an end flucut leaves not located, or "
+      "(the first four columns): an end flucut leaves not located, or "
       "where it finds no primer, counts as missed, and an end it calls "
-      "where the mapping finds no primer counts against its precision "
-      "(precision over the ends where the mapping finds a primer in "
-      "brackets). Intervals: 95\\% bootstrap over the "
+      "where the mapping leaves it not located or finds no primer "
+      "counts against its precision (precision over the ends the "
+      "mapping calls terminal or internal in brackets). Intervals: "
+      "95\\% bootstrap over the "
       f"{runs} sequencing runs, the samples of a run resampled together, "
       "since they share library preparation, flow cell and basecalling. "
       "Definitions in Table~S3.}",
       "\\label{tab:end_calls}",
       "\\footnotesize",
       "\\setlength{\\tabcolsep}{4pt}",
-      "\\begin{tabular}{lrrrrr}",
+      "\\begin{tabular}{lrrrrrr}",
       "\\toprule",
-      " & \\multicolumn{3}{c}{call of the mapping} & "
+      " & \\multicolumn{4}{c}{call of the mapping} & "
       "\\multicolumn{2}{c}{not compared} \\\\",
-      "\\cmidrule(lr){2-4}\\cmidrule(lr){5-6}",
-      "call of flucut & terminal & internal & no primer & "
+      "\\cmidrule(lr){2-5}\\cmidrule(lr){6-7}",
+      "call of flucut & terminal & internal & not located & no primer & "
       "split otherwise$^a$ & not influenza$^b$ \\\\",
       "\\midrule"]
-  for end, label in (("5'", "5$'$ ends (Uni12)"),
-                     ("3'", "3$'$ ends (Uni13)")):
-    lines.append(f"\\multicolumn{{6}}{{l}}{{\\textit{{{label}}}}}\\\\")
+  for end, label in (("5'", "5$'$ ends (Uni12 side)"),
+                     ("3'", "3$'$ ends (Uni13 side)")):
+    lines.append(f"\\multicolumn{{7}}{{l}}{{\\textit{{{label}}}}}\\\\")
     for row in matrix[matrix.end == end].itertuples(index=False):
       values = dict(zip(matrix.columns, row))
       lines.append(f"{values['flucut']} & " + " & ".join(
@@ -140,7 +144,7 @@ def end_calls_table(results: str) -> str:
       "$^a$ parts of reads which flucut writes in another number than the "
       "mapping's amplicons, or joined to an amplicon that does not map. "
       "$^b$ parts of reads that do not map to influenza. "
-      "$^c$ over the ends where the mapping finds a primer. "
+      "$^c$ over the ends the mapping calls terminal or internal. "
       "Percentages.",
       "\\end{table}", ""]
   return "\n".join(lines)

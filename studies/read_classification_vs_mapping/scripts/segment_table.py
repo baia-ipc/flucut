@@ -14,7 +14,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from summaries import (FLUCUT_ORIGIN, MEASURED_ORIGIN, ORIGINS,
+from summaries import (COVER_ORIGIN, ORIGINS,
                        load_summaries, ratio)
 
 LOW_FRACTION = 0.5     # below this share of positions deep enough: low
@@ -46,7 +46,7 @@ def internal(bands_of: dict):
 
 
 def coverage_measures(cover: dict, min_depth: int, complete: float) -> dict:
-  measured = bands(cover["measured"], MEASURED_ORIGIN)
+  measured = bands(cover["measured"], COVER_ORIGIN)
   m_total = sum(measured.values())
   out = {"measured_mean_depth": float(m_total.mean()),
          "measured_median_depth": float(np.median(m_total)),
@@ -62,7 +62,7 @@ def coverage_measures(cover: dict, min_depth: int, complete: float) -> dict:
              ratio(measured["internal_3p"].sum(), m_total.sum())}
   if not cover.get("predicted"):
     return out
-  predicted = bands(cover["predicted"], FLUCUT_ORIGIN)
+  predicted = bands(cover["predicted"], COVER_ORIGIN)
   p_total = sum(predicted.values())
   total_difference = np.abs(p_total - m_total).sum()
   band_difference = sum(np.abs(predicted[o] - measured[o]).sum()

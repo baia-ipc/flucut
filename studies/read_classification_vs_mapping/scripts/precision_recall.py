@@ -200,15 +200,15 @@ def mapping_column(mapping: str) -> str:
     return mapping
   if mapping.startswith("unmapped"):
     return "not influenza"
-  return "parts and amplicons differ"
+  return "split otherwise"
 
 
 def confusion_matrix(stored: pd.DataFrame) -> pd.DataFrame:
   t = stored.assign(column=stored.mapping.map(mapping_column))
   wide = t.pivot_table(index=["end", "flucut"], columns="column",
                        values="ends", aggfunc="sum", fill_value=0)
-  columns = ["terminal", "internal", "no primer",
-             "parts and amplicons differ", "not influenza"]
+  columns = ["terminal", "internal", "not located", "no primer",
+             "split otherwise", "not influenza"]
   wide = wide[columns]
   wide["all"] = wide.sum(axis=1)
   order = [(e, c) for e in END_NAMES for c in FLUCUT_CALLS]

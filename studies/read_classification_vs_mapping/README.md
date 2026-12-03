@@ -85,34 +85,48 @@ outputs. The bootstrap seed is fixed (`scripts/end_call_tables.py`).
 
 ## How agreement is defined
 
-- **End origin.** Each amplicon has a 5' end (Uni12 side) and a 3' end
-  (Uni13 side). Each method calls an end *terminal* (at the segment
-  terminus) or *internal* (primed inside the segment), or makes no
-  call (flucut: *not located*, or no primer found; mapping: no primer).
-  "Same origin" counts the ends both call. "Confirmed" is the share of
-  flucut's calls the mapping agrees with; "found" the share of the
-  mapping's calls flucut makes.
-- **Precision, recall, F1**, for each class and end, over all ends the
-  mapping compares: an end flucut leaves not located, or where it finds
-  no primer, counts as missed; an end it calls where the mapping finds
-  no primer counts against its precision (`precision`), or is left out
-  (`precision_primer_seen`).
+- **Same terms on both sides.** The mapping (amplicon-classifier)
+  classifies every end and every amplicon in flucut's own terms and by
+  flucut's rules: an end with a primer is *terminal*, *internal* or *not
+  located* (a primer whose template is not aligned next to it, as
+  flucut leaves an end whose probe it cannot place), an end without one
+  has *no primer*; an amplicon is `full`, `internal_5p`, `internal_3p`,
+  `deletion`, `fragment`, `unplaced_amplicon` or `unplaced_fragment`,
+  in flucut's order of precedence. The rules shared (terminal window,
+  primer errors, primers cut short at a read end) are set in
+  `eval-tools/amplicon-classifier/amplicon_classifier/flucut_rules.py`.
+- **End calls.** Each amplicon has a 5' end (Uni12 side) and a 3' end
+  (Uni13 side). The ends of a part flucut wrote and of the amplicon the
+  mapping finds there are paired by their place in the read (flucut
+  writes reads in their original orientation, the left end of a read of
+  the minus strand at its end), and named by the side the mapping gives
+  them. "Same origin" counts the ends both call terminal or internal.
+- **Precision, recall, F1**, for each class and end, over all ends
+  compared: an end flucut leaves not located, or where it finds no
+  primer, counts as missed; an end it calls where the mapping leaves it
+  not located or finds no primer counts against its precision
+  (`precision`), or is left out (`precision_primer_seen`). Ends not
+  compared (split otherwise, not influenza) are counted apart, the same
+  way for both ends.
 - **Intervals.** Samples of one sequencing run share library
   preparation, flow cell and basecalling, so they are not independent.
   The run-bootstrap intervals are percentiles of 2,000 resamples of the
   runs (the samples of a run drawn together); the Wilson intervals treat
   every end as independent.
-- **Terminal window.** The mapping calls an end terminal within 10
-  template bases of the conserved terminus; flucut within 60 bases of
-  the first base of its reference record, which may or may not carry the
-  terminus (`window_sweep/flucut_references.tsv`). The sweep recomputes
-  both calls from the distance each method measured.
-- **Read class.** The categories of both methods are reduced to the
-  four read origins of the flucut report: full template, internally
-  primed, internal deletion, other. Only amplicons that both methods
-  delimit in the same way are compared; reads that flucut splits into a
-  different number of amplicons, and reads that do not map to
-  influenza, are counted apart.
+- **Terminal window.** Both methods call an end terminal when its first
+  template base lies within the terminal window of the conserved
+  terminus; the mapping uses the window of `flucut_rules.py`, flucut the
+  one of its run (`flucut_summary.json`). The sweep recomputes both
+  calls from the distance each method measured
+  (`window_sweep/flucut_references.tsv` gives the bases of the terminus
+  each of flucut's reference records carries).
+- **Read class.** The categories are the same seven on both sides (the
+  table is square), and are also reduced to the four read origins of
+  the flucut report: full template, internally primed, internal
+  deletion, other. Only amplicons that both methods delimit in the same
+  way are compared; reads that flucut splits into a different number of
+  amplicons are counted apart, and a read that does not map is the
+  mapping's `unplaced_amplicon` or `unplaced_fragment`.
 - **Coverage.** For each segment, the depth flucut draws by read origin
   against the depth measured from the alignments: ratio of the means,
   mean absolute difference per position as a share of the measured
@@ -138,6 +152,36 @@ recomputed counts are from those of the summaries. The tables by segment
 and the window sweep use the recomputed counts; the pooled and
 per-chemistry figures use the counts of the summaries.
 
+## Where the two disagree
+
+Neither method is the truth: both say where a read end lies by a position
+on a reference, and they need not choose the same reference record, so a
+disagreement can be a difference of coordinates instead of a difference of
+judgement.
+
+`scripts/disputed_ends.py` settles each disagreement from the read. For
+every end the two call differently (paired by their place in the read,
+as for the end calls) it takes the bases the read itself carries at that
+end of the part, the primer already removed by flucut, and locates them
+with edlib on both references: an end whose bases stop within the
+terminal window of the terminus of the segment is terminal, one whose
+bases stop farther inside is internal. It writes
+`results/disputed_ends/`:
+
+| file | what it holds |
+|---|---|
+| `samples.tsv` | the samples it read, with the folder of each stored output |
+| `disputed.tsv.gz` | one row per disputed end: both calls, both positions, the probe and what it said on each reference |
+| `verdicts.tsv` | the counts, by end, by the two calls and by what the reads said |
+
+It is run on its own, against a table of samples, because it needs only the
+stored per-read tables and the reads flucut wrote:
+
+    PYTHONPATH=scripts:../lib:../../eval-tools/predictions-eval:../../eval-tools/amplicon-classifier \
+      python scripts/disputed_ends.py -j 8 \
+      <results>/window_sweep/flucut_references.tsv \
+      <results>/disputed_ends/samples.tsv <results>/disputed_ends
+
 ## Scripts
 
 | script | role |
@@ -160,6 +204,7 @@ per-chemistry figures use the counts of the summaries.
 | `scripts/site_distribution.py` | the per-site distribution, read by read |
 | `scripts/unconfirmed_calls.py` | internal calls the mapping cannot confirm |
 | `scripts/missed_sites.py` | the probe at the missed sites against the references |
+| `scripts/disputed_ends.py` | the ends the two methods call differently, judged from the bases of the read |
 | `scripts/figures_precision.py` | figures of the sweep and the sites |
 | `scripts/manuscript_files.py` | the LaTeX tables and the data file |
 | `scripts/provenance.py` | `provenance.tsv` |
