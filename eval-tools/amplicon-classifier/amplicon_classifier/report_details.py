@@ -5,32 +5,33 @@ from .html import fold, note, pct, table, terms
 from .origins import MEASURED_ORIGIN, ORIGIN_LABELS
 from .report_segments import COMPLETE_FRACTION, MIN_DEPTH
 
+# flucut's categories, as the mapping defines them
 CATEGORY_LABELS = {
-    "terminal+": "primer at the 5′ end, at the terminus, plus strand",
-    "terminal-": "primer at the 5′ end, at the terminus, minus strand",
-    "internal+": "primer at the 5′ end, inside the segment, plus strand",
-    "internal-": "primer at the 5′ end, inside the segment, minus strand",
-    "internal3": "5′ end at the terminus, primer at the 3′ end inside",
-    "noprimer_terminal": "no primer at the 5′ end, starts at the terminus",
-    "noprimer_fragment": "no primer at the 5′ end, starts inside",
-    "deletion": "internal deletion"}
+    "full": "primer at the 5′ end, at the terminus",
+    "internal_5p": "primer at the 5′ end, inside the segment",
+    "internal_3p": "primer at the 3′ end inside the segment, the 5′ end "
+                   "not",
+    "deletion": "internal deletion",
+    "fragment": "no primer at the 5′ end, or its site not located",
+    "unplaced_amplicon": "not mapped, two primers, the length of a "
+                         "segment",
+    "unplaced_fragment": "not mapped, other"}
 # a read: its one amplicon, several, or a read which does not map
 READ_LABELS = dict(CATEGORY_LABELS)
-READ_LABELS.update({
-    "several": "several amplicons in the read",
-    "dimer": "primer dimer", "offtarget": "other amplicon, not mapped",
-    "one_primer": "not mapped, one primer",
-    "no_primer": "not mapped, no primer"})
+READ_LABELS.update({"several": "several amplicons in the read"})
+# what the primers of a read which does not map say
+UNMAPPED_LABELS = {"dimer": "primer dimer",
+                   "offtarget": "other amplicon, not mapped",
+                   "one_primer": "not mapped, one primer",
+                   "no_primer": "not mapped, no primer"}
 # the same, in few words
 SHORT_LABELS = dict(READ_LABELS)
+SHORT_LABELS.update(UNMAPPED_LABELS)
 SHORT_LABELS.update({
-    "terminal+": "full template, plus strand",
-    "terminal-": "full template, minus strand",
-    "internal+": "internally primed, plus strand",
-    "internal-": "internally primed, minus strand",
-    "internal3": "internally primed at the 3′ end",
-    "noprimer_terminal": "other, from the terminus",
-    "noprimer_fragment": "other, from inside"})
+    "full": "full template",
+    "internal_5p": "internally primed at the 5′ end",
+    "internal_3p": "internally primed at the 3′ end",
+    "fragment": "fragment"})
 SITES_LISTED = 40
 
 
@@ -61,7 +62,8 @@ def _ends(s: dict) -> str:
                 rows.append([f"{side} ({'start' if side == 'left' else 'end'}"
                              f" of the segment)", label,
                              counts.get("terminal", 0),
-                             counts.get("internal", 0), total])
+                             counts.get("internal", 0),
+                             counts.get("not_located", 0), total])
     offsets = s["terminal_offsets"]
     exact = {side: pct(sum(v for k, v in offsets.get(side, {}).items()
                            if abs(int(k)) <= 2),
@@ -69,7 +71,8 @@ def _ends(s: dict) -> str:
              for side in ("left", "right")}
     return fold(
         "Ends of the amplicons",
-        table(["end", "primer", "terminal", "internal", "total"], rows,
+        table(["end", "primer", "terminal", "internal", "not located",
+               "total"], rows,
               left=2),
         note(f"Terminal ends within 2 bases of the terminus: left "
              f"{exact['left']}, right {exact['right']}."),
@@ -158,14 +161,18 @@ def _complete(s: dict) -> str:
 
 
 def _categories(s: dict) -> str:
-    counts = s["amplicons"]["categories"]
-    total = s["amplicons"]["total"]
-    rows = [[CATEGORY_LABELS[key], ORIGIN_LABELS[MEASURED_ORIGIN[key]],
+    counts = {**s["amplicons"]["categories"],
+              **s["amplicons"].get("unplaced", {})}
+    total = sum(counts.values())
+    rows = [[key, CATEGORY_LABELS[key], ORIGIN_LABELS[MEASURED_ORIGIN[key]],
              counts.get(key, 0), pct(counts.get(key, 0), total)]
             for key in CATEGORY_LABELS]
     return fold("Amplicons by category",
-                table(["category", "origin", "amplicons", "of amplicons"],
-                      rows, left=2),
+                table(["category", "meaning", "origin", "amplicons",
+                       "of amplicons and reads not mapped"], rows, left=3),
+                note("flucut's categories (its tag ct), as the mapping "
+                     "defines them; a read which does not map is one "
+                     "amplicon here."),
                 hint="the categories behind the four origins")
 
 
@@ -230,9 +237,10 @@ def measured_terms(s: dict, min_depth: int = MIN_DEPTH,
     """The terms of the measured sample, those of its settings included."""
     window = s["settings"]["terminal_window"]
     return TERMS[:3] + [
-        ("terminal, internal", f"An end within {window} bases of the "
-         "terminus of the segment, or anywhere else. Internal with a "
-         "primer: internally primed."),
+        ("terminal, internal, not located", "The origin of an end with "
+         f"a primer: its template begins within {window} bases of the "
+         "conserved terminus of the segment, or farther inside "
+         "(internally primed), or is not aligned next to the primer."),
         *TERMS[3:5],
         ("internal deletion", f"At least {s['settings']['min_deletion']} "
          "bases of the reference missing in the amplicon; only the bases "

@@ -8,7 +8,7 @@ from collections import Counter
 import numpy as np
 
 from . import __version__
-from .amplicons import CATEGORIES
+from .origins import COVER_CLASSES
 from .analysis import LENGTH_BIN, LENGTH_MAX, SHORT_FRACTION
 from .references import CHOICE_READS, Reference
 from .seqio import revcomp
@@ -152,7 +152,7 @@ def _coverage(references, measured) -> dict:
     for i, ref in enumerate(references):
         depth = measured.depth(i)
         out[ref.name] = {"measured": {c: depth[j].tolist()
-                                      for j, c in enumerate(CATEGORIES)}}
+                                      for j, c in enumerate(COVER_CLASSES)}}
     return out
 
 
@@ -201,8 +201,12 @@ def build_summary(config, params, references, evidence, counts, measured,
         "settings": {
             "primers": [{"name": o.name, "sequence": o.seq}
                         for o in params.oligos],
-            "error_rate": params.error_rate,
-            "terminal_window": params.terminal_window,
+            "error_rate": params.rules.error_rate,
+            "terminal_window": params.rules.terminal_window,
+            "terminal_window_from": "terminus",
+            "min_truncated": params.rules.min_truncated,
+            "min_edge_bases": params.rules.min_edge_bases,
+            "read_end_window": params.rules.read_end_window,
             "min_deletion": params.min_deletion,
             "min_aligned": params.min_aligned,
             "length_bin": LENGTH_BIN, "length_max": LENGTH_MAX,
@@ -224,9 +228,11 @@ def build_summary(config, params, references, evidence, counts, measured,
                       for kind in UNMAPPED_CLASSES}},
         "amplicons": {"total": sum(select_counts(counts, "unit").values()),
                       "categories": nested_counts(counts, "unit"),
+                      "unplaced": nested_counts(counts, "unplaced"),
                       "primers": nested_counts(counts, "unit_primers"),
                       "strand": nested_counts(counts, "unit_strand")},
         "ends": nested_counts(counts, "end"),
+        "end_calls": nested_counts(counts, "end_call"),
         "primer_search": {
             "errors": nested_counts(counts, "primer_errors"),
             "truncated": nested_counts(counts, "primer_truncated"),

@@ -23,8 +23,12 @@ Options:
 """
 
 import gzip
+import os
 import sys
 from collections import Counter
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from amplicon_classifier.table import COL  # noqa: E402
 
 MIN_PRIMER_BASES = 8
 
@@ -61,11 +65,11 @@ def measured_ends(fields: list[str]) -> tuple[str, str, int]:
     def state(primer: str, origin: str) -> str:
         return origin if primer != "." else "no primer"
 
-    left = state(fields[7], fields[9])
-    right = state(fields[11], fields[13])
-    if fields[5] == "-":
+    left = state(fields[COL["left_primer"]], fields[COL["left_origin"]])
+    right = state(fields[COL["right_primer"]], fields[COL["right_origin"]])
+    if fields[COL["strand"]] == "-":
         left, right = right, left
-    return left, right, int(fields[14])
+    return left, right, int(fields[COL["template_length"]])
 
 
 def simulation_check(truth_path: str, reads_path: str) -> dict:
@@ -80,9 +84,10 @@ def simulation_check(truth_path: str, reads_path: str) -> dict:
         for line in handle:
             fields = line.rstrip("\n").split("\t")
             kind, start, end, length = truth[fields[0]]
-            mapped = fields[4] != "."
-            classes[kind, "mapped" if mapped else fields[16]] += 1
-            if not mapped or fields[2] != "1":
+            mapped = fields[COL["reference"]] != "."
+            classes[kind, "mapped" if mapped else
+                    fields[COL["unmapped"]]] += 1
+            if not mapped or fields[COL["units"]] != "1":
                 continue
             got_start, got_end, got_length = measured_ends(fields)
             ends[start, got_start] += 1

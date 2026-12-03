@@ -13,7 +13,9 @@ from dataclasses import dataclass
 import numpy as np
 from loguru import logger
 
-from .amplicons import CATEGORIES, Params
+from .amplicons import Params
+from .flucut_rules import DEFAULT_RULES, FlucutRules
+from .origins import COVER_CLASSES
 from .analysis import init_worker, process_batch
 from .mapping import read_groups, start_minimap2
 from .offtarget import cluster_offtarget
@@ -42,8 +44,7 @@ class Config:
     references: str
     threads: int = 8
     minimap2: str = "minimap2"
-    error_rate: float = 0.2
-    terminal_window: int = 10
+    rules: FlucutRules = DEFAULT_RULES
     min_deletion: int = 80
     max_site_mismatches: int | None = 5   # None: list every site
     command: str = ""
@@ -92,7 +93,7 @@ def _map_and_analyse(config: Config, references: list[Reference],
                      params: Params, rows_path: str
                      ) -> tuple[Counter, Coverage, list]:
     counts: Counter = Counter()
-    measured = Coverage(references, CATEGORIES)
+    measured = Coverage(references, COVER_CLASSES)
     offtarget: list = []
     workers = max(1, config.threads)
     slots = threading.Semaphore(4 * workers)
@@ -133,9 +134,7 @@ def write_json(path: str, data: dict) -> None:
 def run(config: Config) -> dict:
     """Classify the reads of one sample; returns the summary written."""
     os.makedirs(config.outdir, exist_ok=True)
-    params = Params(OLIGOS, config.error_rate,
-                    config.terminal_window,
-                    min_deletion=config.min_deletion)
+    params = Params(OLIGOS, config.rules, min_deletion=config.min_deletion)
     all_refs = load_references(config.references)
     logger.info("choosing the reference of each segment")
     references, evidence = choose_references(

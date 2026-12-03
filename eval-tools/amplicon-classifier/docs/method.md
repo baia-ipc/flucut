@@ -58,16 +58,36 @@ alignment:
    alignment (its bases match the reference at a terminus, and mostly
    at an internal site) or just before it; near a terminus, where a
    sample can differ much from the reference and the alignment begins a
-   few bases inside the segment, anywhere out to the terminus. The position of the end is
-   that of the first base after the primer, read from the alignment.
-5. **Origin**. An end is terminal within 10 bases of the terminus of
-   the segment, internal otherwise. If the reference lacks its
-   terminus, bases of the read beyond the reference end are allowed for.
-   The 10 bases are template bases after the conserved terminus.
-   flucut's `--terminal-window` (60) counts instead from the first base
-   of its reference record: on a record which carries the 12 or 13
-   bases of the terminus, a normal amplicon's probe begins 12 or 13
-   bases in, and the window reaches 47 or 46 template bases.
+   few bases inside the segment, anywhere out to the terminus. The
+   position of the end is that of the first base after the primer, read
+   from the alignment. Within 100 bases of an end of the read a primer
+   can be cut short, by flucut's rule: up to half of its outer bases
+   missing (at least 8 left, one error fewer allowed), and at the edge
+   of the read the rest may overhang it, as long as 7 of its bases lie
+   in the read, with the errors allowed reduced in proportion. Two
+   checks keep the primer to what flucut would call one
+   (`end_checks.py`): a "primer" whose bases fit the genome just before
+   the site as well as they fit the primer is genome, not primer (a
+   read which runs on through a primer-like stretch, or ends in one);
+   and a primer at an end of the read whose template is not aligned
+   next to it is kept, with its site *not located*.
+5. **Origin of an end** (`flucut_rules.py`). An end with a primer is
+   *terminal* if its first template base lies fewer than 10 bases from
+   the conserved terminus (`--terminal-window`, counted from the
+   terminus: the base right after it is at distance 0), *internal*
+   farther inside, *not located* if the template next to the primer is
+   not aligned. An end without a primer has no origin: where a read
+   ends is not evidence, as for flucut. The amplicon then gets
+   flucut's category, by flucut's precedence: `deletion` (at least 80
+   bases of the reference missing), else `internal_5p` (the Uni12-side
+   primer at the 5′ end is internal), else `internal_3p` (the primer at
+   the 3′ end, Uni13-side or Uni12-side, is internal), else `full` (the
+   5′ primer is at the terminus), else `fragment`. A read which does
+   not map is `unplaced_amplicon` if it has a primer at both ends and a
+   template within 80 bases of the length of one segment (nearer to it
+   than to any other), `unplaced_fragment` otherwise. As in flucut, the
+   5′ end counts only a Uni12-side primer: a Uni13-side primer there is
+   reported, but the end has no primer in flucut's terms.
 6. **Coverage** (`pipeline.py`). The aligned intervals of each
    amplicon, by category.
 7. **Outputs** (`analysis.py`, `table.py`, `summary.py`). Each amplicon
@@ -109,7 +129,7 @@ have more errors than R10 reads). Run it with
 - A reference far from the sample in its untranslated regions makes the
   ends less exact. The read identity in the report tells how close the
   adapted reference is.
-- Internal priming within 10 bases of a terminus counts as terminal.
+- Internal priming within the terminal window counts as terminal.
 - The reads which do not map are described (primers, groups, a typical
   sequence), not identified.
 - The subtype is the one named by the closest reference of the set: a
@@ -122,15 +142,19 @@ have more errors than R10 reads). Run it with
 | `seqio.py` | FASTA and FASTQ reading |
 | `references.py` | references: termini, choice, adaptation, position maps |
 | `mapping.py` | minimap2 and its alignments |
+| `flucut_rules.py` | the rules mirrored from flucut, with their values: terminal window, errors and cut-short primers, the names of the ends |
 | `primers.py` | primers, controls, search |
+| `end_checks.py` | a primer which is genome; a primer whose site is not located |
+| `short_flanks.py` | flanks too short to map, at a deletion next to a terminus |
 | `amplicons.py` | alignments of a read to amplicons, ends, categories |
+| `unmapped.py` | reads which do not map: their primers and category |
 | `analysis.py` | counting and the lines of the per-read table, in worker processes |
 | `table.py` | the per-read table: its columns, and reading it back |
 | `offtarget.py` | groups of amplicons which are not influenza |
 | `subtype.py` | the subtype of the mapping |
 | `summary.py` | the JSON summary |
 | `outputs.py` | an output directory, as the comparison packages open it |
-| `origins.py` | the four read origins; depth and state of a segment |
+| `origins.py` | the cover classes, the four read origins; depth and state of a segment |
 | `report.py`, `report_subtype.py`, `report_details.py` | the HTML report: its cards, the subtype, the tables shown on request |
 | `report_segments.py` | the strip of a segment, with what a comparison adds to it |
 | `plots.py`, `html.py`, `style.py` | plots, HTML helpers, stylesheet (used by the reports of all three packages) |

@@ -23,9 +23,14 @@ Options:
     -n --name <name>         Name of the sample
                              [default: from the first reads file].
     --error-rate <x>         Errors allowed in a primer, as a fraction
-                             of its length [default: 0.2].
-    --terminal-window <n>    An end within this many bases of a segment
-                             terminus is terminal [default: 10].
+                             of its length [default: flucut's].
+    --terminal-window <n>    An end with a primer whose first template
+                             base lies within this many bases of the
+                             conserved terminus is terminal
+                             [default: flucut's].
+    --min-edge-bases <n>     Bases of a primer which must lie inside the
+                             read where it overhangs the edge of the
+                             read [default: flucut's].
     --min-deletion <n>       Smallest deletion reported as an internal
                              deletion [default: 80].
     --max-site-mismatches <n>  An internal priming site whose template
@@ -41,6 +46,7 @@ Options:
     -q --quiet               Suppress log output.
 """
 
+import dataclasses
 import os
 import shlex
 import shutil
@@ -52,6 +58,7 @@ sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 
 from amplicon_classifier import __version__  # noqa: E402
 from amplicon_classifier.cli import set_logger  # noqa: E402
+from amplicon_classifier.flucut_rules import DEFAULT_RULES  # noqa: E402
 from amplicon_classifier.pipeline import Config, run  # noqa: E402
 from amplicon_classifier.references import FLUCUT_CACHE  # noqa: E402
 
@@ -62,6 +69,19 @@ def sample_name(path: str) -> str:
         if name.endswith(suffix):
             name = name[:-len(suffix)]
     return name
+
+
+def rules(args: dict):
+    """The rules mirrored from flucut (flucut_rules.py), with the values
+    given on the command line."""
+    given = {}
+    for option, field, kind in (("--error-rate", "error_rate", float),
+                                ("--terminal-window", "terminal_window",
+                                 int),
+                                ("--min-edge-bases", "min_edge_bases", int)):
+        if not args[option].endswith("flucut's"):
+            given[field] = kind(args[option])
+    return dataclasses.replace(DEFAULT_RULES, **given)
 
 
 def amplicon_classifier(config: Config) -> None:
@@ -91,8 +111,7 @@ if __name__ == "__main__":
         references=references,
         threads=int(args["--threads"]),
         minimap2=args["--minimap2"],
-        error_rate=float(args["--error-rate"]),
-        terminal_window=int(args["--terminal-window"]),
+        rules=rules(args),
         min_deletion=int(args["--min-deletion"]),
         max_site_mismatches=(None if args["--max-site-mismatches"] == "all"
                              else int(args["--max-site-mismatches"])),

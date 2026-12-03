@@ -27,14 +27,16 @@ from dataclasses import dataclass
 
 import edlib
 
+from .flucut_rules import (FlucutRules, edge_errors, max_errors,
+                           truncated_forms)
 from .seqio import revcomp
 
-# degenerate bases of the primers, and N (padding, see search_left())
+# degenerate bases of the primers, and N
 _EQUALITIES = [("R", "A"), ("R", "G"), ("Y", "C"), ("Y", "T"), ("N", "A"),
                ("N", "C"), ("N", "G"), ("N", "T"), ("N", "R")]
 
-# a read can begin inside a primer: at least this many of its bases must
-# be present
+# with fewer bases of the read between two alignments, a primer found
+# there is template which resembles it (see amplicons._joined())
 MIN_PRIMER_BASES = 8
 
 
@@ -65,7 +67,8 @@ OLIGOS = (Oligo("Uni12", "AGCRAAAGCAGG", "12",
 @dataclass(frozen=True)
 class Hit:
     """A primer found in a read: its bases are seq[start:end]; `missing`
-    bases of its 5' end are absent (the read begins inside it)."""
+    outer (5') bases of it are absent (cut short at an end of the read,
+    or beyond the edge of the read)."""
     oligo: Oligo
     start: int
     end: int
@@ -73,16 +76,54 @@ class Hit:
     missing: int
 
 
+def _end_hits(seq: str, first: int, last: int, query: str,
+              rules: FlucutRules, at_read_end: bool, at_edge: bool,
+              oligo: Oligo) -> list[Hit]:
+    """The hits of `query` (a primer or a control, of `oligo`) in
+    seq[first:last]: whole, or, at an end of the read, cut short; one
+    overhanging the edge of the read (`at_edge`: `first` is 0) only if
+    none is found otherwise, as flucut does."""
+    size = len(query)
+    target = seq[first:last]
+    forms = truncated_forms(rules, size) if at_read_end else \
+        [(0, max_errors(rules, size))]
+    hits: list[Hit] = []
+    for t, k_t in forms:
+        if len(target) < size - t:
+            continue
+        found = edlib.align(query[t:], target, mode="HW", task="locations",
+                            k=k_t, additionalEqualities=_EQUALITIES)
+        if found["editDistance"] < 0:
+            continue
+        for start, end in found["locations"]:
+            hits.append(Hit(oligo, first + start, first + end + 1,
+                            found["editDistance"], t))
+    if hits or not at_edge:
+        return hits
+    for q, allowed in sorted(edge_errors(rules, size).items()):
+        rest = query[q:]
+        found = edlib.align(rest, target[:len(rest) + allowed], mode="SHW",
+                            task="locations", k=allowed,
+                            additionalEqualities=_EQUALITIES)
+        if found["editDistance"] < 0:
+            continue
+        end = found["locations"][0][1]
+        hits.append(Hit(oligo, 0, end + 1, found["editDistance"], q))
+    return hits
+
+
 def search_left(seq: str, boundary: int, oligos: tuple[Oligo, ...],
-                max_gap: int, error_rate: float,
+                max_gap: int, rules: FlucutRules,
                 control: int | None = None) -> Hit | None:
     """Find a primer ending near `boundary`, the index of `seq` at which
     an alignment of the read begins.
 
     The primer may end up to `max_gap` bases before the boundary (template
     bases which the aligner clipped) or lie inside the alignment (primer
-    bases which match the reference). With `control`, the controls of
-    that number are searched instead of the primers.
+    bases which match the reference). Within `read_end_window` bases of
+    the start of `seq` it may be cut short (see flucut_rules). With
+    `control`, the controls of that number are searched instead of the
+    primers.
     """
     best: Hit | None = None
     best_score: tuple[float, int] | None = None
@@ -91,35 +132,20 @@ def search_left(seq: str, boundary: int, oligos: tuple[Oligo, ...],
         size = len(query)
         first = max(0, boundary - size - max_gap)
         last = min(len(seq), boundary + size + 3)
-        pad = size - MIN_PRIMER_BASES if first == 0 else 0
-        target = "N" * pad + seq[first:last]
-        if len(target) < size:
-            continue
-        result = edlib.align(query, target, mode="HW", task="locations",
-                             k=int(error_rate * size),
-                             additionalEqualities=_EQUALITIES)
-        errors = result["editDistance"]
-        if errors < 0:
-            continue
-        for start, end in result["locations"]:
-            missing = max(0, pad - start)
-            if errors > int(error_rate * (size - missing)):
+        hits = _end_hits(seq, first, last, query, rules,
+                         first <= rules.read_end_window, first == 0, oligo)
+        for hit in hits:
+            if boundary - hit.end > max_gap:
                 continue
-            hit_end = first + end + 1 - pad
-            hit_start = max(0, first + start - pad)
-            if hit_end - hit_start < MIN_PRIMER_BASES - 2:
-                continue
-            if boundary - hit_end > max_gap:
-                continue
-            score = (errors / (size - missing), abs(hit_end - boundary))
+            score = (hit.errors / (size - hit.missing),
+                     abs(hit.end - boundary))
             if best_score is None or score < best_score:
-                best_score = score
-                best = Hit(oligo, hit_start, hit_end, errors, missing)
+                best_score, best = score, hit
     return best
 
 
-def search_read_start(seq: str, oligos: tuple[Oligo, ...], window: int,
-                      error_rate: float, control: int | None = None
+def search_read_start(seq: str, oligos: tuple[Oligo, ...],
+                      rules: FlucutRules, control: int | None = None
                       ) -> Hit | None:
     """Find a primer within `window` bases of the start of a read which
     has no alignment (so no boundary to search at): the best match, and
@@ -129,28 +155,11 @@ def search_read_start(seq: str, oligos: tuple[Oligo, ...], window: int,
     for oligo in oligos:
         query = oligo.seq if control is None else oligo.controls[control]
         size = len(query)
-        pad = size - MIN_PRIMER_BASES
-        target = "N" * pad + seq[:window + size]
-        if len(target) < size:
-            continue
-        result = edlib.align(query, target, mode="HW", task="locations",
-                             k=int(error_rate * size),
-                             additionalEqualities=_EQUALITIES)
-        errors = result["editDistance"]
-        if errors < 0:
-            continue
-        for start, end in result["locations"]:
-            missing = max(0, pad - start)
-            if errors > int(error_rate * (size - missing)):
-                continue
-            hit_end = end + 1 - pad
-            hit_start = max(0, start - pad)
-            if hit_end - hit_start < MIN_PRIMER_BASES - 2:
-                continue
-            score = (errors / (size - missing), hit_start)
+        for hit in _end_hits(seq, 0, rules.read_end_window + size, query,
+                             rules, True, True, oligo):
+            score = (hit.errors / (size - hit.missing), hit.start)
             if best_score is None or score < best_score:
-                best_score = score
-                best = Hit(oligo, hit_start, hit_end, errors, missing)
+                best_score, best = score, hit
     return best
 
 
@@ -169,7 +178,7 @@ def contains_primer(seq: str, oligos: tuple[Oligo, ...],
 
 
 def search_before(seq: str, boundary: int, oligos: tuple[Oligo, ...],
-                  min_gap: int, max_gap: int, error_rate: float
+                  min_gap: int, max_gap: int, rules: FlucutRules
                   ) -> Hit | None:
     """Find a whole primer which ends between `min_gap` and `max_gap`
     bases before `boundary`; of several, the one nearest to it."""
@@ -180,7 +189,7 @@ def search_before(seq: str, boundary: int, oligos: tuple[Oligo, ...],
         if len(target) < len(oligo.seq):
             continue
         result = edlib.align(oligo.seq, target, mode="HW", task="locations",
-                             k=int(error_rate * len(oligo.seq)),
+                             k=max_errors(rules, len(oligo.seq)),
                              additionalEqualities=_EQUALITIES)
         if result["editDistance"] < 0:
             continue

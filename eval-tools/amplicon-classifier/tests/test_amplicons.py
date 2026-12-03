@@ -1,5 +1,6 @@
 from testing import UNI12, UNI13_RC, exact_alignment, random_seq
-from amplicon_classifier.amplicons import build_units, classify_unmapped
+from amplicon_classifier.amplicons import build_units
+from amplicon_classifier.unmapped import classify_unmapped
 from amplicon_classifier.seqio import revcomp
 
 FLANK = random_seq(30, 20)
@@ -13,7 +14,7 @@ def test_complete_amplicon(reference, params):
     read = FLANK + reference.seq + revcomp(FLANK)
     aln = exact_alignment(reference, read, 30, 0, 600)
     (unit,), _, parts = units_of(reference, params, [aln])
-    assert unit.category == "terminal+"
+    assert unit.category == "full" and not unit.reverse
     assert (unit.left.kind, unit.left.origin, unit.left.pos) == \
         ("12", "terminal", 12)
     assert (unit.right.kind, unit.right.origin, unit.right.pos) == \
@@ -25,7 +26,7 @@ def test_same_amplicon_read_on_the_minus_strand(reference, params):
     read = FLANK + reference.seq + revcomp(FLANK)
     aln = exact_alignment(reference, read, 30, 0, 600, reverse=True)
     (unit,), _, _ = units_of(reference, params, [aln])
-    assert unit.category == "terminal-"
+    assert unit.category == "full" and unit.reverse
     assert unit.read_span == (43, 618)
 
 
@@ -34,15 +35,17 @@ def test_internally_primed_amplicon(reference, params):
     read = FLANK + UNI12 + reference.seq[300:] + revcomp(FLANK)
     aln = exact_alignment(reference, read, 42, 300, 300)
     (unit,), _, _ = units_of(reference, params, [aln])
-    assert unit.category == "internal+"
+    assert unit.category == "internal_5p"
     assert (unit.left.origin, unit.left.pos) == ("internal", 300)
+    assert unit.left.distance == 288
 
 
 def test_fragment_without_primers(reference, params):
     read = reference.seq[200:400]
     aln = exact_alignment(reference, read, 0, 200, 200)
     (unit,), _, _ = units_of(reference, params, [aln])
-    assert unit.category == "noprimer_fragment" and unit.n_primers == 0
+    assert unit.category == "fragment" and unit.n_primers == 0
+    assert unit.left.origin is None and unit.left.call == "no primer"
 
 
 def test_internal_deletion_from_two_alignments(reference, params):
@@ -82,13 +85,29 @@ def test_amplicon_joined_to_one_which_does_not_map(reference, params):
     assert len(units) == 1 and parts == [units[0], None]
 
 
-def test_reads_which_do_not_map(params):
+def test_reads_which_do_not_map(reference, params):
     template = random_seq(150, 23)
-    assert classify_unmapped(UNI12 + UNI13_RC, params).kind == "dimer"
-    found = classify_unmapped(FLANK + UNI12 + template + UNI13_RC, params)
+    refs = [reference]
+
+    def kind(read):
+        found = classify_unmapped(read, params, refs)
+        return found.kind, found.category
+
+    assert kind(UNI12 + UNI13_RC) == ("dimer", "unplaced_fragment")
+    found = classify_unmapped(FLANK + UNI12 + template + UNI13_RC, params,
+                              refs)
     assert found.kind == "offtarget" and found.template == template
-    assert classify_unmapped(UNI12 + template, params).kind == "one_primer"
-    assert classify_unmapped(template, params).kind == "no_primer"
+    assert found.category == "unplaced_fragment"
+    assert kind(UNI12 + template) == ("one_primer", "unplaced_fragment")
+    assert kind(template) == ("no_primer", "unplaced_fragment")
+
+
+def test_read_not_mapped_of_the_length_of_a_segment(reference, params):
+    # the template of the reference is 575 bases: within 80 of it
+    template = random_seq(540, 24)
+    found = classify_unmapped(FLANK + UNI12 + template + UNI13_RC, params,
+                              [reference])
+    assert (found.kind, found.category) == ("offtarget", "unplaced_amplicon")
 
 
 def test_flanks_of_a_deletion_which_overlap_in_the_read(reference, params):
@@ -170,7 +189,7 @@ def test_bases_clipped_before_an_internal_primer_stay_internal(reference,
         FLANK
     aln = exact_alignment(reference, read, 30, 0, 300)
     (unit,), _, _ = units_of(reference, params, [aln])
-    assert unit.category == "internal3"
+    assert unit.category == "internal_3p"
     assert (unit.right.kind, unit.right.origin) == ("13", "internal")
 
 
@@ -183,7 +202,7 @@ def test_one_template_aligned_in_two_overlapping_pieces(reference, params):
     first = exact_alignment(reference, read, 30, 0, 450)
     second = exact_alignment(reference, read, 30 + 410, 410, 190)
     (unit,), junctions, _ = units_of(reference, params, [first, second])
-    assert unit.category == "terminal+" and junctions == []
+    assert unit.category == "full" and junctions == []
     assert (unit.left.pos, unit.right.pos) == (12, 586)
     assert unit.deletions == [] and unit.blocks == [(0, 600)]
 
@@ -199,3 +218,54 @@ def test_a_stretch_read_twice_is_not_joined(reference, params):
     units, junctions, _ = units_of(reference, params, [first, second])
     assert len(units) == 2
     assert junctions == ["same segment, rearranged"]
+
+
+def test_uni12_primer_at_the_3_prime_end(reference, params):
+    # a Uni12-side primer annealed inside, on the other strand: flucut's ff
+    read = FLANK + reference.seq[:300] + revcomp(UNI12) + FLANK
+    aln = exact_alignment(reference, read, 30, 0, 300)
+    (unit,), _, _ = units_of(reference, params, [aln])
+    assert (unit.right.kind, unit.right.flucut_primer) == ("12", "ff")
+    assert unit.right.call == "internal" and unit.category == "internal_3p"
+
+
+def test_uni13_primer_at_the_5_prime_end_is_not_flucuts(reference, params):
+    read = FLANK + revcomp(UNI13_RC) + reference.seq[300:] + revcomp(FLANK)
+    aln = exact_alignment(reference, read, 43, 300, 300)
+    (unit,), _, _ = units_of(reference, params, [aln])
+    assert unit.left.kind == "13" and unit.left.flucut_primer is None
+    assert unit.left.call == "no primer" and unit.category == "fragment"
+
+
+def test_terminal_window_counts_from_the_terminus(reference, params):
+    window = params.rules.terminal_window
+    # primed just inside the window, and just outside it
+    for at, origin in ((12 + window - 1, "terminal"),
+                       (12 + window, "internal")):
+        read = FLANK + UNI12 + reference.seq[at:] + revcomp(FLANK)
+        aln = exact_alignment(reference, read, 42, at, 600 - at)
+        (unit,), _, _ = units_of(reference, params, [aln])
+        assert unit.left.origin == origin
+
+
+def test_genome_like_a_primer_is_not_taken_for_one(params):
+    # a read that ends inside the genome, where the genome resembles the
+    # primer: the bases fit the genome as well as the primer
+    from amplicon_classifier.references import Reference
+    body = random_seq(300, 50) + revcomp(UNI12) + random_seq(300, 51)
+    seq = UNI12 + body + UNI13_RC
+    ref = Reference("ref", "segment 4", seq, 4, 12, 13)
+    read = FLANK + seq[:324]       # ends with the primer-like genome
+    aln = exact_alignment(ref, read, 30, 0, 324)
+    (unit,), _, _ = build_units([aln], {"ref": ref}, params)
+    assert unit.right.hit is None and unit.category == "full"
+
+
+def test_primer_whose_template_is_not_aligned(reference, params):
+    # the primer, then 40 bases which do not align, then the alignment
+    read = FLANK + UNI12 + random_seq(40, 52) + reference.seq[300:] + \
+        revcomp(FLANK)
+    aln = exact_alignment(reference, read, 82, 300, 300)
+    (unit,), _, parts = units_of(reference, params, [aln])
+    assert unit.left.kind == "12" and unit.left.origin == "not_located"
+    assert unit.category == "fragment" and parts == [unit]

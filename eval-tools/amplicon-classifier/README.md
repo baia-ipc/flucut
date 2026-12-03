@@ -8,10 +8,12 @@ flucut is fast because it does not map the reads: it classifies each read
 end from a probe of 32 bases after the primer. `amplicon-classifier`
 takes the time flucut does not: it maps every read base by base to
 complete segment references and classifies, from the alignment, each
-amplicon end (the primer at it; terminal or internal), each amplicon
-(full template, internally primed, internal deletion, other), the
-internal priming sites, the amplicon lengths and the coverage by read
-origin.
+amplicon end (the primer at it; terminal, internal or not located) and
+each amplicon, in flucut's own categories (`full`, `internal_5p`,
+`internal_3p`, `deletion`, `fragment`, `unplaced_amplicon`,
+`unplaced_fragment`) and by flucut's rules, so that the two compare
+name by name; and it measures the internal priming sites, the amplicon
+lengths and the coverage by read origin.
 
 Its per-read table and summary are the evidence the comparison packages
 read, so that they never map the reads again:
@@ -50,12 +52,15 @@ The reads written by flucut can be given instead: coverage, positions
 and deletions are measured all the same, but the primers are gone, so
 the origin of the ends cannot be told from them.
 
-Settings: `--error-rate` (errors in a primer, as a share of its length,
-0.2), `--terminal-window` (an end this close to a terminus is terminal,
-10), `--min-deletion` (the smallest internal deletion, 80 bases, as
-flucut), `--max-site-mismatches` (an internal priming site whose
-template differs from the primer at more bases is not listed, 5; `all`
-lists every site).
+Settings: `--error-rate` (errors in a primer, as a share of its length),
+`--terminal-window` (an end whose template begins this close to the
+conserved terminus is terminal), `--min-edge-bases` (bases of a primer
+cut short at the edge of a read which must be present); their defaults
+are flucut's, set in `amplicon_classifier/flucut_rules.py`.
+`--min-deletion` (the smallest internal deletion, 80 bases, as flucut),
+`--max-site-mismatches` (an internal priming site whose template differs
+from the primer at more bases is not listed, 5; `all` lists every
+site).
 
 ## Outputs
 

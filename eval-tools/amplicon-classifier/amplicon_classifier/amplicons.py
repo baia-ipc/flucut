@@ -13,54 +13,70 @@ which the read was sequenced.
 
 from dataclasses import dataclass, field
 
-import edlib
-
+from .end_checks import primer_is_genome, primer_not_located
+from .flucut_rules import (DEFAULT_RULES, FlucutRules, end_call,
+                           flucut_primer_tag, origin_of_distance)
 from .mapping import Alignment
 from .primers import (MIN_PRIMER_BASES, N_CONTROLS, Hit, Oligo,
-                      contains_primer, search_before, search_left,
-                      search_read_start)
+                      contains_primer, search_left)
 from .references import Reference
 from .seqio import revcomp
-
-_ANY = [("N", base) for base in "ACGT"]
+from .short_flanks import short_flank
 
 # bases by which the overlaps of a split alignment on the reference and in
 # the read may differ (indels of the read in the overlap)
 SPLIT_SLACK = 10
 
-CATEGORIES = ["terminal+", "terminal-", "internal+", "internal-",
-              "internal3", "noprimer_terminal", "noprimer_fragment",
-              "deletion"]
+# the categories of an amplicon: those of flucut (its tag `ct`), in its
+# order of precedence (see Unit.category; the last two are reads without
+# an alignment, see unmapped.py)
+CATEGORIES = ["full", "internal_5p", "internal_3p", "deletion", "fragment",
+              "unplaced_amplicon", "unplaced_fragment"]
+# the origins of an end with a primer
+ORIGINS = ("terminal", "internal", "not_located")
 
 
 @dataclass
 class Params:
     oligos: tuple[Oligo, ...]
-    error_rate: float = 0.2
-    terminal_window: int = 10    # distance from a terminus still terminal
+    rules: FlucutRules = DEFAULT_RULES   # those mirrored from flucut
     gap: int = 10                # clipped template between primer and
     edge_gap: int = 40           # alignment; at an incomplete reference end
     tail_len: int = 10           # bases before a primer which are reported
     short_flank: tuple = (6, 60)   # bases of a flank too short to map
     min_aligned: int = 30        # shorter alignments are ignored
     min_deletion: int = 80       # as flucut (JUNCTION_MIN_DELETION)
-    read_window: int = 100       # primer search in a read not mapped
 
 
 @dataclass
 class End:
+    side: str                # left (the 5' end, Uni12 side) or right
     pos: int                 # reference position of the template base
     # left: first template base of the oriented read; right: one past
     # the last
     q: int
     hit: Hit | None
-    origin: str              # "terminal" or "internal"
+    # with a primer: terminal, internal or not_located (see ORIGINS);
+    # without: None
+    origin: str | None
+    # template bases from the conserved terminus of the segment
+    distance: int = 0
     control: tuple = ()      # which controls were found here
     before: str = ""         # the bases of the read before the primer
 
     @property
     def kind(self) -> str:
         return self.hit.oligo.kind if self.hit else "none"
+
+    @property
+    def flucut_primer(self) -> str | None:
+        """flucut's tag of the primer of this end (fl, fr, ff; None)."""
+        return flucut_primer_tag(self.side, self.kind)
+
+    @property
+    def call(self) -> str:
+        """The call of the end in flucut's terms (see end_call())."""
+        return end_call(self.side, self.kind, self.origin)
 
 
 @dataclass
@@ -98,30 +114,19 @@ class Unit:
     def n_primers(self) -> int:
         return (self.left.hit is not None) + (self.right.hit is not None)
 
-    def end_of_kind(self, kind: str) -> End | None:
-        """The end with a primer of the terminus `kind`, the usual side
-        first (12: left, 13: right)."""
-        ends = (self.left, self.right) if kind == "12" else \
-            (self.right, self.left)
-        for end in ends:
-            if end.kind == kind:
-                return end
-        return None
-
     @property
     def category(self) -> str:
-        strand = "-" if self.reverse else "+"
+        """flucut's category, by its precedence: an internal deletion;
+        else internally primed at the 5' end; else at the 3' end; else
+        full if the 5' end has its primer at the terminus, a fragment
+        otherwise."""
         if self.deletions:
             return "deletion"
-        if self.left.hit and self.left.origin == "internal":
-            return "internal" + strand
-        if self.right.hit and self.right.origin == "internal":
-            return "internal3"
-        if self.left.hit:
-            return "terminal" + strand
-        if self.left.origin == "terminal":
-            return "noprimer_terminal"
-        return "noprimer_fragment"
+        if self.left.call == "internal":
+            return "internal_5p"
+        if self.right.call == "internal":
+            return "internal_3p"
+        return "full" if self.left.call == "terminal" else "fragment"
 
 
 def _allowed_gap(distance: int, terminus: int, p: Params) -> int:
@@ -147,68 +152,37 @@ def _searched(aln: Alignment, ref: Reference, p: Params
     lgap = _allowed_gap(aln.rs - ref.first_template, ref.t12, p)
     rgap = _allowed_gap(ref.last_template - (aln.re - 1), ref.t13, p)
     rc = revcomp(seq)
-    left = search_left(seq, aln.qs, p.oligos, lgap, p.error_rate)
-    right = search_left(rc, n - aln.qe, p.oligos, rgap, p.error_rate)
-    lctl = tuple(search_left(seq, aln.qs, p.oligos, lgap, p.error_rate, i)
+    left = search_left(seq, aln.qs, p.oligos, lgap, p.rules)
+    right = search_left(rc, n - aln.qe, p.oligos, rgap, p.rules)
+    if left is not None:
+        site = aln.ref_of(min(left.end, aln.qe - 1), True)
+        if primer_is_genome(seq, left, ref.seq, site, ref.t12):
+            left = None
+    if right is not None:
+        site = aln.ref_of(max(n - right.end, aln.qs + 1) - 1, False)
+        if primer_is_genome(rc, right, revcomp(ref.seq),
+                            ref.length - 1 - site, ref.t13):
+            right = None
+    lctl = tuple(search_left(seq, aln.qs, p.oligos, lgap, p.rules, i)
                  is not None for i in range(N_CONTROLS))
-    rctl = tuple(search_left(rc, n - aln.qe, p.oligos, rgap, p.error_rate,
-                             i) is not None for i in range(N_CONTROLS))
+    rctl = tuple(search_left(rc, n - aln.qe, p.oligos, rgap, p.rules, i)
+                 is not None for i in range(N_CONTROLS))
     # a flank too short to map: without a primer at a boundary, or with
     # one some bases away from it, which may be the bases of the segment
     # end beyond a deletion rather than template the aligner clipped
     lflank = rflank = None
     if left is None or aln.qs - left.end >= p.short_flank[0]:
-        lflank = _short_flank(seq, aln.qs, ref.seq, ref.first_template,
-                              aln.rs, p)
+        lflank = short_flank(seq, aln.qs, ref.seq, ref.first_template,
+                             aln.rs, p)
         left = None if lflank else left
     if right is None or n - aln.qe - right.end >= p.short_flank[0]:
-        rflank = _short_flank(rc, n - aln.qe, revcomp(ref.seq), ref.t13,
-                              ref.length - aln.re, p)
+        rflank = short_flank(rc, n - aln.qe, revcomp(ref.seq), ref.t13,
+                             ref.length - aln.re, p)
         right = None if rflank else right
     ltail = seq[max(0, left.start - p.tail_len):left.start] if left else ""
     rtail = rc[max(0, right.start - p.tail_len):right.start] if right \
         else ""
     return left, right, lctl, rctl, ltail, rtail, lflank, rflank
-
-
-def _flank_errors(length: int) -> int:
-    """Differences allowed between a short flank and the segment end: a
-    fifth of its bases, but fewer for the shortest, which would otherwise
-    fit the 20 or so positions searched by chance."""
-    if length >= 12:
-        return length // 5
-    return 1 if length >= 9 else 0
-
-
-def _short_flank(seq: str, boundary: int, ref_seq: str, first_template: int,
-                 aligned_from: int, p: Params
-                 ) -> tuple[Hit, int, int] | None:
-    """A flank too short to be mapped, at the start of a read with an
-    internal deletion: a primer some bases before the alignment (at
-    `boundary` of `seq`, from `aligned_from` of the reference), and the
-    bases between them at the terminus of the segment (`first_template`),
-    at least `min_deletion` bases before the alignment. Returns the
-    primer and the interval of the reference of those bases."""
-    low, high = p.short_flank
-    hit = search_before(seq, boundary, p.oligos, low, high, p.error_rate)
-    if hit is None:
-        return None
-    flank = seq[hit.end:boundary]
-    # a reference without its terminus can lack more bases of the segment
-    # end: up to 8 bases of the flank may lie before its first base
-    start = first_template - 8
-    pad = max(0, -start)
-    target = "N" * pad + ref_seq[max(0, start):
-                                 first_template + len(flank) + 8]
-    found = edlib.align(flank, target, mode="HW", task="locations",
-                        k=_flank_errors(len(flank)),
-                        additionalEqualities=_ANY)
-    if found["editDistance"] < 0:
-        return None
-    a, b = found["locations"][0]
-    if aligned_from - (start + b + 1) < p.min_deletion:
-        return None
-    return hit, max(0, start + a), start + b + 1
 
 
 def _joined(first: Alignment, second: Alignment, first_right: Hit | None,
@@ -245,6 +219,17 @@ def _split(first: Alignment, second: Alignment) -> bool:
         abs(on_reference - in_read) <= max(SPLIT_SLACK, on_reference // 5)
 
 
+def _end(side: str, pos: int, q: int, hit: Hit | None, ref: Reference,
+         p: Params, control: tuple = (), before: str = "") -> End:
+    """An end at reference position `pos`: its distance from the
+    terminus of its side, and with a primer its origin by flucut's
+    terminal window."""
+    distance = pos - ref.first_template if side == "left" else \
+        ref.last_template - pos
+    origin = origin_of_distance(p.rules, distance) if hit else None
+    return End(side, pos, q, hit, origin, distance, control, before)
+
+
 def _make_unit(chain: list, ref: Reference, p: Params) -> Unit:
     """A unit from alignments in the order of the oriented read, each
     with its searched primers."""
@@ -257,30 +242,26 @@ def _make_unit(chain: list, ref: Reference, p: Params) -> Unit:
         left_pos = first.ref_of(q, True)
     else:
         q, left_pos = first.qs, first.rs
-    origin = "terminal" if left_pos <= ref.first_template + \
-        p.terminal_window else "internal"
-    left = End(left_pos, q, lhit, origin, lctl, chain[0][5])
+    left = _end("left", left_pos, q, lhit, ref, p, lctl, chain[0][5])
     if rhit is not None:
         q = max(n - rhit.end, last.qs + 1)
         right_pos = last.ref_of(q - 1, False)
     else:
         q, right_pos = last.qe, last.re - 1
-    origin = "terminal" if right_pos >= ref.last_template - \
-        p.terminal_window else "internal"
-    right = End(right_pos, q, rhit, origin, rctl, chain[-1][6])
+    right = _end("right", right_pos, q, rhit, ref, p, rctl, chain[-1][6])
     unit = Unit(ref, first.reverse, [], left, right, n)
-    # flanks too short to map (see _short_flank()): the end of the unit
+    # flanks too short to map (see short_flanks.py): the end of the unit
     # is then at the terminus, with the primer found there
     lflank, rflank = chain[0][7], chain[-1][8]
     if lhit is None and lflank is not None:
         hit, start, end = lflank
-        unit.left = End(start, hit.end, hit, "terminal", lctl)
+        unit.left = _end("left", start, hit.end, hit, ref, p, lctl)
         unit.blocks.append((start, end))
         unit.deletions.append((end, first.rs))
     if rhit is None and rflank is not None:
         hit, start, end = rflank          # on the minus strand
-        unit.right = End(ref.length - 1 - start, n - hit.end, hit,
-                         "terminal", rctl)
+        unit.right = _end("right", ref.length - 1 - start, n - hit.end,
+                          hit, ref, p, rctl)
     # between two aligned pieces, the bases of the reference without a
     # counterpart in the read are a deletion; a stretch present in both
     # which did not align is template, and counted as covered
@@ -376,38 +357,27 @@ def build_units(alignments: list[Alignment], refs: dict[str, Reference],
     if units:
         first = alns[0]
         seq = revcomp(first.seq) if first.reverse else first.seq
+        _outer_primers(units, seq, p)
         parts = _parts(units, seq, p)
     return units, junctions, parts
 
 
-@dataclass
-class Unmapped:
-    """A read without an alignment: the primers at its two ends."""
-    kind: str                # dimer, offtarget, one_primer, no_primer
-    template_len: int
-    start: Hit | None
-    end: Hit | None
-    controls: tuple          # hits of each control at the two ends
-    template: str            # after a 12 primer, oriented from it ("")
-
-
-def classify_unmapped(seq: str, p: Params) -> Unmapped:
-    rc = revcomp(seq)
-    start = search_read_start(seq, p.oligos, p.read_window, p.error_rate)
-    end = search_read_start(rc, p.oligos, p.read_window, p.error_rate)
-    controls = tuple(sum(
-        search_read_start(s, p.oligos, p.read_window, p.error_rate, i)
-        is not None for s in (seq, rc)) for i in range(N_CONTROLS))
+def _outer_primers(units: list[Unit], seq: str, p: Params) -> None:
+    """The primers at the two ends of the read (`seq`, as sequenced)
+    whose template is not aligned next to them (see end_checks.py): the
+    end facing that end of the read gets the primer, not located."""
     n = len(seq)
-    if start and end:
-        length = n - start.end - end.end
-        kind = "dimer" if length < p.min_aligned else "offtarget"
-    else:
-        length = n - (start.end if start else 0) - (end.end if end else 0)
-        kind = "one_primer" if start or end else "no_primer"
-    template = ""
-    if start and start.oligo.kind == "12":
-        template = seq[start.end:n - (end.end if end else 0)]
-    elif end and end.oligo.kind == "12":
-        template = rc[end.end:n - (start.end if start else 0)]
-    return Unmapped(kind, max(0, length), start, end, controls, template)
+    outer = [(units[0], "right" if units[0].reverse else "left"),
+             (units[-1], "left" if units[-1].reverse else "right")]
+    for unit, side in outer:
+        end = unit.left if side == "left" else unit.right
+        if end.hit is not None:
+            continue
+        oriented = revcomp(seq) if unit.reverse else seq
+        if side == "right":
+            oriented, boundary = revcomp(oriented), n - end.q
+        else:
+            boundary = end.q
+        hit = primer_not_located(oriented, boundary, p.oligos, p.rules)
+        if hit is not None:
+            end.hit, end.origin = hit, "not_located"

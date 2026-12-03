@@ -61,30 +61,40 @@ a read which does not map. Positions are 1-based; `.` is none.
 | `left_position`, `right_position` | first and last template base on the reference |
 | `left_primer`, `right_primer` | the primer before the left end, after the right end (`Uni12`, `Uni13`) |
 | `left_primer_errors`, `right_primer_errors` | errors in the primer |
-| `left_origin`, `right_origin` | `terminal` or `internal` |
+| `left_origin`, `right_origin` | with a primer: `terminal`, `internal` or `not_located` (the template next to the primer is not aligned); `.` without |
+| `left_distance`, `right_distance` | template bases from the conserved terminus of that side (0: the first base after it) |
 | `template_length` | bases of the read between the two ends |
 | `deletions` | deleted intervals of the reference (inclusive) |
-| `category` | the class of the amplicon (below); for a read which does not map, the class of the read |
+| `category` | flucut's category of the amplicon, or of a read which does not map (below) |
+| `unmapped` | for a read which does not map, what its primers say: `dimer` (two primers, fewer than 30 bases between), `offtarget` (two primers, a template between), `one_primer`, `no_primer` |
 | `identity` | of the aligned bases to the reference |
 | `template_from`, `template_to` | the template in the read as sequenced (inclusive) |
 | `parts` | the amplicons of the read in the order of the read: unit numbers, `x` for an amplicon joined to them which does not map (e.g. `1,x,2`) |
 
 Left and right are those of the reference (its plus strand), whatever
-the orientation of the read. Classes of an amplicon:
+the orientation of the read: left is the 5′ end (Uni12 side), right the
+3′ end (Uni13 side). The categories are flucut's (its tag `ct`), defined
+from the mapping and taken in flucut's order (the first that applies):
 
 | `category` | meaning | origin |
 |---|---|---|
-| `terminal+`, `terminal-` | primer at the 5′ end, at the terminus (strand of the read) | full template |
-| `internal+`, `internal-` | primer at the 5′ end, inside the segment | internally primed |
-| `internal3` | 5′ end at the terminus, primer at the 3′ end inside | internally primed |
 | `deletion` | at least `--min-deletion` bases of the reference missing | internal deletion |
-| `noprimer_terminal`, `noprimer_fragment` | no primer at the 5′ end; starts at the terminus, or inside | other |
+| `internal_5p` | a Uni12-side primer at the 5′ end, inside the segment | internally primed |
+| `internal_3p` | a primer at the 3′ end (Uni13-side, or Uni12-side on the other strand), inside the segment; the 5′ end not | internally primed |
+| `full` | a Uni12-side primer at the 5′ end, at the terminus | full template |
+| `fragment` | mapped, without a 5′ primer at a terminus or inside (no primer, or its site not located) | other |
+| `unplaced_amplicon` | not mapped: a primer at both ends, the length of one segment | other |
+| `unplaced_fragment` | not mapped, any other read | other |
 
-Classes of a read which does not map: `dimer` (two primers, fewer than
-30 bases between), `offtarget` (two primers, a template between),
-`one_primer`, `no_primer`.
+An end is terminal within `--terminal-window` bases of the conserved
+terminus, as flucut decides it; a primer at the end of a read is
+searched by flucut's rule for primers cut short (see
+[How it works](method.md)). In flucut's tags, the primer of the left end
+is `fl`, a Uni13-side primer at the right end `fr`, a Uni12-side primer
+at the right end `ff`; a Uni13-side primer at the left end has no tag in
+flucut, and the end counts as without a primer.
 
-A read with several amplicons has the class `several` where the
+A read with several amplicons has the category `several` where the
 comparison packages count reads.
 
 `amplicon_classifier.table.read_table()` reads the table back, read by
@@ -103,7 +113,9 @@ reference of each segment and the subtype of its strain), `reads`,
 and reads left out, and the limit), `internal_site_spans` (every site,
 listed or not, as reference, side, primer, from, to: predictions-eval
 reads it to tell which sites only flucut reports), `fragment_ends`, `deletions`, `complete_amplicons`,
-`coverage` (for each reference, the depth along it of each class) and
+`coverage` (for each reference, the depth along it of each of flucut's
+cover classes: `terminal±`, `internal_5p±`, `internal_3p±`,
+`no_primer` for the fragments, `deletion`) and
 `offtarget`.
 
 `references.fasta` holds the references the reads were mapped to: the

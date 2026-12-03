@@ -7,15 +7,33 @@ import numpy as np
 ORIGINS = [("oth", "other"), ("full", "full template"),
            ("int", "internally primed"), ("del", "internal deletion")]
 ORIGIN_LABELS = dict(ORIGINS)
-# the categories of the amplicons measured, by origin
-MEASURED_ORIGIN = {"terminal+": "full", "terminal-": "full",
-                   "internal+": "int", "internal-": "int",
-                   "internal3": "int", "deletion": "del",
-                   "noprimer_terminal": "oth", "noprimer_fragment": "oth"}
-# the stranded categories, measured; another classification (flucut's)
-# gives its own to depth_stats()
-MINUS = ("terminal-", "internal-")
-STRANDED = ("terminal+", "terminal-", "internal+", "internal-")
+# the cover classes: the bands of the coverage, flucut's (the category
+# of the read, with the strand where it has one; a fragment is drawn as
+# `no_primer`)
+COVER_CLASSES = ["terminal+", "terminal-", "internal_5p+", "internal_5p-",
+                 "internal_3p+", "internal_3p-", "no_primer", "deletion"]
+_STRANDED_KIND = {"full": "terminal", "internal_5p": "internal_5p",
+                  "internal_3p": "internal_3p"}
+# the categories of the amplicons (flucut's) and the cover classes, by
+# origin
+MEASURED_ORIGIN = {"full": "full", "internal_5p": "int",
+                   "internal_3p": "int", "deletion": "del",
+                   "fragment": "oth", "unplaced_amplicon": "oth",
+                   "unplaced_fragment": "oth",
+                   "terminal+": "full", "terminal-": "full",
+                   "internal_5p+": "int", "internal_5p-": "int",
+                   "internal_3p+": "int", "internal_3p-": "int",
+                   "no_primer": "oth"}
+MINUS = ("terminal-", "internal_5p-", "internal_3p-")
+STRANDED = ("terminal+", "terminal-", "internal_5p+", "internal_5p-",
+            "internal_3p+", "internal_3p-")
+
+
+def cover_class(category: str, reverse: bool) -> str:
+    """The cover class of an amplicon of a category and strand."""
+    if category in _STRANDED_KIND:
+        return _STRANDED_KIND[category] + ("-" if reverse else "+")
+    return "no_primer" if category == "fragment" else category
 STATE_LABELS = {"complete": "complete", "partial": "partial",
                 "low": "low depth", "missing": "not found"}
 STATE_STATUS = {"complete": "ok", "partial": "warn", "low": "bad",

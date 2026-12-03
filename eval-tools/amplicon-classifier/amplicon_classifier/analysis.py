@@ -8,9 +8,10 @@ names the count (see process_batch()).
 from collections import Counter
 from dataclasses import dataclass, field
 
-from .amplicons import (Params, Unit, Unmapped, build_units,
-                        classify_unmapped)
+from .amplicons import Params, Unit, build_units
+from .unmapped import Unmapped, classify_unmapped
 from .mapping import parse_record
+from .origins import cover_class
 from .references import Reference
 
 LENGTH_BIN = 10
@@ -23,7 +24,7 @@ _state: dict = {}
 @dataclass
 class BatchResult:
     counts: Counter = field(default_factory=Counter)
-    # coverage intervals: (reference index, category, from, to)
+    # coverage intervals: (reference index, cover class, from, to)
     coverage: list[tuple[int, str, int, int]] = field(default_factory=list)
     rows: list[str] = field(default_factory=list)
     # reads not mapped which begin with a 12 primer: (first template
@@ -39,20 +40,21 @@ def init_worker(references: list[Reference], params: Params) -> None:
 
 def _end_text(end) -> str:
     if end.hit is None:
-        return f"{end.pos + 1}\t.\t.\t{end.origin}"
+        return f"{end.pos + 1}\t.\t.\t.\t{end.distance}"
     return f"{end.pos + 1}\t{end.hit.oligo.name}\t{end.hit.errors}" \
-           f"\t{end.origin}"
+           f"\t{end.origin}\t{end.distance}"
 
 
 def _count_end(counts: Counter, unit: Unit, side: str) -> None:
     end = unit.left if side == "left" else unit.right
     ref = unit.ref
-    counts["end", side, end.kind, end.origin] += 1
+    counts["end", side, end.kind, end.origin or "no primer"] += 1
+    counts["end_call", side, end.call] += 1
     counts["control", "at an alignment boundary", "searched"] += 1
     for i, found in enumerate(end.control):
         counts["control", "at an alignment boundary", f"found {i}"] += found
     if end.hit is None:
-        if end.origin == "internal":
+        if end.distance >= _state["params"].rules.terminal_window:
             counts["fragment_end", ref.name, side, end.pos + 1] += 1
         return
     counts["primer_errors", end.hit.oligo.name, end.hit.errors] += 1
@@ -62,7 +64,7 @@ def _count_end(counts: Counter, unit: Unit, side: str) -> None:
         counts["before_primer", end.hit.oligo.name, end.before] += 1
     if end.origin == "internal":
         counts["site", ref.name, side, end.kind, end.pos + 1] += 1
-    else:
+    elif end.origin == "terminal":
         expected = ref.first_template if side == "left" else \
             ref.last_template
         counts["terminal_offset", side, end.pos - expected] += 1
@@ -90,8 +92,9 @@ def _count_unit(result: BatchResult, name: str, k: int, n: int,
     for start, end in unit.deletions:
         counts["deletion", ref.name, start // 10 * 10, end // 10 * 10] += 1
     index = _state["index"][ref.name]
+    cover = cover_class(category, unit.reverse)
     for start, end in unit.blocks:
-        result.coverage.append((index, category, start, end))
+        result.coverage.append((index, cover, start, end))
     deletions = ",".join(f"{a + 1}-{b}" for a, b in unit.deletions) or "."
     identity = 1 - unit.errors / unit.aligned if unit.aligned else 0
     start, stop = unit.read_span
@@ -99,7 +102,7 @@ def _count_unit(result: BatchResult, name: str, k: int, n: int,
         f"{name}\t{k}\t{n}\t{unit.read_len}\t{ref.name}"
         f"\t{'-' if unit.reverse else '+'}\t{_end_text(unit.left)}"
         f"\t{_end_text(unit.right)}\t{length}\t{deletions}\t{category}"
-        f"\t{identity:.4f}\t{start + 1}\t{stop}\t{parts}\n")
+        f"\t.\t{identity:.4f}\t{start + 1}\t{stop}\t{parts}\n")
 
 
 def _count_unmapped(result: BatchResult, name: str, seq: str,
@@ -116,9 +119,9 @@ def _count_unmapped(result: BatchResult, name: str, seq: str,
         result.offtarget.append((found.template[:24], len(found.template),
                                  found.kind == "offtarget",
                                  found.template))
-    result.rows.append(f"{name}\t0\t0\t{len(seq)}\t.\t.\t.\t.\t.\t.\t."
-                       f"\t.\t.\t.\t{found.template_len}\t.\t{found.kind}"
-                       f"\t.\t.\t.\t.\n")
+    result.rows.append(f"{name}\t0\t0\t{len(seq)}\t.\t." + "\t." * 10
+                       + f"\t{found.template_len}\t.\t{found.category}"
+                       f"\t{found.kind}\t.\t.\t.\t.\n")
 
 
 def _layout(units: list[Unit], layout: list[Unit | None]) -> str:
@@ -155,7 +158,8 @@ def process_batch(batch: list[tuple[str, list[str]]]) -> BatchResult:
             for k, unit in enumerate(units, 1):
                 _count_unit(result, name, k, len(units), unit, parts)
         else:
-            unmapped = classify_unmapped(seq, params)
+            unmapped = classify_unmapped(seq, params, list(refs.values()))
             counts["class", unmapped.kind] += 1
+            counts["unplaced", unmapped.category] += 1
             _count_unmapped(result, name, seq, unmapped)
     return result

@@ -11,15 +11,24 @@ Columns (positions 1-based; `.` for none):
                             and the amplicons in it (0: not mapped)
     read_length             bases of the read
     reference, strand       the segment reference, the strand of the read
-    left_position, left_primer, left_primer_errors, left_origin
-    right_position, right_primer, right_primer_errors, right_origin
+    left_position, left_primer, left_primer_errors, left_origin,
+    left_distance
+    right_position, right_primer, right_primer_errors, right_origin,
+    right_distance
                             the first and the last template base on the
                             reference, the primer before or after it, its
-                            errors, terminal or internal
+                            errors, the origin of the primer (terminal,
+                            internal, not_located), the template bases
+                            from the conserved terminus of that side
     template_length         bases of the read between the two ends
     deletions               deleted intervals of the reference, inclusive
-    category                the class of the amplicon; for a read which
-                            does not map, the class of the read
+    category                flucut's category of the amplicon (full,
+                            internal_5p, internal_3p, deletion, fragment)
+                            or of a read which does not map
+                            (unplaced_amplicon, unplaced_fragment)
+    unmapped                for a read which does not map, what its
+                            primers say: dimer, offtarget, one_primer,
+                            no_primer
     identity                of the aligned bases to the reference
     template_from, template_to
                             the template in the read as sequenced
@@ -32,14 +41,16 @@ import gzip
 from dataclasses import dataclass, field
 from typing import Iterator
 
+from .flucut_rules import end_call, flucut_primer_tag
 from .primers import OLIGOS
 
 COLUMNS = ("read", "unit", "units", "read_length", "reference", "strand",
            "left_position", "left_primer", "left_primer_errors",
-           "left_origin", "right_position", "right_primer",
-           "right_primer_errors", "right_origin", "template_length",
-           "deletions", "category", "identity", "template_from",
-           "template_to", "parts")
+           "left_origin", "left_distance", "right_position", "right_primer",
+           "right_primer_errors", "right_origin", "right_distance",
+           "template_length", "deletions", "category", "unmapped",
+           "identity", "template_from", "template_to", "parts")
+COL = {name: i for i, name in enumerate(COLUMNS)}
 HEADER = "\t".join(COLUMNS) + "\n"
 # the conserved terminus of each primer (by name): its kind and length
 _OLIGOS = {o.name: o for o in OLIGOS}
@@ -48,10 +59,12 @@ _OLIGOS = {o.name: o for o in OLIGOS}
 @dataclass
 class TableEnd:
     """An end of an amplicon as the table gives it (0-based position)."""
+    side: str               # left (5', Uni12 side) or right
     pos: int
     primer: str | None
     errors: int | None
-    origin: str
+    origin: str | None      # terminal, internal, not_located (a primer)
+    distance: int           # template bases from the terminus
 
     @property
     def kind(self) -> str:
@@ -61,6 +74,17 @@ class TableEnd:
     @property
     def terminus_len(self) -> int:
         return _OLIGOS[self.primer].terminus_len if self.primer else 0
+
+    @property
+    def flucut_primer(self) -> str | None:
+        """flucut's tag of the primer of this end (fl, fr, ff; None)."""
+        return flucut_primer_tag(self.side, self.kind)
+
+    @property
+    def call(self) -> str:
+        """terminal, internal, not_located or `no primer`, in flucut's
+        terms (see flucut_rules.end_call())."""
+        return end_call(self.side, self.kind, self.origin)
 
 
 @dataclass
@@ -79,57 +103,64 @@ class TableUnit:
     def read_span(self) -> tuple[int, int]:
         return self.template_from, self.template_to
 
-    def end_of_kind(self, kind: str) -> TableEnd | None:
-        """The end with a primer of the terminus `kind`, the usual side
-        first (12: left, 13: right)."""
-        ends = (self.left, self.right) if kind == "12" else \
-            (self.right, self.left)
-        for end in ends:
-            if end.kind == kind:
-                return end
-        return None
+    @property
+    def ends_in_read_order(self) -> tuple[TableEnd, TableEnd]:
+        """The end at the start of the read (as sequenced) and the one
+        at its end."""
+        return (self.right, self.left) if self.reverse else \
+            (self.left, self.right)
 
 
 @dataclass
 class TableRead:
     """A read: its amplicons in the order of the read (None for one
     joined to them which does not map), or, for a read which does not
-    map, its class (`unmapped`)."""
+    map, its category (unplaced_amplicon, unplaced_fragment) and what
+    its primers say (`unmapped`: dimer, offtarget, one_primer,
+    no_primer)."""
     name: str
     length: int
     units: list[TableUnit] = field(default_factory=list)
     layout: list[TableUnit | None] = field(default_factory=list)
     unmapped: str | None = None
+    category: str | None = None
 
     @property
     def truth(self) -> str:
-        """The class of the read: of its one amplicon, `several`, or the
-        class of a read which does not map."""
+        """The category of the read: of its one amplicon, `several`, or
+        that of a read which does not map."""
         if self.unmapped:
-            return self.unmapped
+            return self.category
         return self.units[0].category if len(self.units) == 1 \
             else "several"
 
 
-def _end(fields: list[str], at: int) -> TableEnd:
-    primer = fields[at + 1]
-    return TableEnd(int(fields[at]) - 1, None if primer == "." else primer,
-                    None if primer == "." else int(fields[at + 2]),
-                    fields[at + 3])
+def _end(fields: list[str], side: str) -> TableEnd:
+    primer = fields[COL[side + "_primer"]]
+    origin = fields[COL[side + "_origin"]]
+    return TableEnd(side, int(fields[COL[side + "_position"]]) - 1,
+                    None if primer == "." else primer,
+                    None if primer == "." else
+                    int(fields[COL[side + "_primer_errors"]]),
+                    None if origin == "." else origin,
+                    int(fields[COL[side + "_distance"]]))
 
 
 def _read(name: str, lines: list[list[str]]) -> TableRead:
     first = lines[0]
-    read = TableRead(name, int(first[3]))
-    if first[1] == "0":
-        read.unmapped = first[16]
+    read = TableRead(name, int(first[COL["read_length"]]))
+    if first[COL["unit"]] == "0":
+        read.unmapped = first[COL["unmapped"]]
+        read.category = first[COL["category"]]
         return read
     for f in lines:
         read.units.append(TableUnit(
-            f[4], f[5] == "-", _end(f, 6), _end(f, 10), int(f[3]), f[16],
-            int(f[18]) - 1, int(f[19])))
+            f[COL["reference"]], f[COL["strand"]] == "-", _end(f, "left"),
+            _end(f, "right"), int(f[COL["read_length"]]),
+            f[COL["category"]], int(f[COL["template_from"]]) - 1,
+            int(f[COL["template_to"]])))
     read.layout = [None if k == "x" else read.units[int(k) - 1]
-                   for k in first[20].split(",")]
+                   for k in first[COL["parts"]].split(",")]
     return read
 
 
