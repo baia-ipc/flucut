@@ -20,33 +20,55 @@ sample give the same comparison.
 ## Read by read
 
 The reads flucut wrote carry its call in their titles: the primers found
-(`fl`, `fr`), the origin of each end (`ol`, `or`), where the probe after
-each primer mapped (`ml`, `mr`), the category of the read (`ct`, with the
+(`fl`, `fr`, and `ff` for a Uni12-side primer at the right end), the
+origin of each end (`ol`, `or`, `of`), where the probe after each primer
+mapped (`ml`, `mr`, `mf`), the category of the read (`ct`, with the
 strand `fs`), the bases removed (`tl`, `tr`) and the part of a split read
-(`sp`). A Uni12-side primer found at the right end, where there is no
-Uni13-side primer, has its own tags (`ff`, `of`, `mf`) and is compared as
-a third end with the right end of the mapping when that carries Uni12.
+(`sp`).
 
-flucut's categories (`ct`) are drawn into cover classes: a full template
-and a read internally primed at its 5′ end (`internal_5p`) or at its 3′
-end (`internal_3p`) with the strand, a deletion, a fragment (no primer at
-the 5′ end), and the reads placed on no segment (`unplaced_amplicon`,
-`unplaced_fragment`), which have no position. `internal_3p` has the
-origin "internally primed", as the classifier's `internal3`. Each read is matched by name with its lines of the classifier's
-per-read table (`compare.py`):
+The mapping uses flucut's terms and rules (amplicon-classifier: the
+categories, the terminal window, the primers cut short), so the two are
+compared name by name. Each read is matched by name with its lines of
+the classifier's per-read table (`compare.py`); a part flucut wrote and
+an amplicon of the mapping are compared when the read has as many of
+each, in their order in the read:
 
-- **origin of each end**: flucut's `ol`/`or`/`of` against the origin of
-  the end with that primer in the mapping;
+- **calls of the ends** (`end_pairs.py`): the two ends of a part are
+  paired with those of the amplicon by their place in the read (start
+  with start, end with end), whatever side each method takes them for:
+  flucut writes reads in their original orientation and puts the left
+  end of a read of the minus strand (`fs` `-`) at its end. A pair is
+  counted under the side the mapping gives the end (5′ or 3′), and each
+  method calls it in the same words: `terminal`, `internal`,
+  `not_located` (flucut's `unknown`: a primer whose site cannot be
+  told) or `no primer`. Precision and recall are over every end
+  compared: an end the other method leaves not located or without a
+  primer counts against the call, on both sides alike. The primers of
+  the pair are counted too, by flucut's tags (`fl`, `fr`, `ff`);
 - **position**: `ml`/`mr`/`mf` against the mapped end, in buckets (0, 1-2,
   3-5, 6-20, more than 20 bases, other reference);
 - **bases removed** (reads with one amplicon, before flucut): `tl`/`tr`
   against the bases before the template in the read;
-- **class**: flucut's cover class against the classifier's class;
+- **category**: flucut's `ct` against the mapping's, the same seven
+  names on both sides; a read which does not map is the mapping's
+  `unplaced_amplicon` or `unplaced_fragment`;
 - **amplicons in a read**: the parts flucut wrote against the amplicons
   mapped, `x` parts (joined amplicons that do not map) included.
 
-When the reads classified are those flucut wrote, an end is judged by
-its position alone, and the bases removed are not compared.
+The parts of a read whose number differs from the mapping's amplicons
+are not compared: their ends and category are counted against
+"split differently" (or "joined amplicon, not influenza"), those of a
+read which does not map against "unmapped: <what its primers say>",
+under the side flucut takes each end for.
+
+The cover classes are flucut's on both sides: a full template and a
+read internally primed at its 5′ end (`internal_5p`) or at its 3′ end
+(`internal_3p`) with the strand, a deletion, a fragment (`no_primer`),
+and the reads placed on no segment, which have no position.
+
+When the reads classified are those flucut wrote, an end where flucut
+found a primer is judged by its position alone (terminal within the
+terminal window), and the bases removed are not compared.
 
 flucut's positions are on its own reference records. They are placed on
 the references the classifier chose by aligning the two
@@ -85,6 +107,7 @@ shown beside them.
 | `flucut_names.py` | every name of flucut's output |
 | `flucut_tags.py` | reading the tags of flucut's reads; the span flucut gives a read |
 | `flucut_summary.py` | the section of a sample in flucut_summary.json and its coverage |
+| `end_pairs.py` | the ends of a part and of its amplicon, paired by their place in the read |
 | `compare.py` | one read: flucut's tags against its lines of the per-read table |
 | `agreement.py` | the checks and their limits |
 | `subtype.py` | flucut's subtype against the mapping and IRMA |

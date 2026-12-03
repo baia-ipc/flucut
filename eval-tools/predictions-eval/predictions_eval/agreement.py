@@ -8,7 +8,7 @@ from amplicon_classifier.amplicons import CATEGORIES
 from amplicon_classifier.html import pct
 from amplicon_classifier.origins import MEASURED_ORIGIN, ORIGINS, depth_stats
 
-from .flucut_names import MINUS, PREDICTED_ORIGIN, STRANDED
+from .flucut_names import CALLS, MINUS, PREDICTED_ORIGIN, STRANDED
 from .subtype import STATUS
 
 MIN_CASES = 20   # fewer cases are not judged
@@ -19,8 +19,7 @@ LIMITS = {"same": (0.99, 0.95), "confirmed": (0.99, 0.95),
           "primer_left": (0.02, 0.10), "depth_ratio": (0.10, 0.25),
           "depth_difference": (0.10, 0.25)}
 LOWER_IS_BETTER = ("primer_left", "depth_ratio", "depth_difference")
-END_LABELS = {"left": "5′ ends (Uni12)", "right": "3′ ends (Uni13)",
-              "right_uni12": "3′ ends (Uni12)"}
+END_LABELS = {"left": "5′ ends", "right": "3′ ends"}
 POSITION_NEAR = ("0", "1-2", "3-5", "6-20")
 ORDER = {"ok": 0, "na": 0, "warn": 1, "bad": 2}
 
@@ -76,35 +75,40 @@ def _ratio(part: float, total: float) -> float | None:
 
 
 def origin_scores(origin: dict) -> dict:
-    """Scores of the origin calls of flucut against the mapping, for
-    each end, from the counts origin[end][flucut][mapping].
+    """Scores of the calls of flucut against the mapping, for each side
+    of the amplicon, from the counts origin[side][flucut][mapping] (the
+    words of flucut_names.CALLS, and for the ends not compared what the
+    read is).
 
-    `called` and `agree` are over the ends which both assign to a
-    terminus or to the interior. Precision is over all the ends flucut
-    calls so (`*_called`), also where the mapping finds no primer;
-    recall over all the ends the mapping calls so (`*_measured`), also
-    where flucut leaves the origin unknown or finds no primer."""
+    `called` and `agree` are over the ends which both call terminal or
+    internal. Precision and recall are over the ends compared (paired
+    by their place in the read), the same for both methods: precision is
+    over every end flucut calls so, whatever the mapping calls it (not
+    located or no primer included); recall over every end the mapping
+    calls so, whatever flucut calls it."""
     scores = {}
     for end, table in origin.items():
         def get(said: str, truth: str, table: dict = table) -> int:
             return table.get(said, {}).get(truth, 0)
-        tt, ti = get("terminal", "terminal"), get("terminal", "internal")
-        it, ii = get("internal", "terminal"), get("internal", "internal")
-        # flucut calls an origin where the mapping finds no primer
-        tn, i_n = get("terminal", "no primer"), get("internal", "no primer")
-        # the mapping calls an origin which flucut does not
-        missed_t = get("unknown", "terminal") + get("no primer", "terminal")
-        missed_i = get("unknown", "internal") + get("no primer", "internal")
+
+        def said_as(call: str, table: dict = table) -> int:
+            return sum(get(call, truth) for truth in CALLS)
+
+        def measured_as(call: str, table: dict = table) -> int:
+            return sum(get(said, call) for said in CALLS)
+
+        tt, ii = get("terminal", "terminal"), get("internal", "internal")
+        ti, it = get("terminal", "internal"), get("internal", "terminal")
         scores[end] = {
             "called": tt + ti + it + ii, "agree": tt + ii,
-            "internal_called": ii + it + i_n,
-            "internal_measured": ii + ti + missed_i,
-            "terminal_called": tt + ti + tn,
-            "terminal_measured": tt + it + missed_t,
-            "internal_precision": _ratio(ii, ii + it + i_n),
-            "internal_recall": _ratio(ii, ii + ti + missed_i),
-            "terminal_precision": _ratio(tt, tt + ti + tn),
-            "terminal_recall": _ratio(tt, tt + it + missed_t)}
+            "internal_called": said_as("internal"),
+            "internal_measured": measured_as("internal"),
+            "terminal_called": said_as("terminal"),
+            "terminal_measured": measured_as("terminal"),
+            "internal_precision": _ratio(ii, said_as("internal")),
+            "internal_recall": _ratio(ii, measured_as("internal")),
+            "terminal_precision": _ratio(tt, said_as("terminal")),
+            "terminal_recall": _ratio(tt, measured_as("terminal"))}
     return scores
 
 
@@ -150,13 +154,13 @@ def _end_checks(f: dict) -> list[Check]:
                   "ends flucut calls internal", end),
             Check("found", "internally primed ends found",
                   sc["internal_recall"], sc["internal_measured"],
-                  "ends the mapping places inside a segment", end),
+                  "ends the mapping calls internal", end),
             Check("confirmed", "terminal calls confirmed",
                   sc["terminal_precision"], sc["terminal_called"],
                   "ends flucut calls terminal", end),
             Check("found", "terminal ends found", sc["terminal_recall"],
                   sc["terminal_measured"],
-                  "ends the mapping places at a terminus", end)]
+                  "ends the mapping calls terminal", end)]
         counts = f.get("position", {}).get(end, {})
         total = sum(counts.values())
         if total:

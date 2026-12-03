@@ -3,17 +3,15 @@ the checks, each shown on request."""
 
 from amplicon_classifier.html import cross_table, fold, note, num, pct, table
 from amplicon_classifier.origins import ORIGIN_LABELS, ORIGINS
-from amplicon_classifier.report_details import CATEGORY_LABELS, READ_LABELS
+from amplicon_classifier.report_details import READ_LABELS, UNMAPPED_LABELS
 
 from .agreement import origin_scores, origin_table
-from .flucut_names import FLUCUT_LABELS, SUMMARY_ENDS
-from .flucut_tags import ENDS
+from .flucut_names import CALLS, CT_VALUES, SUMMARY_ENDS
 
-END_ORIGINS = ["terminal", "internal", "no primer"]
 BUCKETS = ["0", "1-2", "3-5", "6-20", ">20", "other reference"]
-END_TITLES = (("left", "5′ end (Uni12 primer)"),
-              ("right", "3′ end (Uni13 primer)"),
-              ("right_uni12", "3′ end (Uni12 primer)"))
+END_TITLES = (("left", "5′ end (Uni12 side)"),
+              ("right", "3′ end (Uni13 side)"))
+PRIMER_TAGS = ["fl", "fr", "ff", "none"]
 
 
 def _share(value: float | None) -> str:
@@ -44,12 +42,18 @@ def _origin(f: dict) -> str:
         counts = f["origin"].get(end)
         if counts:
             out.append(f"<h4>{label}</h4>" + cross_table(
-                "flucut \\ mapping", counts,
-                ["terminal", "internal", "unknown", "no primer"],
-                END_ORIGINS, agree))
-    out.append(note("Other: reads which do not map, or in which flucut "
-                    "and the mapping find different numbers of "
-                    "amplicons."))
+                "flucut \\ mapping", counts, CALLS, CALLS, agree))
+        primers = f.get("primer", {}).get(end)
+        if primers:
+            out.append(cross_table("primer: flucut \\ mapping", primers,
+                                   PRIMER_TAGS, PRIMER_TAGS,
+                                   {t: t for t in PRIMER_TAGS[:3]}))
+    out.append(note("The ends are paired by their place in the read; the "
+                    "side is the mapping's. Primers by flucut's tags: fl "
+                    "(Uni12 side, 5′ end), fr (Uni13 side, 3′ end), ff "
+                    "(Uni12 side, 3′ end). Other: reads which do not map, "
+                    "or in which flucut and the mapping find different "
+                    "numbers of amplicons."))
     return fold("Origin of the ends, read by read", *out,
                 hint="the call of flucut for each end against the mapping")
 
@@ -123,11 +127,11 @@ def _counts(s: dict) -> str:
         ["reads with several amplicons",
          sum(v for k, v in s["reads"]["amplicons_per_read"].items()
              if k != "1"), said["split"]]]
-    for end, side, kind, *_ in ENDS:
+    for (side, kind), end in SUMMARY_ENDS.items():
         for origin in ("terminal", "internal"):
             rows.append([f"Uni{kind} ends at the {side}, {origin}",
                          measured(side, kind, origin),
-                         said_ends.get(SUMMARY_ENDS[end], {}).get(origin)])
+                         said_ends.get(end, {}).get(origin)])
     for row in rows:
         a, b = row[1], row[2]
         row.append(pct(b, a) if a and b is not None else "–")
@@ -166,19 +170,17 @@ def _categories(f: dict) -> str:
     origins = {ORIGIN_LABELS[a]: {ORIGIN_LABELS[b]: n for b, n in
                                   row.items()}
                for a, row in by_origin.items()}
-    cols = list(CATEGORY_LABELS)
-    counts = {FLUCUT_LABELS.get(said, said):
-              {READ_LABELS.get(t, t): n for t, n in row.items()}
-              for said, row in f["category"].items()}
+    cols = list(CT_VALUES)
     return fold(
         "Read origin, read by read",
         cross_table("flucut \\ mapping", origins, labels, labels,
                     {label: label for label in labels}, rest=False),
         "<h4>By category</h4>",
-        cross_table("flucut \\ mapping", counts,
-                    list(FLUCUT_LABELS.values()),
-                    [READ_LABELS[c] for c in cols]),
-        note("Other: reads which do not map, or split differently."),
+        cross_table("flucut \\ mapping", f["category"], cols, cols,
+                    {c: c for c in cols}),
+        note("flucut's categories (tag ct) on both sides, the mapping's "
+             "as defined in amplicon-classifier. Other: reads split "
+             "differently, or joined to an amplicon which does not map."),
         hint="the origin flucut gives a read against the one measured")
 
 
@@ -195,7 +197,8 @@ def _rest(f: dict) -> str:
                     hint=f"{len(only)} sites")
     written = f["written"].get("not written", {})
     if written:
-        rows = [[READ_LABELS.get(k.replace("unmapped: ", ""), k), v]
+        rows = [[UNMAPPED_LABELS.get(k.replace("unmapped: ", ""),
+                                     READ_LABELS.get(k, k)), v]
                 for k, v in sorted(written.items(), key=lambda kv: -kv[1])]
         out += fold("Reads not written by flucut",
                     table(["what the read is", "reads"], rows),

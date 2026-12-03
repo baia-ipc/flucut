@@ -4,9 +4,11 @@ read categories it counts, and the cover classes into which its reads are
 drawn here.
 
 This is the only place where these names are written; flucut can rename
-or add a class, and only this module follows it. The classes of the
-mapping (amplicon_classifier.amplicons.CATEGORIES) are the classifier's
-own and are not flucut's names, although some read alike.
+or add a class, and only this module follows it. The mapping
+(amplicon-classifier) uses flucut's names for its categories
+(amplicon_classifier.amplicons.CATEGORIES) and cover classes
+(amplicon_classifier.origins.COVER_CLASSES), so that the two are
+compared name by name.
 
 Outputs of flucut written before its categories were renamed carry the
 names of STORED_NAMES; the readers of this package (flucut_tags,
@@ -41,12 +43,16 @@ def present_name(name: str) -> str:
     return STORED_NAMES.get(name, name)
 
 
-# values of the tags `ol`, `or` and `of`: the origin flucut gives an end.
-# They are the words of the origins of the mapping too (terminal,
-# internal), which the tables of agreement.py and report_compare.py cross.
+# values of the tags `ol`, `or` and `of`: the origin flucut gives an end
 OL_TERMINAL = "terminal"
 OL_INTERNAL = "internal"
 OL_UNKNOWN = "unknown"
+# the calls of an end compared, the same for both methods: the origin of
+# its primer (flucut's `unknown` is `not_located`, the word of the
+# mapping), or no primer
+CALLS = ["terminal", "internal", "not_located", "no primer"]
+CALL_OF_ORIGIN = {OL_TERMINAL: "terminal", OL_INTERNAL: "internal",
+                  OL_UNKNOWN: "not_located"}
 
 # the cover classes: the bands into which flucut's reads are drawn here,
 # with the strand where flucut gives one
@@ -84,8 +90,12 @@ def stranded(kind: str, minus: bool) -> str:
     return kind + ("-" if minus else "+")
 
 
-# the cover classes by origin (see amplicon_classifier.origins.ORIGINS)
-PREDICTED_ORIGIN = {"terminal+": "full", "terminal-": "full",
+# the cover classes and the categories by origin (see
+# amplicon_classifier.origins.ORIGINS)
+PREDICTED_ORIGIN = {CT_FULL: "full", CT_INTERNAL_5P: "int",
+                    CT_INTERNAL_3P: "int", CT_DELETION: "del",
+                    CT_FRAGMENT: "oth", CT_UNPLACED[0]: "oth",
+                    CT_UNPLACED[1]: "oth","terminal+": "full", "terminal-": "full",
                     "internal_5p+": "int", "internal_5p-": "int",
                     "internal_3p+": "int", "internal_3p-": "int",
                     "deletion": "del", "no_primer": "oth",
@@ -98,9 +108,17 @@ WRITTEN_BY_ORIGIN = {"full": (CT_FULL,),
                      "oth": (CT_FRAGMENT, *CT_UNPLACED)}
 
 # the counts of the ends in flucut_summary.json (member `ends`), by the
-# names of the ends compared here (flucut_tags.ENDS)
-SUMMARY_ENDS = {"left": "left", "right": "right",
-                "right_uni12": "right_left_primer"}
+# side of the end and the terminus of its primer
+SUMMARY_ENDS = {("left", "12"): "left", ("right", "13"): "right",
+                ("right", "12"): "right_left_primer"}
+# the category of a read from its cover class, for outputs of flucut
+# without the tag `ct`
+CT_OF_COVER = {"terminal+": CT_FULL, "terminal-": CT_FULL,
+               "internal_5p+": CT_INTERNAL_5P,
+               "internal_5p-": CT_INTERNAL_5P,
+               "internal_3p+": CT_INTERNAL_3P,
+               "internal_3p-": CT_INTERNAL_3P, "no_primer": CT_FRAGMENT,
+               "not_located": CT_UNPLACED[1], "deletion": CT_DELETION}
 
 # in the report
 FLUCUT_LABELS = {

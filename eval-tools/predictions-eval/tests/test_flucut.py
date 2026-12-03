@@ -145,19 +145,23 @@ def test_coverage_of_several_references_is_added(reference):
 
 
 def test_scores_count_missed_and_false_primers():
+    # the same words on both sides: a call either side leaves not
+    # located, or makes without a primer, counts against the other
     origin = {"left": {
-        "internal": {"internal": 8, "terminal": 1, "no primer": 1},
+        "internal": {"internal": 8, "terminal": 1, "no primer": 1,
+                     "not_located": 2},
         "terminal": {"terminal": 90, "internal": 2, "no primer": 10},
-        "unknown": {"internal": 3, "terminal": 4},
-        "no primer": {"internal": 7, "terminal": 6}}}
+        "not_located": {"internal": 3, "terminal": 4},
+        "no primer": {"internal": 7, "terminal": 6},
+        "split": {"split differently": 5}}}
     scores = origin_scores(origin)["left"]
     assert scores["called"] == 101
     assert scores["agree"] == 98
-    assert scores["internal_precision"] == 8 / 10
+    assert scores["internal_precision"] == 8 / 12
     assert scores["internal_recall"] == 8 / 20
     assert scores["terminal_precision"] == 90 / 102
     assert scores["terminal_recall"] == 90 / 101
-    assert scores["internal_called"] == 10
+    assert scores["internal_called"] == 12
     assert scores["internal_measured"] == 20
     assert origin_scores({"right": {}})["right"]["internal_recall"] is None
 
@@ -173,7 +177,7 @@ def test_categories_of_the_reads(tmp_path):
 
 def test_uni12_primer_at_the_right_end(reference, params):
     """A Uni12-side primer at the right end (tags ff, of, mf) is compared
-    with the right end of the mapping, apart from the Uni13 ends."""
+    with the right end of the mapping, the same physical end."""
     flank = random_seq(30, 31)
     template = reference.seq[12:400]
     read = flank + UNI12 + template + revcomp(UNI12) + flank
@@ -184,11 +188,29 @@ def test_uni12_primer_at_the_right_end(reference, params):
     tags = ("412\tfs:Z:+\tfl:Z:uni12r\tol:Z:terminal\tml:Z:ref:13:+"
             "\tff:Z:uni12r\tof:Z:internal\tmf:Z:ref:400:-\tct:Z:full")
     compare_read([tags], classified, LENGTHS, {}, counts)
-    assert counts["origin", "right_uni12", "internal", "internal"] == 1
-    assert counts["position", "right_uni12", "0"] == 1
+    assert counts["origin", "right", "internal", "internal"] == 1
+    assert counts["primer", "right", "ff", "ff"] == 1
+    assert counts["position", "right", "0"] == 1
     assert counts["flucut_site", "ref", "right", "12", 400] == 1
-    # the Uni13 end: flucut found none, nor did the mapping
-    assert counts["origin", "right", "no primer", "no primer"] == 1
+    assert counts["category", "full", "internal_3p"] == 1
+
+
+def test_ends_paired_by_their_place_in_the_read(reference, params):
+    """flucut took a read for the minus strand: its left end is at the
+    end of the read. The ends are compared by their place in the read,
+    under the side the mapping gives them."""
+    flank = random_seq(30, 32)
+    read = flank + UNI12 + reference.seq[300:] + revcomp(flank)
+    aln = exact_alignment(reference, read, 42, 300, 300)
+    classified = classified_read("r", [aln], {"ref": reference}, params)
+    counts: Counter = Counter()
+    # flucut: strand -, so the start of the read is its right end
+    tags = "588\tfs:Z:-\tfr:Z:mbtuni-13\tor:Z:internal\tct:Z:internal_3p"
+    compare_read([tags], classified, LENGTHS, {}, counts)
+    assert counts["origin", "left", "internal", "internal"] == 1
+    assert counts["primer", "left", "fr", "fl"] == 1
+    assert counts["origin", "right", "no primer", "terminal"] == 1
+    assert counts["category", "internal_3p", "internal_5p"] == 1
 
 
 def test_outputs_with_the_names_before_the_rename(tmp_path):

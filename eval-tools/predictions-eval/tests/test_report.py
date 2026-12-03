@@ -33,7 +33,7 @@ def test_checks_of_a_sample():
     assert found.cases == 102 and found.status == "ok"
     assert checks["primer bases left", None].status == "ok"
     origin = checks["same read origin", None]
-    assert origin.cases == 1020 and origin.share == 990 / 1020
+    assert origin.cases == 1100 and origin.share == 1070 / 1100
     table = origin_table(s["flucut"]["category"])
     assert table["full"]["del"] == 20 and table["oth"]["full"] == 10
     split = checks["same number of amplicons in the read", None]

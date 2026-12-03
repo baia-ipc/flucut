@@ -10,18 +10,37 @@ mapping of the same read).
 
 from amplicon_classifier.seqio import fastq_records, read_name
 
-from .flucut_names import (CT_CATEGORIES, CT_DELETION, CT_UNPLACED,
-                           DELETION, KIND_OF_ORIGIN, NO_PRIMER, NOT_LOCATED,
-                           OL_INTERNAL, OL_TERMINAL, present_name, stranded)
+from .flucut_names import (CALL_OF_ORIGIN, CT_CATEGORIES, CT_DELETION,
+                           CT_UNPLACED, DELETION, KIND_OF_ORIGIN, NO_PRIMER,
+                           NOT_LOCATED, OL_INTERNAL, OL_TERMINAL, OL_UNKNOWN,
+                           present_name, stranded)
 
-# each end flucut calls: its name, its side, the terminus of its primer,
-# and the tags of the primer found, of its origin and of where its probe
-# mapped. The third is a Uni12-side primer found at the right end, where
-# no Uni13-side primer is.
-ENDS = (("left", "left", "12", "fl", "ol", "ml"),
-        ("right", "right", "13", "fr", "or", "mr"),
-        ("right_uni12", "right", "12", "ff", "of", "mf"))
-POSITION_TAGS = tuple(end[5] for end in ENDS)
+# the primers flucut tags at each side of an amplicon: the tag of the
+# primer found, the terminus of the primer, the tags of its origin and of
+# where its probe mapped. At the right end the second is a Uni12-side
+# primer, found where no Uni13-side primer is.
+SIDE_TAGS = {"left": (("fl", "12", "ol", "ml"),),
+             "right": (("fr", "13", "or", "mr"), ("ff", "12", "of", "mf"))}
+POSITION_TAGS = ("ml", "mr", "mf")
+
+
+def flucut_end(part: dict, side: str) -> tuple:
+    """flucut's call of one side of a part (see parse_part()): the tag of
+    the primer (fl, fr, ff; None), the call (CALLS) and where the probe
+    mapped ((reference, position, reverse) or None)."""
+    for found, _, origin, mapped in SIDE_TAGS[side]:
+        if found in part:
+            return (found, CALL_OF_ORIGIN[part.get(origin, OL_UNKNOWN)],
+                    part.get(mapped))
+    return None, "no primer", None
+
+
+def flucut_sides_in_read_order(part: dict) -> tuple[str, str]:
+    """The side of the amplicon flucut puts at the start of the read and
+    the one at its end: in a read of the minus strand (`fs` -) the left
+    end is at the end of the read (flucut writes reads in their original
+    orientation)."""
+    return ("right", "left") if part.get("fs") == "-" else ("left", "right")
 
 
 def load_flucut_reads(path: str, by_record: bool = False

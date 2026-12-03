@@ -113,6 +113,7 @@ def build_summary(config, classified, counts: Counter, predicted, shown,
         "origin": origin,
         "scores": origin_scores(origin),
         "position": nested_counts(counts, "position"),
+        "primer": nested_counts(counts, "primer"),
         "category": nested_counts(counts, "category"),
         "trim": nested_counts(counts, "trim"),
         "primer_bases_left": {str(k): v for k, v in sorted(

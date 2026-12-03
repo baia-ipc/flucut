@@ -39,8 +39,8 @@ another subtype.
 | check | meaning |
 |---|---|
 | same origin | of the ends both call terminal or internal, those called the same |
-| internal / terminal calls confirmed | of the ends flucut calls so, those the mapping places there |
-| internally primed / terminal ends found | of the ends the mapping places there, those flucut calls so |
+| internal / terminal calls confirmed | of the ends flucut calls so, those the mapping calls so too |
+| internally primed / terminal ends found | of the ends the mapping calls so, those flucut calls so too |
 | position within 20 bases | of the ends located by both |
 | primer bases left | of the internally primed ends flucut trimmed: these bases reach the consensus |
 | same read origin | of the amplicons compared read by read, those in the same of the four origins |

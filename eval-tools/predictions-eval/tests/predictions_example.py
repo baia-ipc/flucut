@@ -43,7 +43,7 @@ def example_predictions(scale: float = 1.0, name: str = "one") -> dict:
     flucut as a share of the depth measured."""
     origin = {"terminal": {"terminal": 900, "internal": 2},
               "internal": {"internal": 95},
-              "unknown": {"terminal": 30, "internal": 5}}
+              "not_located": {"terminal": 30, "internal": 5}}
     flucut = {
         "reads_are_flucut_output": False,
         "written": {"written": {"influenza": 1100},
@@ -52,11 +52,11 @@ def example_predictions(scale: float = 1.0, name: str = "one") -> dict:
         "origin": {"left": origin, "right": copy.deepcopy(origin)},
         "scores": {},
         "position": {"left": {"0": 990, "1-2": 5, ">20": 1}},
-        "category": {"terminal+": {"terminal+": 790, "deletion": 20},
-                     "internal_5p+": {"internal+": 95},
+        "category": {"full": {"full": 790, "deletion": 20},
+                     "internal_5p": {"internal_5p": 95},
                      "deletion": {"deletion": 105},
-                     "not_located": {"terminal+": 10,
-                                     "unmapped: offtarget": 80}},
+                     "unplaced_fragment": {"full": 10,
+                                           "unplaced_fragment": 80}},
         "trim": {"internal": {"whole primer removed": 99,
                               "primer bases left": 1},
                  "terminal": {"terminus kept": 900}},
