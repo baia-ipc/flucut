@@ -378,9 +378,9 @@ reads	NC_004908.1	1700	5
 </html>
 <h2>reads</h2>
 <h3>Reads</h3>
-<h3>HA cleavage site</h3>
-<h3>Markers</h3>
 <h3>Internal priming sites</h3>
 <h3>Bases by segment</h3>
+<h3>HA cleavage site</h3>
+<h3>Markers</h3>
 <h3>Segments</h3>
 <h3>Read length and quality</h3>

@@ -313,8 +313,8 @@ reads-b	KX058884.1	1850	6
 </html>
 <h2>reads-b</h2>
 <h3>Reads</h3>
-<h3>HA cleavage site</h3>
 <h3>Internal priming sites</h3>
 <h3>Bases by segment</h3>
+<h3>HA cleavage site</h3>
 <h3>Segments</h3>
 <h3>Read length and quality</h3>
