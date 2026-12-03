@@ -211,8 +211,7 @@ reads (see below), and adds the primers of influenza B when ``--virus``
 includes it. Where the reads do not single out a scheme, the scheme of
 ``--virus`` is used: ``uni12-mbt13+ibv-ga2`` for both types,
 ``uni12-mbt13`` for influenza A alone (the untailed degenerate Uni12
-primer and the tailed Uni13 primer, the combination used at the
-Institut Pasteur du Cambodge); with ``--virus b`` it is always
+primer and the tailed Uni13 primer); with ``--virus b`` it is always
 ``ibv-ga2``, the only scheme of influenza B. When a scheme has several primers at an end, the primer whose
 match reaches furthest out is taken, then the one with fewest errors.
 Several schemes joined by ``+`` are one scheme with the primers of each,
