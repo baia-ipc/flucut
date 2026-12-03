@@ -463,18 +463,23 @@ void sample_write(html_writer_t *w, const report_t *r, const counter_t *c) {
     markup_note(w, "No reads.");
     return;
   }
+  /* two columns: what the reads are, and what they say of the virus */
   markup_open(w, "div", "cols");
-  write_reads(w, r, c);
   if (r->references != NULL) {
+    html_open(w, "div");
+    write_reads(w, r, c);
+    write_sites(w, r, c);
+    segments_write_balance(w, &qc);
+    html_close(w);
     html_open(w, "div");
     subtypes_write(w, c);
     write_cleavage_site(w, r, c);
     markers_write(w, c);
-    write_sites(w, r, c);
-    segments_write_balance(w, &qc);
     html_close(w);
-  } else
+  } else {
+    write_reads(w, r, c);
     segments_write_lengths(w, c);
+  }
   html_close(w);
   if (r->references != NULL)
     segments_write(w, r, c, &qc);
