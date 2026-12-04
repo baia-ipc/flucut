@@ -32,6 +32,7 @@
 #include "cleavage-counts-test.h"
 #include "codons.h"
 #include "counter.h"
+#include "counter-test.h"
 #include "fasta.h"
 #include "lengths.h"
 #include "file.h"

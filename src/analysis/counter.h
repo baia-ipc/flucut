@@ -283,7 +283,4 @@ bool counter_load(counter_t *self, FILE *file);
 /* Delete (NULL is accepted) */
 void counter_delete(counter_t *self);
 
-/* Unit tests */
-void counter_test(void);
-
 #endif
