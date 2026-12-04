@@ -275,23 +275,30 @@ static bool genome_at(amplicon_analyzer_t *self, const primer_hit_t *hit,
   return runs_on;
 }
 
+bool end_origin_place_in(const amplicon_analyzer_t *self,
+    const reference_hit_t *ref, size_t r, const char *probe, size_t len,
+    reference_hit_t *other) {
+  other->mapped = false;
+  if (r == ref->ref_index ||
+      !reference_set_same_segment(self->refs, ref->ref_index, r))
+    return false;
+  reference_set_locate_near(self->refs, probe, len, r, ref->reverse,
+      reference_set_position_in(self->refs, ref, r), GENOME_RECORD_SLACK,
+      GENOME_RECORD_MAX_ERROR_RATE, other);
+  return other->mapped;
+}
+
 /* whether the match <hit> of <span> bases and the bases after it
    continue the reference at the place of the probe <ref> in another
    reference of its segment: the probe <probe> (<len> bases) is searched
-   there (see reference-segment.h) */
+   there (end_origin_place_in()) */
 static bool genome_in_segment(amplicon_analyzer_t *self,
     const primer_hit_t *hit, size_t span, const char *outside, size_t n,
     const reference_hit_t *ref, const char *probe, size_t len,
     bool three_prime) {
   for (size_t r = 0; r < reference_set_size(self->refs); r++) {
-    if (r == ref->ref_index ||
-        !reference_set_same_segment(self->refs, ref->ref_index, r))
-      continue;
     reference_hit_t other;
-    reference_set_locate_near(self->refs, probe, len, r, ref->reverse,
-        reference_set_position_in(self->refs, ref, r), GENOME_RECORD_SLACK,
-        GENOME_RECORD_MAX_ERROR_RATE, &other);
-    if (other.mapped &&
+    if (end_origin_place_in(self, ref, r, probe, len, &other) &&
         genome_at(self, hit, span, outside, n, &other, three_prime))
       return true;
   }
@@ -391,6 +398,15 @@ static void origin_from_inside(amplicon_analyzer_t *self, const char *seq,
             (size_t)(end->hit.end - end->hit.start + 1)) ||
         end_three_prime_reads_genome(self, primers + end->variant,
             &end->hit, &end->inner, out, n))
+      end->origin = ORIGIN_UNKNOWN;
+  }
+  /* the genome at the place, one the primer can prime (end-three-prime.h;
+     the probe again, in the buffer of the bases outside) */
+  if (right && end->origin == ORIGIN_INTERNAL) {
+    const char *probe = end_probe(self, seq, len, &end->hit, right, minus,
+                                  &n);
+    if (!end_three_prime_site_primes(self, primers + end->variant,
+                                     &end->inner, probe, n))
       end->origin = ORIGIN_UNKNOWN;
   }
 }

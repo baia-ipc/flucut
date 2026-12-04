@@ -56,9 +56,15 @@ static bool classify_end(amplicon_analyzer_t *self, const primer_t *primer,
   if (three_prime && end->origin == ORIGIN_INTERNAL &&
       (end_three_prime_genome_further(self, &end->ref, outside, n,
            (size_t)(hit->end - hit->start + 1)) ||
-       end_three_prime_reads_genome(self, primer, hit, &end->ref, outside,
-                                    n)))
+       end_three_prime_reads_genome(self, primer, hit, &end->ref, outside, n)))
     return false;
+  /* at the 3' end, the genome at the place must be one the primer can
+     prime (end-three-prime.h): otherwise the place is not known */
+  if (three_prime && end->origin == ORIGIN_INTERNAL &&
+      !end_three_prime_site_primes(self, primer, &end->ref, probe, len)) {
+    end->origin = ORIGIN_UNKNOWN;
+    end->ref.mapped = false;
+  }
   end->keep_terminus = end->origin == ORIGIN_TERMINAL &&
       primers_binds_segment(primer, hit_segment(self, &end->ref));
   return true;

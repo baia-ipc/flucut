@@ -20,6 +20,7 @@
 #include "amplicon-test.h"
 #include "amplicon-locate-test.h"
 #include "end-origin-test.h"
+#include "end-three-prime-test.h"
 #include "anchor-site.h"
 #include "auto-settings.h"
 #include "platform-check.h"
@@ -115,6 +116,8 @@ static test_group_t test_groups[] = {
   {'c', "the primer schemes", scheme_test, false},
   {'a', "the analysis and trimming of a read", amplicon_test, false},
   {'K', "the origin of the ends of a read", end_origin_test, false},
+  {'I', "the origin of the 3' end of a read", end_three_prime_test,
+   false},
   {'j', "the junction of a read whose ends lie on two references",
    amplicon_locate_test, false},
   {'r', "the location of the reads in the references", reference_test,

@@ -1591,6 +1591,23 @@ with at most 25% errors), and the match is not a primer if it is genome
 in any of them: a sample can be closer to another reference at the site
 than to the one its probe matched best.
 
+A primer primes where its 3′ end anneals to the template. An internal
+3′ end whose match is a primer is kept internal only where the genome
+can be primed: the 4 bases beyond the place match the last 4 bases of
+the primer as it is ordered (those next to the template) at 3 or more
+of them (IUPAC codes match any base they stand for). The place of the
+probe can be a few bases off, so it is first set where the first 8
+bases of the probe align best (edit distance) within 3 bases of it, all
+places of the best cost tried, and the genome is compared there and up
+to 2 bases either way. Each reference of the same segment and subtype
+is tried, at the place of the probe in it (as above); one that matches
+is enough. A reference which differs from those 8 bases of the probe
+by more than one difference at the best place differs from the sample
+beside the site and does not tell, and the end then stays internal.
+When every reference tells and none matches, the read carries a primer
+but no place of the references can be its site: the end is not located
+(origin unknown), and its whole primer is removed.
+
 ```
 NOT_PRIMER(x)
     // out: up to 20 bases outside the match, and the match, read towards

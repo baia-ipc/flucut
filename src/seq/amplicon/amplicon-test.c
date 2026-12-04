@@ -40,7 +40,8 @@ static void test_rc(const char *seq, char *dest) {
    A primer of the left end which primed the 3' end of the amplicon, on
    the other strand: the read of the segment of test_references()
    (<segment>, <interior>) ends with the reverse complement of the Uni12
-   primer, 150 bases into the segment, then at the terminus. The primer
+   primer, 187 bases into the segment, where the genome beside the primer
+   is its 3' end (CCTG), then at the terminus. The primer
    is removed whole, and its probe classified as that of a right end;
    with the primer of the right end there, it is not looked at. The
    primer at the 3' end differs from the template in its 5' half, as an
@@ -53,15 +54,15 @@ static void test_facing(amplicon_analyzer_t *a, const char *segment,
   const char *uni12 = "AGCAAAAGCAGG", *rc12 = "CCTGCTATTGCT";
   const char *rc13 = "CCTTGTTTCTACTGATCACGCGT";
   char read[512], rc[512], expected[512];
-  snprintf(read, sizeof(read), "%s%.150s%s", uni12, interior, rc12);
+  snprintf(read, sizeof(read), "%s%.187s%s", uni12, interior, rc12);
   const amplicon_t *r = amplicon_analyzer_run(a, read, strlen(read));
   test_assert(r->strand == STRAND_PLUS);
   test_assert(!r->right.found);
   test_assert(r->facing.found);
   test_assert(r->facing.origin == ORIGIN_INTERNAL);
   test_assert(r->facing.ref.reverse);
-  test_eq_long(r->facing.ref.ref_start, (long)strlen(uni12) + 149);
-  snprintf(expected, sizeof(expected), "%s%.150s", uni12, interior);
+  test_eq_long(r->facing.ref.ref_start, (long)strlen(uni12) + 186);
+  snprintf(expected, sizeof(expected), "%s%.187s", uni12, interior);
   test_eq_mem(read + r->keep_from, amplicon_kept_length(r), expected);
   /* the same read in the other orientation */
   test_rc(read, rc);
@@ -69,7 +70,7 @@ static void test_facing(amplicon_analyzer_t *a, const char *segment,
   test_assert(r->strand == STRAND_MINUS);
   test_assert(r->facing.found);
   test_assert(r->facing.origin == ORIGIN_INTERNAL);
-  test_eq_long(r->facing.ref.ref_start, (long)strlen(uni12) + 149);
+  test_eq_long(r->facing.ref.ref_start, (long)strlen(uni12) + 186);
   test_eq_size(amplicon_kept_length(r), strlen(expected));
   /* at the terminus: terminal, and the primer still removed whole (the
      segment without its Uni13 terminus is kept) */
@@ -82,20 +83,20 @@ static void test_facing(amplicon_analyzer_t *a, const char *segment,
   test_eq_mem(read + r->keep_from, amplicon_kept_length(r), expected);
   /* the match with one error followed by a few bases which end the
      read: a primer */
-  snprintf(read, sizeof(read), "%s%.150s%s%s", uni12, interior, rc12,
+  snprintf(read, sizeof(read), "%s%.187s%s%s", uni12, interior, rc12,
            "TTG");
   r = amplicon_analyzer_run(a, read, strlen(read));
   test_assert(r->facing.found);
   test_assert(r->facing.origin == ORIGIN_INTERNAL);
   /* the whole primer without errors followed by bases (an adapter, a
      tail): a primer */
-  snprintf(read, sizeof(read), "%s%.150s%s%s", uni12, interior,
+  snprintf(read, sizeof(read), "%s%.187s%s%s", uni12, interior,
            "CCTGCTTTTGCT", "ACGTACGTAC");
   r = amplicon_analyzer_run(a, read, strlen(read));
   test_assert(r->facing.found);
   test_assert(r->facing.origin == ORIGIN_INTERNAL);
   /* the primer of the right end at the right end: no facing primer */
-  snprintf(read, sizeof(read), "%s%.150s%s", uni12, interior, rc13);
+  snprintf(read, sizeof(read), "%s%.90s%s", uni12, interior, rc13);
   r = amplicon_analyzer_run(a, read, strlen(read));
   test_assert(r->right.found);
   test_assert(r->right.origin == ORIGIN_INTERNAL);
@@ -298,6 +299,9 @@ static void test_inner_ends(Logger *logger) {
   const char *rc13 = "CCTTGTTTCTACTGATCACGCGT";       /* rc mbtuni-13 */
   char interior[INTERIOR + 1], sample[INTERIOR + 1], segment[1024];
   test_random_seq(interior, INTERIOR, 7);
+  /* after 66 bases, the 3' end of Uni13 (reverse-complemented): a place
+     the primer of the right end can prime */
+  memcpy(interior + 66, "CCTT", 4);
   memcpy(sample, interior, INTERIOR + 1);
   for (size_t i = 0; i < 32; i += 4)
     sample[i] = sample[i] == 'A' ? 'C' : 'A';

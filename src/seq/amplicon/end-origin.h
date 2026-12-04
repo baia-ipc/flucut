@@ -176,6 +176,18 @@ bool end_origin_not_primer(amplicon_analyzer_t *self,
     const char *probe, size_t len, bool three_prime);
 
 /*
+   The place of the mapped probe <ref> in the reference <r>, another
+   reference of the same segment and subtype (see reference-segment.h):
+   the probe <probe> (<len> bases) searched within GENOME_RECORD_SLACK
+   bases of the same distance from the terminus, with at most
+   GENOME_RECORD_MAX_ERROR_RATE errors, into <other>; false if <r> is
+   <ref>'s own reference, of another segment, or the probe is not found
+*/
+bool end_origin_place_in(const amplicon_analyzer_t *self,
+    const reference_hit_t *ref, size_t r, const char *probe, size_t len,
+    reference_hit_t *other);
+
+/*
    The origin of each end of <a> (found in the read <seq>, length <len>)
    whose primer was found but whose own probe was not located, from the
    position of the end found from inside the read (amplicon-inner.h),

@@ -52,6 +52,23 @@
    of one base (TTTT for TTT; each run counted once in both): nanopore
    reads get those lengths wrong too often for one base to decide.
    READ_GENOME_WINDOW bounds the bases compared.
+
+   The genome a primer can prime. A primer primes where its 3' end
+   anneals to the template: the genome beside the place, the
+   SITE_END_BASES bases beyond it, is the 3' end of the primer at
+   SITE_END_MIN_SAME or more of them. The place of the probe can be a
+   few bases off, and the sample can differ from the references there,
+   so the place is first set where the first SITE_ANCHOR_BASES bases of
+   the probe align best (edit distance) within SITE_ANCHOR_SPAN bases of
+   it, and the genome is compared there and up to SITE_END_SHIFT bases
+   either way; and in every reference of the segment, at the place of
+   the probe in it (end_origin_place_in()). A reference whose bases
+   there differ from those first bases of the probe by more than
+   SITE_ANCHOR_MAX_DIFFERENCES differs from the sample beside the site,
+   and does not tell: the place stands. If every reference tells and
+   none can be primed there, the read carries a primer (it is closer to
+   the primer than to the genome) but no place of the references can be
+   its site: the end is not located, and its whole primer is removed.
 */
 
 #ifndef END_THREE_PRIME_H
@@ -75,6 +92,12 @@
 #define READ_GENOME_SHIFT 2
 #define READ_GENOME_MARGIN 1
 #define READ_GENOME_WINDOW 48
+#define SITE_END_BASES 4
+#define SITE_END_MIN_SAME 3
+#define SITE_END_SHIFT 2
+#define SITE_ANCHOR_BASES 8
+#define SITE_ANCHOR_SPAN 3
+#define SITE_ANCHOR_MAX_DIFFERENCES 1
 
 /*
    The origin of a 3' end placed inside the segment by its probe <probe>
@@ -104,5 +127,14 @@ bool end_three_prime_genome_further(const amplicon_analyzer_t *self,
 bool end_three_prime_reads_genome(const amplicon_analyzer_t *self,
     const primer_t *primer, const primer_hit_t *hit,
     const reference_hit_t *ref, const char *outside, size_t n);
+
+/*
+   Whether the genome at the place <ref> of a 3' end, in a reference of
+   its segment, can be primed by <primer> (see above): <probe> (<len>
+   bases) locates the place in the other references
+*/
+bool end_three_prime_site_primes(const amplicon_analyzer_t *self,
+    const primer_t *primer, const reference_hit_t *ref, const char *probe,
+    size_t len);
 
 #endif

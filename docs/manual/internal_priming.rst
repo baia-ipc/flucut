@@ -103,7 +103,8 @@ the references:
 - at an interior position: internal priming (``internal``); the tags
   ``ml``/``mr`` give the reference and the position;
 - not located: ``unknown``, unless the end is located from inside the
-  read (below).
+  read (below); also a 3' end placed inside the segment where the
+  primer cannot prime (below).
 
 Among equally good locations, the one at a terminus is taken: an
 ambiguous read is never classified as internally primed.
@@ -209,6 +210,22 @@ those lengths wrong too often. Where the sample differs from the
 reference at the site, the read differs from the reference as well,
 and the end keeps its primer: a read which merely ends there can then
 still be taken as primed.
+
+**A site the primer can prime.** A primer primes where its 3' end
+anneals to the template. At an internal 3' end, the four bases of the
+genome beyond the place must match the last four bases of the primer
+(those next to the template) at three or more of them. The place of
+the probe can be a few bases off, so it is first set where the first 8
+bases of the probe align best, within 3 bases of it, and the genome is
+compared there and up to two bases either way. Every reference of the
+segment and subtype is tried, at the place where the probe is found
+in it; one that matches is enough. A reference whose bases there
+differ from those first 8 bases of the probe by more than one differs
+from the sample beside the site and cannot tell: the end then stays
+internal. When every reference tells and none matches, the read
+carries a primer (it is closer to the primer than to the genome) but
+no place of the references can be its site: the end is not located,
+and its whole primer is removed.
 
 **A junction next to the primer.** A read with an internal deletion can
 keep only a few bases of the segment next to its primer, the rest of

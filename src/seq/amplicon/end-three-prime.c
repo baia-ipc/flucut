@@ -2,12 +2,12 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include <stdlib.h>
 #include <string.h>
 #include "alloc.h"
 #include "amplicon-analyzer.h"
 #include "edlib.h"
 #include "edlib-iupac.h"
+#include "end-origin.h"
 #include "end-three-prime.h"
 #include "fasta.h"
 #include "iupac.h"
@@ -187,6 +187,33 @@ static long distance_to_genome(const amplicon_analyzer_t *self,
   return best;
 }
 
+/* the terminus of <primer> as the primer is ordered into <out> (those of
+   the right end are kept reverse-complemented, scheme.h); its length */
+static long ordered_terminus(const primer_t *primer, char *out) {
+  long tl = (long)primer->terminus_len;
+  if (primer->end == PRIMER_END_RIGHT)
+    primers_reverse_complement(primer->seq + primer->terminus_from,
+                               (size_t)tl, out);
+  else
+    memcpy(out, primer->seq + primer->terminus_from, (size_t)tl);
+  out[tl] = '\0';
+  return tl;
+}
+
+/* the place of the end <ref> in the reference <r> of its segment: its
+   own place, or that of its probe <probe> (<len> bases) in another
+   reference (end_origin_place_in()); false if there is none */
+static bool place_in(const amplicon_analyzer_t *self,
+    const reference_hit_t *ref, size_t r, const char *probe, size_t len,
+    reference_hit_t *place) {
+  if (r == ref->ref_index) {
+    *place = *ref;
+    return true;
+  }
+  return probe != NULL && len > 0 &&
+         end_origin_place_in(self, ref, r, probe, len, place);
+}
+
 bool end_three_prime_reads_genome(const amplicon_analyzer_t *self,
     const primer_t *primer, const primer_hit_t *hit,
     const reference_hit_t *ref, const char *outside, size_t n) {
@@ -197,17 +224,11 @@ bool end_three_prime_reads_genome(const amplicon_analyzer_t *self,
     return false;
   /* the read, the terminus and the genome read from the place outwards:
      the bases next to the place are compared first, and a primer cut
-     short by the end of the read over the bases it has; the terminus as
-     the primer is ordered (those of the right end are kept
-     reverse-complemented, scheme.h) */
+     short by the end of the read over the bases it has */
   char read[READ_GENOME_WINDOW + 1], term[READ_GENOME_WINDOW + 1],
        ordered[READ_GENOME_WINDOW + 1];
   reversed(outside + n - t, t, read);
-  if (primer->end == PRIMER_END_RIGHT)
-    primers_reverse_complement(primer->seq + primer->terminus_from,
-                               (size_t)tl, ordered);
-  else
-    memcpy(ordered, primer->seq + primer->terminus_from, (size_t)tl);
+  ordered_terminus(primer, ordered);
   reversed(ordered, tl, term);
   long to_primer = distance_from_start(read, t, term, tl);
   long to_genome = distance_to_genome(self, ref, read, t,
@@ -219,4 +240,81 @@ bool end_three_prime_reads_genome(const amplicon_analyzer_t *self,
   long m = runs_once(term, tl, ordered);
   return distance_to_genome(self, ref, ordered, m, tl + READ_GENOME_EXTRA,
                             true) != 0;
+}
+
+/* whether the genome beyond the place <hit> matches the last
+   SITE_END_BASES bases of the primer terminus <ordered> (<tl> bases) at
+   SITE_END_MIN_SAME or more of them, the place moved by up to
+   SITE_END_SHIFT bases either way */
+static bool site_end_matches(const amplicon_analyzer_t *self,
+    const reference_hit_t *hit, const char *ordered, long tl) {
+  const char *end = ordered + tl - SITE_END_BASES;
+  char genome[SITE_END_BASES + 1];
+  for (long shift = -SITE_END_SHIFT; shift <= SITE_END_SHIFT; shift++) {
+    if (!genome_beyond(self, hit, shift, SITE_END_BASES, genome))
+      continue;
+    long same = 0;
+    for (long i = 0; i < SITE_END_BASES; i++) {
+      const char *a = iupac_bases(end[i]), *b = iupac_bases(genome[i]);
+      same += a != NULL && b != NULL && strpbrk(a, b) != NULL;
+    }
+    if (same >= SITE_END_MIN_SAME)
+      return true;
+  }
+  return false;
+}
+
+/* the genome beyond <place> against the 3' end of the primer
+   (site_end_matches()) at the place where the first SITE_ANCHOR_BASES
+   bases of <probe> (<len> bases, read from the primer into the
+   template) align best, within SITE_ANCHOR_SPAN bases of <place>: 1 if
+   it matches, 0 if not, -1 if those bases differ from the reference
+   there by more than SITE_ANCHOR_MAX_DIFFERENCES (the sample differs
+   from the reference beside the site, which does not tell) */
+static int anchored_site_end(const amplicon_analyzer_t *self,
+    const reference_hit_t *place, const char *probe, size_t len,
+    const char *ordered, long tl) {
+  if (probe == NULL || len < SITE_ANCHOR_BASES)
+    return site_end_matches(self, place, ordered, tl) ? 1 : 0;
+  long best = -1, cost[FLANK_MAX + 1], at[2 * SITE_ANCHOR_SPAN + 1];
+  size_t n_at = 0;
+  for (long d = -SITE_ANCHOR_SPAN; d <= SITE_ANCHOR_SPAN; d++) {
+    reference_hit_t h = *place;
+    h.ref_start += d;
+    if (h.ref_start < 0 || h.ref_start >= h.ref_len)
+      continue;
+    flank_costs_at(self, probe, SITE_ANCHOR_BASES, &h, h.ref_start, cost);
+    if (best < 0 || cost[SITE_ANCHOR_BASES] < best) {
+      best = cost[SITE_ANCHOR_BASES];
+      n_at = 0;
+    }
+    if (cost[SITE_ANCHOR_BASES] == best)
+      at[n_at++] = d;
+  }
+  if (best < 0 || best > SITE_ANCHOR_MAX_DIFFERENCES)
+    return -1;
+  for (size_t i = 0; i < n_at; i++) {
+    reference_hit_t h = *place;
+    h.ref_start += at[i];
+    if (site_end_matches(self, &h, ordered, tl))
+      return 1;
+  }
+  return 0;
+}
+
+bool end_three_prime_site_primes(const amplicon_analyzer_t *self,
+    const primer_t *primer, const reference_hit_t *ref, const char *probe,
+    size_t len) {
+  char ordered[READ_GENOME_WINDOW + 1];
+  if ((long)primer->terminus_len > READ_GENOME_WINDOW ||
+      (long)primer->terminus_len < SITE_END_BASES)
+    return true;
+  long tl = ordered_terminus(primer, ordered);
+  for (size_t r = 0; r < reference_set_size(self->refs); r++) {
+    reference_hit_t place;
+    if (place_in(self, ref, r, probe, len, &place) &&
+        anchored_site_end(self, &place, probe, len, ordered, tl) != 0)
+      return true;
+  }
+  return false;
 }

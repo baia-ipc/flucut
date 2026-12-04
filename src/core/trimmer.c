@@ -475,7 +475,8 @@ static void test_reverse(const char *seq, char *out) {
 }
 
 /* a read whose 3' primer annealed inside the segment of test_categories
-   (<interior>), 150 bases from its end, on each strand: written to the
+   (<interior>), 90 bases from its start, where the genome beside
+   it is the 3' end of the primer (CCTT), on each strand: written to the
    output of internal_3p (<out>, by category), its whole 3' primer
    removed and nothing else, as a read whose 3' end is internally primed
    was trimmed before it had a category */
@@ -484,7 +485,7 @@ static void test_three_prime(trimmer_t *tr, fastq_batch_t *batch,
   const char *uni12 = "AGCAAAAGCAGG";
   const char *rc13 = "CCTTGTTTCTACTGATCACGCGT";
   char read[512], minus[512], expected[512];
-  snprintf(read, sizeof(read), "%s%.150s%s", uni12, interior, rc13);
+  snprintf(read, sizeof(read), "%s%.90s%s", uni12, interior, rc13);
   test_reverse(read, minus);
   strbuf_t *o = out + READ_CATEGORY_INTERNAL_3P;
   size_t before = counter_reads(counts)->written[READ_CATEGORY_INTERNAL_3P];
@@ -493,30 +494,30 @@ static void test_three_prime(trimmer_t *tr, fastq_batch_t *batch,
   strbuf_append_char(o, '\0');
   snprintf(expected, sizeof(expected), "@end\tfs:Z:+\tfl:Z:uni12r\t"
            "ol:Z:terminal\tml:Z:seg:13:+\tfr:Z:mbtuni-13\t"
-           "or:Z:internal\tmr:Z:seg:162:-\tct:Z:internal_3p\ttl:i:0\t"
-           "tr:i:23\n%s%.150s\n", uni12, interior);
+           "or:Z:internal\tmr:Z:seg:102:-\tct:Z:internal_3p\ttl:i:0\t"
+           "tr:i:23\n%s%.90s\n", uni12, interior);
   test_eq_mem(o->s, strlen(expected), expected);
   strbuf_clear(o);
   one_record(batch, "end", minus);
   trimmer_run(tr, batch, 0, 1, out, counts);
   strbuf_append_char(o, '\0');
-  snprintf(read, sizeof(read), "%s%.150s", uni12, interior);
+  snprintf(read, sizeof(read), "%s%.90s", uni12, interior);
   test_reverse(read, minus);
   snprintf(expected, sizeof(expected), "@end\tfs:Z:-\tfl:Z:uni12r\t"
            "ol:Z:terminal\tml:Z:seg:13:+\tfr:Z:mbtuni-13\t"
-           "or:Z:internal\tmr:Z:seg:162:-\tct:Z:internal_3p\ttl:i:23\t"
+           "or:Z:internal\tmr:Z:seg:102:-\tct:Z:internal_3p\ttl:i:23\t"
            "tr:i:0\n%s\n", minus);
   test_eq_mem(o->s, strlen(expected), expected);
   strbuf_clear(o);
   /* the 3' end primed by the Uni12 primer, facing the layout (one error
      in its 5' half): the tags of that primer, ff, of and mf */
-  snprintf(read, sizeof(read), "%s%.150sCCTGCTATTGCT", uni12, interior);
+  snprintf(read, sizeof(read), "%s%.90sCCTGCTATTGCT", uni12, interior);
   one_record(batch, "facing", read);
   trimmer_run(tr, batch, 0, 1, out, counts);
   strbuf_append_char(o, '\0');
   snprintf(expected, sizeof(expected), "@facing\tfs:Z:+\tfl:Z:uni12r\t"
            "ol:Z:terminal\tml:Z:seg:13:+\tff:Z:uni12r\tof:Z:internal\t"
-           "mf:Z:seg:162:-\tct:Z:internal_3p\ttl:i:0\ttr:i:12\n%s%.150s\n",
+           "mf:Z:seg:102:-\tct:Z:internal_3p\ttl:i:0\ttr:i:12\n%s%.90s\n",
            uni12, interior);
   test_eq_mem(o->s, strlen(expected), expected);
   strbuf_clear(o);
