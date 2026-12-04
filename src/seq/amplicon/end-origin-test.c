@@ -178,7 +178,8 @@ static void test_junction_next_to_primer(fixture_t *f) {
 
 /* a primer-like site of the genome where the reference matched best by
    the probe differs from the read, but another reference of the segment
-   has the read's bases: the match is genome there, and not a primer */
+   has the read's bases: a read which runs on past the site has no primer
+   there; a read which ends at the site is primed there */
 static void test_genome_in_other_reference(Logger *logger) {
   enum { N = 600, AT = 400 };
   static char interior[N + 1], best[N + 64], other[N + 64],
@@ -210,11 +211,17 @@ static void test_genome_in_other_reference(Logger *logger) {
       TRIM_TERMINUS, AMPLICON_DEFAULT_WINDOW);
   amplicon_analyzer_use_references(a, refs,
                                    REFERENCE_DEFAULT_TERMINAL_WINDOW);
-  /* the read runs through the site, without a primer at its end */
-  snprintf(read, sizeof(read), "%s%.*s%s", UNI12, AT, interior, site);
+  /* the read runs on past the site, without a primer at its end */
+  snprintf(read, sizeof(read), "%s%.*s%s%.15s", UNI12, AT, interior, site,
+           interior + AT + 12);
   const amplicon_t *r = amplicon_analyzer_run(a, read, strlen(read));
   test_assert(r->left.found);
   test_assert(!r->facing.found);
+  /* the read ends at the site */
+  snprintf(read, sizeof(read), "%s%.*s%s", UNI12, AT, interior, site);
+  r = amplicon_analyzer_run(a, read, strlen(read));
+  test_assert(r->facing.found);
+  test_assert(r->facing.origin == ORIGIN_INTERNAL);
   amplicon_analyzer_delete(a);
   scheme_delete(scheme);
   reference_set_delete(refs);

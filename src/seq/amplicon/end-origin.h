@@ -25,23 +25,24 @@
      AMPLICON_MIN_INSIDE bases are kept as a primer only at an end whose
      probe is terminal, where those bases are the terminus of the segment
      whatever they are;
-   - the genome has primer-like sites, and a read which ends near one,
-     without a primer, has the site in the window of its end: the bases
-     of the match and those outside it then continue the reference
-       where the probe lies, beyond the template, while those outside a
-     real primer are its tail, an adapter or the end of the read. A
-     match at an internal location is taken as genome if, with the
-     bases outside it (at least GENOME_MIN_OUTSIDE of them, up to
+   - the genome has primer-like sites, and a read which runs on past
+     one, without a primer at its end, has the site in the window of its
+     end: the bases of the match and those outside it then continue the
+     reference where the probe lies, beyond the template, while those
+     outside a real primer are its tail, an adapter or the end of the
+     read. A match at an internal location is taken as genome if, with
+     the bases outside it (at least GENOME_MIN_OUTSIDE of them, up to
      END_ORIGIN_MAX_OUTSIDE), it differs from the reference by at most
      its errors as a primer plus GENOME_MAX_DIFFERENCE of the bases
-     outside; with fewer bases outside it, if its own bases differ less
-     from the reference than from the primer. The genome is that of the
-     reference of the probe and, for an end located by its own probe, of
-     each other reference of the segment (reference-segment.h) at the
-     place where the probe is found there (within GENOME_RECORD_SLACK
-     bases, with at most GENOME_RECORD_MAX_ERROR_RATE errors): a sample
-     can be much closer to another reference at the site than to the one
-     its probe matched best.
+     outside. The genome is that of the reference of the probe and, for
+     an end located by its own probe, of each other reference of the
+     segment (reference-segment.h) at the place where the probe is found
+     there (within GENOME_RECORD_SLACK bases, with at most
+     GENOME_RECORD_MAX_ERROR_RATE errors): a sample can be much closer to
+     another reference at the site than to the one its probe matched
+     best. A read which ends at a primer-like site, with fewer bases
+     outside the match, is primed there, however much the genome is like
+     the primer.
 
    Such a match is dropped: the end has no primer.
 

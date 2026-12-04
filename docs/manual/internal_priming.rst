@@ -154,11 +154,10 @@ dropped (the end has no primer) when:
 - fewer than seven of its bases are in the read, the rest overhanging
   the end of the read, and the end is not terminal: so few bases fit a
   broken read end by chance;
-- it is a primer-like site of the genome which the read runs through:
-  at an internal location, the bases of the match differ from the
-  reference there less than from the primer; or the match and the bases
-  outside it (8 to 20 of them) differ from the reference by at most the
-  errors of the match plus 40% of those bases. The bases outside a real
+- it is a primer-like site of the genome which the read runs on past:
+  at an internal location, the match and the bases outside it (8 to 20
+  of them) differ from the reference by at most the errors of the match
+  plus 40% of those bases. The bases outside a real
   primer are its tail or an adapter, which differ at about three in
   four. The reference is the one the probe matched best and, for an end
   located by its own probe, each other reference of the same segment and
@@ -166,6 +165,12 @@ dropped (the end has no primer) when:
   of the same distance from the terminus, at most 25% errors): a sample
   can be closer to another reference at the site than to the one its
   probe matched best.
+
+A read which ends at a primer-like site of the genome, with fewer than
+eight bases outside the match, is primed there, however closely the
+genome there resembles the primer: the read cannot tell a primer that
+anneals to a primer-like site from one that overwrote the genome, and
+both are internal priming.
 
 **A junction next to the primer.** A read with an internal deletion can
 keep only a few bases of the segment next to its primer, the rest of
@@ -232,13 +237,9 @@ not, has the category ``internal_3p``; one internally primed at both
 ends is ``internal_5p`` (:ref:`reads-by-category`).
 
 The genome has places that look like the Uni12-side primer with one or
-two differences, and a read which ends a few bases after such a place
-seems to carry the primer facing its 3' end. A primer which started the
-amplicon is the last thing in the read, or is followed only by an
-adapter or a tail. So a facing Uni12-side match inside a segment with
-bases of the read after it counts as a primer only if it is the whole
-primer without errors; otherwise the read has no primer at its 3' end.
-A match at the very end of the read is judged as any other end.
+two differences. A read which ends at such a place, or a few bases
+after it, is taken as primed there: a facing Uni12-side match is judged
+as any other end.
 
 The evidence is the primer, not where the read ends: a read that ends
 inside a segment without a primer there is a broken molecule, not an

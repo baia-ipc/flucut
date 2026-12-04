@@ -1539,11 +1539,14 @@ A match of a primer at an end is not always a primer. NOT_PRIMER drops
 it (the end then has no primer): a match overhanging the read with fewer
 than seven bases inside it fits a broken read end by chance, and is kept
 only at a terminal end (line 2), and never without references. At an
-internal end, a match at a primer-like site of the genome, which the
-read runs through, is closer to the reference there than to the primer
-(line 5), or continues the reference with the bases outside it, while
-the bases outside a real primer are its tail or an adapter, which differ
-at about three in four (lines 6–9). For an end located by its own
+internal end, a match at a primer-like site of the genome which the
+read runs on past continues the reference with the bases outside it
+(at least 8), while the bases outside a real primer are its tail or an
+adapter, which differ at about three in four (lines 4–7). A read which
+ends at a primer-like site, with fewer bases outside the match, is
+primed there however closely the genome resembles the primer: the read
+cannot tell a primer annealed to such a site from one that overwrote
+the genome. For an end located by its own
 probe, the test is repeated at the place of the probe in each other
 reference of the same segment and subtype which has both termini (the
 probe searched within 30 bases of the same distance from the terminus,
@@ -1559,12 +1562,10 @@ NOT_PRIMER(x)
  1  return false if x.origin == TERMINAL
  2  return true if x.partial and length(x.match) < 7
  3  return false if x.origin ≠ INTERNAL
- 4  e = length(x.match)
- 5  return true if D(e) < x.errors
- 6  beyond = length(out) − e
- 7  if beyond < 8
- 8      return false
- 9  return D(length(out)) ≤ x.errors + 0.4 · beyond
+ 4  beyond = length(out) − length(x.match)
+ 5  if beyond < 8
+ 6      return false
+ 7  return D(length(out)) ≤ x.errors + 0.4 · beyond
 ```
 
 A read with an internal deletion can keep only a few bases of the
@@ -1599,13 +1600,8 @@ right end, which CUT_FACING_PRIMER removes (A11). CLASSIFY_FACING
 locates its probe as that of a right end, the bases before it read from
 it into the template, so that this 3′ end has an origin too (tags `ff`,
 `of`, `mf`). It is used for the category of the read only (A17): it
-does not change what is kept, nor where the read is placed. A match at
-an internal place with bases of the read after it is a primer only if it
-is the whole primer without errors (lines 9–10): a primer which started
-the amplicon is the last thing in the read, or is followed by an adapter
-or a tail, while a read which runs on past a primer-like site of the
-genome has the site inside its template, and the site differs from the
-primer.
+does not change what is kept, nor where the read is placed. The match is
+judged by NOT_PRIMER as that of any other end.
 
 ```
 CLASSIFY_FACING(a, other, n)
@@ -1619,9 +1615,7 @@ CLASSIFY_FACING(a, other, n)
 6      a.facing = other.left
 7      a.facing.hit = LOCATE(other_seq[lo:lo + n′ − 1])
 8      a.facing.origin = ORIGIN(a.facing.hit)
-9      if a.facing.origin == INTERNAL and other.left.start > 1 and
-           (errors(other.left) > 0 or length(other.left) < length(primer))
-10         a.facing = NIL // primer-like genome: the read runs on after it
+9      a.facing = NIL if NOT_PRIMER(a.facing)
 ```
 
 The terminal window of 10 bases (`--terminal-window`) is counted from

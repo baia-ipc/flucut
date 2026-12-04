@@ -12,8 +12,9 @@
 #include "reference-segment.h"
 #include "sequtil.h"
 
-/* the fewest bases outside a match, continuing the reference, which make
-   a match as close to the reference as to the primer genome sequence */
+/* the fewest bases outside a match, continuing the reference, by which
+   a read runs on past a primer-like site of the genome: a match nearer
+   the end of the read is a primer */
 #define GENOME_MIN_OUTSIDE 8
 
 /* the share of the bases outside a match which may differ from the
@@ -221,13 +222,9 @@ const char* end_origin_outside(amplicon_analyzer_t *self, const char *seq,
 
 /* whether the match <hit> of <span> bases, with the bases <outside>
    (<n> of them, read towards the probe), is genome at the place before
-   the probe <ref> */
+   the probe <ref>: the read runs on past it */
 static bool genome_at(amplicon_analyzer_t *self, const primer_hit_t *hit,
     size_t span, const char *outside, size_t n, const reference_hit_t *ref) {
-  long in_match = outside_differences(self, outside, n, span, ref);
-  /* as close to the genome as to the primer, with errors from it */
-  if (in_match < hit->n_errors)
-    return true;
   size_t beyond = n - span;
   if (beyond < GENOME_MIN_OUTSIDE)
     return false;
