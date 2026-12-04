@@ -195,9 +195,10 @@ A scheme names the primers expected at each end of an amplicon
 ======================= ============================ ====================
 scheme                  left end                     right end
 ======================= ============================ ====================
-uni12-mbt13+ibv-ga2     uni12r and the seven of      mbtuni-13 and the
-                        influenza B                  six of influenza B
-uni12-mbt13             uni12r                       mbtuni-13
+uni12-mbt13+ibv-ga2     uni12r and the seven of      mbtuni-13, uni13 and
+                        influenza B                  the six of influenza B
+uni12-mbt13             uni12r                       mbtuni-13, uni13
+uni12-inf13             uni12r                       uni13-inf1, uni13
 ibv-ga2                 the seven of influenza B     the six of
                                                      influenza B
 mbt                     mbtuni-12, mbtuni-12.4r      mbtuni-13
@@ -212,8 +213,15 @@ includes it. Where the reads do not single out a scheme, the scheme of
 ``--virus`` is used: ``uni12-mbt13+ibv-ga2`` for both types,
 ``uni12-mbt13`` for influenza A alone (the untailed degenerate Uni12
 primer and the tailed Uni13 primer); with ``--virus b`` it is always
-``ibv-ga2``, the only scheme of influenza B. When a scheme has several primers at an end, the primer whose
-match reaches furthest out is taken, then the one with fewest errors.
+``ibv-ga2``, the only scheme of influenza B. When a scheme has several
+primers at an end, the primer whose match reaches furthest out is taken,
+then the one with fewest errors.
+
+A scheme with a tailed primer at the right end also has the bare
+terminus ``uni13`` there: a read whose tail is missing or broken carries
+the terminus alone, and as ``uni13`` it is allowed as many errors as
+``uni12r`` at the left end (a tailed primer found without its outer
+bases is allowed one error less).
 Several schemes joined by ``+`` are one scheme with the primers of each,
 e.g. ``-s opti+ibv-ga2`` for a run of the Opti1 primers which may also
 hold influenza B.
@@ -255,7 +263,8 @@ conserved terminus, so the tails are what is counted:
    not counted.
 #. Where a terminus is found, each tail of the built-in schemes of
    influenza A for that end (``ACGCGTGATC`` of ``mbt``, ``GTTACGCGCC``
-   of ``opti``, ``GGGGGG`` and ``CGGGTTATT`` of ``uni-inf``) is aligned
+   of ``opti``, ``GGGGGG`` and ``CGGGTTATT`` of ``uni-inf``, and
+   ``CGGGTTATT`` of ``uni12-inf13``) is aligned
    to the bases directly in front of it, with at most 20% of its length
    in errors. A tail elsewhere near the end of a read does not count: a
    run of G at the end of a read of two-colour Illumina chemistry, where
@@ -275,7 +284,9 @@ conserved terminus, so the tails are what is counted:
    has a terminus.
 #. The scheme chosen is the one whose tails are those of the two ends
    (an end with too few read ends fits any scheme), if at least one end
-   has a tail.
+   has a tail. The bare terminus beside a tailed primer does not count:
+   ``uni12-mbt13`` is a scheme of an untailed left end and the MBT tail
+   at the right end.
 
 The first 2000 reads are counted; unless both ends are then tailed, the
 reads up to the first 20000 are counted before deciding. On the public
@@ -292,17 +303,16 @@ Where no scheme is chosen, the default scheme of influenza A
 (``uni12-mbt13``) is used, and the reason is reported:
 
 - **no tail**: neither end has one. The scheme without tails (``uni``)
-  would match the reads, but it is not chosen: its bare termini, twelve
-  and thirteen bases, match inside the template by chance more often
-  than the tailed primer of the default, and on simulated reads of
-  untailed primers it removed template bases which the default kept;
+  would match the reads, but it is not chosen: the default has the bare
+  termini of both ends too (``uni12r``, and ``uni13`` beside the tailed
+  primer);
 - **two tails at an end**: the run holds more than one protocol, and
   any single scheme would be wrong for part of it;
 - **too few read ends with a conserved terminus**: on libraries of this
   family of protocols this usually means that the reads are not
   amplicons of the universal primers at all (for example random cDNA);
-- **no built-in scheme has the tails found**: for example an untailed
-  left end and the tail ``CGGGTTATT`` at the right end.
+- **no built-in scheme has the tails found**: for example the tail
+  ``GGGGGG`` at the left end and the MBT tail at the right end.
 
 The choice is within influenza A. With ``--virus both`` the primers of
 influenza B (``ibv-ga2``) are added to the scheme chosen, and the primers

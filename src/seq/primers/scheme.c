@@ -268,7 +268,7 @@ void scheme_test(void) {
   /* the default scheme holds the primers of both types */
   s = scheme_new_builtin(SCHEME_DEFAULT_BOTH, logger);
   test_eq_size(s->n_left, 8);
-  test_eq_size(s->n_right, 7);
+  test_eq_size(s->n_right, 8);
   test_eq_int((int)scheme_types(s), (int)VIRUS_SET_BOTH);
   scheme_delete(s);
   test_eq_str(scheme_default_for(VIRUS_SET_A), SCHEME_DEFAULT_A);
@@ -282,6 +282,9 @@ void scheme_test(void) {
   test_eq_size(s->left[0].terminus_len, 12);
   test_eq_mem(s->right[0].seq, s->right[0].seq_len,
               "CCTTGTTTCTACTGATCACGCGT");
+  /* with the bare terminus, for the reads which lost the tail */
+  test_eq_size(s->n_right, 2);
+  test_eq_mem(s->right[1].seq, s->right[1].seq_len, "CCTTGTTTCTACT");
   scheme_delete(s);
   /* a scheme made of two built-in ones: the primers of the first, then
      those of the second */

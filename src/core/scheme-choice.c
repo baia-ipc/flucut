@@ -64,19 +64,27 @@ static size_t tail_index(scheme_choice_t *self, size_t e, const char *tail,
   return end->n_tails++;
 }
 
-/* the tail shared by the <n> primers <p> (as found in a read: those of
-   the right end reverse-complemented; their tail is taken from the
-   primer as it is ordered); false if they do not share one */
+/* the tail shared by the tailed primers among the <n> primers <p> (as
+   found in a read: those of the right end reverse-complemented; their
+   tail is taken from the primer as it is ordered), of length 0 if none
+   has a tail; false if they do not share one. A primer without a tail
+   (the bare terminus, next to a tailed primer for the reads which lost
+   their tail) does not change the tail of the end */
 static bool shared_tail(const primer_t *p, size_t n, const char **tail,
     size_t *len) {
   if (n == 0)
     return false;
-  *tail = primer_tail(p[0].name, len);
-  for (size_t i = 1; i < n; i++) {
+  *tail = NULL;
+  *len = 0;
+  for (size_t i = 0; i < n; i++) {
     size_t other_len;
     const char *other = primer_tail(p[i].name, &other_len);
-    if (other_len != *len || memcmp(other, *tail, *len) != 0)
+    if (other_len == 0)
+      continue;
+    if (*len > 0 && (other_len != *len || memcmp(other, *tail, *len) != 0))
       return false;
+    *tail = other;
+    *len = other_len;
   }
   return true;
 }
@@ -582,6 +590,18 @@ void scheme_choice_test(void) {
   scheme_choice_judge(&c);
   test_eq_int((int)c.outcome, SCHEME_CHOICE_NO_SCHEME);
   test_eq_str(c.chosen, SCHEME_DEFAULT_A);
+  /* the tail of Uni-13/Inf1 at the right end, none at the left end: the
+     scheme of those primers, with the bare terminus at the right end */
+  size_t inf13 = scheme_index(&c, "uni12-inf13");
+  test_assert(inf13 != SIZE_MAX);
+  test_eq_size(c.scheme_tail[inf13][0], SCHEME_CHOICE_NO_TAIL);
+  test_eq_size(c.scheme_tail[inf13][1], c.scheme_tail[inf][1]);
+  c.ends[0].termini = 1900;
+  memset(c.ends[0].count, 0, sizeof(c.ends[0].count));
+  set_counts(&c, 1, 1900, "uni12-inf13", 1200, NULL, 0);
+  scheme_choice_judge(&c);
+  test_eq_int((int)c.outcome, SCHEME_CHOICE_CHOSEN);
+  test_eq_str(c.chosen, "uni12-inf13");
   /* the counting: a read of the Opti1 primers, in either orientation */
   for (size_t e = 0; e < 2; e++) {
     c.ends[e].termini = 0;

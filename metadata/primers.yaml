@@ -362,14 +362,23 @@
   source: Zhou et al. 2014 Table 1
 
 # --- the schemes -----------------------------------------------------
+#
+# A tailed primer of the right end comes with the bare terminus uni13:
+# reads whose tail is missing carry the terminus alone, which as uni13 is
+# allowed as many errors as uni12r at the left end (a primer found
+# without its outer bases is allowed one error less).
 
 - scheme: uni12-mbt13+ibv-ga2
   left: uni12r b-pbs-unif b-pa-unif b-hana-unif b-np-unif b-m-uni3f b-mg-uni3f b-ns-uni3f
-  right: mbtuni-13 b-pbs-unir b-pa-unir b-hana-unir b-np-unir b-m-uni3r b-ns-uni3r
+  right: mbtuni-13 uni13 b-pbs-unir b-pa-unir b-hana-unir b-np-unir b-m-uni3r b-ns-uni3r
 
 - scheme: uni12-mbt13
   left: uni12r
-  right: mbtuni-13
+  right: mbtuni-13 uni13
+
+- scheme: uni12-inf13
+  left: uni12r
+  right: uni13-inf1 uni13
 
 - scheme: ibv-ga2
   left: b-pbs-unif b-pa-unif b-hana-unif b-np-unif b-m-uni3f b-mg-uni3f b-ns-uni3f
