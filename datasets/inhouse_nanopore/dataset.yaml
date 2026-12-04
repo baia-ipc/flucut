@@ -58,8 +58,8 @@ resources:
 tools:
   # IRMA 1.4.0
   irma: /home/virology/users/jurre/software/irma-v1.4.0/flu-amd/IRMA
-  # flucut built from commit bc9a8be
-  flucut: tools/flucut-bc9a8be/bin/flucut
+  # flucut built from commit dad0fd4
+  flucut: tools/flucut-dad0fd4/bin/flucut
   # Nextclade's H5 HA dataset and VADR's influenza models
   nextclade_dataset: tools/nextclade_datasets/iav-h5-ha-all-clades_2026-04-14--11-55-23Z
   vadr_models: tools/vadr_models/vadr-models-flu-1.6.3-2
