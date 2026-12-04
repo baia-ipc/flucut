@@ -63,20 +63,20 @@ outputs. The bootstrap seed is fixed (`scripts/end_call_tables.py`).
 | `summary_correlations.tsv` | rank correlation of each measure with those properties |
 | `end_origin_counts.tsv`, `end_origin_pooled.tsv` | call of each amplicon end (terminal, internal, no primer; not located for flucut, undetermined for the mapping): flucut against the mapping, per sample and pooled |
 | `read_class_counts.tsv`, `read_class_pooled.tsv`, `read_origin_pooled.tsv` | class of each amplicon: flucut against the mapping, per sample, pooled by category and pooled by the four read origins of the flucut report |
-| `internal_sites.tsv` | the 200 largest internal priming sites of each sample, with the reads flucut reports there |
-| `recurrent_sites.tsv` | the sites merged over the samples (same reference and end, at most 5 bases apart) |
+| `internal_sites.tsv` | the 200 largest internal priming sites of each sample, with their primer (Uni13 or Uni12) and the reads flucut reports there |
+| `recurrent_sites.tsv` | the sites merged over the samples (same reference, end and primer, at most 5 bases apart) |
 | `sites_only_flucut.tsv` | sites flucut reports where the mapping has none |
 | `site_agreement.tsv` | one row per sample: reads at the listed sites by each method, sites missed, sites only flucut has |
 | `segments.tsv` | one row per sample and segment: coverage by read origin drawn by flucut against the measured depth, state of the segment, complete amplicons |
 | `irma_reads_by_kind.tsv`, `irma_reads_by_kind_pooled.tsv` | reads of each kind (as the mapping classes them) that IRMA assembled, in each IRMA run of the summaries |
-| `end_calls/` | per sample, `<sample>.ends.tsv.gz` (`/` written `__`: ends by segment, both calls and both distances from the terminus) and `.sites.tsv.gz` (the ends either method calls internal, by position); `consistency.tsv` |
+| `end_calls/` | per sample, `<sample>.ends.tsv.gz` (`/` written `__`: ends by segment, both calls, both distances from the terminus and both primers as flucut's tags: `fl`, `fr` Uni13, `ff` Uni12 facing the 3' end) and `.sites.tsv.gz` (the ends either method calls internal, by position, with both primers); `consistency.tsv` |
 | `end_calls/check.tsv` | per sample, the recomputed counts against those of the summaries, and the stored calls against their distances |
 | `flucut_references.tsv` | flucut's reference records, with the bases of the conserved termini each carries |
 | `precision_recall/confusion_matrix.tsv` | the cross-table of the end calls: one row per call of flucut, one column per class of the mapping, then the undetermined ends and the ends not compared |
-| `precision_recall/pooled.tsv` | TPR (recall), FPR, precision and F1 of each class and end, with Wilson and run-bootstrap intervals, per-sample and per-run spread; all samples, each chemistry, each segment |
+| `precision_recall/pooled.tsv` | TPR (recall), FPR, precision and F1 of each class and end, with Wilson and run-bootstrap intervals, per-sample and per-run spread; all samples, each chemistry, each segment, and each primer the mapping finds at the end (Uni13, Uni12: the 3' internal ends split by primer) |
 | `precision_recall/excluded.tsv` | the ends the mapping leaves undetermined, per stratum and end: how many, their share of the paired ends, and flucut's calls of them |
 | `precision_recall/not_located.tsv` | the ends flucut calls not located, per stratum and end: how many, their share of the ends the mapping classifies, and the mapping's calls of them |
-| `precision_recall/per_sample.tsv`, `per_run.tsv`, `same_origin.tsv` | the same per sample and segment, per run, and the agreement on jointly classified ends with its intervals |
+| `precision_recall/per_sample.tsv`, `per_run.tsv`, `same_origin.tsv` | the same per sample and segment, per run, and the agreement on jointly classified ends with its intervals (also: of the ends both call internal, the share with the same primer) |
 | `sites/listed_sites.tsv`, `agreement_by_distance.tsv` | the sites of `internal_sites.tsv` with their distance from the terminus; the measure of `site_agreement.tsv` within and beyond the terminal window (10 bases) |
 | `sites/sites_read_by_read.tsv`, `distribution.tsv`, `recurrent_read_by_read.tsv` | every site of every sample, read by read: what flucut called the mapping's internal ends there; the distribution of the share found; the sites merged over the samples |
 | `sites/missed_site_probes.tsv` | the probe flucut reads at the sites it misses, against the references of the stored outputs and the current built-in ones |

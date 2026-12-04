@@ -9,7 +9,7 @@ import numpy as np
 
 from . import __version__
 from .ends import (CLIP_SLACK, FLANK_MAX_DIFF, MAX_OUTER_ALIGNED,
-                   MIN_PRIMER, NOT_THE_PLACE, SITE_MAX_EDITS,
+                   MIN_PRIMER, NOT_THE_PLACE, TERMINAL_MAX_ERRORS,
                    SITE_PRIMER_END, SITE_PRIMER_END_LEN, SITE_SHIFT,
                    TERMINAL_BASES, TERMINAL_BASES_PER_MISMATCH)
 from .flucut_classes import TERMINAL_WINDOW
@@ -212,7 +212,7 @@ def build_summary(config, params, references, evidence, counts, measured,
             "clip_slack": CLIP_SLACK, "min_primer": MIN_PRIMER,
             "max_outer_aligned": MAX_OUTER_ALIGNED,
             "flank_max_diff": FLANK_MAX_DIFF,
-            "site_max_edits": SITE_MAX_EDITS,
+            "terminal_max_errors": TERMINAL_MAX_ERRORS,
             "site_primer_end": [SITE_PRIMER_END, SITE_PRIMER_END_LEN],
             "site_shift": SITE_SHIFT,
             "terminal_bases": list(TERMINAL_BASES),
@@ -245,6 +245,8 @@ def build_summary(config, params, references, evidence, counts, measured,
                       "strand": nested_counts(counts, "unit_strand")},
         "ends": nested_counts(counts, "end"),
         "end_calls": nested_counts(counts, "end_call"),
+        # side, primer, origin, errors: the ends with a primer
+        "end_errors": nested_counts(counts, "end_errors"),
         "primer_search": {
             "errors": nested_counts(counts, "primer_errors"),
             "before_primer": {

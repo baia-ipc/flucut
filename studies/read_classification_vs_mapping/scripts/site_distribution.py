@@ -125,15 +125,17 @@ def read_by_read(results: str, refs: dict, frefs: dict) -> pd.DataFrame:
     t = t[t.mapping == "internal"].copy()
     t["outcome"] = flucut_outcome(t, refs, frefs, sid, t.segment)
     t = t.groupby(["end", "segment", "mapping_reference",
-                   "mapping_position", "mapping_distance", "outcome"],
-                  as_index=False).ends.sum()
+                   "mapping_position", "mapping_distance", "mapping_primer",
+                   "outcome"], as_index=False).ends.sum()
     wide = t.pivot_table(index=["end", "segment", "mapping_reference",
+                                "mapping_primer",
                                 "mapping_position", "mapping_distance"],
                          columns="outcome", values="ends",
                          aggfunc="sum", fill_value=0).reset_index()
-    wide = wide.sort_values(["end", "mapping_reference",
+    wide = wide.sort_values(["end", "mapping_reference", "mapping_primer",
                              "mapping_position"])
-    wide["site"] = wide.groupby(["end", "mapping_reference"])[
+    wide["site"] = wide.groupby(["end", "mapping_reference",
+                                 "mapping_primer"])[
         "mapping_position"].transform(cluster)
     wide.insert(0, "sample_id", sid)
     frames.append(wide)
@@ -143,7 +145,8 @@ def read_by_read(results: str, refs: dict, frefs: dict) -> pd.DataFrame:
   for c in outcomes:
     if c not in table:
       table[c] = 0
-  keys = ["sample_id", "end", "segment", "mapping_reference", "site"]
+  keys = ["sample_id", "end", "segment", "mapping_reference",
+          "mapping_primer", "site"]
   agg = {c: "sum" for c in outcomes}
   agg.update(mapping_position="min", mapping_distance="min")
   sites = table.groupby(keys, as_index=False, sort=False).agg(agg)
@@ -155,7 +158,8 @@ def read_by_read(results: str, refs: dict, frefs: dict) -> pd.DataFrame:
   sites["mapping_distance"] = sites.mapping_distance.astype(int)
   return sites.drop(columns="site")[
       ["sample_id", "end", "segment", "mapping_reference",
-       "mapping_position", "mapping_distance", "ends_mapping"]
+       "mapping_primer", "mapping_position", "mapping_distance",
+       "ends_mapping"]
       + outcomes + ["found_share"]]
 
 
@@ -173,15 +177,15 @@ def distribution(sites: pd.DataFrame) -> pd.DataFrame:
 
 
 def recurrent(sites: pd.DataFrame) -> pd.DataFrame:
-  """Sites merged over the samples (same reference and end, positions
-  at most MERGE apart)."""
+  """Sites merged over the samples (same reference, end and primer,
+  positions at most MERGE apart)."""
   outcomes = ["internal, same place", "internal elsewhere", "terminal",
               "not located", "no primer"]
-  s = sites.sort_values(["end", "mapping_reference", "mapping_position"])
-  s = s.assign(site=s.groupby(["end", "mapping_reference"])[
+  keys = ["end", "mapping_reference", "mapping_primer"]
+  s = sites.sort_values(keys + ["mapping_position"])
+  s = s.assign(site=s.groupby(keys)[
       "mapping_position"].transform(cluster))
-  merged = s.groupby(["end", "mapping_reference", "site"],
-                     as_index=False).agg(
+  merged = s.groupby(keys + ["site"], as_index=False).agg(
       segment=("segment", "first"),
       position=("mapping_position",
                 lambda p: int(np.average(p, weights=s.loc[p.index,

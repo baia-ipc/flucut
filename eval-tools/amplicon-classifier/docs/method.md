@@ -63,45 +63,68 @@ segment from the conserved terminus (the base right after the terminus
 is at distance 0; a reference record without the terminus counts from
 its own first or last base), internal farther inside. The primer of an
 end is the conserved terminus of Uni12 (`AGCRAAAGCAGG`) or Uni13
-(`AGTAGAAACAAGG`), found by edit distance with at most 2 edits at the
-start of the alignment, in the unaligned read bases before it or in
-the aligned ones (at a terminus, and partly at a priming site, the
-primer matches the reference and is aligned); a match counts only when
-at most 3 aligned read bases, which continue the reference, lie on its
-outer side, so that a read running on through a primer-like stretch of
-genome does not end at it. The read bases between the primer and the
-first aligned base are template too, so the end lies that many bases
-farther out than the alignment begins. When more than 5 such bases lie
-between them, they are aligned on their own to the template beside the
-terminus (whole read stretch, free end on the reference): with at most
-40% differences the end is terminal and the amplicon lacks the
-reference between them and the alignment (a deletion when at least 80
-bases), otherwise the end is *undetermined*: when the read beside a
-primer does not align, the mapping cannot say where the end lies, so it
-gives no verdict. At the 3′ end, an end
-placed inside the segment is terminal when the read bases beside its
-primer (4 to 12, at most one mismatch in 6) are the template beside the
-terminus and differ from the reference at the place at 2 bases or more:
-the read is a deletion read whose junction lies there. Otherwise it is
-internal only if the reference where its primer would lie resembles
-the primer (at most 6 edits over its length, or 3 of its 4 bases beside
-the template matching the primer's 3′ end, at the place or 1 base
-from it), and else undetermined. At a terminus the primer is the
-terminus itself, so an alignment that covers at least 6 of its bases
-gives the end its primer, whole or cut short. An end without a
-primer is *undetermined* when 6 to 11 read bases lie before its
-alignment, where a primer cut short may lie, when its alignment
-reaches the terminal window with fewer terminus bases left, where a
-primer may have been trimmed, or when another alignment of the same
-read lies there (a rearranged read); otherwise it has *no primer*.
-Each end is thus terminal, internal, without a primer, or
-undetermined. The amplicon takes flucut's category by flucut's precedence: `deletion`; else
-`internal_5p` (an internal Uni12 primer at the 5′ end); else
-`internal_3p` (an internal Uni13 or Uni12 primer at the 3′ end); else
-`full` (a terminal primer at the 5′ end); else `fragment`; it is
-`undetermined` when the end that decides is undetermined. As in
-flucut, the 5′ end counts only a Uni12 primer. Alignments of fewer
-than 30 bases are ignored.
+(`AGTAGAAACAAGG`), found by edit distance at the start of the
+alignment, in the unaligned read bases before it or in the aligned ones
+(at a terminus, and partly at a priming site, the primer matches the
+reference and is aligned); a match counts only when at most 3 aligned
+read bases, which continue the reference, lie on its outer side, so
+that a read running on through a primer-like stretch of genome does not
+end at it. The read bases between the primer and the first aligned base
+are template too, so the end lies that many bases farther out than the
+alignment begins. When more than 5 such bases lie between them, they
+are aligned on their own to the template beside the terminus (whole
+read stretch, free end on the reference): with at most 40% differences
+the end is terminal (at the 3′ end only after Uni13) and the amplicon
+lacks the reference between them and the alignment (a deletion when at
+least 80 bases), otherwise the end is *undetermined*: when the read beside a primer does not align, the
+mapping cannot say where the end lies, so it gives no verdict.
+
+**The 5′ end.** The primer is the one of the two with the fewest edits,
+at most 2. At a terminus the primer is the terminus itself, so an
+alignment that covers at least 6 of its bases gives the end its primer,
+whole or cut short.
+
+**The 3′ end.** Uni13 is searched first, Uni12 only where Uni13 is not
+found within its limit; at a terminus Uni12 is not a primer of the 3′
+end. In order: Uni13 with at most 2 edits; the aligned terminus, as at
+the 5′ end; Uni13 with up to 4 edits at the terminus; Uni12 with at
+most 2 edits inside the segment. An end is:
+
+1. *terminal* when its alignment ends at most 10 bases from the
+   terminus and the read carries Uni13 there with at most 4 edits, over
+   the part of the primer present (at least 6 bases; an alignment which
+   covers 6 or more terminus bases is that part);
+2. *terminal* on a deletion read when the read carries Uni13 inside the
+   segment and the 4 to 12 read bases beside it (at most one mismatch
+   in 6) are the template beside the terminus and differ from the
+   reference at the place at 2 bases or more: the junction lies there;
+3. *internal* when the read carries Uni13, or else Uni12, with at most
+   2 edits inside the segment, and (a) the reference beside the end
+   matches the primer's 3′ end, 3 of its 4 bases next to the template,
+   at the place or 1 base off, and (b) the read's primer stretch has
+   fewer edits from the primer than from the reference beyond the place
+   (the stretch whole against a prefix of the reference there, at the
+   place or 1 base off);
+4. *without a primer* when no primer is found within these limits, or
+   the read's stretch has fewer edits from the reference than from the
+   primer: the read ends at genome which reads like the primer;
+5. *undetermined* when the read's stretch is as close to the reference
+   as to the primer, or the reference does not match the primer's 3′
+   end, or by the rules of both ends below.
+
+**Both ends.** An end without a primer is *undetermined* when 6 to 11
+read bases lie before its alignment, where a primer cut short may lie,
+when its alignment reaches the terminal window with fewer terminus
+bases left, where a primer may have been trimmed, or when another
+alignment of the same read lies there (a rearranged read); otherwise it
+has *no primer*. Each end is thus terminal, internal, without a
+primer, or undetermined. The amplicon takes flucut's category by
+flucut's precedence: `deletion`; else `internal_5p` (an internal Uni12
+primer at the 5′ end); else `internal_3p` (an internal Uni13 or Uni12
+primer at the 3′ end); else `full` (a terminal primer at the 5′ end);
+else `fragment`; it is `undetermined` when the end that decides is
+undetermined. As in flucut, the 5′ end counts only a Uni12 primer.
+Alignments of fewer than 30 bases are ignored.
 
 The constants were chosen on three simulated samples (H1N1 and H3N2,
 R9 and R10 error profiles, 200,000 reads each), where the errors of the
@@ -115,7 +138,8 @@ real deletion reads, which the simulation lacks), and then fixed:
 | `ends.MAX_OUTER_ALIGNED` | 3 | the class definition shared with flucut: a primer-like match with 4 or more read bases beyond it that continue the genome is not a read end |
 | `ends.FLANK_MAX_DIFF` | 0.4 | random bases differ from the template beside the terminus at 40–60% (none below 40% for 40 bases or more); the flanks of deletion reads at 10–45%, most below 40% (NA 5′ ends of Run_25 barcode01: 90%; NS 3′ ends of Run_30 barcode22: 98%) |
 | `ends.TERMINAL_BASES`, `TERMINAL_BASES_PER_MISMATCH`, `NOT_THE_PLACE` | 4–12, 6, 2 | the 3′ flank of deletion reads is 4–12 bases between the primer and the junction; Nanopore errors allow one mismatch in 6; 2 differences from the reference at the place keep real sites whose own template resembles the terminus |
-| `ends.SITE_MAX_EDITS`, `SITE_PRIMER_END`, `SITE_SHIFT` | 6, 3 of 4, 1 | every listed real 3′ site passes (PA 2116, PB1 305, HA 63, NS 366, NA 729: 4–7 edits); the simulated sites (at most 5 mismatches) fail at 2.4% of their R9 ends without the shift, mostly places 1 base off, and at 0.25% with it |
+| `ends.TERMINAL_MAX_ERRORS` | 4 | the edits of Uni13 at a terminus, where the alignment places the end and a chance match does not move it |
+| `ends.SITE_PRIMER_END`, `SITE_SHIFT` | 3 of 4, 1 | every listed real 3′ site passes (PA 2116, PB1 305, HA 63, NS 366, NA 729); without the shift the simulated sites fail at 2.4% of their R9 ends, mostly places 1 base off, and at 0.25% with it |
 | `ends.MIN_PRIMER` | 6 | the simulation keeps a cut primer of 6 bases or more; 8 loses 1.7% of the terminal ends |
 | `flucut_classes.TERMINAL_WINDOW`, `MIN_DELETION` | 10, 80 | flucut's definitions of the classes |
 
@@ -150,9 +174,11 @@ have more errors than R10 reads). Run it with
   ends less exact. The read identity in the report tells how close the
   adapted reference is.
 - Internal priming within the terminal window counts as terminal.
-- An end at a stretch of the genome that reads like a primer counts as
-  internal priming: the mapping cannot, and need not, tell an annealed
-  primer from genome that reads like it.
+- At the 3′ end, a read which ends at a stretch of genome reading like
+  a primer has no primer there when its last bases are closer to the
+  genome than to the primer, and is undetermined when they are as close
+  to both: the mapping cannot tell an annealed primer from genome which
+  reads like it, unless the read itself does.
 - The reads which do not map are described (primers, groups, a typical
   sequence), not identified.
 - The subtype is the one named by the closest reference of the set: a

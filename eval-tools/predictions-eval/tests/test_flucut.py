@@ -184,9 +184,10 @@ def test_uni12_primer_at_the_right_end(reference, params):
     """A Uni12-side primer at the right end (tags ff, of, mf) is compared
     with the right end of the mapping, the same physical end."""
     flank = random_seq(30, 31)
-    # the genome beyond the place resembles the primer, as at a site
-    reference = replace(reference, seq=reference.seq[:400] + revcomp(UNI12)
-                        + reference.seq[412:])
+    # the genome beyond the place matches the primer's 3' end, as at a
+    # site
+    reference = replace(reference, seq=reference.seq[:400]
+                        + revcomp(UNI12)[:4] + reference.seq[404:])
     template = reference.seq[12:400]
     read = flank + UNI12 + template + revcomp(UNI12) + flank
     aln = exact_alignment(reference, read, 42, 12, 388)
@@ -201,6 +202,11 @@ def test_uni12_primer_at_the_right_end(reference, params):
     assert counts["position", "right", "0"] == 1
     assert counts["flucut_site", "ref", "right", "12", 400] == 1
     assert counts["category", "full", "internal_3p"] == 1
+    # the 3' end by the mapping's primer, and the primers of an end both
+    # call internal
+    assert counts["origin_3p_by_primer", "Uni12", "internal",
+                  "internal"] == 1
+    assert counts["primer_both_internal", "right", "ff", "ff"] == 1
 
 
 def test_ends_paired_by_their_place_in_the_read(reference, params):

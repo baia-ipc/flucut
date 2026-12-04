@@ -50,6 +50,14 @@ def _compare_unit(part: dict, category: str, unit: TableUnit,
                pair.mapping_call] += 1
         counts["primer", pair.side, pair.flucut_primer or "none",
                pair.mapping.flucut_primer or "none"] += 1
+        if pair.side == "right":
+            # the 3' ends split by the primer the mapping finds there
+            counts["origin_3p_by_primer", pair.mapping.primer or "none",
+                   pair.flucut_call, pair.mapping_call] += 1
+        if pair.flucut_call == pair.mapping_call == "internal":
+            counts["primer_both_internal", pair.side,
+                   pair.flucut_primer or "none",
+                   pair.mapping.flucut_primer or "none"] += 1
         if pair.flucut_position and pair.mapping.primer:
             ref, pos, _ = pair.flucut_position
             bucket = _delta_bucket(pos - pair.mapping.pos) \

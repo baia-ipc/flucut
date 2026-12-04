@@ -212,8 +212,9 @@ def with_site(reference, at, site):
 
 
 def test_uni12_primer_at_the_3_prime_end(reference, params):
-    # a Uni12-side primer annealed inside, on the other strand: flucut's ff
-    reference = with_site(reference, 300, revcomp(UNI12))
+    # a Uni12-side primer annealed inside, on the other strand: flucut's ff;
+    # the genome there matches the primer's 3' end only
+    reference = with_site(reference, 300, revcomp(UNI12)[:4])
     read = FLANK + reference.seq[:300] + revcomp(UNI12) + FLANK
     aln = exact_alignment(reference, read, 30, 0, 300)
     (unit,), _, _ = units_of(reference, params, [aln])
@@ -346,3 +347,45 @@ def test_3_prime_site_whose_template_resembles_the_terminus(reference,
     aln = exact_alignment(ref, read, 30, 0, 300)
     (unit,), _, _ = units_of(ref, params, [aln])
     assert (unit.right.call, unit.right.pos) == ("internal", 299)
+
+
+def test_3_prime_read_ending_at_genome_like_the_primer(reference, params):
+    # the genome beyond the place is Uni13 with 2 differences: a read
+    # which carries the genome there has no primer; one which differs
+    # from the genome and from the primer at one base each is
+    # undetermined; the primer itself is internal
+    site = "CCTTGTTTCTAAA"
+    ref = with_site(reference, 300, site)
+    for stretch, call in ((site, "no primer"),
+                          ("CCTTGTTTCTACA", "undetermined"),
+                          (UNI13_RC, "internal")):
+        read = FLANK + ref.seq[:300] + stretch + FLANK
+        aln = exact_alignment(ref, read, 30, 0, 300)
+        (unit,), _, _ = units_of(ref, params, [aln])
+        assert unit.right.call == call
+
+
+def test_3_prime_uni13_searched_before_uni12(reference, params):
+    # read ends at the terminus: Uni13 with 2 errors (as close to
+    # Uni12) and with 3 (1 from Uni12) is Uni13; with 5 errors from
+    # each it is no primer, and the end, in the terminal window,
+    # undetermined
+    for primer, kind, call in (("CCTGCTTCTACT", "13", "terminal"),
+                               ("CCTGCTTTGCTACT", "13", "terminal"),
+                               ("CCAGGTAGCAAAA", "none", "undetermined")):
+        read = FLANK + reference.seq[:587] + primer + FLANK
+        aln = exact_alignment(reference, read, 30, 0, 587)
+        (unit,), _, _ = units_of(reference, params, [aln])
+        assert (unit.right.kind, unit.right.call) == (kind, call)
+
+
+def test_3_prime_uni12_beside_the_terminal_template_is_no_terminus(
+        reference, params):
+    # the read bases between Uni12 and a distant alignment are the
+    # template beside the 3' terminus: at the 3' end Uni12 is no primer
+    # of a terminus, and the end is undetermined
+    read = FLANK + reference.seq[:200] + reference.seq[560:587] + \
+        revcomp(UNI12) + FLANK
+    aln = exact_alignment(reference, read, 30, 0, 200)
+    (unit,), _, _ = units_of(reference, params, [aln])
+    assert (unit.right.kind, unit.right.call) == ("12", "undetermined")

@@ -54,7 +54,10 @@ each, in their order in the read:
   located or without a primer counts against the call; flucut's
   not-located ends are reported as a share of its calls, with what the
   mapping says of them, but not scored; the undetermined ends are
-  excluded and counted apart. The primers of
+  excluded and counted apart. The 3′ ends are scored also apart by the
+  primer the mapping finds there (Uni13, Uni12, none: flucut's tags
+  `fr` and `ff`), and the primers named at the ends both call internal
+  are counted. The primers of
   the pair are counted too, by flucut's tags (`fl`, `fr`, `ff`);
 - **position**: `ml`/`mr`/`mf` against the mapped end, in buckets (0, 1-2,
   3-5, 6-20, more than 20 bases, other reference);

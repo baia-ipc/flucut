@@ -138,5 +138,25 @@ def test_ends_paired_by_their_place_in_the_read(tmp_path):
                            {"ref": (600, 12, 13)}, 60, str(out)))
   with gzip.open(out / "s.ends.tsv.gz", "rt") as handle:
     lines = [line.rstrip("\n").split("\t") for line in handle][1:]
-  assert ["5'", "HA", "internal", "61", "internal", "61", "1"] in lines
-  assert ["3'", "HA", "no primer", ".", "terminal", "0", "1"] in lines
+  # with both primers, as flucut's tags
+  assert ["5'", "HA", "internal", "61", "fr", "internal", "61", "fl",
+          "1"] in lines
+  assert ["3'", "HA", "no primer", ".", ".", "terminal", "0", "fr",
+          "1"] in lines
+
+
+def test_same_primer_of_the_ends_both_call_internal(monkeypatch):
+  monkeypatch.setattr(precision_recall, "run_of", lambda sid: sid)
+  stored = pd.DataFrame([("s", "3'", "internal", "internal", 10)],
+                        columns=["sample_id", "end", "flucut", "mapping",
+                                 "ends"])
+  recomputed = pd.DataFrame(
+      [("s", "3'", "internal", "internal", "fr", "fr", 6),
+       ("s", "3'", "internal", "internal", "fr", "ff", 4),
+       ("s", "3'", "terminal", "internal", "fr", "ff", 9)],
+      columns=["sample_id", "end", "flucut", "mapping", "flucut_primer",
+               "mapping_primer", "ends"])
+  table = precision_recall.same_origin(stored, recomputed, {"s": "R10"})
+  row = table[(table.stratum == "same primer, both internal")
+              & (table.end == "3'")].iloc[0]
+  assert (row.agree, row.called_by_both) == (6, 10)

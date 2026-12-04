@@ -64,8 +64,10 @@ flucut predicts below the measured one, on the same scale.
 ## All numbers
 
 Folded at the start: the complete amplicons, measured and by flucut;
-the comparison read by read (origin and position of the ends, bases
-removed, counts of the run, amplicons in a read, read origin), the
+the comparison read by read (origin and position of the ends, the 3′
+ends also split by the primer the mapping finds there, Uni13 or Uni12,
+and the primers of the ends both call internal; bases removed, counts
+of the run, amplicons in a read, read origin), the
 sites only flucut reports, and the reads flucut did not write.
 
 ## Overview of several samples

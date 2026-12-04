@@ -114,6 +114,13 @@ def build_summary(config, classified, counts: Counter, predicted, shown,
         "scores": origin_scores(origin),
         "position": nested_counts(counts, "position"),
         "primer": nested_counts(counts, "primer"),
+        # the 3' ends by the mapping's primer (Uni13, Uni12, none), and
+        # the primers of the ends both call internal
+        "origin_3p_by_primer": nested_counts(counts, "origin_3p_by_primer"),
+        "scores_3p_by_primer": origin_scores(
+            nested_counts(counts, "origin_3p_by_primer")),
+        "primer_both_internal": nested_counts(counts,
+                                              "primer_both_internal"),
         "category": nested_counts(counts, "category"),
         "trim": nested_counts(counts, "trim"),
         "primer_bases_left": {str(k): v for k, v in sorted(

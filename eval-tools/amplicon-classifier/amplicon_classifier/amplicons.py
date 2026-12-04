@@ -155,7 +155,7 @@ def _ends(first: Alignment, last: Alignment, ref: Reference,
     lo = _free_from(q0, flipped)
     right = call_end(rc, lo, q0, lambda q: size - 1 - last.ref_of(
         max(n - 1 - q, last.qs), False), revcomp(ref.seq), ref.t13,
-        p.oligos[1], lo == 0, check_site=True)
+        p.oligos[1], lo == 0, facing=p.oligos[0])
     ends = []
     for side, c, oriented in (("left", left, seq), ("right", right, rc)):
         start = c.hit.start if c.hit else c.q

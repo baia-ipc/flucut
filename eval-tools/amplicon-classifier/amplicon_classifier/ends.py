@@ -18,7 +18,8 @@ from typing import Callable
 import edlib
 
 from .flucut_classes import TERMINAL_WINDOW, UNDETERMINED, place_of_distance
-from .primers import EQUALITIES, PRIMER_LEN, Hit, Oligo, distance, find
+from .primers import (EQUALITIES, MAX_ERRORS, PRIMER_LEN, Hit, Oligo,
+                      distance, find)
 
 # template bases the aligner may leave unaligned next to the primer;
 # a primer farther from the alignment has its template not aligned
@@ -35,15 +36,16 @@ MAX_OUTER_ALIGNED = 3
 # the template beside the terminus at no more than this share of them
 # are that template, too divergent for the aligner (see docs/method.md)
 FLANK_MAX_DIFF = 0.4
-# at the 3' end, the reference where the primer of an internal end would
-# lie resembles it: at most this many edits from it, or at least
-# SITE_PRIMER_END of the SITE_PRIMER_END_LEN bases beside the template
-# matching the primer's 3' end
-SITE_MAX_EDITS = 6
+# at the 3' end, Uni13 at a terminus may have this many edits (over the
+# part of it present); inside the segment, and Uni12, MAX_ERRORS
+TERMINAL_MAX_ERRORS = 4
+# at the 3' end, the reference where the primer of an internal end lies
+# matches the primer's 3' end: at least SITE_PRIMER_END of the
+# SITE_PRIMER_END_LEN bases next to the template
 SITE_PRIMER_END_LEN = 4
 SITE_PRIMER_END = 3
 # the place of an end may be off by this many bases either way (read
-# errors next to the primer): the site is looked for at each
+# errors next to the primer): the reference is compared at each
 SITE_SHIFT = 1
 # at the 3' end, the read bases beside the primer of an internal end are
 # compared with the template beside the terminus (at least the first
@@ -78,21 +80,37 @@ def flank_differences(flank: str, ref_seq: str, terminus: int
     return found["editDistance"], found["locations"][0][1] + 1
 
 
-def primer_like_site(ref_seq: str, pos: int, oligo: Oligo) -> bool:
-    """Whether the reference bases where `oligo` would lie, before
-    `pos` (give or take SITE_SHIFT), resemble it (see SITE_MAX_EDITS)."""
-    n, k = len(oligo.seq), SITE_PRIMER_END_LEN
+def primer_end_site(ref_seq: str, pos: int, oligo: Oligo) -> bool:
+    """Whether the reference bases next to the template before `pos`
+    (give or take SITE_SHIFT) match the 3' end of `oligo` (see
+    SITE_PRIMER_END)."""
+    k = SITE_PRIMER_END_LEN
     for end in range(pos - SITE_SHIFT, pos + SITE_SHIFT + 1):
-        site = ref_seq[max(0, end - n):max(0, end)]
-        if len(site) < n:
-            continue
-        edits = edlib.align(oligo.seq, site, mode="NW", task="distance",
-                            additionalEqualities=EQUALITIES)["editDistance"]
+        site = ref_seq[max(0, end - k):max(0, end)]
         same = sum(a == b or (a, b) in EQUALITIES
-                   for a, b in zip(oligo.seq[-k:], site[-k:]))
-        if edits <= SITE_MAX_EDITS or same >= SITE_PRIMER_END:
+                   for a, b in zip(oligo.seq[-k:], site))
+        if len(site) == k and same >= SITE_PRIMER_END:
             return True
     return False
+
+
+def primer_or_genome(stretch: str, ref_seq: str, pos: int, oligo: Oligo
+                     ) -> int:
+    """Whether the read's primer stretch is closer (in edits) to `oligo`
+    (1) or to the reference which continues the template beyond `pos`,
+    give or take SITE_SHIFT (-1); 0 for a tie. The stretch is compared
+    whole with the primer, and with the reference from the place on
+    (a prefix of it)."""
+    to_primer = edlib.align(stretch, oligo.seq, mode="NW", task="distance",
+                            additionalEqualities=EQUALITIES)["editDistance"]
+    to_genome = len(stretch)
+    back = stretch[::-1]
+    for end in range(pos - SITE_SHIFT, pos + SITE_SHIFT + 1):
+        genome = ref_seq[max(0, end - 2 * len(stretch)):max(0, end)][::-1]
+        if genome:
+            to_genome = min(to_genome, edlib.align(
+                back, genome, mode="SHW", task="distance")["editDistance"])
+    return (to_primer < to_genome) - (to_primer > to_genome)
 
 
 def differences(read: str, template: str) -> int:
@@ -114,54 +132,120 @@ def terminal_bases(seq: str, q: int, ref_seq: str, terminus: int) -> int:
     return 0
 
 
+def _placed(hit: Hit | None, q0: int, place: Callable[[int], int]
+            ) -> tuple[Hit, int] | None:
+    """A primer next to the alignment beginning at `q0`, with the first
+    template base it gives the end (the read bases between them are
+    template); None if it lies too far out, or has more than
+    MAX_OUTER_ALIGNED aligned bases on its outer side."""
+    if hit is None or hit.end < q0 - CLIP_SLACK or \
+            hit.start - q0 > MAX_OUTER_ALIGNED:
+        return None
+    q = hit.end
+    return hit, (place(q) if q >= q0 else place(q0) - (q0 - q))
+
+
+def _near_primer(seq: str, first: int, last: int, q0: int,
+                 place: Callable[[int], int], terminus: int, oligo: Oligo,
+                 facing: Oligo | None, late: bool = False
+                 ) -> tuple[Hit, int] | None:
+    """The primer next to the alignment and the place it gives the end.
+    At the 5' end the best of the primers; at the 3' end (`facing`:
+    Uni12 there) Uni13 (`oligo`), or with `late` (where neither it nor
+    the aligned terminus is the primer) Uni13 with up to
+    TERMINAL_MAX_ERRORS edits at the terminus, else Uni12 inside the
+    segment."""
+    if facing is None:
+        return _placed(find(seq, first, last), q0, place)
+    if not late:
+        return _placed(find(seq, first, last, (oligo,)), q0, place)
+    found = _placed(find(seq, first, last, (oligo,),
+                         max_errors=TERMINAL_MAX_ERRORS), q0, place)
+    if found and found[1] - terminus <= TERMINAL_WINDOW:
+        return found
+    found = _placed(find(seq, first, last, (facing,)), q0, place)
+    if found and found[1] - terminus > TERMINAL_WINDOW:
+        return found
+    return None
+
+
+def _internal_three_prime(seq: str, near: Hit, pos: int, ref_seq: str,
+                          terminus: int, q0: int, place: Callable[[int], int]
+                          ) -> EndCall:
+    """The call of a 3' end whose primer `near` lies inside the segment,
+    at `pos` (see docs/method.md, classes 2 to 5)."""
+    q = near.end
+    if near.oligo.kind == "13":
+        # read bases beside Uni13 which are the template beside the
+        # terminus and not the reference at the place: a deletion read,
+        # whose junction lies there
+        flank = terminal_bases(seq, q, ref_seq, terminus)
+        if flank and differences(seq[q:q + flank],
+                                 ref_seq[pos:pos + flank]) >= NOT_THE_PLACE:
+            return EndCall(near, "terminal", terminus, q, 0, flank)
+    closer = primer_or_genome(seq[near.start:near.end], ref_seq, pos,
+                              near.oligo)
+    if closer < 0:
+        # a read which ends at genome reading like the primer
+        start = place(q0)
+        return EndCall(None, None, start, q0, start - terminus)
+    if closer == 0 or not primer_end_site(ref_seq, pos, near.oligo):
+        # a primer as close to the genome as to the primer, or at a
+        # reference unlike its 3' end: the mapping cannot tell
+        return EndCall(near, UNDETERMINED, pos, q, pos - terminus)
+    return EndCall(near, "internal", pos, q, pos - terminus)
+
+
 def call_end(seq: str, lo: int, q0: int, place: Callable[[int], int],
              ref_seq: str, terminus: int, oligo: Oligo, at_read_end: bool,
-             check_site: bool = False) -> EndCall:
+             facing: Oligo | None = None) -> EndCall:
     """The call of the end whose alignment begins at `q0` of `seq`;
     `lo`: where the read bases free of other alignments begin (0 at the
     end of the read); `place(q)`: the reference position of read base
     `q`; `ref_seq`: the reference, oriented as `seq`; `terminus`: the
     first template base of the reference, whose
-    conserved terminus is that of `oligo`; `check_site`: an internal end
-    needs a primer-like reference where its primer lies (the 3' end)."""
-    near = find(seq, max(lo, q0 - CLIP_SLACK - PRIMER_LEN),
-                q0 + MAX_OUTER_ALIGNED + PRIMER_LEN)
-    if near is not None and near.end >= q0 - CLIP_SLACK and \
-            near.start - q0 <= MAX_OUTER_ALIGNED:
-        # the read bases between the primer and the alignment are
-        # template: the template begins that many bases farther out
-        q = near.end
-        pos = place(q) if q >= q0 else place(q0) - (q0 - q)
-        origin = place_of_distance(pos - terminus)
-        if check_site and origin == "internal":
-            # read bases beside the primer which are the template beside
-            # the terminus and not the reference at the place: a
-            # deletion read, whose junction lies there
-            flank = terminal_bases(seq, q, ref_seq, terminus)
-            if flank and differences(seq[q:q + flank],
-                                     ref_seq[pos:pos + flank]) >= \
-                    NOT_THE_PLACE:
-                return EndCall(near, "terminal", terminus, q, 0, flank)
-            # else no primer anneals at a template unlike it: the
-            # mapping does not say where the end lies
-            if not primer_like_site(ref_seq, pos, near.oligo):
-                origin = UNDETERMINED
-        return EndCall(near, origin, pos, q, pos - terminus)
+    conserved terminus is that of `oligo`; `facing`: at the 3' end, the
+    other primer (Uni12), searched only where `oligo` is not found."""
+    three_prime = facing is not None
+    window = (max(lo, q0 - CLIP_SLACK - PRIMER_LEN),
+              q0 + MAX_OUTER_ALIGNED + PRIMER_LEN)
+    near = _near_primer(seq, *window, q0, place, terminus, oligo, facing)
     pos = place(q0)
     covered = terminus - pos
-    if covered >= MIN_PRIMER:
-        # the alignment covers the terminus: that is the primer
+    if near is None and covered >= MIN_PRIMER:
+        # the alignment covers the terminus: that is the primer, whole
+        # or cut short (at the 3' end with at most TERMINAL_MAX_ERRORS
+        # edits over the bases present)
         q = q0 + covered
         errors = distance(oligo.seq[-covered:], seq[q0:q])
-        return EndCall(Hit(oligo, q0, q, errors), "terminal", terminus, q, 0)
-    far = find(seq, lo, q0 - CLIP_SLACK) if at_read_end else None
+        if not three_prime or errors <= TERMINAL_MAX_ERRORS:
+            return EndCall(Hit(oligo, q0, q, errors), "terminal", terminus,
+                           q, 0)
+    if near is None and three_prime:
+        near = _near_primer(seq, *window, q0, place, terminus, oligo,
+                            facing, late=True)
+    if near is not None:
+        hit, pos = near
+        origin = place_of_distance(pos - terminus)
+        if three_prime and origin == "internal":
+            return _internal_three_prime(seq, hit, pos, ref_seq, terminus,
+                                         q0, place)
+        return EndCall(hit, origin, pos, hit.end, pos - terminus)
+    far = None
+    if at_read_end and three_prime:
+        far = find(seq, lo, q0 - CLIP_SLACK, (oligo,)) or \
+            find(seq, lo, q0 - CLIP_SLACK, (facing,))
+    elif at_read_end:
+        far = find(seq, lo, q0 - CLIP_SLACK)
     if far is not None:
         # the bases between the primer and the alignment: the template
-        # beside the terminus (a deletion read); else the mapping does
-        # not say where the end lies
+        # beside the terminus (a deletion read; at the 3' end only after
+        # Uni13, Uni12 being no primer of a terminus there); else the
+        # mapping does not say where the end lies
         flank = seq[far.end:q0]
         diff, span = flank_differences(flank, ref_seq, terminus)
-        if diff <= FLANK_MAX_DIFF * len(flank):
+        if diff <= FLANK_MAX_DIFF * len(flank) and \
+                (not three_prime or far.oligo == oligo):
             return EndCall(far, "terminal", terminus, far.end, 0, span)
         return EndCall(far, UNDETERMINED, pos, q0, pos - terminus)
     # no primer: beside another alignment of the read (a rearranged

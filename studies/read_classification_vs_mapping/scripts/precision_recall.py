@@ -16,9 +16,10 @@ says of them. With intervals:
   together), which is the interval to quote.
 
 Strata: all samples and each chemistry, from the counts of the mapping
-summaries (end_origin_counts.tsv); each segment, from the ends
-recomputed from the per-read tables (end_calls/), with the recomputed
-total beside them for comparison.
+summaries (end_origin_counts.tsv); each segment, and each primer the
+mapping finds at an end (Uni13, Uni12), from the ends recomputed from
+the per-read tables (end_calls/), with the recomputed total beside them
+for comparison.
 
 Usage:
     precision_recall.py <results_dir>
@@ -30,7 +31,8 @@ and end: flucut's not-located ends and the mapping's calls of them),
 per_sample.tsv (one row per sample,
 segment, end and class), per_run.tsv (the same pooled per run, all
 segments), same_origin.tsv (the share of the ends both call terminal or
-internal with the same call, with its intervals) and
+internal with the same call, and of the ends both call internal with
+the same primer, with its intervals) and
 confusion_matrix.tsv (the cross-table of the end calls, pooled).
 """
 
@@ -52,6 +54,8 @@ COUNTS = ["tp", "fp", "fp_primer_seen", "fn", "tn"]
 ORIGINS = ("terminal", "internal")
 SEGMENTS = ["PB2", "PB1", "PA", "HA", "NP", "NA", "M", "NS"]
 CHEMISTRIES = ["R10", "R9", "not recorded"]
+# the primers of the mapping at the 3' end, by flucut's tags
+MAPPING_PRIMERS = (("fr", "Uni13"), ("ff", "Uni12"))
 
 
 def stored_table(results: str) -> pd.DataFrame:
@@ -64,8 +68,8 @@ def recomputed_table(results: str) -> pd.DataFrame:
   frames = []
   for sid in sample_ids():
     t = load_ends(results, sid)
-    t = t.groupby(["end", "segment", "flucut", "mapping"],
-                  as_index=False).ends.sum()
+    t = t.groupby(["end", "segment", "flucut", "mapping", "flucut_primer",
+                   "mapping_primer"], as_index=False).ends.sum()
     t.insert(0, "sample_id", sid)
     frames.append(t)
   return pd.concat(frames, ignore_index=True)
@@ -144,6 +148,11 @@ def strata(stored: pd.DataFrame, recomputed: pd.DataFrame,
   out += [("recomputed, all segments", "all", recomputed)]
   out += [("segment", g, recomputed[recomputed.segment == g])
           for g in SEGMENTS]
+  # the ends split by the primer the mapping finds there (flucut's tags:
+  # fr Uni13, ff Uni12 facing the 3' end)
+  out += [("primer of the mapping", name,
+           recomputed[recomputed.mapping_primer == tag])
+          for tag, name in MAPPING_PRIMERS]
   return out
 
 
@@ -176,18 +185,27 @@ def pooled_table(stored: pd.DataFrame, recomputed: pd.DataFrame,
   return pd.DataFrame(rows)
 
 
-def same_origin(stored: pd.DataFrame, chemistry: dict) -> pd.DataFrame:
-  """Ends called terminal or internal by both, with the same call:
-  pooled, with Wilson and run-bootstrap intervals."""
+def same_origin(stored: pd.DataFrame, recomputed: pd.DataFrame,
+                chemistry: dict) -> pd.DataFrame:
+  """Ends called terminal or internal by both, with the same call; and
+  ends both call internal, with the same primer (recomputed, as
+  flucut's tags): pooled, with Wilson and run-bootstrap intervals."""
   called = stored[stored.flucut.isin(ORIGINS)
                   & stored.mapping.isin(ORIGINS)]
   per_sample = called.assign(agree=np.where(
       called.flucut == called.mapping, called.ends, 0)).groupby(
       ["sample_id", "end"], as_index=False)[["agree", "ends"]].sum()
+  internal = recomputed[(recomputed.flucut == "internal")
+                        & (recomputed.mapping == "internal")]
+  same_primer = internal.assign(agree=np.where(
+      internal.flucut_primer == internal.mapping_primer, internal.ends,
+      0)).groupby(["sample_id", "end"], as_index=False)[
+      ["agree", "ends"]].sum()
   rows = []
   groups = [("all samples", "all", per_sample)] + [
       ("chemistry", c, per_sample[per_sample.sample_id.map(chemistry) == c])
-      for c in CHEMISTRIES]
+      for c in CHEMISTRIES] + [
+      ("same primer, both internal", "all", same_primer)]
   rng_stream = 1000
   for kind, name, table in groups:
     for end in ("both",) + END_NAMES:
@@ -260,8 +278,8 @@ def main(results: str) -> None:
   end_table(stored, recomputed, chemistry, not_located_counts,
             "not_located_share").to_csv(f"{out}/not_located.tsv",
                                         sep="\t", index=False)
-  same_origin(stored, chemistry).to_csv(f"{out}/same_origin.tsv",
-                                        sep="\t", index=False)
+  same_origin(stored, recomputed, chemistry).to_csv(
+      f"{out}/same_origin.tsv", sep="\t", index=False)
   confusion_matrix(stored).to_csv(f"{out}/confusion_matrix.tsv", sep="\t",
                                   index=False)
 

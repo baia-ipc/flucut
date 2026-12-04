@@ -73,18 +73,20 @@ def distance(query: str, target: str) -> int:
 
 
 def find(seq: str, first: int, last: int, oligos: tuple[Oligo, ...] =
-         OLIGOS, control: int | None = None) -> Hit | None:
-    """The best primer in seq[first:last]: the fewest errors, and of
-    equal ones the one ending last. With `control`, the controls of that
-    number are searched instead."""
+         OLIGOS, control: int | None = None, max_errors: int = MAX_ERRORS
+         ) -> Hit | None:
+    """The best primer in seq[first:last] with at most `max_errors`
+    edits: the fewest errors, and of equal ones the one ending last.
+    With `control`, the controls of that number are searched
+    instead."""
     best: Hit | None = None
     target = seq[max(0, first):max(0, last)]
     for oligo in oligos:
         query = oligo.seq if control is None else oligo.controls[control]
-        if len(target) < len(query) - MAX_ERRORS:
+        if len(target) < len(query) - max_errors:
             continue
         found = edlib.align(query, target, mode="HW", task="locations",
-                            k=MAX_ERRORS, additionalEqualities=EQUALITIES)
+                            k=max_errors, additionalEqualities=EQUALITIES)
         errors = found["editDistance"]
         if errors < 0:
             continue

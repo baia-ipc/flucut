@@ -19,11 +19,22 @@ def _share(value: float | None) -> str:
     return pct(value, 1, 2) if value is not None else "–"
 
 
+# the rows of the scores: each end, then the 3' ends by the primer the
+# mapping finds there
+SCORE_ROWS = (("origin", "left", "5′ end (Uni12 side)"),
+              ("origin", "right", "3′ end (Uni13 side)"),
+              ("origin_3p_by_primer", "Uni13", "3′ end, mapping: Uni13"),
+              ("origin_3p_by_primer", "Uni12", "3′ end, mapping: Uni12"),
+              ("origin_3p_by_primer", "none", "3′ end, mapping: no primer"))
+
+
 def _scores(f: dict) -> str:
     rows = []
-    for end, sc in origin_scores(f["origin"]).items():
-        label = dict(END_TITLES).get(end)
-        if not label or not sc["compared"]:
+    scored = {key: origin_scores(f.get(key) or {})
+              for key in ("origin", "origin_3p_by_primer")}
+    for key, end, label in SCORE_ROWS:
+        sc = scored[key].get(end)
+        if not sc or not sc["compared"]:
             continue
         flucut = ", ".join(f"{c} {n:,}" for c, n in
                            sc["excluded_by_flucut"].items() if n)
@@ -54,10 +65,19 @@ def _origin(f: dict) -> str:
             out.append(cross_table("primer: flucut \\ mapping", primers,
                                    PRIMER_TAGS, PRIMER_TAGS,
                                    {t: t for t in PRIMER_TAGS[:3]}))
+        internal = f.get("primer_both_internal", {}).get(end)
+        if internal:
+            out.append(cross_table(
+                "primer, ends both call internal: flucut \\ mapping",
+                internal, PRIMER_TAGS, PRIMER_TAGS,
+                {t: t for t in PRIMER_TAGS[:3]}))
     out.append(note("The ends are paired by their place in the read; the "
                     "side is the mapping's. Primers by flucut's tags: fl "
                     "(Uni12 side, 5′ end), fr (Uni13 side, 3′ end), ff "
-                    "(Uni12 side, 3′ end). TPR, FPR and precision are "
+                    "(Uni12 side, 3′ end). The 3′ ends are also split by "
+                    "the primer the mapping finds there (Uni13, Uni12, "
+                    "none). "
+                    "TPR, FPR and precision are "
                     "over the ends the mapping classifies; the ends it "
                     "leaves undetermined are excluded and counted "
                     "apart. The mapping has no not-located ends: "

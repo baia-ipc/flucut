@@ -76,7 +76,27 @@ def _ends(s: dict) -> str:
               left=2),
         note(f"Terminal ends within 2 bases of the terminus: left "
              f"{exact['left']}, right {exact['right']}."),
+        _three_prime_errors(s),
         hint="terminal or internal, by primer")
+
+
+def _three_prime_errors(s: dict) -> str:
+    """The 3' ends with a primer by primer, class and primer errors."""
+    errors = s.get("end_errors", {}).get("right", {})
+    columns = sorted({int(e) for by_origin in errors.values()
+                      for by_error in by_origin.values() for e in by_error})
+    rows = []
+    for primer in ("Uni13", "Uni12"):
+        for origin in ("terminal", "internal", "undetermined"):
+            counts = errors.get(primer, {}).get(origin, {})
+            if counts:
+                rows.append([primer, origin] + [
+                    counts.get(str(e), 0) for e in columns] +
+                    [sum(counts.values())])
+    if not rows:
+        return ""
+    return table(["primer", "3′ end", *(f"{e} errors" for e in columns),
+                  "total"], rows, left=2)
 
 
 def _primer_search(s: dict) -> str:

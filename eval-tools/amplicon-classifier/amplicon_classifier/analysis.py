@@ -59,6 +59,8 @@ def _count_end(counts: Counter, unit: Unit, side: str) -> None:
             counts["fragment_end", ref.name, side, end.pos + 1] += 1
         return
     counts["primer_errors", end.hit.oligo.name, end.hit.errors] += 1
+    counts["end_errors", side, end.hit.oligo.name, end.origin,
+           end.hit.errors] += 1
     if len(end.before) == _state["params"].tail_len:
         counts["before_primer", end.hit.oligo.name, end.before] += 1
     if end.origin == "internal":

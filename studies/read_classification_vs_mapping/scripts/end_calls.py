@@ -38,9 +38,10 @@ Usage:
     end_calls.py [-j <n>] [-t <samples.tsv>] <flucut_references.tsv> <out_dir>
 
 Writes, for each sample, <out_dir>/<run>__<barcode>.ends.tsv.gz (counts
-by end, segment, both calls and both distances) and .sites.tsv.gz (the
-ends either method calls internal, by position on each method's
-reference), and <out_dir>/consistency.tsv (per sample: ends whose
+by end, segment, both calls, both distances and both primers, as
+flucut's tags: fl, fr, ff) and .sites.tsv.gz (the ends either method
+calls internal, by position on each method's reference, with both
+primers), and <out_dir>/consistency.tsv (per sample: ends whose
 stored call differs from the one recomputed from their distance).
 """
 
@@ -160,9 +161,9 @@ def sample_tables(job: tuple) -> tuple[str, Counter]:
     for i, part in enumerate(parts):
       if not same:
         truth = NOT_INFLUENZA if read.unmapped else NOT_COMPARED
-        for side, _, call in flucut_ends(part):
-          ends[SIDE_NAMES[side], ".", CALL_WORDS[call], None, truth,
-               None] += 1
+        for side, primer, call in flucut_ends(part):
+          ends[SIDE_NAMES[side], ".", CALL_WORDS[call], None, primer,
+               truth, None, None] += 1
         continue
       unit = read.units[i]
       gene = genes[unit.reference]
@@ -173,18 +174,20 @@ def sample_tables(job: tuple) -> tuple[str, Counter]:
             bad)
         m_call, m_d, m_pos = mapping_call(pair.mapping, bad)
         end = SIDE_NAMES[pair.side]
-        ends[end, gene, f_call, f_d, m_call, m_d] += 1
+        f_primer, m_primer = pair.flucut_primer, pair.mapping.flucut_primer
+        ends[end, gene, f_call, f_d, f_primer, m_call, m_d, m_primer] += 1
         if "internal" in (m_call, f_call):
-          sites[end, gene, unit.reference, m_pos, m_call, m_d,
-                unit.category, f_call, f_d, f_ref, f_pos] += 1
+          sites[end, gene, unit.reference, m_pos, m_call, m_d, m_primer,
+                unit.category, f_call, f_d, f_ref, f_pos, f_primer] += 1
   name = sid.replace("/", "__")
   write(os.path.join(out, name + ".ends.tsv.gz"),
-        "end\tsegment\tflucut\tflucut_distance\tmapping"
-        "\tmapping_distance\tends", ends)
+        "end\tsegment\tflucut\tflucut_distance\tflucut_primer\tmapping"
+        "\tmapping_distance\tmapping_primer\tends", ends)
   write(os.path.join(out, name + ".sites.tsv.gz"),
         "end\tsegment\tmapping_reference\tmapping_position\tmapping"
-        "\tmapping_distance\tmapping_category\tflucut\tflucut_distance"
-        "\tflucut_reference\tflucut_position\tends", sites)
+        "\tmapping_distance\tmapping_primer\tmapping_category\tflucut"
+        "\tflucut_distance\tflucut_reference\tflucut_position"
+        "\tflucut_primer\tends", sites)
   return sid, bad
 
 

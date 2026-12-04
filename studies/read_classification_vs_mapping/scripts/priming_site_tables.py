@@ -29,7 +29,7 @@ def sample_sites(sid: str, s: dict) -> tuple[list, list]:
   found = [{"sample_id": sid, "gene": site["gene"],
             "reference": site["reference"], "end": ENDS[site["side"]],
             "position": site["position"], "from": site["from"],
-            "to": site["to"],
+            "to": site["to"], "primer": "Uni" + str(site["primer"]),
             "primer_template_mismatches": site["mismatches"],
             "rank_in_sample": rank,
             "reads_mapping": site["reads"],
@@ -46,9 +46,9 @@ def add_clusters(sites: pd.DataFrame) -> pd.DataFrame:
   """Give the sites of all samples a common name: positions on the same
   reference and end at most MERGE_DISTANCE apart are one site, named by
   the position with the most reads."""
-  sites = sites.sort_values(["gene", "reference", "end", "position"])
-  same = (sites[["gene", "reference", "end"]].shift()
-          == sites[["gene", "reference", "end"]]).all(axis=1)
+  keys = ["gene", "reference", "end", "primer"]
+  sites = sites.sort_values(keys + ["position"])
+  same = (sites[keys].shift() == sites[keys]).all(axis=1)
   near = sites.position.diff().le(MERGE_DISTANCE)
   sites["cluster"] = (~(same & near)).cumsum()
   top = sites.loc[sites.groupby("cluster").reads_mapping.idxmax(),
@@ -59,7 +59,7 @@ def add_clusters(sites: pd.DataFrame) -> pd.DataFrame:
 
 
 def recurrent(sites: pd.DataFrame, n_samples: int) -> pd.DataFrame:
-  keys = ["gene", "reference", "end", "site_position"]
+  keys = ["gene", "reference", "end", "primer", "site_position"]
   per_sample = sites.groupby(keys + ["sample_id"], as_index=False).agg(
       reads_mapping=("reads_mapping", "sum"),
       reads_flucut=("reads_flucut", "max"),

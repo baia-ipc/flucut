@@ -108,7 +108,9 @@ length, termini, adapted bases, amplicons and read identity),
 `reference_choice`, `subtype` (`measured`, and for HA and NA in `genes`
 the type, the reads by type and the next type; `segments`: the
 reference of each segment and the subtype of its strain), `reads`,
-`amplicons`, `ends`, `primer_search`, `terminal_offsets`,
+`amplicons`, `ends` (by side, primer and class), `end_errors` (the
+ends with a primer by side, primer, class and primer errors: at the
+3′ end Uni13 and Uni12 apart), `primer_search`, `terminal_offsets`,
 `internal_sites` (those listed), `internal_sites_unlisted` (the sites
 and reads left out, and the limit), `internal_site_spans` (every site,
 listed or not, as reference, side, primer, from, to: predictions-eval
