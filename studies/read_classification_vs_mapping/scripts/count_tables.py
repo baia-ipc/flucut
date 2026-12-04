@@ -84,12 +84,13 @@ def main(out: str) -> None:
   pd.concat(frames).fillna(0).to_csv(f"{out}/end_origin_pooled.tsv",
                                      sep="\t", index=False,
                                      float_format="%.0f")
+  categories = list(CATEGORY_ORIGIN)
   pooled(classes, "flucut_category", "mapping_category", "amplicons",
-         list(CATEGORY_ORIGIN), list(CATEGORY_ORIGIN) + ["undetermined"]).to_csv(
+         categories, categories + ["undetermined"]).to_csv(
       f"{out}/read_class_pooled.tsv", sep="\t", index=False)
   pooled(classes, "flucut_origin", "mapping_origin", "amplicons",
-         ORIGINS, ORIGINS + ["undetermined"]).to_csv(f"{out}/read_origin_pooled.tsv", sep="\t",
-                         index=False)
+         ORIGINS, ORIGINS + ["undetermined"]).to_csv(
+      f"{out}/read_origin_pooled.tsv", sep="\t", index=False)
   print(f"count tables written to {out}")
 
 

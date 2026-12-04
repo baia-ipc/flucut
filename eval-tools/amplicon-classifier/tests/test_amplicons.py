@@ -140,15 +140,25 @@ def test_flank_too_short_to_map_leaves_the_primer_not_located(reference,
 
 def test_bases_clipped_between_primer_and_alignment(reference, params):
     # the aligner may leave a few template bases unaligned next to the
-    # primer; the place is that of the alignment
-    for clipped, origin in ((CLIP_SLACK, "internal"),
-                            (CLIP_SLACK + 1, "not_located")):
+    # primer; they are template, and the end lies that many bases out
+    for clipped, origin, pos in ((CLIP_SLACK, "internal", 300 - CLIP_SLACK),
+                                 (CLIP_SLACK + 1, "not_located", 300)):
         read = FLANK + UNI12 + random_seq(clipped, 7) + \
             reference.seq[300:] + revcomp(FLANK)
         aln = exact_alignment(reference, read, 42 + clipped, 300, 300)
         (unit,), _, _ = units_of(reference, params, [aln])
         assert unit.left.origin == origin
-        assert unit.left.pos == 300
+        assert unit.left.pos == pos
+
+
+def test_clipped_bases_count_at_the_3_prime_end(reference, params):
+    # 3 template bases unaligned before a Uni13 primer, 12 bases inside
+    # the terminus: with them the end lies 9 bases inside, terminal
+    read = FLANK + reference.seq[:575] + "TTT" + reference.seq[587:] + \
+        revcomp(FLANK)
+    aln = exact_alignment(reference, read, 30, 0, 575)
+    (unit,), _, _ = units_of(reference, params, [aln])
+    assert (unit.right.distance, unit.right.origin) == (9, "terminal")
 
 
 def test_one_template_aligned_in_two_overlapping_pieces(reference, params):

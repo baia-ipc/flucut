@@ -66,7 +66,9 @@ end is the conserved terminus of Uni12 (`AGCRAAAGCAGG`) or Uni13
 (`AGTAGAAACAAGG`), found by edit distance with at most 2 edits in the
 unaligned read bases before the alignment and in one primer length of
 the aligned ones (at a terminus, and partly at a priming site, the
-primer matches the reference and is aligned). A primer that ends more
+primer matches the reference and is aligned). The read bases between
+the primer and the first aligned base are template too, so the end
+lies that many bases farther out than the alignment begins. A primer that ends more
 than 5 bases before the alignment has its template not aligned: the
 end is *not located*. At a terminus the primer is the terminus itself,
 so an alignment that covers at least 6 of its bases gives the end its

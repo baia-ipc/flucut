@@ -45,8 +45,10 @@ def call_end(seq: str, lo: int, q0: int, place: Callable[[int], int],
     conserved terminus is that of `oligo`."""
     near = find(seq, max(lo, q0 - CLIP_SLACK - PRIMER_LEN), q0 + PRIMER_LEN)
     if near is not None and near.end >= q0 - CLIP_SLACK:
-        q = max(near.end, q0)
-        pos = place(q)
+        # the read bases between the primer and the alignment are
+        # template: the template begins that many bases farther out
+        q = near.end
+        pos = place(q) if q >= q0 else place(q0) - (q0 - q)
         return EndCall(near, place_of_distance(pos - terminus), pos, q,
                        pos - terminus)
     pos = place(q0)
