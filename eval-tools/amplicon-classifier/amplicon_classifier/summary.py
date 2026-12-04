@@ -8,6 +8,7 @@ from collections import Counter
 import numpy as np
 
 from . import __version__
+from .flucut_rules import settings_of_rules
 from .origins import COVER_CLASSES
 from .analysis import LENGTH_BIN, LENGTH_MAX, SHORT_FRACTION
 from .references import CHOICE_READS, Reference
@@ -201,12 +202,8 @@ def build_summary(config, params, references, evidence, counts, measured,
         "settings": {
             "primers": [{"name": o.name, "sequence": o.seq}
                         for o in params.oligos],
-            "error_rate": params.rules.error_rate,
-            "terminal_window": params.rules.terminal_window,
+            **settings_of_rules(params.rules),
             "terminal_window_from": "terminus",
-            "min_truncated": params.rules.min_truncated,
-            "min_edge_bases": params.rules.min_edge_bases,
-            "read_end_window": params.rules.read_end_window,
             "min_deletion": params.min_deletion,
             "min_aligned": params.min_aligned,
             "length_bin": LENGTH_BIN, "length_max": LENGTH_MAX,

@@ -42,11 +42,11 @@ def test_read_beginning_inside_the_primer():
     assert hit.end == 9 and hit.missing == 3
 
 
-def test_too_few_primer_bases_at_the_edge_of_a_read():
-    # (with one error, one base fewer in the read: an indel)
+def test_primer_overhanging_the_edge_of_a_read():
     keep = RULES.min_edge_bases - 2
     read = UNI12[-keep:] + random_seq(100, 13)
-    assert search_left(read, keep, OLIGOS, 10, RULES) is None
+    hit = search_left(read, keep, OLIGOS, 10, RULES)
+    assert hit.overhang and (hit.start, hit.end) == (0, keep)
 
 
 def test_primer_cut_short_after_a_flank():
@@ -61,8 +61,9 @@ def test_flucuts_costs_of_missing_bases():
     # the forms cut short are allowed one error less
     assert truncated_forms(RULES, 12) == [(0, 2), (1, 1), (2, 1), (3, 0),
                                          (4, 0)]
+    # at the edge, up to half of what is left can overhang the read
     edge = edge_errors(RULES, 12)
-    assert min(12 - q for q in edge) == RULES.min_edge_bases
+    assert min(12 - q for q in edge) == 4
     assert edge[1] == 1
 
 

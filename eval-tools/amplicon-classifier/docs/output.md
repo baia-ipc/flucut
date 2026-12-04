@@ -86,8 +86,9 @@ from the mapping and taken in flucut's order (the first that applies):
 | `unplaced_amplicon` | not mapped: a primer at both ends, the length of one segment | other |
 | `unplaced_fragment` | not mapped, any other read | other |
 
-An end is terminal within `--terminal-window` bases of the conserved
-terminus, as flucut decides it; a primer at the end of a read is
+An end is terminal when its template begins at most
+`--terminal-window` bases from the conserved terminus, as flucut decides
+it; a primer at the end of a read is
 searched by flucut's rule for primers cut short (see
 [How it works](method.md)). In flucut's tags, the primer of the left end
 is `fl`, a Uni13-side primer at the right end `fr`, a Uni12-side primer

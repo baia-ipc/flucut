@@ -2,7 +2,6 @@
 flucut predicted for it, compare them read by read and for the sample,
 write the results."""
 
-import dataclasses
 import json
 import os
 from collections import Counter
@@ -10,7 +9,7 @@ from dataclasses import dataclass
 
 from loguru import logger
 
-from amplicon_classifier.flucut_rules import DEFAULT_RULES, FlucutRules
+from amplicon_classifier.flucut_rules import FlucutRules, rules_of_settings
 from amplicon_classifier.outputs import load_classified
 from amplicon_classifier.pipeline import REPORT as CLASSIFIER_REPORT
 from amplicon_classifier.pipeline import Coverage, write_json
@@ -84,11 +83,7 @@ def _flucut_own_references(summary_path: str | None, known) -> list:
 
 def _rules(summary: dict) -> FlucutRules:
     """The rules of flucut the mapping used (its summary's settings)."""
-    settings = summary["settings"]
-    return dataclasses.replace(
-        DEFAULT_RULES, **{k: settings[k] for k in (
-            "terminal_window", "error_rate", "min_truncated",
-            "min_edge_bases", "read_end_window") if k in settings})
+    return rules_of_settings(summary["settings"])
 
 
 def run(config: Config) -> dict:

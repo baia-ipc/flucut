@@ -53,9 +53,10 @@ and deletions are measured all the same, but the primers are gone, so
 the origin of the ends cannot be told from them.
 
 Settings: `--error-rate` (errors in a primer, as a share of its length),
-`--terminal-window` (an end whose template begins this close to the
-conserved terminus is terminal), `--min-edge-bases` (bases of a primer
-cut short at the edge of a read which must be present); their defaults
+`--terminal-window` (an end whose template begins at most this many
+bases from the conserved terminus is terminal), `--min-edge-bases` (a
+primer overhanging the edge of a read with fewer bases inside it is
+kept only at a terminal end); their defaults
 are flucut's, set in `amplicon_classifier/flucut_rules.py`.
 `--min-deletion` (the smallest internal deletion, 80 bases, as flucut),
 `--max-site-mismatches` (an internal priming site whose template differs

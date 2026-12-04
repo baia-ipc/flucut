@@ -63,18 +63,23 @@ alignment:
    from the alignment. Within 100 bases of an end of the read a primer
    can be cut short, by flucut's rule: up to half of its outer bases
    missing (at least 8 left, one error fewer allowed), and at the edge
-   of the read the rest may overhang it, as long as 7 of its bases lie
-   in the read, with the errors allowed reduced in proportion. Two
-   checks keep the primer to what flucut would call one
-   (`end_checks.py`): a "primer" whose bases fit the genome just before
-   the site as well as they fit the primer is genome, not primer (a
-   read which runs on through a primer-like stretch, or ends in one);
-   and a primer at an end of the read whose template is not aligned
-   next to it is kept, with its site *not located*.
+   of the read the rest may overhang it, with the errors allowed reduced
+   in proportion. Three checks keep the primer to what flucut would call
+   one (`end_checks.py`): a primer overhanging the read with fewer than
+   7 bases inside it (`--min-edge-bases`) is kept only at a terminal
+   end; at an internal end, a "primer" which, with up to 20 bases of the
+   read outside it, differs from the reference before the site by at
+   most its own errors plus 40% of those outside bases is genome, not
+   primer (a read which runs on through a primer-like stretch, or ends
+   in one); and a primer at an end of the read whose template is not
+   aligned next to it is kept, with its site *not located*.
 5. **Origin of an end** (`flucut_rules.py`). An end with a primer is
-   *terminal* if its first template base lies fewer than 10 bases from
-   the conserved terminus (`--terminal-window`, counted from the
-   terminus: the base right after it is at distance 0), *internal*
+   *terminal* if its first template base lies at most 10 bases from
+   the conserved terminus of its reference (`--terminal-window`,
+   counted from the terminus: the base right after it is at distance 0;
+   the terminus is searched in the first and last 20 bases of the
+   record, and a record without it counts from its own first or last
+   base), *internal*
    farther inside, *not located* if the template next to the primer is
    not aligned. An end without a primer has no origin: where a read
    ends is not evidence, as for flucut. The amplicon then gets
@@ -142,9 +147,9 @@ have more errors than R10 reads). Run it with
 | `seqio.py` | FASTA and FASTQ reading |
 | `references.py` | references: termini, choice, adaptation, position maps |
 | `mapping.py` | minimap2 and its alignments |
-| `flucut_rules.py` | the rules mirrored from flucut, with their values: terminal window, errors and cut-short primers, the names of the ends |
+| `flucut_rules.py` | the rules mirrored from flucut, with their values: terminal window, errors, cut-short and overhanging primers, genome sites, the names of the ends |
 | `primers.py` | primers, controls, search |
-| `end_checks.py` | a primer which is genome; a primer whose site is not located |
+| `end_checks.py` | a primer which is genome; a short overhang; a primer whose site is not located |
 | `short_flanks.py` | flanks too short to map, at a deletion next to a terminus |
 | `amplicons.py` | alignments of a read to amplicons, ends, categories |
 | `unmapped.py` | reads which do not map: their primers and category |

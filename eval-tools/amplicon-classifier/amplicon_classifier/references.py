@@ -20,6 +20,7 @@ from dataclasses import dataclass
 import edlib
 import numpy as np
 
+from .flucut_rules import TERMINUS_MAX_ERRORS, TERMINUS_REGION
 from .mapping import SENSITIVE, parse_record
 from .seqio import fastq_records, read_fasta, write_fasta
 
@@ -68,14 +69,17 @@ class Reference:
 
 
 def _terminus_bases(seq: str) -> tuple[int, int]:
-    """The bases of the conserved termini at the two ends of a segment."""
+    """The bases of the conserved termini at the two ends of a segment,
+    searched as flucut searches them (see flucut_rules)."""
     t12 = t13 = 0
-    hit = edlib.align(TERMINUS_12, seq[:20], mode="HW", task="locations",
-                      k=2, additionalEqualities=_EQUALITIES)
+    hit = edlib.align(TERMINUS_12, seq[:TERMINUS_REGION], mode="HW",
+                      task="locations", k=TERMINUS_MAX_ERRORS,
+                      additionalEqualities=_EQUALITIES)
     if hit["editDistance"] >= 0:
         t12 = hit["locations"][0][1] + 1
-    tail = seq[-21:]
-    hit = edlib.align(TERMINUS_13_RC, tail, mode="HW", task="locations", k=2)
+    tail = seq[-TERMINUS_REGION:]
+    hit = edlib.align(TERMINUS_13_RC, tail, mode="HW", task="locations",
+                      k=TERMINUS_MAX_ERRORS)
     if hit["editDistance"] >= 0:
         t13 = len(tail) - hit["locations"][-1][0]
     return t12, t13

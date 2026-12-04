@@ -13,7 +13,8 @@ which the read was sequenced.
 
 from dataclasses import dataclass, field
 
-from .end_checks import primer_is_genome, primer_not_located
+from .end_checks import (primer_is_genome, primer_not_located,
+                         short_overhang)
 from .flucut_rules import (DEFAULT_RULES, FlucutRules, end_call,
                            flucut_primer_tag, origin_of_distance)
 from .mapping import Alignment
@@ -143,6 +144,10 @@ def _allowed_gap(distance: int, terminus: int, p: Params) -> int:
     return max(0, distance) + (p.gap if terminus else p.edge_gap)
 
 
+def _internal(distance: int, p: Params) -> bool:
+    return origin_of_distance(p.rules, distance) == "internal"
+
+
 def _searched(aln: Alignment, ref: Reference, p: Params
               ) -> tuple:
     """The primers at the left and right boundaries of an alignment (the
@@ -156,12 +161,14 @@ def _searched(aln: Alignment, ref: Reference, p: Params
     right = search_left(rc, n - aln.qe, p.oligos, rgap, p.rules)
     if left is not None:
         site = aln.ref_of(min(left.end, aln.qe - 1), True)
-        if primer_is_genome(seq, left, ref.seq, site, ref.t12):
+        if _internal(site - ref.t12, p) and \
+                primer_is_genome(seq, left, ref.seq, site, p.rules):
             left = None
     if right is not None:
-        site = aln.ref_of(max(n - right.end, aln.qs + 1) - 1, False)
-        if primer_is_genome(rc, right, revcomp(ref.seq),
-                            ref.length - 1 - site, ref.t13):
+        site = ref.length - 1 - aln.ref_of(max(n - right.end, aln.qs + 1)
+                                           - 1, False)
+        if _internal(site - ref.t13, p) and \
+                primer_is_genome(rc, right, revcomp(ref.seq), site, p.rules):
             right = None
     lctl = tuple(search_left(seq, aln.qs, p.oligos, lgap, p.rules, i)
                  is not None for i in range(N_CONTROLS))
@@ -223,10 +230,13 @@ def _end(side: str, pos: int, q: int, hit: Hit | None, ref: Reference,
          p: Params, control: tuple = (), before: str = "") -> End:
     """An end at reference position `pos`: its distance from the
     terminus of its side, and with a primer its origin by flucut's
-    terminal window."""
+    terminal window. A primer overhanging the read with only a few bases
+    inside it is kept only at a terminal end (see end_checks.py)."""
     distance = pos - ref.first_template if side == "left" else \
         ref.last_template - pos
     origin = origin_of_distance(p.rules, distance) if hit else None
+    if origin != "terminal" and short_overhang(hit, p.rules):
+        hit = origin = None
     return End(side, pos, q, hit, origin, distance, control, before)
 
 
@@ -378,6 +388,7 @@ def _outer_primers(units: list[Unit], seq: str, p: Params) -> None:
             oriented, boundary = revcomp(oriented), n - end.q
         else:
             boundary = end.q
-        hit = primer_not_located(oriented, boundary, p.oligos, p.rules)
+        hit = primer_not_located(oriented, boundary, p.oligos, p.rules,
+                                 p.gap)
         if hit is not None:
             end.hit, end.origin = hit, "not_located"

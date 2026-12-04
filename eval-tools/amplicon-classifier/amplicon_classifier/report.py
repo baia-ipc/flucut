@@ -36,7 +36,7 @@ def head(s: dict, title: str, program: str, rows: list[list],
         ["primers", primers],
         ["classification", f"primer errors up to "
          f"{settings['error_rate']:.0%} of the primer; terminal: "
-         f"within {settings['terminal_window']} bases of the "
+         f"at most {settings['terminal_window']} bases from the "
          f"conserved terminus; deletion: at least "
          f"{settings['min_deletion']} bases"]]
     return (f"<h1><small>{escape(title)}</small>{escape(s['sample'])}</h1>"

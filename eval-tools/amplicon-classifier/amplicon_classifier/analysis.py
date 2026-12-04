@@ -54,7 +54,7 @@ def _count_end(counts: Counter, unit: Unit, side: str) -> None:
     for i, found in enumerate(end.control):
         counts["control", "at an alignment boundary", f"found {i}"] += found
     if end.hit is None:
-        if end.distance >= _state["params"].rules.terminal_window:
+        if end.distance > _state["params"].rules.terminal_window:
             counts["fragment_end", ref.name, side, end.pos + 1] += 1
         return
     counts["primer_errors", end.hit.oligo.name, end.hit.errors] += 1

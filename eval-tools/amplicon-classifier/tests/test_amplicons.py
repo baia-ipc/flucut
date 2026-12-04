@@ -239,9 +239,9 @@ def test_uni13_primer_at_the_5_prime_end_is_not_flucuts(reference, params):
 
 def test_terminal_window_counts_from_the_terminus(reference, params):
     window = params.rules.terminal_window
-    # primed just inside the window, and just outside it
-    for at, origin in ((12 + window - 1, "terminal"),
-                       (12 + window, "internal")):
+    # primed at the last distance of the window, and just beyond it
+    for at, origin in ((12 + window, "terminal"),
+                       (12 + window + 1, "internal")):
         read = FLANK + UNI12 + reference.seq[at:] + revcomp(FLANK)
         aln = exact_alignment(reference, read, 42, at, 600 - at)
         (unit,), _, _ = units_of(reference, params, [aln])
@@ -249,16 +249,33 @@ def test_terminal_window_counts_from_the_terminus(reference, params):
 
 
 def test_genome_like_a_primer_is_not_taken_for_one(params):
-    # a read that ends inside the genome, where the genome resembles the
-    # primer: the bases fit the genome as well as the primer
+    # the read runs on, unaligned, through a stretch of the genome which
+    # resembles the primer: with the bases outside it, the match
+    # continues the reference, and is genome; followed by other bases
+    # (an adapter), the same match is a primer
     from amplicon_classifier.references import Reference
     body = random_seq(300, 50) + revcomp(UNI12) + random_seq(300, 51)
     seq = UNI12 + body + UNI13_RC
     ref = Reference("ref", "segment 4", seq, 4, 12, 13)
-    read = FLANK + seq[:324]       # ends with the primer-like genome
-    aln = exact_alignment(ref, read, 30, 0, 324)
-    (unit,), _, _ = build_units([aln], {"ref": ref}, params)
-    assert unit.right.hit is None and unit.category == "full"
+    beyond = params.rules.genome_min_outside + 2
+    for after, primer in ((seq[324:324 + beyond], False),
+                          (random_seq(beyond, 53), True)):
+        read = FLANK + seq[:324] + after
+        aln = exact_alignment(ref, read, 30, 0, 312)
+        (unit,), _, _ = build_units([aln], {"ref": ref}, params)
+        assert (unit.right.hit is not None) == primer
+        assert unit.category == ("internal_3p" if primer else "full")
+
+
+def test_few_primer_bases_at_the_read_edge_only_at_a_terminus(
+        reference, params):
+    # a primer overhanging the read, fewer than min_edge_bases inside it
+    keep = params.rules.min_edge_bases - 2
+    for at, primer in ((12, True), (300, False)):
+        read = UNI12[-keep:] + reference.seq[at:] + revcomp(FLANK)
+        aln = exact_alignment(reference, read, keep, at, 600 - at)
+        (unit,), _, _ = units_of(reference, params, [aln])
+        assert (unit.left.hit is not None) == primer
 
 
 def test_primer_whose_template_is_not_aligned(reference, params):

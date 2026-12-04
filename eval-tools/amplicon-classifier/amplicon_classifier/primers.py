@@ -68,12 +68,13 @@ OLIGOS = (Oligo("Uni12", "AGCRAAAGCAGG", "12",
 class Hit:
     """A primer found in a read: its bases are seq[start:end]; `missing`
     outer (5') bases of it are absent (cut short at an end of the read,
-    or beyond the edge of the read)."""
+    or, with `overhang`, beyond the edge of the read)."""
     oligo: Oligo
     start: int
     end: int
     errors: int
     missing: int
+    overhang: bool = False
 
 
 def _end_hits(seq: str, first: int, last: int, query: str,
@@ -108,7 +109,7 @@ def _end_hits(seq: str, first: int, last: int, query: str,
         if found["editDistance"] < 0:
             continue
         end = found["locations"][0][1]
-        hits.append(Hit(oligo, 0, end + 1, found["editDistance"], q))
+        hits.append(Hit(oligo, 0, end + 1, found["editDistance"], q, True))
     return hits
 
 

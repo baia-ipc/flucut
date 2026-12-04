@@ -238,7 +238,7 @@ def measured_terms(s: dict, min_depth: int = MIN_DEPTH,
     window = s["settings"]["terminal_window"]
     return TERMS[:3] + [
         ("terminal, internal, not located", "The origin of an end with "
-         f"a primer: its template begins within {window} bases of the "
+         f"a primer: its template begins at most {window} bases from the "
          "conserved terminus of the segment, or farther inside "
          "(internally primed), or is not aligned next to the primer."),
         *TERMS[3:5],
