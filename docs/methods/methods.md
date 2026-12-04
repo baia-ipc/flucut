@@ -1514,36 +1514,42 @@ ORIGIN(hr, p)
 A match of a primer at an end is not always a primer. NOT_PRIMER drops
 it (the end then has no primer): a match overhanging the read with fewer
 than seven bases inside it fits a broken read end by chance, and is kept
-only at a terminal end (line 2), and never without references; a match at a primer-like site of the
-genome, which the read runs through, continues the reference where the
-probe lies, with the bases outside it, while the bases outside a real
-primer are its tail or an adapter, which differ at about three in four
-(lines 4–8).
+only at a terminal end (line 2), and never without references. At an
+internal end, a match at a primer-like site of the genome, which the
+read runs through, is closer to the reference there than to the primer
+(line 5), or continues the reference with the bases outside it, while
+the bases outside a real primer are its tail or an adapter, which differ
+at about three in four (lines 6–9).
 
 ```
 NOT_PRIMER(x)
     // out: up to 20 bases outside the match, and the match, read towards
     // the probe; D(k): differences of the last k of them from the bases
     // of the reference before x.hit
-1  return false if x.origin == TERMINAL
-2  return true if x.partial and length(x.match) < 7
-3  return false if x.origin ≠ INTERNAL
-4  e = length(x.match)
-5  beyond = length(out) − e
-6  if beyond < 8
-7      return D(e) < x.errors // closer to the genome than to the primer
-8  return D(length(out)) ≤ x.errors + 0.4 · beyond
+ 1  return false if x.origin == TERMINAL
+ 2  return true if x.partial and length(x.match) < 7
+ 3  return false if x.origin ≠ INTERNAL
+ 4  e = length(x.match)
+ 5  return true if D(e) < x.errors
+ 6  beyond = length(out) − e
+ 7  if beyond < 8
+ 8      return false
+ 9  return D(length(out)) ≤ x.errors + 0.4 · beyond
 ```
 
 A read with an internal deletion can keep only a few bases of the
 segment next to its primer, the rest of its probe lying beyond the
-junction: the probe is then located inside the segment. If the first 8
-bases of the probe are those of the template at the terminus of the same
-reference (at most one difference) and not those of the place found (at
-least three), while the rest of the probe is that of the place found (at
-most two differences), the hit is moved to the terminus and the end is TERMINAL;
-the read, whose ends are then farther apart than it is long, is cut at
-its junction (A14).
+junction: the probe is then located inside the segment. The flank is the
+longest start of the probe which agrees with the template at the
+terminus of the same reference (one difference, and one more for every
+8 bases). If it has at least 8 bases, the rest of the probe (at least
+12) is located next to the place found with at most 15% errors (the far
+flank), and the flank differs from the reference before it (the fewest
+differences within 3 bases of shift) by more than from the terminus, by
+a third of its bases and at least three, the hit is moved to the terminus and the end is
+TERMINAL; the read, whose ends are then farther apart than it is long,
+is cut at its junction (A14). The same holds for an end located from
+inside the read (A13).
 
 Both probes are read from the primer into the template. Without
 references every origin is UNKNOWN.
@@ -2032,11 +2038,19 @@ An end with a primer whose own probe was not located takes the origin
 of the position found from inside (ORIGIN of A9, and NOT_PRIMER), if the
 skipped bases continue the reference (at most 30% differ) or fit the
 terminus (at most 20%); its terminus is not kept. If no probe further
-inside is located, two more tries follow, when the other end is known:
-its own probe is searched where the other end and the length of the
-template put it (within 20 bases plus 5% of the template, with up to 35%
-errors); and a template at most twice as long as a probe is placed by
-the other end and its length alone.
+inside is located, or the skipped bases fit neither, more tries follow,
+when the other end is known: its own probe is searched where the other
+end and the length of the template put it (within 20 bases plus 5% of
+the template, with up to 35% errors), or at the terminus if it fits
+better there, in the reference of the other end and in the other
+references of its segment and subtype with both termini (at the same
+distance from the terminus); and a template at most twice as long as a
+probe is placed by the other end and its length alone. If neither end is
+known, the template is anchored as a whole (`src/seq/references/reference-anchor.c`):
+its pieces of 32 bases vote, by their shared 10-mers, for where it begins
+in each reference and strand; if at least three pieces agree within
+16 bases plus 5% of the template, the probe of each end is searched
+there as above.
 
 **Running time and memory.**
 

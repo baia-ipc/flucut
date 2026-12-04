@@ -45,27 +45,34 @@
    A read with an internal deletion can keep only a few bases of the
    segment next to its primer, the rest of the probe lying beyond the
    junction: the probe is then located at the far flank, inside the
-   segment, though the end was primed at the terminus. An end whose
-   probe is located inside the segment, but whose first
-   JUNCTION_FLANK_BASES bases are those of the template at the terminus
-   of the same reference (at most JUNCTION_FLANK_MAX_DIFFERENCES
-   differences) and not those of the place found (at least
-   JUNCTION_SITE_MIN_DIFFERENCES), while the rest of the probe is that of
-   the place found, without gaps (at most JUNCTION_REST_MAX_DIFFERENCES
-   differences), is terminal: its position is moved to
-   the terminus, so that the read, whose two ends are then farther apart
-   than it is long, is searched for its junction and cut there as any
-   read with an internal deletion (see junction.h). The rest of the probe
-   is compared because some sites of internal priming are followed by
-   bases like those of the template at the terminus, in a sample which
-   differs from the references there: its probe then differs from the
-   reference all along, not in its first bases only.
+   segment, though the end was primed at the terminus. The flank at the
+   terminus is the longest start of the probe which agrees with the
+   template at the terminus of the same reference (at most
+   JUNCTION_FLANK_MAX_DIFFERENCES differences). If it has at least
+   JUNCTION_FLANK_BASES bases, the rest of the probe (at least
+   JUNCTION_REST_MIN_BASES) is located near the place found (within the
+   flank plus JUNCTION_REST_SLACK bases, with at most
+   JUNCTION_REST_MAX_ERROR_RATE errors: the far flank, with the errors
+   of the read alone), and the flank differs from the reference before
+   it (with the least differences within JUNCTION_SITE_SHIFT bases) by
+   more than from the terminus, by at least a third of its bases and at
+   least JUNCTION_SITE_MIN_DIFFERENCES differences, the end is
+   terminal: its position is moved to the terminus, so that the read,
+   whose two ends are then farther apart than it is long, is searched for
+   its junction and cut there as any read with an internal deletion (see
+   junction.h). Some sites of internal priming are followed by bases like
+   those of the template at the terminus, in a sample which differs from
+   the references there: the rest of its probe then differs from the
+   reference too, and the end stays internal.
 */
 
 #define JUNCTION_FLANK_BASES 8
 #define JUNCTION_FLANK_MAX_DIFFERENCES 1
 #define JUNCTION_SITE_MIN_DIFFERENCES 3
-#define JUNCTION_REST_MAX_DIFFERENCES 2
+#define JUNCTION_SITE_SHIFT 3
+#define JUNCTION_REST_MIN_BASES 12
+#define JUNCTION_REST_SLACK 4
+#define JUNCTION_REST_MAX_ERROR_RATE 0.15
 
 #ifndef END_ORIGIN_H
 #define END_ORIGIN_H

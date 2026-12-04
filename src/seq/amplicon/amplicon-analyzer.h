@@ -30,6 +30,7 @@
 #include "internal-matches.h"
 #include "primer-search.h"
 #include "reference.h"
+#include "reference-anchor.h"
 #include "scheme.h"
 #include "virus.h"
 
@@ -60,6 +61,9 @@ struct amplicon_analyzer_t {
   size_t rc_cap;
   /* the references, if any (see amplicon_analyzer_use_references()) */
   reference_set_t *refs;
+  /* the anchor of a template whose ends were not located (see
+     amplicon-locate.h) */
+  reference_anchor_t *anchor;
   /* the segment of each reference (0: its description names none),
      read once from the descriptions: a segment-specific primer keeps
      its terminus only at an end located in a segment it binds (see

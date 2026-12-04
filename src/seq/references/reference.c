@@ -120,6 +120,10 @@ size_t reference_set_probe_len(const reference_set_t *self) {
   return self->probe_len;
 }
 
+const reference_index_t* reference_set_index(const reference_set_t *self) {
+  return self->index;
+}
+
 const fasta_t* reference_set_fasta(const reference_set_t *self) {
   return self->fasta;
 }

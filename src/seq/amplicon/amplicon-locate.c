@@ -133,6 +133,81 @@ static long expected_start(long n, const reference_hit_t *other) {
                           other->ref_start + (n - 1);
 }
 
+/* where the hit <other> lies in the reference <ref> of the same segment:
+   as far from the template bound on its side (reference.h) as in its own
+   reference */
+static long position_in(const reference_set_t *refs,
+    const reference_hit_t *other, size_t ref) {
+  long first, last, ref_first, ref_last;
+  reference_set_template_bounds(refs, other->ref_index, &first, &last);
+  reference_set_template_bounds(refs, ref, &ref_first, &ref_last);
+  return other->reverse ? ref_last - (last - other->ref_start) :
+                          ref_first + (other->ref_start - first);
+}
+
+/* whether the reference <ref> has both its conserved termini, so that
+   a distance from its template bounds is one from the segment termini */
+static bool complete(const reference_set_t *refs, size_t ref) {
+  long first, last;
+  reference_set_template_bounds(refs, ref, &first, &last);
+  return first > 0 &&
+         last < (long)reference_set_fasta(refs)->records[ref].seq_len - 1;
+}
+
+/* the probe <probe> (<len> bases) of the end of a template of <n> bases
+   whose other end is at <other>, searched where that end and the length
+   put it (see locate_near_other()), in the reference of <other> and in
+   the other references of its segment and subtype which have both their
+   termini, as <other>'s, also those which the sample was
+   not restricted to (a sample can be closer to another one at this end,
+   and the place, fixed by the other end, leaves no room for a chance
+   match elsewhere); the best match into <out>, moved to the reference
+   of <other> */
+static void locate_near_in_segment(amplicon_analyzer_t *self,
+    const char *probe, long len, long n, const reference_hit_t *other,
+    long slack, reference_hit_t *out) {
+  const reference_index_t *index = reference_set_index(self->refs);
+  int segment = reference_index_segment(index, other->ref_index),
+      subtype = reference_index_subtype(index, other->ref_index);
+  out->mapped = false;
+  for (size_t r = 0; r < reference_set_size(self->refs); r++) {
+    if (r != other->ref_index &&
+        (segment <= 0 || reference_index_segment(index, r) != segment ||
+         subtype < 0 || reference_index_subtype(index, r) != subtype ||
+         !complete(self->refs, r) || !complete(self->refs,
+                                               other->ref_index)))
+      continue;
+    reference_hit_t moved = *other, hit;
+    moved.ref_index = r;
+    moved.ref_start = position_in(self->refs, other, r);
+    reference_set_locate_near(self->refs, probe, (size_t)len, r,
+                              !other->reverse, expected_start(n, &moved),
+                              slack, INNER_NEAR_MAX_ERROR_RATE, &hit);
+    if (hit.mapped && (!out->mapped || hit.n_errors < out->n_errors ||
+                       (hit.n_errors == out->n_errors &&
+                        r == other->ref_index)))
+      *out = hit;
+    /* at the terminus, if a better match: a read with an internal
+       deletion has its end there, not where its length puts it */
+    long first, last;
+    reference_set_template_bounds(self->refs, r, &first, &last);
+    reference_set_locate_near(self->refs, probe, (size_t)len, r,
+                              !other->reverse,
+                              other->reverse ? first : last,
+                              INNER_TERMINUS_SLACK,
+                              INNER_NEAR_MAX_ERROR_RATE, &hit);
+    if (hit.mapped && (!out->mapped || hit.n_errors < out->n_errors))
+      *out = hit;
+  }
+  /* the end is given on the reference of the other end, at the same
+     distance from the template bound */
+  if (out->mapped && out->ref_index != other->ref_index) {
+    out->ref_start = position_in(self->refs, out, other->ref_index);
+    out->ref_index = other->ref_index;
+    out->ref_len = other->ref_len;
+  }
+}
+
 /* the end at the start (<at_start>) or at the end of the template (<n>
    bases at <template>) not located by its probes: its own probe is
    searched where the other end, at <other>, and the length of the
@@ -144,7 +219,8 @@ static long expected_start(long n, const reference_hit_t *other) {
    length alone */
 static void locate_near_other(amplicon_analyzer_t *self,
     const char *template, long n, bool at_start,
-    const reference_hit_t *other, reference_hit_t *out, bool *fits) {
+    const reference_hit_t *other, bool short_by_other,
+    reference_hit_t *out, bool *fits) {
   long len = (long)reference_set_probe_len(self->refs);
   if (len > n)
     len = n;
@@ -155,11 +231,9 @@ static void locate_near_other(amplicon_analyzer_t *self,
     probe = self->probe;
   }
   long slack = INNER_NEAR_SLACK + (long)(INNER_NEAR_SLACK_SHARE * (double)n);
-  reference_set_locate_near(self->refs, probe, (size_t)len,
-                            other->ref_index, !other->reverse,
-                            expected_start(n, other), slack,
-                            INNER_NEAR_MAX_ERROR_RATE, out);
-  if (!out->mapped && n <= 2 * (long)reference_set_probe_len(self->refs)) {
+  locate_near_in_segment(self, probe, len, n, other, slack, out);
+  if (!out->mapped && short_by_other &&
+      n <= 2 * (long)reference_set_probe_len(self->refs)) {
     /* a short template: the probe of the other end, which was located,
        covers most of it, and puts the end where the template ends */
     *out = *other;
@@ -227,10 +301,46 @@ static void locate_from_inside(amplicon_analyzer_t *self,
       hit.ref_start = inner_end_position(self, skipped, shift, &hit, fits);
     }
     *out = hit;
-    return;
+    break;
   }
-  if (other != NULL)
-    locate_near_other(self, template, n, at_start, other, out, fits);
+  if (other == NULL || (out->mapped && *fits))
+    return;
+  /* not found, or found with skipped bases which fit neither the
+     reference nor its terminus (a sample which differs from the
+     reference there): the end's own probe where the other end puts it,
+     if found there */
+  reference_hit_t near;
+  bool near_fits;
+  locate_near_other(self, template, n, at_start, other, !out->mapped,
+                    &near, &near_fits);
+  if (near.mapped) {
+    *out = near;
+    *fits = near_fits;
+  }
+}
+
+/* the ends of the template (<n> bases at <template>) of a read neither of
+   whose ends was located: if the template is anchored in a reference
+   (reference-anchor.h), the probe of each end with a primer is searched
+   where the anchor puts it, as where the other end puts it in
+   locate_near_other(); <minus>: the read is of the minus strand (its
+   left end is at the end of the template) */
+static void locate_by_anchor(amplicon_analyzer_t *self,
+    const char *template, long n, bool minus, amplicon_t *a) {
+  reference_hit_t start, end;
+  if (!reference_anchor_find(self->anchor, template, (size_t)n, &start,
+                             &end))
+    return;
+  /* (locate_near_other() takes the place of the other end: the end at
+     the start of the template is where <end> puts it, and so on) */
+  amplicon_end_t *at_start = minus ? &a->right : &a->left,
+                 *at_end = minus ? &a->left : &a->right;
+  if (at_start->found)
+    locate_near_other(self, template, n, true, &end, false,
+                      &at_start->inner, &at_start->inner_fits);
+  if (at_end->found)
+    locate_near_other(self, template, n, false, &start, false,
+                      &at_end->inner, &at_end->inner_fits);
 }
 
 /* locate from inside the read the ends which were not located (see
@@ -270,8 +380,11 @@ void amplicon_locate_inner_ends(amplicon_analyzer_t *self, const char *seq,
      ends: one probe alone can be a chance match of a read which is not
      of the references (such a read is left to its placement) */
   if (!left_known && !right_known &&
-      (!a->left.inner.mapped || !a->right.inner.mapped))
+      (!a->left.inner.mapped || !a->right.inner.mapped)) {
     a->left.inner.mapped = a->right.inner.mapped = false;
+    if (a->left.found || a->right.found)
+      locate_by_anchor(self, template, n, minus, a);
+  }
 }
 
 /* locate the junction of a read whose two ends mapped to the same

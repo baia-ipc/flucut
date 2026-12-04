@@ -119,11 +119,21 @@ origin from where it lies according to the rest of the read:
    neither end is located); the end is then placed before the probe, if
    the bases between them continue the reference (at most 30% of them
    differ), or at the terminus, if they fit the terminus (at most 20%);
-#. its own probe, where the other end of the read and the length of the
-   template put it (within 20 bases plus 5% of the template), with up to
-   35% errors;
+#. if that fails, or the bases between fit neither, its own probe where
+   the other end of the read and the length of the template put it
+   (within 20 bases plus 5% of the template), with up to 35% errors, or
+   at the terminus, if it fits better there (a read with an internal
+   deletion). It is searched in the reference of the other end and in the
+   other references of the same segment and subtype which have both
+   termini, where the place is as far from the terminus as in the first
+   one: a sample can be closer to another reference at one end;
 #. for a template at most twice as long as the probe, whose probe
-   overlaps that of the other end, the other end and the length alone.
+   overlaps that of the other end, the other end and the length alone;
+#. if neither end of the read is located, the template is anchored in
+   the references as a whole: it is cut into pieces of 32 bases, the
+   10-mers of each piece shared with a reference say where the template
+   would begin, and if at least three pieces agree (within 16 bases plus
+   5% of the template), the probe of each end is searched there as in 2.
 
 Such an end has the origin of that position, but its whole primer is
 removed, as at an end not located (its terminus is not kept).
@@ -135,23 +145,26 @@ dropped (the end has no primer) when:
   the end of the read, and the end is not terminal: so few bases fit a
   broken read end by chance;
 - it is a primer-like site of the genome which the read runs through:
-  at an internal location, the match and the bases outside it (8 to 20
-  of them) differ from the reference by at most the errors of the match
-  plus 40% of those bases. The bases outside a real primer are its tail
-  or an adapter, which differ at about three in four. With fewer bases
-  outside, the match is genome if its bases differ less from the
-  reference than from the primer.
+  at an internal location, the bases of the match differ from the
+  reference there less than from the primer; or the match and the bases outside it (8 to 20 of them)
+  differ from the reference by at most the errors of the match plus 40%
+  of those bases. The bases outside a real primer are its tail or an
+  adapter, which differ at about three in four.
 
 **A junction next to the primer.** A read with an internal deletion can
 keep only a few bases of the segment next to its primer, the rest of
 its probe lying beyond the junction: the probe is then located inside
-the segment, though the end was primed at the terminus. An end whose
-probe is located inside, but whose first eight bases are those of the
-template at the terminus of the same reference (at most one
-difference) and not those of the place found (at least three), while the
-rest of its probe is that of the place found (at most two differences),
-is terminal; the read, whose ends are then farther apart than it is long,
-is cut at its junction as any read with an internal deletion.
+the segment, though the end was primed at the terminus. The flank at the
+terminus is the longest start of the probe which agrees with the template
+at the terminus of the same reference (one difference, and one more for
+every eight bases). If it has at least eight bases, the rest of the probe
+(at least 12 bases) is found next to the place found (with at most 15%
+errors: the far flank), and the flank differs from the reference there
+by more than from the terminus (by a third of its bases, and at least
+three: at a site of internal priming which looks like the terminus, the
+flank is the site itself), the end is terminal; the read, whose ends
+are then farther apart than it is long, is cut at its junction as any
+read with an internal deletion.
 
 The references are indexed by their k-mers (10-mers), so that the time
 hardly depends on their number; a probe without a candidate is aligned

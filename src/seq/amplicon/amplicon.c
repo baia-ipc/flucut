@@ -65,6 +65,7 @@ amplicon_analyzer_t* amplicon_analyzer_new(const scheme_t *scheme,
   self->rc = NULL;
   self->rc_cap = 0;
   self->refs = NULL;
+  self->anchor = NULL;
   self->ref_segment = NULL;
   self->terminal_window = 0;
   self->probe = NULL;
@@ -89,6 +90,8 @@ void amplicon_analyzer_use_references(amplicon_analyzer_t *self,
   assert(refs != NULL);
   assert(terminal_window >= 0);
   self->refs = refs;
+  reference_anchor_delete(self->anchor);
+  self->anchor = reference_anchor_new(refs);
   self->terminal_window = terminal_window;
   XREALLOC(self->probe, reference_set_probe_len(refs) + 1);
   const fasta_t *fa = reference_set_fasta(refs);
@@ -128,6 +131,7 @@ void amplicon_analyzer_delete(amplicon_analyzer_t *self) {
   free(self->right_skip);
   free(self->right_edge);
   free(self->ref_segment);
+  reference_anchor_delete(self->anchor);
   primer_search_delete(self->search);
   internal_matches_delete(self->internal);
   free(self->rc);

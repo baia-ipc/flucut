@@ -56,25 +56,65 @@ static long differences_at(const char *probe, const fasta_record_t *ref,
   return d;
 }
 
+/* the length of the flank at the terminus which begins <probe> (<len>
+   bases): its longest prefix whose first i bases have at most
+   JUNCTION_FLANK_MAX_DIFFERENCES differences from the template at the
+   terminus <terminus> of <ref>, and one more for every
+   JUNCTION_FLANK_BASES of them before (a sample differs from a reference
+   also near the terminus), ending on a base which agrees */
+static long terminus_flank(const char *probe, long len,
+    const fasta_record_t *ref, long terminus, bool reverse) {
+  long flank = 0, d = 0;
+  for (long i = 0; i < len; i++) {
+    bool differs = differences_at(probe + i, ref, reverse ? terminus - i :
+                                  terminus + i, reverse, 1) > 0;
+    if (differs && ++d > JUNCTION_FLANK_MAX_DIFFERENCES +
+                         i / JUNCTION_FLANK_BASES)
+      break;
+    if (!differs)
+      flank = i + 1;
+  }
+  return flank;
+}
+
 bool end_origin_flank_at_terminus(const amplicon_analyzer_t *self,
     const char *probe, size_t len, reference_hit_t *hit) {
-  if ((long)len < JUNCTION_FLANK_BASES)
-    return false;
   const fasta_record_t *ref =
       reference_set_fasta(self->refs)->records + hit->ref_index;
   long first, last;
   reference_set_template_bounds(self->refs, hit->ref_index, &first, &last);
   long terminus = hit->reverse ? last : first;
-  if (differences_at(probe, ref, terminus, hit->reverse,
-                     JUNCTION_FLANK_BASES) > JUNCTION_FLANK_MAX_DIFFERENCES ||
-      differences_at(probe, ref, hit->ref_start, hit->reverse,
-                     JUNCTION_FLANK_BASES) < JUNCTION_SITE_MIN_DIFFERENCES)
+  long flank = terminus_flank(probe, (long)len, ref, terminus, hit->reverse);
+  long rest = (long)len - flank;
+  if (flank < JUNCTION_FLANK_BASES || rest < JUNCTION_REST_MIN_BASES)
     return false;
-  long rest = hit->reverse ? hit->ref_start - JUNCTION_FLANK_BASES :
-                             hit->ref_start + JUNCTION_FLANK_BASES;
-  if (differences_at(probe + JUNCTION_FLANK_BASES, ref, rest, hit->reverse,
-                     (long)len - JUNCTION_FLANK_BASES) >
-      JUNCTION_REST_MAX_DIFFERENCES)
+  /* the rest of the probe: the other flank, near the place found */
+  reference_hit_t other;
+  reference_set_locate_near(self->refs, probe + flank, (size_t)rest,
+      hit->ref_index, hit->reverse,
+      hit->reverse ? hit->ref_start - flank : hit->ref_start + flank,
+      flank + JUNCTION_REST_SLACK, JUNCTION_REST_MAX_ERROR_RATE, &other);
+  if (!other.mapped)
+    return false;
+  /* the flank fits the terminus clearly better than the reference before
+     the rest of the probe (shifted by a few bases, for the indels of
+     the read): at a site of internal priming which looks like the
+     terminus, the flank is the site itself, differing from the reference
+     as the sample does */
+  long before = other.reverse ? other.ref_start + flank :
+                                other.ref_start - flank;
+  long at_site = flank;
+  for (long shift = -JUNCTION_SITE_SHIFT; shift <= JUNCTION_SITE_SHIFT;
+       shift++) {
+    long d = differences_at(probe, ref, before + shift, hit->reverse, flank);
+    if (d < at_site)
+      at_site = d;
+  }
+  long at_terminus = differences_at(probe, ref, terminus, hit->reverse,
+                                    flank);
+  long margin = flank / 3 > JUNCTION_SITE_MIN_DIFFERENCES ?
+                flank / 3 : JUNCTION_SITE_MIN_DIFFERENCES;
+  if (at_site < at_terminus + margin)
     return false;
   hit->ref_start = terminus;
   return true;
@@ -136,15 +176,48 @@ bool end_origin_not_primer(amplicon_analyzer_t *self,
     return false;
   if (hit->partial && span < AMPLICON_MIN_INSIDE)
     return true;
-  if (origin != ORIGIN_INTERNAL || span > n)
+  if (origin != ORIGIN_INTERNAL)
+    return false;
+  if (span > n)
     return false;
   long in_match = outside_differences(self, outside, n, span, ref);
+  /* as close to the genome as to the primer, with errors from it */
+  if (in_match < hit->n_errors)
+    return true;
   size_t beyond = n - span;
   if (beyond < GENOME_MIN_OUTSIDE)
-    return in_match < hit->n_errors;
+    return false;
   long all = outside_differences(self, outside, n, n, ref);
   return (double)all <= (double)hit->n_errors +
                         GENOME_MAX_DIFFERENCE * (double)beyond;
+}
+
+/* the probe of an end whose primer match is <hit>: at most the probe
+   length of bases inside it, read inwards, in the read <seq> (length
+   <len>; <right>, <minus> as in end_origin_outside()); their number
+   into <n> */
+static const char* end_probe(amplicon_analyzer_t *self, const char *seq,
+    size_t len, const primer_hit_t *hit, bool right, bool minus,
+    size_t *n) {
+  long want = (long)reference_set_probe_len(self->refs);
+  /* the bases in the analyzed orientation: after the left match, before
+     the right one */
+  long first = right ? hit->start - want : hit->end + 1;
+  long last = right ? hit->start - 1 : hit->end + want;
+  if (first < 0)
+    first = 0;
+  if (last > (long)len - 1)
+    last = (long)len - 1;
+  *n = last >= first ? (size_t)(last - first + 1) : 0;
+  const char *bases = seq + (minus ? (long)len - 1 - last : first);
+  /* read inwards: as they are for the left end of a read of the plus
+     strand, and for the right end of one of the minus strand */
+  if (right == minus)
+    return bases;
+  XCHECKSPACEINC(self->outside, &self->outside_cap, *n + 1, 256);
+  reverse_complement(bases, *n, self->outside);
+  self->outside[*n] = '\0';
+  return self->outside;
 }
 
 /* the origin of the end <end> (a primer of <primers>, the right end of
@@ -164,6 +237,13 @@ static void origin_from_inside(amplicon_analyzer_t *self, const char *seq,
   end->origin = end_origin_not_primer(self, &end->hit, origin, out, n,
                                       &end->inner) ?
                 ORIGIN_UNKNOWN : origin;
+  /* a junction next to the primer (see above) */
+  if (end->origin == ORIGIN_INTERNAL) {
+    const char *probe = end_probe(self, seq, len, &end->hit, right, minus,
+                                  &n);
+    if (end_origin_flank_at_terminus(self, probe, n, &end->inner))
+      end->origin = ORIGIN_TERMINAL;
+  }
 }
 
 void end_origin_from_inside(amplicon_analyzer_t *self, const char *seq,

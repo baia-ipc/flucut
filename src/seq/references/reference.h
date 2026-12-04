@@ -236,6 +236,9 @@ size_t reference_set_probe_len(const reference_set_t *self);
 /* The sequences of the references */
 const fasta_t* reference_set_fasta(const reference_set_t *self);
 
+/* The index of the references */
+const reference_index_t* reference_set_index(const reference_set_t *self);
+
 /* Delete (NULL is accepted) */
 void reference_set_delete(reference_set_t *self);
 

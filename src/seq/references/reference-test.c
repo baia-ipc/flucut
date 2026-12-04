@@ -15,6 +15,7 @@
 #include "reference.h"
 #include "reference-index.h"
 #include "reference-subtype.h"
+#include "reference-anchor.h"
 #include "reference-termini.h"
 #include "reference-test.h"
 #include "test.h"
@@ -175,6 +176,7 @@ static void test_locate(reference_index_t *ix, bool exhaustive,
 
 void reference_test(void) {
   reference_termini_test();
+  reference_anchor_test();
   /* the group of a reference: the subtype for influenza A, the lineage
      for influenza B, and "B" where no lineage is named */
   char group[32];
