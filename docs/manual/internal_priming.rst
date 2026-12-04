@@ -235,7 +235,19 @@ four references of a subtype are of different decades, hosts and
 places, because the lineages of one subtype can lie decades apart and a
 single record does not stand for all of them: with one reference per
 subtype, a human H2N2 of 1957 is named H5, whose reference is closer to
-it than a recent avian H2 (``benchmark/reference_choice/subtype_calls.py``). It is not shipped with the
+it than a recent avian H2 (``benchmark/reference_choice/subtype_calls.py``).
+
+These references alone are often 10–15% from the strains that circulate
+now, and a 32-base probe that far from every reference is not placed:
+its read end stays unknown. The set therefore also holds references of
+the recent lineages of H1N1, H3N2 and H5N1, chosen by one rule
+(``scripts/cover_recent_lineages.py``): the public segments of these
+subtypes published since 2023 (some 800 to 1,100 per segment and
+subtype, from NCBI) must lie within 3% of a reference of their segment,
+and complete segments are added, the one covering the most records
+first, until none covers any more. The records are listed in
+``metadata/references.yaml``; to renew them, run the script again and
+replace the groups ``recent-*``. It is not shipped with the
 program; it is downloaded from NCBI on the first run that needs it and
 cached (under ``$XDG_CACHE_HOME/flucut`` or ``~/.cache/flucut``), so later
 runs do not download it again. If it cannot be downloaded (no network, no

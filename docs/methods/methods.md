@@ -460,7 +460,10 @@ trimming mode; there is no separate option.
   of a sample is read from its HA and its NA, while the other segments
   differ little between subtypes (D7). The four references of a subtype
   are of different decades, hosts and places, as the lineages of one
-  subtype can lie decades apart.
+  subtype can lie decades apart. It also holds references of the recent
+  lineages of H1N1, H3N2 and H5N1, chosen so that the public segments
+  of these subtypes published since 2023 lie within 3% of a reference
+  of their segment (see *Covering the recent lineages* below).
 - The set named by the key `references` of the configuration file
   (`$XDG_CONFIG_HOME/flucut/config`, else `~/.config/flucut/config`),
   if there is one, instead of the built-in set: for instance a set
@@ -4105,6 +4108,20 @@ submission of one place and host, which would leave the lineages of the
 other decades out. The date of collection is not a search field of the
 database, while the date of publication follows it closely enough.
 
+**Covering the recent lineages.** A probe is placed only when few of
+its 32 bases differ from a reference; a reference 10–15% from a sample
+leaves many read ends unknown. `scripts/cover_recent_lineages.py`
+downloads, for each of H1N1, H3N2 and H5N1 and each segment, the
+records published since 2023 (two searches of 600 records: one of
+every length from the coding sequence up, one of the longer records,
+which can carry the termini), keeping those of natural isolates with
+no ambiguous base. A record *q* is covered by a reference *r* of its
+segment when the edit distance of *q* aligned within *r* is at most 3%
+of the length of *q*. Records complete from terminus to terminus are
+then added greedily, each time the one covering the most uncovered
+records, until none covers any more; the records left uncovered are
+those no complete record is close to.
+
 **Building references from coding sequences.** The seeds an assembler
 works with, such as those of a module of IRMA
 (`IRMA_RES/modules/<module>/reference/consensus.fasta`), hold the coding
@@ -4115,7 +4132,7 @@ attaches to a seed the untranslated regions of a complete record of the
 same segment and subtype.
 
 > **Source:** `scripts/irma_references.py`,
-> `scripts/find_builtin_references.py`
+> `scripts/find_builtin_references.py`, `scripts/cover_recent_lineages.py`
 
 BEST_MATCH(*D*, *x*, *from*, *to*) is the position in *D*[*from*:*to*]
 where *x* matches with fewest mismatches, without gaps, NIL if more
