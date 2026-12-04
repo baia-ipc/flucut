@@ -70,9 +70,8 @@ pipeline:
   irma_module: FLU-minion
   irma_tmpdir: /dev/shm     # the largest samples need more than /tmp
   # each sample's references are chosen from flucut's current reference set
-  # (classifier_references: <fasta> would choose them from another set),
-  # as the public records are: the kept alignments were made with these
-  adapt_references: false
+  # (classifier_references: <fasta> would choose them from another set)
+  # and adapted to the sample's reads
   # flucut's marker table, metadata/markers.yaml at this commit
   markers_commit: f08cebf34e2ed0e472d0a97d8e44166c6888e2e9
   threads: {flucut: 8, irma: 6, classifier: 8}
