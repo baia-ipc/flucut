@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""
+Choose the references of an influenza A amplicon sample: from a set of
+complete segment references of several subtypes, the record closest to
+the sample for each segment (the most matching bases of a sample of the
+reads), optionally given the bases of the sample. Writes the chosen
+references (FASTA) and beside them a record of the choice (same name,
+.json), which amplicon-classifier reads with them.
+
+Usage:
+    choose-references [options] -o <fasta> <reads>...
+
+Arguments:
+    <reads>  FASTQ files of one sample (optionally gzipped).
+
+Options:
+    -o --output <fasta>      The chosen references (the record of the
+                             choice is written beside it, as .json).
+    -r --reference-set <fa>  Complete segment references to choose from
+                             [default: flucut's]: its current built-in
+                             set, as flucut caches it.
+    --adapt                  Give the chosen references the bases of the
+                             sample (positions unchanged, insertions and
+                             deletions not applied).
+    -j --threads <n>         Threads [default: 8].
+    --minimap2 <path>        minimap2 program [default: minimap2].
+    -h --help                Show this help message and exit.
+    -V --version             Show the version and exit.
+    -v --verbose             Report the progress.
+    -q --quiet               Suppress log output.
+"""
+
+import os
+import sys
+
+from docopt import docopt
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+
+from amplicon_classifier import __version__  # noqa: E402
+from amplicon_classifier.cli import set_logger  # noqa: E402
+from amplicon_classifier.reference_choice import (  # noqa: E402
+    choose_and_write, flucut_references)
+
+if __name__ == "__main__":
+    args = docopt(__doc__, version=__version__)
+    set_logger(args["--verbose"], args["--quiet"])
+    reference_set = args["--reference-set"]
+    if reference_set == "flucut's":
+        reference_set = flucut_references()
+    for path in [reference_set, *args["<reads>"]]:
+        if not os.path.exists(path):
+            sys.exit(f"choose-references: not found: {path}")
+    try:
+        record = choose_and_write(reference_set, args["<reads>"],
+                                  args["--output"], args["--adapt"],
+                                  args["--minimap2"], int(args["--threads"]))
+    except (ValueError, RuntimeError) as error:
+        sys.exit(f"choose-references: {error}")
+    print("\n".join(f"{r['segment']}\t{r['name']}\t{r['adapted_bases']}"
+                    for r in record["references"]))

@@ -27,25 +27,42 @@ together.
     mamba env create -f environment.yml
     conda activate amplicon-classifier
 
-This provides minimap2 and the Python packages (edlib, numpy, docopt,
+This provides minimap2, samtools and the Python packages (edlib, numpy, docopt,
 loguru, pytest). The environment of irma-before-after runs all three
 packages.
 
 ## Quick start
 
-The reads of one sample, as they were before flucut:
+The reads of one sample, as they were before flucut. First choose the
+reference of each segment from flucut's built-in set (run flucut once so
+that it downloads the set), then classify against them:
 
-    ./amplicon-classifier -j 16 -o classifier/sample1 sample1.fastq.gz
+    ./choose-references -j 16 -o refs/sample1.fasta sample1.fastq.gz
+    ./amplicon-classifier -j 16 -r refs/sample1.fasta \
+        -o classifier/sample1 sample1.fastq.gz
 
 Open `classifier/sample1/classifier_report.html`. A sample of a million
 reads takes about two minutes with 32 threads.
+
+To classify the same reads again later (other rules, a new version)
+without mapping them again, keep the alignments:
+
+    ./amplicon-classifier -j 16 -r refs/sample1.fasta \
+        --alignments alignments/sample1 -o classifier/sample1 \
+        sample1.fastq.gz
+
+The first run maps the reads and keeps the alignments in
+`alignments/sample1/`; the next runs read them, and give the same
+per-read table a mapping would. `--only-align` makes the alignments
+alone.
 
 ## Inputs
 
 | input | option | used for |
 |---|---|---|
 | reads (FASTQ, gzipped or not) | argument | everything: the reads before flucut are best, their primers are the evidence |
-| segment references | `-r` | default: the set flucut downloads (`~/.cache/flucut`) |
+| segment references | `-r` | one complete record per segment, e.g. written by `choose-references`; any complete segment references can be given |
+| kept alignments | `--alignments` | a directory: read if they are those a mapping would make, else made there |
 | sample name | `-n` | default: the name of the first reads file |
 
 The reads written by flucut can be given instead: coverage, positions
@@ -71,12 +88,37 @@ In the output directory:
 |---|---|
 | `reads.tsv.gz` | one line per amplicon of each read: its ends, primers, origins, class, deletions, the template in the read and the layout of the read |
 | `classifier_summary.json` | every count and measure of the report |
-| `references.fasta` | the reference of each segment, chosen and adapted to the sample |
+| `references.fasta` | the references the reads were classified against (those given with `-r`) |
 | `classifier_report.html` | the report (self-contained) |
 | `offtarget_amplicons.fasta` | a typical read of each group of amplicons which are not influenza |
 
 The first three are the contract with the other packages; their columns
 and members are described in [the output reference](docs/output.md).
+
+## Choosing the references: `choose-references`
+
+From a set of complete segment references of several subtypes (default:
+flucut's current built-in set, as flucut caches it), `choose-references`
+takes for each segment the record to which a sample of 20,000 reads
+maps best, and writes them with a record of the choice beside them
+(`refs/sample1.json`: the set, the reads, the evidence, the subtype each
+candidate names). With `--adapt` the chosen records are given the bases
+of the sample (positions unchanged); without it they are the public
+records as they are. amplicon-classifier reads the record with the
+references, for the subtype of the sample in its summary.
+
+## Kept alignments
+
+The directory of `--alignments` holds `alignments.bam` (minimap2's
+records in its own order, those of each read together), the
+`references.fasta` they were mapped to and `alignments.json` (minimap2's
+version and options, the reads by path and size, the references by
+MD5). They are used only while all of these are unchanged; otherwise
+the reads are mapped again. Files are written under a temporary name
+and renamed when complete, and the record last, so several machines can
+share the directory. BAM needs samtools; without it they are kept as
+`alignments.sam.gz`. For example, nanopore reads take about 0.9 GB of
+BAM per million reads.
 
 ## The codon at a site: `site-codon`
 

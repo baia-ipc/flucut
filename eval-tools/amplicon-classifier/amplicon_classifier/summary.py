@@ -11,7 +11,8 @@ from . import __version__
 from .flucut_rules import settings_of_rules
 from .origins import COVER_CLASSES
 from .analysis import LENGTH_BIN, LENGTH_MAX, SHORT_FRACTION
-from .references import CHOICE_READS, Reference
+from .reference_choice import CHOICE_READS
+from .references import Reference
 from .seqio import revcomp
 from .subtype import subtype_summary
 

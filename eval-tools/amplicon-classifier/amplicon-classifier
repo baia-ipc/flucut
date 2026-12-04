@@ -2,14 +2,16 @@
 """
 Classify the reads of an influenza A amplicon sample from their mapping.
 
-The reads are mapped base by base to complete segment references; the
+The reads are mapped base by base to complete segment references (any:
+e.g. those choose-references writes for the sample); the
 origin of each amplicon end, the class of each amplicon, the internal
 priming sites, the amplicon lengths and the coverage by read origin are
 measured from the mappings. The per-read table and the summary written
 are read by predictions-eval and irma-before-after.
 
 Usage:
-    amplicon-classifier [options] -o <outdir> <reads>...
+    amplicon-classifier [options] -r <fasta> -o <outdir> <reads>...
+    amplicon-classifier [options] -r <fasta> --only-align <reads>...
 
 Arguments:
     <reads>  FASTQ files of one sample (optionally gzipped): the reads
@@ -18,8 +20,11 @@ Arguments:
 
 Options:
     -o --outdir <dir>        Output directory.
-    -r --references <fa>     Complete segment references
-                             [default: those cached by flucut].
+    -r --references <fasta>  Complete segment references, one per
+                             segment (a record without the conserved
+                             terminus counts from its own first or last
+                             base); a record of their choice beside them
+                             (choose-references) is read if present.
     -n --name <name>         Name of the sample
                              [default: from the first reads file].
     --error-rate <x>         Errors allowed in a primer, as a fraction
@@ -38,6 +43,17 @@ Options:
                              bases is not listed: the primer cannot have
                              annealed there. "all" lists every site
                              [default: 5].
+    --alignments <dir>       Directory of kept alignments: the reads are
+                             classified from the alignments kept there
+                             if minimap2's version and options, the
+                             reads and the references are unchanged;
+                             else they are mapped and their alignments
+                             kept there (BAM, with the references and
+                             a record of the mapping).
+    --only-align             Only make the alignments of --alignments
+                             (which it needs), or leave them if up to
+                             date: the reference choice and the
+                             mapping, without classifying the reads.
     -j --threads <n>         Threads [default: 8].
     --minimap2 <path>        minimap2 program [default: minimap2].
     -h --help                Show this help message and exit.
@@ -60,7 +76,6 @@ from amplicon_classifier import __version__  # noqa: E402
 from amplicon_classifier.cli import set_logger  # noqa: E402
 from amplicon_classifier.flucut_rules import DEFAULT_RULES  # noqa: E402
 from amplicon_classifier.pipeline import Config, run  # noqa: E402
-from amplicon_classifier.references import FLUCUT_CACHE  # noqa: E402
 
 
 def sample_name(path: str) -> str:
@@ -101,13 +116,13 @@ if __name__ == "__main__":
     args = docopt(__doc__, version=__version__)
     set_logger(args["--verbose"], args["--quiet"])
     references = args["--references"]
-    if references.startswith("those cached"):
-        references = FLUCUT_CACHE
+    if args["--only-align"] and not args["--alignments"]:
+        sys.exit("amplicon-classifier: --only-align needs --alignments")
     name = args["--name"]
     if name.startswith("from the first"):
         name = sample_name(args["<reads>"][0])
     amplicon_classifier(Config(
-        reads=args["<reads>"], outdir=args["--outdir"], name=name,
+        reads=args["<reads>"], outdir=args["--outdir"] or "", name=name,
         references=references,
         threads=int(args["--threads"]),
         minimap2=args["--minimap2"],
@@ -115,4 +130,6 @@ if __name__ == "__main__":
         min_deletion=int(args["--min-deletion"]),
         max_site_mismatches=(None if args["--max-site-mismatches"] == "all"
                              else int(args["--max-site-mismatches"])),
+        alignments=args["--alignments"] or "",
+        only_align=args["--only-align"],
         command=shlex.join(sys.argv)))

@@ -6,10 +6,12 @@ You have the reads of a sample as the sequencer wrote them:
 
     run1/barcode01.fastq.gz
 
-Run:
+Choose the references, then classify:
 
-    ./amplicon-classifier -v -j 16 -o classifier/barcode01 \
+    ./choose-references -j 16 -o refs/barcode01.fasta \
         run1/barcode01.fastq.gz
+    ./amplicon-classifier -v -j 16 -r refs/barcode01.fasta \
+        -o classifier/barcode01 run1/barcode01.fastq.gz
 
 `-v` reports the progress; the sample is named after the reads file
 (`barcode01`), or name it with `-n`.
@@ -43,7 +45,9 @@ Each sample in its own directory:
 
     for fq in run1/*.fastq.gz; do
       name=$(basename $fq .fastq.gz)
-      ./amplicon-classifier -j 32 -o classifier/$name $fq
+      ./choose-references -j 32 -o refs/$name.fasta $fq
+      ./amplicon-classifier -j 32 -r refs/$name.fasta \
+          --alignments alignments/$name -o classifier/$name $fq
     done
 
 The overview of several samples is made by `predictions-eval-overview`,
@@ -51,9 +55,16 @@ from the comparisons with flucut.
 
 ## Your own references
 
-By default the references are the set which flucut downloads
-(`~/.cache/flucut/flu-a-references-v3.fasta`); run flucut once to get
-it, or give a FASTA file of complete segments with `-r`. As in flucut,
-the segment of a record is read from its description (`segment 4`); from
-several records of a segment the closest to the sample is used. Records
-without a segment number are all used.
+amplicon-classifier maps the reads to the references given with `-r`,
+whatever they are: complete segments, one per segment (a record without
+the conserved terminus counts from its own first or last base). To
+choose them from a set of your own:
+
+    ./choose-references -r my_set.fasta -o refs/barcode01.fasta \
+        run1/barcode01.fastq.gz
+
+As in flucut, the segment of a record is read from its description
+(`segment 4`); from several records of a segment the closest to the
+sample is chosen. Records without a segment number are all kept. By
+default the set is flucut's current built-in set, as flucut caches it
+(run flucut once to get it).

@@ -1,5 +1,8 @@
-"""The run: choose and adapt the references, map the reads, classify
-them in parallel, write the results."""
+"""The run: map the reads to the references given, classify them in
+parallel, write the results; with a directory of alignments, classify
+from the alignments kept there, made first if needed (see
+kept_alignments.py). The references are an input (see
+reference_choice.py for their choice)."""
 
 import json
 import multiprocessing
@@ -17,11 +20,12 @@ from .amplicons import Params
 from .flucut_rules import DEFAULT_RULES, FlucutRules
 from .origins import COVER_CLASSES
 from .analysis import init_worker, process_batch
+from .kept_alignments import make_alignments, open_alignments, reusable
 from .mapping import read_groups, start_minimap2
 from .offtarget import cluster_offtarget
 from .primers import OLIGOS
-from .references import (Reference, adapt_references, choose_references,
-                         load_references)
+from .reference_choice import read_choice
+from .references import Reference, load_references
 from .report import write_report
 from .seqio import write_fasta
 from .subtype import subtype_of
@@ -48,6 +52,10 @@ class Config:
     min_deletion: int = 80
     max_site_mismatches: int | None = 5   # None: list every site
     command: str = ""
+    # a directory of kept alignments: read if they are those a mapping
+    # would make, else made and kept there
+    alignments: str = ""
+    only_align: bool = False   # make the kept alignments, no classification
 
 
 class Coverage:
@@ -89,39 +97,85 @@ def _batches(sam, slots: threading.Semaphore):
         yield batch
 
 
-def _map_and_analyse(config: Config, references: list[Reference],
-                     params: Params, rows_path: str
-                     ) -> tuple[Counter, Coverage, list]:
+def _analyse(config: Config, references: list[Reference], params: Params,
+             sam, rows_path: str) -> tuple[Counter, Coverage, list]:
+    """Classify the reads of the SAM records `sam` (grouped by read),
+    writing the per-read table to `rows_path`."""
     counts: Counter = Counter()
     measured = Coverage(references, COVER_CLASSES)
     offtarget: list = []
     workers = max(1, config.threads)
     slots = threading.Semaphore(4 * workers)
+    gzip = subprocess.Popen(["gzip", "-c", "-3"], stdin=subprocess.PIPE,
+                            stdout=open(rows_path, "wb"), text=True)
+    gzip.stdin.write(HEADER)
+    with multiprocessing.Pool(workers, init_worker,
+                              (references, params)) as pool:
+        results = pool.imap(process_batch, _batches(sam, slots))
+        for result in results:
+            slots.release()
+            counts.update(result.counts)
+            measured.add(result.coverage)
+            offtarget.extend(result.offtarget[:OFFTARGET_PER_BATCH])
+            gzip.stdin.write("".join(result.rows))
+            if counts["reads"] % 200000 < BATCH_READS:
+                logger.info(f"{counts['reads']} reads analysed")
+    gzip.stdin.close()
+    gzip.wait()
+    return counts, measured, offtarget
+
+
+def _map_and_analyse(config: Config, references: list[Reference],
+                     params: Params, rows_path: str
+                     ) -> tuple[Counter, Coverage, list]:
+    """Map the reads and classify them as minimap2 writes its records."""
     with tempfile.TemporaryDirectory() as tmp:
         ref_path = os.path.join(tmp, "references.fasta")
         write_fasta(ref_path, [(r.name, r.seq) for r in references])
         mapper = start_minimap2(config.minimap2, ref_path, config.reads,
                                 config.threads)
-        gzip = subprocess.Popen(["gzip", "-c", "-3"], stdin=subprocess.PIPE,
-                                stdout=open(rows_path, "wb"), text=True)
-        gzip.stdin.write(HEADER)
-        with multiprocessing.Pool(workers, init_worker,
-                                  (references, params)) as pool:
-            results = pool.imap(process_batch,
-                                _batches(mapper.stdout, slots))
-            for result in results:
-                slots.release()
-                counts.update(result.counts)
-                measured.add(result.coverage)
-                offtarget.extend(result.offtarget[:OFFTARGET_PER_BATCH])
-                gzip.stdin.write("".join(result.rows))
-                if counts["reads"] % 200000 < BATCH_READS:
-                    logger.info(f"{counts['reads']} reads analysed")
-        gzip.stdin.close()
-        gzip.wait()
+        out = _analyse(config, references, params, mapper.stdout, rows_path)
         if mapper.wait() != 0:
             raise RuntimeError("minimap2 failed")
-    return counts, measured, offtarget
+    return out
+
+
+def _from_kept(config: Config, references: list[Reference], params: Params,
+               rows_path: str) -> tuple[Counter, Coverage, list]:
+    """Classify the reads from the alignments kept in
+    `config.alignments`."""
+    with open_alignments(config.alignments) as sam:
+        return _analyse(config, references, params, sam, rows_path)
+
+
+def _references(config: Config) -> tuple[list[Reference], list[dict],
+                                         dict]:
+    """The references given, the evidence of their choice and the subtype
+    each candidate of the choice names (from the record of the choice
+    beside them, if any: see reference_choice.py)."""
+    references = load_references(config.references)
+    choice = read_choice(config.references) or {}
+    adapted = {e["name"]: e["adapted_bases"]
+               for e in choice.get("references", [])}
+    for ref in references:
+        ref.adapted = adapted.get(ref.name, 0)
+    subtypes = {r.name: subtype_of(r.description) for r in references}
+    subtypes.update(choice.get("subtypes", {}))
+    logger.info("references: " + ", ".join(
+        f"{r.gene} {r.name}" for r in references))
+    return references, choice.get("reference_choice", []), subtypes
+
+
+def align(config: Config) -> None:
+    """Make the kept alignments of the reads in `config.alignments`,
+    unless those there are still those a mapping would make."""
+    if reusable(config.alignments, config.minimap2, config.reads,
+                config.references):
+        logger.info(f"alignments kept in {config.alignments} reused")
+        return
+    logger.info(f"mapping the reads into {config.alignments}")
+    make_alignments(config.minimap2, config.references, config.reads,
+                    config.alignments, config.threads)
 
 
 def write_json(path: str, data: dict) -> None:
@@ -131,24 +185,29 @@ def write_json(path: str, data: dict) -> None:
     os.replace(path + ".tmp", path)
 
 
-def run(config: Config) -> dict:
-    """Classify the reads of one sample; returns the summary written."""
+def run(config: Config) -> dict | None:
+    """Classify the reads of one sample; returns the summary written.
+    With `alignments`, the reads are classified from the alignments kept
+    there, made first if missing or out of date; with `only_align`, only
+    the alignments are made."""
+    references, evidence, subtypes = _references(config)
+    if config.alignments:
+        align(config)
+        if config.only_align:
+            return None
     os.makedirs(config.outdir, exist_ok=True)
     params = Params(OLIGOS, config.rules, min_deletion=config.min_deletion)
-    all_refs = load_references(config.references)
-    logger.info("choosing the reference of each segment")
-    references, evidence = choose_references(
-        all_refs, config.reads, config.minimap2, config.threads)
-    references = adapt_references(references, config.reads,
-                                  config.minimap2, config.threads)
-    logger.info("references: " + ", ".join(
-        f"{r.gene} {r.name}" for r in references))
+    rows_path = os.path.join(config.outdir, READS)
     write_fasta(os.path.join(config.outdir, REFERENCES),
                 [(f"{r.name} {r.description}", r.seq) for r in references])
-
-    logger.info("mapping and classifying the reads")
-    counts, measured, offtarget = _map_and_analyse(
-        config, references, params, os.path.join(config.outdir, READS))
+    if config.alignments:
+        logger.info("classifying the reads from the kept alignments")
+        counts, measured, offtarget = _from_kept(config, references, params,
+                                                 rows_path)
+    else:
+        logger.info("mapping and classifying the reads")
+        counts, measured, offtarget = _map_and_analyse(
+            config, references, params, rows_path)
     clusters = cluster_offtarget(offtarget)
     if clusters:
         write_fasta(os.path.join(config.outdir, "offtarget_amplicons.fasta"),
@@ -158,7 +217,7 @@ def run(config: Config) -> dict:
                      for i, c in enumerate(clusters, 1)])
     summary = build_summary(
         config, params, references, evidence, counts, measured, clusters,
-        {r.name: subtype_of(r.description) for r in all_refs})
+        subtypes)
     write_json(os.path.join(config.outdir, SUMMARY), summary)
     write_report(summary, os.path.join(config.outdir, REPORT))
     logger.info(f"results written to {config.outdir}")

@@ -14,12 +14,13 @@ alignment:
 
 ## Steps
 
-1. **References** (`references.py`). Complete segment references are
-   needed: the consensus of IRMA does not include the segment ends, and
-   can be the sequence of a deleted genome or of joined amplicons. From
-   a reference set of several subtypes, the reference of each segment
-   is the one to which a sample of the reads maps best. It is then given
-   the bases of the sample: 200,000 reads are mapped, each position
+1. **References** (`references.py`, `reference_choice.py`). Complete
+   segment references are needed: the consensus of IRMA does not include
+   the segment ends, and can be the sequence of a deleted genome or of
+   joined amplicons. They are an input. `choose-references` takes from a
+   reference set of several subtypes the record of each segment to
+   which a sample of the reads maps best. With `--adapt` it is then
+   given the bases of the sample: 200,000 reads are mapped, each position
    where most reads agree on another base takes it, and this is
    repeated until nothing changes. The first and last 20 aligned bases
    of each read are left out: under a primer they are the primer's, and
@@ -30,7 +31,8 @@ alignment:
    references are a few kilobases; short templates must map), without
    secondary alignments, and without joining chains over gaps of more
    than 100 bases: the two flanks of a deleted genome are then reported
-   as two alignments, and joined in the next step.
+   as two alignments, and joined in the next step. The records can be
+   kept (`kept_alignments.py`) and classified again without mapping.
 3. **Amplicons** (`amplicons.py`). The alignments of a read are grouped
    into amplicons. Consecutive alignments on the same segment and
    strand, in order, with no primer between them, are one template; if
@@ -159,8 +161,10 @@ have more errors than R10 reads). Run it with
 | module | role |
 |---|---|
 | `seqio.py` | FASTA and FASTQ reading |
-| `references.py` | references: termini, choice, adaptation, position maps |
+| `references.py` | references: loading, termini, position maps |
 | `mapping.py` | minimap2 and its alignments |
+| `kept_alignments.py` | alignments kept in a directory: making them, checking they still hold, reading them |
+| `reference_choice.py` | the choice of the references of a sample (`choose-references`), their adaptation, the record of the choice |
 | `flucut_rules.py` | the rules mirrored from flucut, with their values: terminal window, errors, cut-short and overhanging primers, genome sites, flanks at a junction, the names of the ends |
 | `primers.py` | primers, controls, search |
 | `end_checks.py` | a primer which is genome; a short overhang; a primer whose site is not located |
