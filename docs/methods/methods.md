@@ -1546,11 +1546,12 @@ NOT_PRIMER(x)
 A read with an internal deletion can keep only a few bases of the
 segment next to its primer, the rest of its probe lying beyond the
 junction: the probe is then located inside the segment. The flank is the
-longest start of the probe which agrees with the template at the
-terminus of the same reference (one difference, and one more for every
-8 bases). If it has at least 8 bases, the rest of the probe (at least
-12) is located next to the place found with at most 15% errors (the far
-flank), and the flank differs from the reference before it (the fewest
+longest start of the template, read from the primer inwards (up to
+twice the probe length), which agrees with the template at the terminus
+of the same reference (one difference, and one more for every 8 bases).
+If it has at least 8 bases, the rest (the template bases after the
+flank, as many as the probe has, and at least 12) is located next to the
+place found with at most 15% errors (the far flank), and the flank differs from the reference before it (the fewest
 differences within 3 bases of shift) by more than from the terminus, by
 a third of its bases and at least three, the hit is moved to the terminus and the end is
 TERMINAL; the read, whose ends are then farther apart than it is long,

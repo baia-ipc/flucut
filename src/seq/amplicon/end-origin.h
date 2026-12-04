@@ -56,7 +56,9 @@
    template at the terminus of the same reference (at most
    JUNCTION_FLANK_MAX_DIFFERENCES differences). If it has at least
    JUNCTION_FLANK_BASES bases, the rest of the probe (at least
-   JUNCTION_REST_MIN_BASES) is located near the place found (within the
+   JUNCTION_REST_MIN_BASES; as many as the probe has, from the template
+   read inwards over JUNCTION_PROBE_FACTOR times the probe length) is
+   located near the place found (within the
    flank plus JUNCTION_REST_SLACK bases, with at most
    JUNCTION_REST_MAX_ERROR_RATE errors: the far flank, with the errors
    of the read alone), and the flank differs from the reference before
@@ -76,9 +78,11 @@
 #define JUNCTION_FLANK_MAX_DIFFERENCES 1
 #define JUNCTION_SITE_MIN_DIFFERENCES 3
 #define JUNCTION_SITE_SHIFT 3
+#define JUNCTION_SITE_DIVISOR 3
 #define JUNCTION_REST_MIN_BASES 12
 #define JUNCTION_REST_SLACK 4
 #define JUNCTION_REST_MAX_ERROR_RATE 0.15
+#define JUNCTION_PROBE_FACTOR 2
 
 #ifndef END_ORIGIN_H
 #define END_ORIGIN_H

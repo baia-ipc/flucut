@@ -94,7 +94,8 @@ void amplicon_analyzer_use_references(amplicon_analyzer_t *self,
   reference_anchor_delete(self->anchor);
   self->anchor = reference_anchor_new(refs);
   self->terminal_window = terminal_window;
-  XREALLOC(self->probe, reference_set_probe_len(refs) + 1);
+  XREALLOC(self->probe,
+           JUNCTION_PROBE_FACTOR * reference_set_probe_len(refs) + 1);
   const fasta_t *fa = reference_set_fasta(refs);
   free(self->ref_segment);
   self->ref_segment = NULL;

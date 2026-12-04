@@ -163,8 +163,10 @@ its probe lying beyond the junction: the probe is then located inside
 the segment, though the end was primed at the terminus. The flank at the
 terminus is the longest start of the probe which agrees with the template
 at the terminus of the same reference (one difference, and one more for
-every eight bases). If it has at least eight bases, the rest of the probe
-(at least 12 bases) is found next to the place found (with at most 15%
+every eight bases), read from the primer inwards over up to twice the
+probe length. If it has at least eight bases, the rest (the bases of the
+read after the flank, as many as the probe has, and at least 12) is
+found next to the place found (with at most 15%
 errors: the far flank), and the flank differs from the reference there
 by more than from the terminus (by a third of its bases, and at least
 three: at a site of internal priming which looks like the terminus, the

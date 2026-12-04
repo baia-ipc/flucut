@@ -34,13 +34,14 @@ static int hit_segment(const amplicon_analyzer_t *self,
    match is not a primer.
 */
 static bool classify_end(amplicon_analyzer_t *self, const primer_t *primer,
-    const char *probe, size_t len, const primer_hit_t *hit,
-    const char *outside, size_t n, amplicon_end_t *end) {
+    const char *probe, size_t len, size_t template_len,
+    const primer_hit_t *hit, const char *outside, size_t n,
+    amplicon_end_t *end) {
   reference_set_locate(self->refs, probe, len, &end->ref);
   end->origin = end->ref.mapped ? end_origin_of(self, primer, &end->ref) :
                 ORIGIN_UNKNOWN;
   if (end->origin == ORIGIN_INTERNAL &&
-      end_origin_flank_at_terminus(self, probe, len, &end->ref))
+      end_origin_flank_at_terminus(self, probe, template_len, &end->ref))
     end->origin = ORIGIN_TERMINAL;
   end->keep_terminus = end->origin == ORIGIN_TERMINAL &&
       primers_binds_segment(primer, hit_segment(self, &end->ref));
@@ -72,23 +73,29 @@ void amplicon_classify_ends(amplicon_analyzer_t *self, const char *seq,
   long avail = hi > lo ? hi - lo : 0;
   long probe_len = (long)reference_set_probe_len(self->refs);
   long n = avail < probe_len ? avail : probe_len;
+  /* the template read from the primer inwards, of which the probe is the
+     start, for the search of a junction next to the primer */
+  long ext = JUNCTION_PROBE_FACTOR * probe_len;
+  if (ext > avail)
+    ext = avail;
   size_t n_out;
   const char *out;
   if (a->left.found) {
     out = end_origin_outside(self, seq, len, &a->left.hit, false, false,
                              &n_out);
     if (!classify_end(self, self->scheme->left + a->left.variant, seq + lo,
-                      (size_t)n, &a->left.hit, out, n_out, &a->left))
+                      (size_t)n, (size_t)ext, &a->left.hit, out, n_out,
+                      &a->left))
       drop_primer(&a->left);
   }
   if (a->right.found) {
-    primers_reverse_complement(seq + hi - n, (size_t)n, self->probe);
-    self->probe[n] = '\0';
+    primers_reverse_complement(seq + hi - ext, (size_t)ext, self->probe);
+    self->probe[ext] = '\0';
     out = end_origin_outside(self, seq, len, &a->right.hit, true, false,
                              &n_out);
     if (!classify_end(self, self->scheme->right + a->right.variant,
-                      self->probe, (size_t)n, &a->right.hit, out, n_out,
-                      &a->right))
+                      self->probe, (size_t)n, (size_t)ext, &a->right.hit,
+                      out, n_out, &a->right))
       drop_primer(&a->right);
   }
 }
@@ -183,10 +190,12 @@ void amplicon_note_facing(amplicon_analyzer_t *self, const char *other_seq,
   const char *out = end_origin_outside(self, other_seq, len,
                                        &other->left.hit, false, false,
                                        &n_out);
+  long ext = JUNCTION_PROBE_FACTOR * probe_len;
   a->facing.found = classify_end(self,
       self->scheme->left + a->facing.variant, other_seq + lo,
-      (size_t)(avail < probe_len ? avail : probe_len), &other->left.hit,
-      out, n_out, &end);
+      (size_t)(avail < probe_len ? avail : probe_len),
+      (size_t)(avail < ext ? avail : ext), &other->left.hit, out, n_out,
+      &end);
   a->facing.origin = end.origin;
   a->facing.ref = end.ref;
 }

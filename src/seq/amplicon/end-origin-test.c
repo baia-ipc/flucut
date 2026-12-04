@@ -149,7 +149,7 @@ static void test_junction_next_to_primer(fixture_t *f) {
   test_assert(r->junction.found);
   /* with differences in the rest of the probe as well, the place found
      is that of a sample differing from the reference: not terminal */
-  for (size_t i = 12 + JUNCTION - 20; i < 12 + JUNCTION - 8; i += 3)
+  for (size_t i = 12 + JUNCTION - 40; i < 12 + JUNCTION - 8; i += 3)
     read[i] = read[i] == 'A' ? 'C' : 'A';
   r = run(f, read);
   test_assert(r->right.found);
@@ -201,6 +201,23 @@ static void test_genome_in_other_reference(Logger *logger) {
   reference_index_delete(index);
 }
 
+/* the same with the last 18 bases of the template next to the primer,
+   and three differences from the reference in the 14 bases of the probe
+   after them: the far flank is located by the 32 bases of the read after
+   the flank (three differences), not by those 14 alone */
+static void test_long_flank_next_to_primer(fixture_t *f) {
+  char read[INTERIOR + 128];
+  const char *last18 = f->interior + INTERIOR - 18;
+  snprintf(read, sizeof(read), "%s%.*s%.18s%s", UNI12, JUNCTION - 8,
+           f->interior, last18, RC_UNI13);
+  for (size_t i = 12 + JUNCTION - 8 - 13; i < 12 + JUNCTION - 8; i += 5)
+    read[i] = read[i] == 'A' ? 'C' : 'A';
+  const amplicon_t *r = run(f, read);
+  test_assert(r->right.found);
+  test_assert(r->right.origin == ORIGIN_TERMINAL);
+  test_assert(r->junction.found);
+}
+
 void end_origin_test(void) {
   Logger *logger = new_logger(stderr, LOG_ERROR);
   fixture_t f;
@@ -209,6 +226,7 @@ void end_origin_test(void) {
   test_short_overhang(&f);
   test_right_end(&f);
   test_junction_next_to_primer(&f);
+  test_long_flank_next_to_primer(&f);
   fixture_free(&f);
   test_genome_in_other_reference(logger);
   delete_logger(logger);

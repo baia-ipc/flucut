@@ -92,7 +92,11 @@ bool end_origin_flank_at_terminus(const amplicon_analyzer_t *self,
   reference_set_template_bounds(self->refs, hit->ref_index, &first, &last);
   long terminus = hit->reverse ? last : first;
   long flank = terminus_flank(probe, (long)len, ref, terminus, hit->reverse);
-  long rest = (long)len - flank;
+  /* the rest: as many bases of the template after the flank as the
+     probe has, if the read has them */
+  long rest = (long)reference_set_probe_len(self->refs);
+  if (rest > (long)len - flank)
+    rest = (long)len - flank;
   if (flank < JUNCTION_FLANK_BASES || rest < JUNCTION_REST_MIN_BASES)
     return false;
   /* the rest of the probe: the other flank, near the place found */
@@ -119,8 +123,8 @@ bool end_origin_flank_at_terminus(const amplicon_analyzer_t *self,
   }
   long at_terminus = differences_at(probe, ref, terminus, hit->reverse,
                                     flank);
-  long margin = flank / 3 > JUNCTION_SITE_MIN_DIFFERENCES ?
-                flank / 3 : JUNCTION_SITE_MIN_DIFFERENCES;
+  long margin = flank / JUNCTION_SITE_DIVISOR > JUNCTION_SITE_MIN_DIFFERENCES ?
+                flank / JUNCTION_SITE_DIVISOR : JUNCTION_SITE_MIN_DIFFERENCES;
   if (at_site < at_terminus + margin)
     return false;
   hit->ref_start = terminus;
@@ -235,7 +239,8 @@ bool end_origin_not_primer(amplicon_analyzer_t *self,
 static const char* end_probe(amplicon_analyzer_t *self, const char *seq,
     size_t len, const primer_hit_t *hit, bool right, bool minus,
     size_t *n) {
-  long want = (long)reference_set_probe_len(self->refs);
+  long want = JUNCTION_PROBE_FACTOR *
+              (long)reference_set_probe_len(self->refs);
   /* the bases in the analyzed orientation: after the left match, before
      the right one */
   long first = right ? hit->start - want : hit->end + 1;
