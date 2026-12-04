@@ -37,7 +37,7 @@
      end: the bases of the match and those after it then continue the
      reference where the probe lies, beyond the template, while those
      after a real primer are its tail, an adapter or the end of the
-     read. A match at an internal location is taken as genome if the
+     read. A match at an internal 3' end is taken as genome if the
      first GENOME_MIN_OUTSIDE or more of the bases after it (of up to
      GENOME_COMPARED) with the match differ from the reference (edit
      distance, aligned from the probe on) by at most
@@ -46,7 +46,11 @@
      for a sample which differs from the reference and for the errors of
      the read; a primer-like site agrees with the reference however much
      it differs from the primer, and its errors as a primer are no
-     allowance for the bases after it. The genome is that of the reference of
+     allowance for the bases after it. At an internal 5' end, all the
+     bases after the match (at least GENOME_MIN_OUTSIDE, up to
+     GENOME_COMPARED) with the match differ from the reference by at
+     most its errors as a primer plus GENOME_MAX_DIFFERENCE of those
+     bases. The genome is that of the reference of
      the probe and, for an end located by its own probe, of each other
      reference of the segment (reference-segment.h) at the place where
      the probe is found there (within GENOME_RECORD_SLACK bases, with at
@@ -162,12 +166,14 @@ const char* end_origin_outside(amplicon_analyzer_t *self, const char *seq,
    before the match) to the last base of the match, <n> of them, read
    towards the probe (for the right end, the reverse complement of the
    read); <probe> (<len> bases), if not NULL, is searched in the other
-   references of the segment of <ref>, and the genome compared there too
+   references of the segment of <ref>, and the genome compared there too;
+   <three_prime>: the end is a 3' end (of a primer of the right end, or
+   of one of the left end facing the layout)
 */
 bool end_origin_not_primer(amplicon_analyzer_t *self,
     const primer_t *primer, const primer_hit_t *hit, end_origin_t origin,
     const char *outside, size_t n, const reference_hit_t *ref,
-    const char *probe, size_t len);
+    const char *probe, size_t len, bool three_prime);
 
 /*
    The origin of each end of <a> (found in the read <seq>, length <len>)

@@ -178,7 +178,10 @@ dropped (the end has no primer) when:
   the same segment and subtype, at the place where the probe is found
   in it (within 30 bases of the same distance from the terminus, at
   most 25% errors): a sample can be closer to another reference at the
-  site than to the one its probe matched best.
+  site than to the one its probe matched best. That is the test at a 3'
+  end. At a 5' end all the bases after the match (4 to 12) are compared
+  at once: with the match they differ from the reference by at most its
+  errors as a primer plus 25% of them.
 
 A read which ends at a primer-like site of the genome, with fewer than
 four bases after the match that continue the genome, is primed there,

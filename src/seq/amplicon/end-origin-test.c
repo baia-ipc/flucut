@@ -20,9 +20,14 @@
    position in it of a site identical to the reverse complement of Uni12,
    that of the junction of a read with an internal deletion, and those of
    two sites of internal priming like the termini (see
-   terminus_like_site()), at the 5' and at the 3' end of a read */
+   terminus_like_site()), at the 5' and at the 3' end of a read, and
+   that of a site like Uni12 */
 enum { INTERIOR = 900, SITE = 500, JUNCTION = 300, SITE_5 = 600,
-       SITE_3 = 750, SITE_LIKE = 12, SITE_SAME = 5, SITE_ERRORS = 440 };
+       SITE_3 = 750, SITE_LIKE = 12, SITE_SAME = 5, SITE_ERRORS = 440,
+       SITE_12 = 200 };
+
+/* Uni12 with one substitution, at SITE_12 */
+#define UNI12_ERROR "AGCAAATGCAGG"
 
 /* the reverse complement of Uni12 with two substitutions */
 #define RC_UNI12_ERRORS "CCTGGTTTAGCT"
@@ -64,10 +69,11 @@ static void terminus_like_site(char *interior, size_t at, size_t like,
    position JUNCTION eight bases like its last eight (three
    differences), two sites like its first and its last SITE_LIKE bases,
    and at SITE_ERRORS a site like the reverse complement of Uni12 with
-   two errors */
+   two errors, and at SITE_12 a site like Uni12 with one */
 static void fixture_init(fixture_t *f, Logger *logger) {
   random_seq(f->interior, INTERIOR, 11);
   memcpy(f->interior + SITE, RC_UNI12, strlen(RC_UNI12));
+  memcpy(f->interior + SITE_12, UNI12_ERROR, strlen(UNI12_ERROR));
   memcpy(f->interior + SITE_ERRORS, RC_UNI12_ERRORS,
          strlen(RC_UNI12_ERRORS));
   memcpy(f->interior + JUNCTION - 8, f->interior + INTERIOR - 8, 8);
@@ -159,6 +165,20 @@ static void test_bases_after_site(fixture_t *f) {
            f->interior, "GATCGGA");
   r = run(f, read);
   test_assert(!r->facing.found);
+}
+
+/* at the 5' end, all the bases before a primer-like site are compared
+   with the genome: a read with four bases of the genome before a site
+   like Uni12 (one difference), and eight others before them, is primed
+   there */
+static void test_bases_before_site_5(fixture_t *f) {
+  char read[INTERIOR + 128];
+  snprintf(read, sizeof(read), "%.*s", 300, f->interior + SITE_12 - 12);
+  for (size_t i = 0; i < 8; i++)
+    read[i] = read[i] == 'A' ? 'C' : 'A';
+  const amplicon_t *r = run(f, read);
+  test_assert(r->left.found);
+  test_assert(r->left.origin == ORIGIN_INTERNAL);
 }
 
 /* a few bases of a primer at the end of a read, the rest overhanging
@@ -368,6 +388,7 @@ void end_origin_test(void) {
   fixture_init(&f, logger);
   test_genome_site(&f);
   test_bases_after_site(&f);
+  test_bases_before_site_5(&f);
   test_short_overhang(&f);
   test_internal_overhang(&f);
   test_terminus_errors(&f);
