@@ -63,19 +63,27 @@ segment from the conserved terminus (the base right after the terminus
 is at distance 0; a reference record without the terminus counts from
 its own first or last base), internal farther inside. The primer of an
 end is the conserved terminus of Uni12 (`AGCRAAAGCAGG`) or Uni13
-(`AGTAGAAACAAGG`), found by edit distance with at most 2 edits in the
-unaligned read bases before the alignment and in one primer length of
+(`AGTAGAAACAAGG`), found by edit distance with at most 2 edits at the
+start of the alignment, in the unaligned read bases before it or in
 the aligned ones (at a terminus, and partly at a priming site, the
-primer matches the reference and is aligned). The read bases between
-the primer and the first aligned base are template too, so the end
-lies that many bases farther out than the alignment begins. A primer that ends more
-than 5 bases before the alignment has its template not aligned: the
-end is *not located*. At a terminus the primer is the terminus itself,
-so an alignment that covers at least 6 of its bases gives the end its
-primer, whole or cut short. An end without a primer is *undetermined*
-when 6 to 11 read bases lie before its alignment, where a primer cut
-short may lie, or when another alignment of the same read lies there
-(a rearranged read); otherwise it has *no primer*. The amplicon takes
+primer matches the reference and is aligned); a match counts only when
+at most 3 aligned read bases, which continue the reference, lie on its
+outer side, so that a read running on through a primer-like stretch of
+genome does not end at it. The read bases between the primer and the
+first aligned base are template too, so the end lies that many bases
+farther out than the alignment begins. When more than 5 such bases lie
+between them, they are aligned on their own to the template beside the
+terminus (whole read stretch, free end on the reference): with at most
+40% differences the end is terminal and the amplicon lacks the
+reference between them and the alignment (a deletion when at least 80
+bases), otherwise the end is *not located*. At a terminus the primer
+is the terminus itself, so an alignment that covers at least 6 of its
+bases gives the end its primer, whole or cut short. An end without a
+primer is *undetermined* when 6 to 11 read bases lie before its
+alignment, where a primer cut short may lie, when its alignment
+reaches the terminal window with fewer terminus bases left, where a
+primer may have been trimmed, or when another alignment of the same
+read lies there (a rearranged read); otherwise it has *no primer*. The amplicon takes
 flucut's category by flucut's precedence: `deletion`; else
 `internal_5p` (an internal Uni12 primer at the 5′ end); else
 `internal_3p` (an internal Uni13 or Uni12 primer at the 3′ end); else
@@ -86,12 +94,15 @@ than 30 bases are ignored.
 
 The constants were chosen on three simulated samples (H1N1 and H3N2,
 R9 and R10 error profiles, 200,000 reads each), where the errors of the
-classifier against the truth can be counted, and then fixed:
+classifier against the truth can be counted (the flank threshold on
+real deletion reads, which the simulation lacks), and then fixed:
 
 | constant | value | chosen because |
 |---|---|---|
 | `primers.MAX_ERRORS` | 2 | 3 edits find 2% more internal ends but call internal 7 times as often by chance; 1 edit misses 5% |
 | `ends.CLIP_SLACK` | 5 | 2 and 10 give the same calls within 0.5% |
+| `ends.MAX_OUTER_ALIGNED` | 3 | the class definition shared with flucut: a primer-like match with 4 or more read bases beyond it that continue the genome is not a read end |
+| `ends.FLANK_MAX_DIFF` | 0.4 | random bases differ from the template beside the terminus at 40–60% (none below 40% for 40 bases or more); the flanks of deletion reads at 10–45%, most below 40% (NA 5′ ends of Run_25 barcode01: 90%; NS 3′ ends of Run_30 barcode22: 98%) |
 | `ends.MIN_PRIMER` | 6 | the simulation keeps a cut primer of 6 bases or more; 8 loses 1.7% of the terminal ends |
 | `flucut_classes.TERMINAL_WINDOW`, `MIN_DELETION` | 10, 80 | flucut's definitions of the classes |
 

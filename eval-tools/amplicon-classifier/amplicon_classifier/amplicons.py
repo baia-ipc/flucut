@@ -47,6 +47,7 @@ class End:
     distance: int = 0        # template bases from the conserved terminus
     control: tuple = ()      # which controls were found here
     before: str = ""         # the bases of the read before the primer
+    flank: int = 0           # bases of an unaligned terminal flank
 
     @property
     def kind(self) -> str:
@@ -148,13 +149,13 @@ def _ends(first: Alignment, last: Alignment, ref: Reference,
     lo = _free_from(first.qs, others)
     left = call_end(seq, lo, first.qs,
                     lambda q: first.ref_of(min(q, first.qe - 1), True),
-                    ref.first_template, p.oligos[0], lo == 0)
+                    ref.seq, ref.first_template, p.oligos[0], lo == 0)
     rc = revcomp(seq)
     flipped = [(n - e, n - s) for s, e in others]
     q0 = n - last.qe
     lo = _free_from(q0, flipped)
     right = call_end(rc, lo, q0, lambda q: size - 1 - last.ref_of(
-        max(n - 1 - q, last.qs), False), ref.t13,
+        max(n - 1 - q, last.qs), False), revcomp(ref.seq), ref.t13,
         p.oligos[1], lo == 0)
     ends = []
     for side, c, oriented in (("left", left, seq), ("right", right, rc)):
@@ -167,7 +168,7 @@ def _ends(first: Alignment, last: Alignment, ref: Reference,
         pos, q = (c.pos, c.q) if side == "left" else \
             (size - 1 - c.pos, n - c.q)
         ends.append(End(side, pos, q, c.hit, c.origin, c.distance, control,
-                        before))
+                        before, c.flank))
     return ends[0], ends[1]
 
 
@@ -210,7 +211,32 @@ def _make_unit(chain: list[Alignment], ref: Reference,
         unit.aligned += sum(aln.bl)
         unit.errors += aln.mismatches
     unit.errors = max(0, unit.errors)
+    _add_flanks(unit, p.min_deletion)
     return unit
+
+
+def _add_flanks(unit: Unit, min_deletion: int) -> None:
+    """The unaligned terminal flanks of a unit (see ends.py) as covered
+    blocks; the reference they lack before the alignment is a deletion
+    when it is at least `min_deletion` bases."""
+    ref = unit.ref
+    if unit.left.flank:
+        flank = (ref.first_template, ref.first_template + unit.left.flank)
+        first = unit.blocks[0]
+        if first[0] - flank[1] >= min_deletion:
+            unit.deletions.insert(0, (flank[1], first[0]))
+            unit.blocks.insert(0, flank)
+        else:
+            unit.blocks[0] = (min(flank[0], first[0]), first[1])
+    if unit.right.flank:
+        end = ref.last_template + 1
+        flank = (end - unit.right.flank, end)
+        last = unit.blocks[-1]
+        if flank[0] - last[1] >= min_deletion:
+            unit.deletions.append((last[1], flank[0]))
+            unit.blocks.append(flank)
+        else:
+            unit.blocks[-1] = (last[0], max(flank[1], last[1]))
 
 
 def _parts(units: list[Unit], seq: str, p: Params) -> list[Unit | None]:

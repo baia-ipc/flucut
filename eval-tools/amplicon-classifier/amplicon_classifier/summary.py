@@ -8,7 +8,8 @@ from collections import Counter
 import numpy as np
 
 from . import __version__
-from .ends import CLIP_SLACK, MIN_PRIMER
+from .ends import (CLIP_SLACK, FLANK_MAX_DIFF, MAX_OUTER_ALIGNED,
+                   MIN_PRIMER)
 from .flucut_classes import TERMINAL_WINDOW
 from .primers import MAX_ERRORS
 from .origins import COVER_CLASSES
@@ -207,6 +208,8 @@ def build_summary(config, params, references, evidence, counts, measured,
                         for o in params.oligos],
             "terminal_window": TERMINAL_WINDOW, "max_errors": MAX_ERRORS,
             "clip_slack": CLIP_SLACK, "min_primer": MIN_PRIMER,
+            "max_outer_aligned": MAX_OUTER_ALIGNED,
+            "flank_max_diff": FLANK_MAX_DIFF,
             "terminal_window_from": "terminus",
             "min_deletion": params.min_deletion,
             "min_aligned": params.min_aligned,

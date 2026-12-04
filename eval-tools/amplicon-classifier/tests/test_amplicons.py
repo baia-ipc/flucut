@@ -127,15 +127,29 @@ def test_flanks_of_a_deletion_which_overlap_in_the_read(reference, params):
     assert unit.deletions == [(160, 360)]
 
 
-def test_flank_too_short_to_map_leaves_the_primer_not_located(reference,
-                                                               params):
-    # the primer, 20 bases of the start of the segment (too few to map),
-    # then its end: the template next to the primer is not aligned
-    read = FLANK + reference.seq[:32] + reference.seq[400:] + FLANK
+def test_flank_the_aligner_leaves_is_terminal(reference, params):
+    # the primer, 20 bases of the start of the segment (too few to map)
+    # with 3 differences, then its end: the flank is the template beside
+    # the terminus, and the amplicon lacks the bases between
+    flank = list(reference.seq[12:32])
+    for i in (3, 9, 15):
+        flank[i] = "A" if flank[i] != "A" else "C"
+    read = FLANK + reference.seq[:12] + "".join(flank) + \
+        reference.seq[400:] + FLANK
     aln = exact_alignment(reference, read, 62, 400, 200)
     (unit,), _, _ = units_of(reference, params, [aln])
-    assert (unit.left.kind, unit.left.origin) == ("12", "not_located")
-    assert unit.category == "fragment"
+    assert (unit.left.kind, unit.left.origin, unit.left.pos) == \
+        ("12", "terminal", 12)
+    assert unit.category == "deletion"
+    assert unit.deletions == [(32, 400)] and unit.blocks[0] == (12, 32)
+
+
+def test_same_at_the_3_prime_end(reference, params):
+    read = FLANK + reference.seq[:200] + reference.seq[560:] + FLANK
+    aln = exact_alignment(reference, read, 30, 0, 200)
+    (unit,), _, _ = units_of(reference, params, [aln])
+    assert (unit.right.origin, unit.right.pos) == ("terminal", 586)
+    assert unit.deletions == [(200, 560)] and unit.blocks[-1] == (560, 587)
 
 
 def test_bases_clipped_between_primer_and_alignment(reference, params):
@@ -216,9 +230,10 @@ def test_terminal_window_counts_from_the_terminus(reference, params):
 
 
 def test_aligned_terminus_cut_short_is_the_primer(reference, params):
-    # the read begins with the last bases of the terminus, aligned
+    # the read begins with the last bases of the terminus, aligned; with
+    # fewer than a cut primer keeps, a primer may have been trimmed
     for kept, call in ((MIN_PRIMER, "terminal"),
-                       (MIN_PRIMER - 2, "no primer")):
+                       (MIN_PRIMER - 2, "undetermined")):
         read = reference.seq[12 - kept:]
         aln = exact_alignment(reference, read, 0, 12 - kept, len(read))
         (unit,), _, _ = units_of(reference, params, [aln])
@@ -259,3 +274,18 @@ def test_primer_whose_template_is_not_aligned(reference, params):
     (unit,), _, parts = units_of(reference, params, [aln])
     assert unit.left.kind == "12" and unit.left.origin == "not_located"
     assert unit.category == "fragment" and parts == [unit]
+
+
+def test_primer_like_stretch_inside_a_read_is_not_its_end(params):
+    # a read running on through a primer-like stretch of genome: with
+    # more than MAX_OUTER_ALIGNED aligned bases outside it, no primer
+    from amplicon_classifier.ends import MAX_OUTER_ALIGNED
+    from amplicon_classifier.references import Reference
+    seq = UNI12 + random_seq(276, 4) + UNI12 + random_seq(287, 5) + UNI13_RC
+    ref = Reference("ref", "test segment 4", seq, 4, 12, 13)
+    for outer, call in ((MAX_OUTER_ALIGNED, "internal"),
+                        (MAX_OUTER_ALIGNED + 1, "no primer")):
+        read = seq[288 - outer:]
+        aln = exact_alignment(ref, read, 0, 288 - outer, len(read))
+        (unit,), _, _ = units_of(ref, params, [aln])
+        assert unit.left.call == call
