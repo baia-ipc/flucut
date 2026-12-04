@@ -44,10 +44,10 @@ from multiprocessing import Pool
 
 import edlib
 
-from amplicon_classifier.flucut_rules import origin_of_distance
+from amplicon_classifier.flucut_classes import place_of_distance
 from amplicon_classifier.table import read_table
 from end_calls import (SIDE_NAMES, flucut_distance, load_flucut_refs,
-                       mapping_call, mapping_rules)
+                       mapping_call)
 from predictions_eval.end_pairs import paired_ends
 from predictions_eval.flucut_tags import parse_part
 from summaries import CALL_WORDS
@@ -144,7 +144,6 @@ def sample_job(job: tuple) -> tuple:
   mapping_seq = flucut_seq if mapping_fasta == flucut_fasta \
       else read_fasta(mapping_fasta)
 
-  rules = mapping_rules(summary)
   parts = parts_with_sequence(reads_path)
   bad: Counter = Counter()
   rows_out, counts = [], Counter()
@@ -162,7 +161,7 @@ def sample_job(job: tuple) -> tuple:
         f_call = CALL_WORDS[pair.flucut_call]
         f_d, f_ref, f_pos = flucut_distance(pair.flucut_position, refs,
                                             window, pair.flucut_call, bad)
-        m_call, m_d, m_pos = mapping_call(pair.mapping, bad, rules)
+        m_call, m_d, m_pos = mapping_call(pair.mapping, bad)
         if {f_call, m_call} != {"terminal", "internal"}:
           continue
         end = SIDE_NAMES[pair.side]
@@ -186,8 +185,8 @@ def sample_job(job: tuple) -> tuple:
           if found is None:
             out["on_" + which + "_reference"] = "not found"
             continue
-          out["on_" + which + "_reference"] = origin_of_distance(
-              rules, found[0])
+          out["on_" + which + "_reference"] = place_of_distance(
+              found[0])
           out[which + "_beyond"] = found[0]
         rows_out.append(out)
         counts[(end, f_call, m_call,

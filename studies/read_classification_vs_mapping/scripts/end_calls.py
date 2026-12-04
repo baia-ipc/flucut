@@ -17,9 +17,11 @@ counted under the side the mapping gives it (5' or 3'), with
   the conserved terminus (flucut's positions are on its own reference
   records; the bases of the terminus a record carries are subtracted,
   see flucut_references.py);
-- the call of the mapping, in the same words and by the same rules
-  (amplicon_classifier.flucut_rules), and the distance of its end from
-  the terminus.
+- the call of the mapping, in the same words (or undetermined, an end
+  it cannot classify), and the distance of its end from the terminus.
+  The mapping's terminal window is flucut's default
+  (amplicon_classifier.flucut_classes); flucut's calls are checked at the
+  window of its run.
 
 Distances are clipped to [-20, 61]; 61 stands for "more than 60".
 
@@ -50,8 +52,7 @@ import sys
 from collections import Counter
 from multiprocessing import Pool
 
-from amplicon_classifier.flucut_rules import (origin_of_distance,
-                                           rules_of_settings)
+from amplicon_classifier.flucut_classes import place_of_distance
 from amplicon_classifier.table import read_table
 from predictions_eval.end_pairs import flucut_ends, paired_ends
 from predictions_eval.flucut_tags import parse_part
@@ -127,14 +128,16 @@ def load_flucut(path: str) -> dict[str, list]:
   return {n: [e for _, e in sorted(p)] for n, p in parts.items()}
 
 
-def mapping_call(end, bad: Counter, rules) -> tuple:
-  """(call, distance, 1-based position) of an end of the mapping."""
+def mapping_call(end, bad: Counter) -> tuple:
+  """(call, distance, 1-based position) of an end of the mapping. Of
+  the ends it places (terminal, internal), the call is checked against
+  the distance."""
   if end.call == "no primer":
     return ("no primer", None, end.pos + 1)
-  bad["mapping ends with a primer"] += 1
-  if end.origin in ("terminal", "internal") and \
-          end.origin != origin_of_distance(rules, end.distance):
-    bad["mapping call not that of its distance"] += 1
+  if end.call in ("terminal", "internal"):
+    bad["mapping ends placed"] += 1
+    if end.call != place_of_distance(end.distance):
+      bad["mapping call not that of its distance"] += 1
   return (CALL_WORDS[end.call], clip(end.distance), end.pos + 1)
 
 
@@ -144,7 +147,6 @@ def sample_tables(job: tuple) -> tuple[str, Counter]:
           as handle:
     summary = json.load(handle)
   genes = {r["name"]: r["gene"] for r in summary["references"]}
-  rules = mapping_rules(summary)
   bad: Counter = Counter()
   flucut = load_flucut(flucut_reads)
   ends: Counter = Counter()
@@ -168,7 +170,7 @@ def sample_tables(job: tuple) -> tuple[str, Counter]:
         f_d, f_ref, f_pos = flucut_distance(
             pair.flucut_position, flucut_refs, window, pair.flucut_call,
             bad)
-        m_call, m_d, m_pos = mapping_call(pair.mapping, bad, rules)
+        m_call, m_d, m_pos = mapping_call(pair.mapping, bad)
         end = SIDE_NAMES[pair.side]
         ends[end, gene, f_call, f_d, m_call, m_d] += 1
         if "internal" in (m_call, f_call):
@@ -183,11 +185,6 @@ def sample_tables(job: tuple) -> tuple[str, Counter]:
         "\tmapping_distance\tmapping_category\tflucut\tflucut_distance"
         "\tflucut_reference\tflucut_position\tends", sites)
   return sid, bad
-
-
-def mapping_rules(summary: dict):
-  """The rules of flucut the mapping used (its summary's settings)."""
-  return rules_of_settings(summary["settings"])
 
 
 def _text(v) -> str:
@@ -265,7 +262,7 @@ def main(args: list[str]) -> None:
       checks.append((sid, bad))
       print(f"{sid}: done", flush=True)
   keys = ["flucut ends located", "flucut call not that of its distance",
-          "mapping ends with a primer",
+          "mapping ends placed",
           "mapping call not that of its distance"]
   with open(os.path.join(out, "consistency.tsv"), "w") as handle:
     handle.write("sample_id\t" + "\t".join(k.replace(" ", "_")

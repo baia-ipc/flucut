@@ -34,7 +34,8 @@ COVER_ORIGIN = {"terminal+": "full", "terminal-": "full",
                 "not_located": "other"}
 # the words of the end calls in the tables of the study
 CALL_WORDS = {"terminal": "terminal", "internal": "internal",
-              "not_located": "not located", "no primer": "no primer"}
+              "not_located": "not located", "no primer": "no primer",
+              "undetermined": "undetermined"}
 ORIGINS = ["full", "internal_5p", "internal_3p", "deletion", "other"]
 
 

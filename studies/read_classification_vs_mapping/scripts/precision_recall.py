@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """
-Precision, recall and F1 of flucut's end calls (terminal, internal; 5'
-and 3' ends) against the mapping, over all ends the mapping compares,
-an end flucut leaves not located counting as missed (definitions in
-end_call_tables.py). With intervals:
+TPR (recall), FPR, precision and F1 of flucut's end calls (terminal,
+internal, not located, no primer; 5' and 3' ends) against the mapping,
+over the ends the mapping classifies (definitions in end_call_tables.py).
+The ends the mapping leaves undetermined are excluded from every score
+and reported beside them: how many, their share of the paired ends, and
+what flucut called them. With intervals:
 
 - a Wilson interval, which treats every end as independent and is
   therefore far too narrow: ends of one sample, and samples of one run,
   share their library, flow cell and basecalling;
-- a bootstrap over the 37 runs (the samples of a run resampled
+- a bootstrap over the sequencing runs (the samples of a run resampled
   together), which is the interval to quote.
 
 Strata: all samples and each chemistry, from the counts of the mapping
@@ -20,11 +22,12 @@ Usage:
     precision_recall.py <results_dir>
 
 Writes, in precision_recall/: pooled.tsv (one row per stratum, end and
-class), per_sample.tsv (one row per sample, segment, end and class),
-per_run.tsv (the same pooled per run, all segments), same_origin.tsv
-(the share of jointly classified ends with the same call, with its
-intervals) and confusion_matrix.tsv (the condensed cross-table of the
-end calls, pooled).
+class), excluded.tsv (one row per stratum and end: the undetermined
+ends and flucut's calls of them), per_sample.tsv (one row per sample,
+segment, end and class), per_run.tsv (the same pooled per run, all
+segments), same_origin.tsv (the share of the ends both call terminal or
+internal with the same call, with its intervals) and
+confusion_matrix.tsv (the cross-table of the end calls, pooled).
 """
 
 import os
@@ -34,13 +37,14 @@ import numpy as np
 import pandas as pd
 
 from end_call_tables import (CLASSES, COMPARED, END_NAMES, MIN_CASES,
-                             REPLICATES, SEED, class_counts, load_ends,
-                             run_bootstrap, run_of, sample_ids, scores,
-                             wilson)
+                             REPLICATES, SEED, UNDETERMINED, class_counts,
+                             excluded_counts, load_ends, run_bootstrap,
+                             run_of, sample_ids, scores, wilson)
 from studylib.tables import read_frame
 
-COUNTS = ["tp", "fp_other_origin", "fp_no_primer", "fn", "fn_other_origin",
-          "fn_not_located", "fn_no_primer"]
+COUNTS = ["tp", "fp", "fp_primer_seen", "fn", "tn"]
+# the share of the ends with the same call is over these calls
+ORIGINS = ("terminal", "internal")
 SEGMENTS = ["PB2", "PB1", "PA", "HA", "NP", "NA", "M", "NS"]
 CHEMISTRIES = ["R10", "R9", "not recorded"]
 FLUCUT_CALLS = ["terminal", "internal", "not located", "no primer"]
@@ -73,7 +77,7 @@ def per_unit(table: pd.DataFrame, keys: list[str]) -> pd.DataFrame:
         row = dict(zip(keys, key), end=end, **{"class": cls})
         row.update(class_counts(group, end, cls))
         rows.append(row)
-  return pd.DataFrame(rows)
+  return pd.DataFrame(rows, columns=[*keys, "end", "class", *COUNTS])
 
 
 def with_scores(table: pd.DataFrame) -> pd.DataFrame:
@@ -82,8 +86,9 @@ def with_scores(table: pd.DataFrame) -> pd.DataFrame:
   for name, values in s.items():
     out[name] = np.round(values, 6)
   # per-sample shares over fewer than MIN_CASES cases are not used
-  out["precision_cases"] = out.tp + out.fp_other_origin + out.fp_no_primer
+  out["precision_cases"] = out.tp + out.fp
   out["recall_cases"] = out.tp + out.fn
+  out["fpr_cases"] = out.fp + out.tn
   return out
 
 
@@ -96,9 +101,9 @@ def pooled_row(samples: pd.DataFrame, meta: dict, stream: int) -> dict:
              **{k: int(total[k]) for k in COUNTS})
   s = scores(total)
   row.update({k: round(float(v), 6) for k, v in s.items()})
-  for name, k, n in (("precision", total.tp,
-                      total.tp + total.fp_other_origin + total.fp_no_primer),
-                     ("recall", total.tp, total.tp + total.fn)):
+  for name, k, n in (("precision", total.tp, total.tp + total.fp),
+                     ("recall", total.tp, total.tp + total.fn),
+                     ("fpr", total.fp, total.fp + total.tn)):
     lo, hi = wilson(k, n)
     row[name + "_wilson_low"], row[name + "_wilson_high"] = \
         round(lo, 6), round(hi, 6)
@@ -108,7 +113,8 @@ def pooled_row(samples: pd.DataFrame, meta: dict, stream: int) -> dict:
               for k, v in run_bootstrap(per_run, stream).items()})
   scored = with_scores(samples)
   for name, cases in (("precision", "precision_cases"),
-                      ("recall", "recall_cases"), ("f1", "recall_cases")):
+                      ("recall", "recall_cases"), ("fpr", "fpr_cases"),
+                      ("f1", "recall_cases")):
     v = scored.loc[scored[cases] >= MIN_CASES, name].dropna()
     row[f"{name}_samples_used"] = len(v)
     row[f"{name}_median"] = round(float(v.median()), 6) if len(v) \
@@ -124,25 +130,43 @@ def pooled_row(samples: pd.DataFrame, meta: dict, stream: int) -> dict:
   return row
 
 
+def strata(stored: pd.DataFrame, recomputed: pd.DataFrame,
+           chemistry: dict) -> list[tuple[str, str, pd.DataFrame]]:
+  """The tables of end counts of each stratum: (kind, name, table)."""
+  stored = stored.assign(chemistry=stored.sample_id.map(chemistry))
+  out = [("all samples", "all", stored)]
+  out += [("chemistry", c, stored[stored.chemistry == c])
+          for c in CHEMISTRIES]
+  out += [("recomputed, all segments", "all", recomputed)]
+  out += [("segment", g, recomputed[recomputed.segment == g])
+          for g in SEGMENTS]
+  return out
+
+
+def excluded_table(stored: pd.DataFrame, recomputed: pd.DataFrame,
+                   chemistry: dict) -> pd.DataFrame:
+  """The undetermined ends of each stratum and end, with flucut's calls
+  of them."""
+  rows = []
+  for kind, name, table in strata(stored, recomputed, chemistry):
+    for end in END_NAMES:
+      row = {"stratum": kind, "group": name, "end": end}
+      row.update(excluded_counts(table, end))
+      rows.append(row)
+  out = pd.DataFrame(rows)
+  out["excluded_share"] = out.excluded_share.round(6)
+  return out
+
+
 def pooled_table(stored: pd.DataFrame, recomputed: pd.DataFrame,
                  chemistry: dict) -> pd.DataFrame:
-  by_sample = per_unit(stored, ["sample_id"])
-  by_sample["chemistry"] = by_sample.sample_id.map(chemistry)
-  seg = per_unit(recomputed, ["sample_id", "segment"])
-  seg = seg[seg.segment.isin(SEGMENTS)]
-  whole = per_unit(recomputed.assign(segment="all"),
-                   ["sample_id", "segment"])
-  strata = [("all samples", "all", by_sample)]
-  strata += [("chemistry", c, by_sample[by_sample.chemistry == c])
-             for c in CHEMISTRIES]
-  strata += [("recomputed, all segments", "all", whole)]
-  strata += [("segment", g, seg[seg.segment == g]) for g in SEGMENTS]
   rows, stream = [], 0
-  for kind, name, table in strata:
+  for kind, name, table in strata(stored, recomputed, chemistry):
+    units = per_unit(table, ["sample_id"])
     for end in END_NAMES:
       for cls in CLASSES:
         stream += 1
-        part = table[(table.end == end) & (table["class"] == cls)]
+        part = units[(units.end == end) & (units["class"] == cls)]
         rows.append(pooled_row(part, {"stratum": kind, "group": name,
                                       "end": end, "class": cls},
                                stream))
@@ -152,8 +176,8 @@ def pooled_table(stored: pd.DataFrame, recomputed: pd.DataFrame,
 def same_origin(stored: pd.DataFrame, chemistry: dict) -> pd.DataFrame:
   """Ends called terminal or internal by both, with the same call:
   pooled, with Wilson and run-bootstrap intervals."""
-  called = stored[stored.flucut.isin(CLASSES)
-                  & stored.mapping.isin(CLASSES)]
+  called = stored[stored.flucut.isin(ORIGINS)
+                  & stored.mapping.isin(ORIGINS)]
   per_sample = called.assign(agree=np.where(
       called.flucut == called.mapping, called.ends, 0)).groupby(
       ["sample_id", "end"], as_index=False)[["agree", "ends"]].sum()
@@ -196,7 +220,7 @@ def same_origin(stored: pd.DataFrame, chemistry: dict) -> pd.DataFrame:
 
 
 def mapping_column(mapping: str) -> str:
-  if mapping in COMPARED:
+  if mapping in COMPARED or mapping == UNDETERMINED:
     return mapping
   if mapping.startswith("unmapped"):
     return "not influenza"
@@ -204,15 +228,17 @@ def mapping_column(mapping: str) -> str:
 
 
 def confusion_matrix(stored: pd.DataFrame) -> pd.DataFrame:
+  """Square over the classes (a row per call of flucut, a column per
+  call of the mapping), then the ends the mapping leaves undetermined
+  (excluded from the scores) and the ends not paired."""
   t = stored.assign(column=stored.mapping.map(mapping_column))
   wide = t.pivot_table(index=["end", "flucut"], columns="column",
                        values="ends", aggfunc="sum", fill_value=0)
-  columns = ["terminal", "internal", "not located", "no primer",
-             "split otherwise", "not influenza"]
-  wide = wide[columns]
+  columns = [*COMPARED, UNDETERMINED, "split otherwise", "not influenza"]
+  wide = wide.reindex(columns=columns, fill_value=0)
   wide["all"] = wide.sum(axis=1)
   order = [(e, c) for e in END_NAMES for c in FLUCUT_CALLS]
-  return wide.reindex(order).reset_index()
+  return wide.reindex(order, fill_value=0).reset_index()
 
 
 def main(results: str) -> None:
@@ -225,6 +251,8 @@ def main(results: str) -> None:
 
   pooled_table(stored, recomputed, chemistry).to_csv(
       f"{out}/pooled.tsv", sep="\t", index=False)
+  excluded_table(stored, recomputed, chemistry).to_csv(
+      f"{out}/excluded.tsv", sep="\t", index=False)
   same_origin(stored, chemistry).to_csv(f"{out}/same_origin.tsv",
                                         sep="\t", index=False)
   confusion_matrix(stored).to_csv(f"{out}/confusion_matrix.tsv", sep="\t",

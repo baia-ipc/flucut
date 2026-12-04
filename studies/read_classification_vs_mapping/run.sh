@@ -15,8 +15,9 @@
 #               from the terminus, per sample (the slow step)
 #   check       the counts recomputed from the end calls against those of
 #               the summaries
-#   precision   precision, recall and F1 with run-bootstrap intervals, the
-#               condensed confusion matrix, the window sweep, the per-site
+#   precision   TPR, FPR, precision and F1 with run-bootstrap intervals
+#               over the ends the mapping classifies, the ends it leaves
+#               undetermined, the confusion matrix, the per-site
 #               distribution, the sites flucut misses and the internal
 #               calls the mapping cannot confirm, with their figures
 #   manuscript  the tables as LaTeX and the precision and recall as one
@@ -76,11 +77,10 @@ for row, s in summaries.load_summaries():
     if own:
         files.add(own)
 print("\n".join(sorted(files)))')
-  mkdir -p "$r/window_sweep"
   "$PYTHON" flucut_references.py "$REPO/eval-tools/amplicon-classifier" \
-    "$r/window_sweep/flucut_references.tsv" "${fasta[@]}"
+    "$r/flucut_references.tsv" "${fasta[@]}"
   "$PYTHON" end_calls.py -j "$THREADS" \
-    "$r/window_sweep/flucut_references.tsv" "$r/end_calls"
+    "$r/flucut_references.tsv" "$r/end_calls"
 }
 
 step_check() {
@@ -92,10 +92,9 @@ step_precision() {
   local r=$OUT/results run_set
   scripts
   "$PYTHON" precision_recall.py "$r"
-  "$PYTHON" window_sweep.py "$r"
   "$PYTHON" site_distribution.py "$r"
   "$PYTHON" unconfirmed_calls.py "$r"
-  run_set=$(cut -f1 "$r/window_sweep/flucut_references.tsv" | sed -n 2p)
+  run_set=$(cut -f1 "$r/flucut_references.tsv" | sed -n 2p)
   "$PYTHON" missed_sites.py "$r" "run=$run_set" \
     "builtin=$(builtin_references)"
   "$PYTHON" figures_precision.py "$r"

@@ -1,18 +1,20 @@
 """The per-sample end tables of end_calls.py, and the scores computed
 from a table of end counts (columns end, flucut, mapping, ends).
 
-Precision, recall and F1 are those of flucut's calls, with the mapping
-as the yardstick, over the ends compared (paired by their place in the
-read). Both methods call an end in the same words: terminal, internal,
-not located (a primer whose site cannot be told), no primer.
+The scores are those of flucut's calls, with the mapping as the
+yardstick, over the ends paired by their place in the read. Both methods
+call an end in the same words: terminal, internal, not located (a primer
+whose site cannot be told), no primer. The mapping can also leave an end
+undetermined (amplicon_classifier.ends): such an end is excluded from
+every score, and counted apart (excluded_counts()).
 
-- precision of class c: of the ends flucut calls c, those the mapping
-  calls c; an end the mapping leaves not located, or where it finds no
-  primer, counts against flucut (`precision`), or is left out
-  (`precision_primer_seen`);
-- recall of class c: of the ends the mapping calls c, those flucut
-  calls c; an end flucut leaves not located, or where it finds no
-  primer, counts as missed.
+For a class c, over the ends the mapping classifies:
+
+- TPR (recall): of the ends the mapping calls c, those flucut calls c;
+- FPR: of the ends the mapping does not call c, those flucut calls c;
+- precision: of the ends flucut calls c, those the mapping calls c;
+  `precision_primer_seen` counts only the ends the mapping calls
+  terminal or internal.
 """
 
 import os
@@ -23,8 +25,10 @@ import pandas as pd
 from summaries import sample_rows
 from studylib.tables import read_frame
 
+# the calls of the mapping that are scored, and the one excluded
 COMPARED = ("terminal", "internal", "not located", "no primer")
-CLASSES = ("terminal", "internal")
+UNDETERMINED = "undetermined"
+CLASSES = COMPARED
 END_NAMES = ("5'", "3'")
 SEED = 20261128          # of every bootstrap
 REPLICATES = 2000
@@ -70,34 +74,45 @@ def load_sites(results: str, sample_id: str) -> pd.DataFrame:
 
 
 def class_counts(table: pd.DataFrame, end: str, cls: str) -> dict:
-  """True positives, the two kinds of false positives and the false
-  negatives of class `cls` at end `end`."""
+  """True and false positives and negatives of class `cls` at end `end`,
+  over the ends the mapping classifies (`fp_primer_seen`: the false
+  positives the mapping calls terminal or internal)."""
   t = table[(table.end == end) & table.mapping.isin(COMPARED)]
   said, truth = t.flucut == cls, t.mapping == cls
-  other = [c for c in CLASSES if c != cls][0]
+  seen = t.mapping.isin(("terminal", "internal"))
   return {"tp": t.ends[said & truth].sum(),
-          "fp_other_origin": t.ends[said & (t.mapping == other)].sum(),
-          "fp_not_located": t.ends[said & (t.mapping == "not located")]
-          .sum(),
-          "fp_no_primer": t.ends[said & (t.mapping == "no primer")].sum(),
+          "fp": t.ends[said & ~truth].sum(),
+          "fp_primer_seen": t.ends[said & ~truth & seen].sum(),
           "fn": t.ends[truth & ~said].sum(),
-          "fn_other_origin": t.ends[truth & (t.flucut == other)].sum(),
-          "fn_not_located": t.ends[truth & (t.flucut == "not located")]
-          .sum(),
-          "fn_no_primer": t.ends[truth & (t.flucut == "no primer")].sum()}
+          "tn": t.ends[~truth & ~said].sum()}
+
+
+def excluded_counts(table: pd.DataFrame, end: str) -> dict:
+  """The ends at `end` the mapping leaves undetermined: how many, their
+  share of the paired ends there, and flucut's calls of them."""
+  t = table[table.end == end]
+  paired = t.ends[t.mapping.isin(COMPARED + (UNDETERMINED,))].sum()
+  out = t[t.mapping == UNDETERMINED]
+  row = {"paired": int(paired), "excluded": int(out.ends.sum()),
+         "excluded_share": out.ends.sum() / paired if paired else np.nan}
+  for call in COMPARED:
+    row["flucut_" + call.replace(" ", "_")] = int(
+        out.ends[out.flucut == call].sum())
+  return row
 
 
 def scores(c) -> dict:
-  """Precision, recall and F1 from counts (scalars or arrays)."""
+  """TPR (recall), FPR, precision and F1 from counts (scalars or
+  arrays)."""
   with np.errstate(invalid="ignore", divide="ignore"):
     tp = np.asarray(c["tp"], float)
-    fp = c["fp_other_origin"] + c["fp_not_located"] + c["fp_no_primer"]
-    p = tp / (tp + fp)
-    p_seen = tp / (tp + c["fp_other_origin"])
+    p = tp / (tp + c["fp"])
+    p_seen = tp / (tp + c["fp_primer_seen"])
     r = tp / (tp + c["fn"])
+    fpr = np.asarray(c["fp"], float) / (c["fp"] + c["tn"])
     f1 = 2 * p * r / (p + r)
   return {"precision": p, "precision_primer_seen": p_seen, "recall": r,
-          "f1": f1}
+          "fpr": fpr, "f1": f1}
 
 
 def wilson(k: float, n: float, z: float = 1.959964) -> tuple:
@@ -118,6 +133,8 @@ def run_bootstrap(per_run: pd.DataFrame, stream: int) -> dict:
   the random numbers of each stratum its own."""
   rng = np.random.default_rng(np.random.SeedSequence([SEED, stream]))
   n = len(per_run)
+  if n == 0:
+    return {}
   picks = rng.integers(0, n, size=(REPLICATES, n))
   sums = {k: per_run[k].to_numpy()[picks].sum(axis=1)
           for k in per_run.columns}
@@ -131,38 +148,48 @@ def run_bootstrap(per_run: pd.DataFrame, stream: int) -> dict:
 def end_call_measures() -> list[dict]:
   """The measures of the end calls (precision_recall/), listed with those of
   sample_measures.tsv in measures.tsv. Counts are those of
-  end_origin_counts.tsv: flucut's call against the mapping's."""
+  end_origin_counts.tsv: flucut's call against the mapping's, over the
+  ends the mapping classifies (not undetermined)."""
   rows = []
   for end, short in (("5'", "5p"), ("3'", "3p")):
     for cls in CLASSES:
-      said = f"{end} ends flucut calls {cls}"
+      name = cls.replace(" ", "_")
       both = f"{short}: flucut {cls}, mapping {cls}"
       rows += [
-          {"measure": f"precision_{cls}_{short}",
-           "meaning": f"{said} that the mapping calls {cls} (an end "
-                      "the mapping leaves not located, or where it "
-                      "finds no primer, counts against flucut)",
+          {"measure": f"recall_{name}_{short}",
+           "meaning": f"TPR: {end} ends the mapping calls {cls} that "
+                      f"flucut calls {cls}",
            "numerator": both,
-           "denominator": f"{short}: flucut {cls}, any call of the "
+           "denominator": f"{short}: mapping {cls}, any call of flucut"},
+          {"measure": f"fpr_{name}_{short}",
+           "meaning": f"FPR: {end} ends the mapping does not call {cls} "
+                      f"that flucut calls {cls}",
+           "numerator": f"{short}: flucut {cls}, mapping another class",
+           "denominator": f"{short}: mapping another class, any call of "
+                          "flucut"},
+          {"measure": f"precision_{name}_{short}",
+           "meaning": f"{end} ends flucut calls {cls} that the mapping "
+                      f"calls {cls}",
+           "numerator": both,
+           "denominator": f"{short}: flucut {cls}, any class of the "
                           "mapping"},
-          {"measure": f"precision_primer_seen_{cls}_{short}",
+          {"measure": f"precision_primer_seen_{name}_{short}",
            "meaning": "the same, over the ends the mapping calls "
                       "terminal or internal",
            "numerator": both,
            "denominator": f"{short}: flucut {cls}, mapping terminal "
                           "or internal"},
-          {"measure": f"recall_{cls}_{short}",
-           "meaning": f"{end} ends the mapping calls {cls} that flucut "
-                      f"calls {cls} (an end flucut leaves not located, "
-                      "or where it finds no primer, counts as missed)",
-           "numerator": both,
-           "denominator": f"{short}: mapping {cls}, any call of flucut"},
-          {"measure": f"f1_{cls}_{short}",
-           "meaning": f"harmonic mean of precision_{cls}_{short} and "
-                      f"recall_{cls}_{short}: 2 precision recall / "
-                      "(precision + recall)",
+          {"measure": f"f1_{name}_{short}",
+           "meaning": f"harmonic mean of precision_{name}_{short} and "
+                      f"recall_{name}_{short}",
            "numerator": "2 x precision x recall",
            "denominator": "precision + recall"}]
+    rows.append({"measure": f"excluded_{short}",
+                 "meaning": f"{end} ends the mapping leaves undetermined, "
+                            "left out of every score above, as a share "
+                            "of the paired ends",
+                 "numerator": f"{short}: mapping undetermined",
+                 "denominator": f"{short}: paired ends"})
   for row in rows:
     row["values"] = "precision_recall/"
   return rows

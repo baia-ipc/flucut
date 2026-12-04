@@ -10,9 +10,11 @@ Usage:
     manuscript_files.py <results_dir>
 
 Writes, in manuscript/:
-  end_calls.tex           the condensed cross-table of the end calls, and
-                          precision, recall and F1 of each class with
-                          their intervals (label tab:end_calls)
+  end_calls.tex           the cross-table of the end calls; TPR, FPR,
+                          precision and F1 of each class with their
+                          intervals, over the ends the mapping
+                          classifies; the ends it leaves undetermined
+                          (label tab:end_calls)
   read_end_rows.tex       rows of a table of agreement: the read ends
   measures.tex            the definition of every measure (measures.tsv;
                           label tab:measures)
@@ -20,9 +22,9 @@ Writes, in manuscript/:
                           sites, and the sites flucut misses (label
                           tab:site_distribution)
   end_call_precision_recall.tsv
-                          precision, recall and F1 pooled (all samples,
-                          each chemistry, each segment), per run and
-                          per sample and segment
+                          TPR, FPR, precision and F1 pooled (all
+                          samples, each chemistry, each segment), per
+                          run and per sample and segment
 """
 
 import os
@@ -32,8 +34,8 @@ import pandas as pd
 
 from studylib.tables import read_frame
 
-COLUMNS = ["terminal", "internal", "not located", "no primer",
-           "split otherwise", "not influenza"]
+CLASSES = ["terminal", "internal", "not located", "no primer"]
+COLUMNS = CLASSES + ["undetermined", "split otherwise", "not influenza"]
 READ_END_ROWS = [
     ("same_origin", "ends classified identically by both methods"),
     ("same_origin_5p", "\\quad 5$'$ ends only"),
@@ -62,9 +64,9 @@ def pct(x: float, low: int = 1) -> str:
   return f"{v:.{decimals}f}"
 
 
-def with_interval(row: pd.Series, name: str) -> str:
-  return (f"{pct(row[name], 1)} ({pct(row[name + '_low'], 1)}--"
-          f"{pct(row[name + '_high'], 1)})")
+def with_interval(row: pd.Series, name: str, low: int = 1) -> str:
+  return (f"{pct(row[name], low)} ({pct(row[name + '_low'], low)}--"
+          f"{pct(row[name + '_high'], low)})")
 
 
 def sample_count(results: str) -> int:
@@ -77,42 +79,43 @@ def end_calls_table(results: str) -> str:
   pooled = read_frame(f"{results}/precision_recall/pooled.tsv",
                       empty_is_missing=True)
   pooled = pooled[pooled.stratum == "all samples"]
+  excluded = read_frame(f"{results}/precision_recall/excluded.tsv",
+                        empty_is_missing=True)
+  excluded = excluded[excluded.stratum == "all samples"]
   runs = pooled.runs.max()
   samples = sample_count(results)
   lines = [
       "\\begin{table}[htbp]",
-      "\\caption{The origin flucut gives each read end against the "
-      f"origin found by mapping the read, pooled over the {samples} "
-      "samples. "
-      "Both methods call an end in the same terms (terminal, internal, "
-      "not located, no primer), by the same rules, and the ends are "
-      "paired by their place in the read. "
+      "\\caption{The call flucut gives each read end against the call "
+      f"of the mapping, pooled over the {samples} samples. "
+      "The ends are paired by their place in the read. "
       "Above, the counts: one row per call of flucut, one column per "
-      "call of the mapping, and the ends not compared. Below, "
-      "precision, recall and F1 of each class, over the compared ends "
-      "(the first four columns): an end flucut leaves not located, or "
-      "where it finds no primer, counts as missed, and an end it calls "
-      "where the mapping leaves it not located or finds no primer "
-      "counts against its precision (precision over the ends the "
-      "mapping calls terminal or internal in brackets). Intervals: "
-      "95\\% bootstrap over the "
+      "call of the mapping, then the ends the mapping cannot classify "
+      "(undetermined) and the ends not compared. Middle, TPR, FPR and "
+      "precision of each class over the ends the mapping classifies "
+      "(the first four columns): TPR, of the ends the mapping calls c, "
+      "those flucut calls c; FPR, of the ends the mapping calls another "
+      "class, those flucut calls c; in brackets, precision over the ends "
+      "the mapping calls terminal or internal. Below, the undetermined "
+      "ends, excluded from every score, and flucut's calls of them. "
+      "Intervals: 95\\% bootstrap over the "
       f"{runs} sequencing runs, the samples of a run resampled together, "
       "since they share library preparation, flow cell and basecalling. "
       "Definitions in Table~S3.}",
       "\\label{tab:end_calls}",
       "\\footnotesize",
-      "\\setlength{\\tabcolsep}{4pt}",
-      "\\begin{tabular}{lrrrrrr}",
+      "\\setlength{\\tabcolsep}{3pt}",
+      "\\begin{tabular}{lrrrrrrr}",
       "\\toprule",
-      " & \\multicolumn{4}{c}{call of the mapping} & "
+      " & \\multicolumn{4}{c}{call of the mapping} & & "
       "\\multicolumn{2}{c}{not compared} \\\\",
-      "\\cmidrule(lr){2-5}\\cmidrule(lr){6-7}",
+      "\\cmidrule(lr){2-5}\\cmidrule(lr){7-8}",
       "call of flucut & terminal & internal & not located & no primer & "
-      "split otherwise$^a$ & not influenza$^b$ \\\\",
+      "undetermined & split otherwise$^a$ & not influenza$^b$ \\\\",
       "\\midrule"]
   for end, label in (("5'", "5$'$ ends (Uni12 side)"),
                      ("3'", "3$'$ ends (Uni13 side)")):
-    lines.append(f"\\multicolumn{{7}}{{l}}{{\\textit{{{label}}}}}\\\\")
+    lines.append(f"\\multicolumn{{8}}{{l}}{{\\textit{{{label}}}}}\\\\")
     for row in matrix[matrix.end == end].itertuples(index=False):
       values = dict(zip(matrix.columns, row))
       lines.append(f"{values['flucut']} & " + " & ".join(
@@ -124,17 +127,32 @@ def end_calls_table(results: str) -> str:
       "\\medskip",
       "\\begin{tabular}{lrrrr}",
       "\\toprule",
-      " & \\multicolumn{2}{c}{precision} & & \\\\",
-      "\\cmidrule(lr){2-3}",
-      "class & all ends & primer seen$^c$ & recall & F1 \\\\",
+      "class & TPR & FPR & precision & F1 \\\\",
       "\\midrule"]
   for _, r in pooled.iterrows():
-    name = r["end"].replace("'", "$'$") + " " + r["class"]
     lines.append(
-        f"{name} & {with_interval(r, 'precision')} & "
-        f"{pct(r['precision_primer_seen'], 1)} & "
-        f"{with_interval(r, 'recall')} & {with_interval(r, 'f1')} "
-        f"\\\\")
+        f"{tex_end(r['end'])} {r['class']} & "
+        f"{with_interval(r, 'recall')} & {with_interval(r, 'fpr', 2)} & "
+        f"{with_interval(r, 'precision')} "
+        f"({pct(r['precision_primer_seen'], 1)}) & "
+        f"{with_interval(r, 'f1')} \\\\")
+  lines += [
+      "\\bottomrule",
+      "\\end{tabular}",
+      "",
+      "\\medskip",
+      "\\begin{tabular}{lrrrrrr}",
+      "\\toprule",
+      " & & & \\multicolumn{4}{c}{call of flucut} \\\\",
+      "\\cmidrule(lr){4-7}",
+      "end & undetermined & share$^c$ & " + " & ".join(CLASSES)
+      + " \\\\",
+      "\\midrule"]
+  for _, r in excluded.iterrows():
+    calls = " & ".join(number(r["flucut_" + c.replace(" ", "_")])
+                       for c in CLASSES)
+    lines.append(f"{tex_end(r['end'])} & {number(r.excluded)} & "
+                 f"{pct(r.excluded_share, 2)} & {calls} \\\\")
   lines += [
       "\\bottomrule",
       "\\end{tabular}",
@@ -143,10 +161,15 @@ def end_calls_table(results: str) -> str:
       "$^a$ parts of reads which flucut writes in another number than the "
       "mapping's amplicons, or joined to an amplicon that does not map. "
       "$^b$ parts of reads that do not map to influenza. "
-      "$^c$ over the ends the mapping calls terminal or internal. "
+      "$^c$ of the paired ends at that side. "
       "Percentages.",
       "\\end{table}", ""]
   return "\n".join(lines)
+
+
+def tex_end(end: str) -> str:
+  """5' or 3' in LaTeX."""
+  return end.replace("'", "$'$")
 
 
 def read_end_rows(results: str) -> str:

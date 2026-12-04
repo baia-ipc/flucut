@@ -1,13 +1,7 @@
 #!/usr/bin/env python3
 """
-Figures of the window sweep and of the per-site distribution.
+Figures of the per-site agreement.
 
-  window_sweep     recall and precision of the end calls against the
-                   terminal window (both methods at the same window, and
-                   flucut as run against the mapping at that window),
-                   with the run-bootstrap interval
-  end_and_site_agreement  both, in one figure (A-D the sweep, E-F the
-                   sites)
   site_agreement   every internal priming site with 50 ends or more:
                    (A) reads flucut counts there over those of the
                    mapping, as a cumulative distribution; (B) of the
@@ -28,63 +22,12 @@ import numpy as np
 from figures import BLUE, GREY, INK, ORANGE, save
 from studylib.tables import read_frame
 
-FLUCUT_DEFAULT = (46, 59)   # template bases reached by --terminal-window 60
-PANELS = [("5'", "internal_recall", "Internal 5′ ends found (recall)"),
-          ("5'", "internal_precision", "Internal 5′ calls confirmed "
-                                       "(precision)"),
-          ("5'", "terminal_recall", "Terminal 5′ ends found (recall)"),
-          ("3'", "internal_recall", "Internal 3′ ends found (recall)")]
-SETTINGS = (("both at w", BLUE, "both methods at window w"),
-            ("flucut as run", ORANGE, "flucut as run, mapping at w"))
-
-
 def style(axis) -> None:
   axis.tick_params(labelsize=7, colors=INK)
   for side in ("right", "top"):
     axis.spines[side].set_visible(False)
   for side in ("left", "bottom"):
     axis.spines[side].set_color(GREY)
-
-
-def sweep_panels(axes, sweep, letters: str = "") -> None:
-  for i, (axis, (end, measure, title)) in enumerate(zip(axes, PANELS)):
-    title = f"{letters[i]}  {title}" if letters else title
-    axis.axvspan(*FLUCUT_DEFAULT, color=GREY, alpha=0.15, linewidth=0)
-    axis.axvline(10, color=GREY, linewidth=0.8, linestyle=":")
-    for setting, colour, label in SETTINGS:
-      rows = sweep[(sweep.setting == setting) & (sweep.end == end)
-                   & (sweep.measure == measure)]
-      axis.fill_between(rows.window, rows.run_bootstrap_low * 100,
-                        rows.run_bootstrap_high * 100, color=colour,
-                        alpha=0.15, linewidth=0)
-      axis.plot(rows.window, rows.value * 100, color=colour,
-                linewidth=1.4, label=label + " (pooled)")
-      axis.plot(rows.window, rows["median"] * 100, color=colour,
-                linewidth=0.9, linestyle="--",
-                label=label + " (median of samples)")
-    axis.set_title(title, fontsize=8, loc="left", color=INK)
-    axis.set_xlabel("terminal window w (template bases from the "
-                    "terminus)", fontsize=7, color=INK)
-    axis.set_ylabel("%", fontsize=7, color=INK)
-    axis.set_xlim(10, 60)
-    style(axis)
-  axes[0].annotate("mapping's window", (10.5, axes[0].get_ylim()[0]),
-                   fontsize=6, color=GREY, va="bottom")
-  axes[0].annotate("flucut's default", (FLUCUT_DEFAULT[0] + 0.5,
-                                       axes[0].get_ylim()[0]),
-                   fontsize=6, color=GREY, va="bottom")
-
-
-def window_sweep(results: str) -> None:
-  sweep = read_frame(f"{results}/window_sweep/sweep.tsv",
-                     empty_is_missing=True)
-  figure, axes = plt.subplots(2, 2, figsize=(7.2, 5.6))
-  sweep_panels(axes.ravel(), sweep)
-  handles, labels = axes[0, 0].get_legend_handles_labels()
-  figure.legend(handles, labels, loc="lower center", ncol=2, fontsize=6.5,
-                frameon=False, bbox_to_anchor=(0.5, -0.04))
-  figure.tight_layout(rect=(0, 0.06, 1, 1))
-  save(figure, results, "window_sweep")
 
 
 def site_panels(left, right, results: str, letters: str = "AB") -> None:
@@ -141,25 +84,8 @@ def site_agreement(results: str) -> None:
   save(figure, results, "site_agreement")
 
 
-def disagreement(results: str) -> None:
-  """Both figures in one, for the supplement: the sweep (A-D) and the
-  sites (E, F)."""
-  sweep = read_frame(f"{results}/window_sweep/sweep.tsv",
-                     empty_is_missing=True)
-  figure, axes = plt.subplots(3, 2, figsize=(7.2, 9.4))
-  sweep_panels(axes[:2].ravel(), sweep, "ABCD")
-  site_panels(axes[2, 0], axes[2, 1], results, "EF")
-  handles, labels = axes[0, 0].get_legend_handles_labels()
-  figure.legend(handles, labels, loc="upper center", ncol=2, fontsize=6.5,
-                frameon=False, bbox_to_anchor=(0.5, 0.355))
-  figure.tight_layout(h_pad=4.2)
-  save(figure, results, "end_and_site_agreement")
-
-
 def main(results: str) -> None:
-  window_sweep(results)
   site_agreement(results)
-  disagreement(results)
   print(f"figures written to {results}/figures")
 
 

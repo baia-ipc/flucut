@@ -54,7 +54,7 @@ def reference_table(results: str) -> tuple[dict, dict]:
     mapping[row["sample_id"]] = {
         r["name"]: (r["length"], r["terminus_12_bases"],
                     r["terminus_13_bases"]) for r in s["references"]}
-  flucut = read_frame(f"{results}/window_sweep/flucut_references.tsv",
+  flucut = read_frame(f"{results}/flucut_references.tsv",
                       empty_is_missing=True)
   return mapping, {r.reference: (r.segment, r.terminus_12_bases)
                    for r in flucut.itertuples()}

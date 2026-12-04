@@ -33,7 +33,7 @@ def measures(results: str) -> dict:
   pooled = pooled[(pooled.stratum == "all samples")
                   & (pooled.group == "all")]
   for _, r in pooled.iterrows():
-    for key in ("precision", "recall", "f1"):
+    for key in ("recall", "fpr", "precision", "f1"):
       out[f"{key}, {r.end} {r['class']}"] = r[key]
   classes = table(results, "read_class_pooled.tsv")
   out["read classes of flucut"] = len(classes)

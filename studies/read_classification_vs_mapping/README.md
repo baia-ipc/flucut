@@ -1,12 +1,13 @@
 # Read classification against mapping
 
 flucut gives each read end an origin (terminal, internal priming, or
-none found) and each read a class, without aligning the read.
-the mapping check (`eval-tools/amplicon-classifier`, `eval-tools/predictions-eval`) maps every read with minimap2 and
-records, read by read, what the mapping shows. This evaluation compares
-the two over every sample of a processed dataset: how often they agree,
-with which precision and recall, where flucut makes no call, and where
-it is wrong.
+none found) and each read a class, without aligning the read. The
+mapping check (`eval-tools/amplicon-classifier`,
+`eval-tools/predictions-eval`) maps every read with minimap2 and
+classifies each end from its alignment. This evaluation compares the two
+over every sample of a processed dataset: how often they agree, with
+which TPR, FPR and precision, where flucut makes no call, and where it
+is wrong.
 
 Nothing is mapped and flucut is not run: the evaluation reads the
 outputs each sample already has.
@@ -24,8 +25,8 @@ code/studies/read_classification_vs_mapping/run.sh \
 | `summaries` | the tables and figures from the mapping summaries (about a minute for 100 samples) |
 | `end_calls` | every amplicon end of every sample with the call of each method and its distance from the segment terminus, from the per-read tables (the slow step: `THREADS` samples at a time) |
 | `check` | the counts recomputed from the end calls against those of the summaries |
-| `precision` | precision, recall and F1 with intervals, the terminal-window sweep, the per-site distribution, the sites flucut misses and the internal calls the mapping cannot confirm, with their figures |
-| `manuscript` | the tables as LaTeX and the precision and recall as one data file, in `results/manuscript/` |
+| `precision` | TPR, FPR, precision and F1 with intervals over the ends the mapping classifies, the ends it leaves undetermined, the per-site distribution, the sites flucut misses and the internal calls the mapping cannot confirm, with their figures |
+| `manuscript` | the tables as LaTeX and the TPR, FPR and precision as one data file, in `results/manuscript/` |
 | `provenance` | `results/provenance.tsv`: the builds and settings behind the stored outputs |
 | `previous` | with a `previous_results/` folder in the output folder: `results/comparison_with_previous.tsv` (agreement, precision, recall and F1, side by side) and `results/complete_amplicons_by_segment.tsv` (complete amplicons the mapping finds by segment, before and now; the gain is the reads whose split alignment the classifier now joins) |
 
@@ -59,7 +60,7 @@ outputs. The bootstrap seed is fixed (`scripts/end_call_tables.py`).
 | `summary_measures.tsv` | each measure pooled over the samples, with median, range, quartiles and the worst sample; for all samples and for each subset |
 | `summary_by_group.tsv` | the main measures by chemistry, subtype, role, read number, share of influenza reads, share of deletion amplicons and read quality |
 | `summary_correlations.tsv` | rank correlation of each measure with those properties |
-| `end_origin_counts.tsv`, `end_origin_pooled.tsv` | origin of each amplicon end (terminal, internal, not located, no primer): flucut against the mapping, per sample and pooled |
+| `end_origin_counts.tsv`, `end_origin_pooled.tsv` | call of each amplicon end (terminal, internal, not located, no primer; undetermined for the mapping): flucut against the mapping, per sample and pooled |
 | `read_class_counts.tsv`, `read_class_pooled.tsv`, `read_origin_pooled.tsv` | class of each amplicon: flucut against the mapping, per sample, pooled by category and pooled by the four read origins of the flucut report |
 | `internal_sites.tsv` | the 200 largest internal priming sites of each sample, with the reads flucut reports there |
 | `recurrent_sites.tsv` | the sites merged over the samples (same reference and end, at most 5 bases apart) |
@@ -68,12 +69,11 @@ outputs. The bootstrap seed is fixed (`scripts/end_call_tables.py`).
 | `segments.tsv` | one row per sample and segment: coverage by read origin drawn by flucut against the measured depth, state of the segment, complete amplicons |
 | `irma_reads_by_kind.tsv`, `irma_reads_by_kind_pooled.tsv` | reads of each kind (as the mapping classes them) that IRMA assembled, in each IRMA run of the summaries |
 | `end_calls/` | per sample, `<sample>.ends.tsv.gz` (`/` written `__`: ends by segment, both calls and both distances from the terminus) and `.sites.tsv.gz` (the ends either method calls internal, by position); `consistency.tsv` |
-| `window_sweep/end_calls_check.tsv` | per sample, the recomputed counts against those of the summaries, and the stored calls against their distances |
-| `window_sweep/flucut_references.tsv` | flucut's reference records, with the bases of the conserved termini each carries |
-| `window_sweep/sweep.tsv` | agreement, precision and recall for a terminal window of 10 to 60 bases, both methods at the same window or flucut as run |
-| `window_sweep/near_terminus.tsv` | the ends the mapping calls internal within 60 bases of the terminus, by segment, distance and flucut's call |
-| `precision_recall/confusion_matrix.tsv` | the condensed cross-table of the end calls |
-| `precision_recall/pooled.tsv` | precision, recall and F1 of each class and end, with Wilson and run-bootstrap intervals, per-sample and per-run spread; all samples, each chemistry, each segment |
+| `end_calls/check.tsv` | per sample, the recomputed counts against those of the summaries, and the stored calls against their distances |
+| `flucut_references.tsv` | flucut's reference records, with the bases of the conserved termini each carries |
+| `precision_recall/confusion_matrix.tsv` | the cross-table of the end calls: one row per call of flucut, one column per class of the mapping, then the undetermined ends and the ends not compared |
+| `precision_recall/pooled.tsv` | TPR (recall), FPR, precision and F1 of each class and end, with Wilson and run-bootstrap intervals, per-sample and per-run spread; all samples, each chemistry, each segment |
+| `precision_recall/excluded.tsv` | the ends the mapping leaves undetermined, per stratum and end: how many, their share of the paired ends, and flucut's calls of them |
 | `precision_recall/per_sample.tsv`, `per_run.tsv`, `same_origin.tsv` | the same per sample and segment, per run, and the agreement on jointly classified ends with its intervals |
 | `sites/listed_sites.tsv`, `harmonised_window.tsv` | the sites of `internal_sites.tsv` with their distance from the terminus; the measure of `site_agreement.tsv` within and beyond 60 bases of it |
 | `sites/sites_read_by_read.tsv`, `distribution.tsv`, `recurrent_read_by_read.tsv` | every site of every sample, read by read: what flucut called the mapping's internal ends there; the distribution of the share found; the sites merged over the samples |
@@ -81,52 +81,55 @@ outputs. The bootstrap seed is fixed (`scripts/end_call_tables.py`).
 | `sites/unconfirmed_calls.tsv`, `opposite_calls.tsv` | the 5' ends flucut calls internal where the mapping finds no primer, by what the mapping saw there; those it calls internal and the mapping terminal, by where flucut placed the probe |
 | `manuscript/` | `end_calls.tex`, `read_end_rows.tex`, `measures.tex`, `site_distribution.tex`, `end_call_precision_recall.tsv` |
 | `provenance.tsv` | the builds and settings behind the stored outputs |
-| `figures/` | `agreement_by_sample`, `priming_site_reads`, `window_sweep`, `site_agreement`, `end_and_site_agreement` (PDF, PNG) |
+| `figures/` | `agreement_by_sample`, `priming_site_reads`, `site_agreement` (PDF, PNG) |
 
 ## How agreement is defined
 
-- **Same terms on both sides.** The mapping (amplicon-classifier)
-  classifies every end and every amplicon in flucut's own terms and by
-  flucut's rules: an end with a primer is *terminal*, *internal* or *not
-  located* (a primer whose template is not aligned next to it, as
-  flucut leaves an end whose probe it cannot place), an end without one
-  has *no primer*; an amplicon is `full`, `internal_5p`, `internal_3p`,
-  `deletion`, `fragment`, `unplaced_amplicon` or `unplaced_fragment`,
-  in flucut's order of precedence. The rules shared (terminal window,
-  primer errors, primers cut short at a read end) are set in
-  `eval-tools/amplicon-classifier/amplicon_classifier/flucut_rules.py`.
+- **What is shared, what is not.** The mapping (amplicon-classifier)
+  uses flucut's names of the classes, flucut's terminal window (10
+  template bases from the conserved terminus), flucut's threshold of a
+  deletion read (80 bases) and flucut's precedence between amplicon
+  classes, because these define the classes. How it finds a primer and
+  places an end is its own, read from the alignment of the whole read
+  (`eval-tools/amplicon-classifier/docs/method.md`). An end with a
+  primer is *terminal*, *internal* or *not located* (a primer whose
+  template is not aligned next to it), an end without one has *no
+  primer*; an amplicon is `full`, `internal_5p`, `internal_3p`,
+  `deletion`, `fragment`, `unplaced_amplicon` or `unplaced_fragment`.
+- **Undetermined ends.** Where the alignment cannot tell the class of an
+  end, the mapping calls it *undetermined*. These ends are excluded from
+  every score and reported beside every table
+  (`precision_recall/excluded.tsv`): how many, their share of the paired
+  ends at that side, and what flucut called them.
 - **End calls.** Each amplicon has a 5' end (Uni12 side) and a 3' end
   (Uni13 side). The ends of a part flucut wrote and of the amplicon the
   mapping finds there are paired by their place in the read (flucut
   writes reads in their original orientation, the left end of a read of
   the minus strand at its end), and named by the side the mapping gives
   them. "Same origin" counts the ends both call terminal or internal.
-- **Precision, recall, F1**, for each class and end, over all ends
-  compared: an end flucut leaves not located, or where it finds no
-  primer, counts as missed; an end it calls where the mapping leaves it
-  not located or finds no primer counts against its precision
-  (`precision`), or is left out (`precision_primer_seen`). Ends not
-  compared (split otherwise, not influenza) are counted apart, the same
-  way for both ends.
+- **TPR, FPR, precision**, for each class (terminal, internal, not
+  located, no primer) and end, over the ends the mapping classifies:
+  TPR (recall), of the ends the mapping calls c, those flucut calls c;
+  FPR, of the ends the mapping calls another class, those flucut calls
+  c; precision, of the ends flucut calls c, those the mapping calls c
+  (`precision_primer_seen`: over the ends the mapping calls terminal or
+  internal). FPR stays readable where a class is rare, as internal 3'
+  ends are; precision does not. Ends not compared (split otherwise, not
+  influenza) are counted apart, the same way for both ends.
 - **Intervals.** Samples of one sequencing run share library
   preparation, flow cell and basecalling, so they are not independent.
   The run-bootstrap intervals are percentiles of 2,000 resamples of the
   runs (the samples of a run drawn together); the Wilson intervals treat
   every end as independent.
-- **Terminal window.** Both methods call an end terminal when its first
-  template base lies at most the terminal window from the conserved
-  terminus; the mapping uses the window of `flucut_rules.py`, flucut the
-  one of its run (`flucut_summary.json`). The sweep recomputes both
-  calls from the distance each method measured
-  (`window_sweep/flucut_references.tsv` gives the bases of the terminus
-  each of flucut's reference records carries).
 - **Read class.** The categories are the same seven on both sides (the
   table is square), and are also reduced to the four read origins of
   the flucut report: full template, internally primed, internal
-  deletion, other. Only amplicons that both methods delimit in the same
-  way are compared; reads that flucut splits into a different number of
-  amplicons are counted apart, and a read that does not map is the
-  mapping's `unplaced_amplicon` or `unplaced_fragment`.
+  deletion, other. An amplicon whose deciding end the mapping leaves
+  undetermined is `undetermined`, a column of its own. Only amplicons
+  that both methods delimit in the same way are compared; reads that
+  flucut splits into a different number of amplicons are counted apart,
+  and a read that does not map is the mapping's `unplaced_amplicon` or
+  `unplaced_fragment`.
 - **Coverage.** For each segment, the depth flucut draws by read origin
   against the depth measured from the alignments: ratio of the means,
   mean absolute difference per position as a share of the measured
@@ -147,9 +150,9 @@ mapping against flucut.
 **Recomputed ends.** The per-read tables do not record where a read
 held an amplicon that does not map, so a read whose parts flucut writes
 in another number than its influenza amplicons is not compared there.
-`window_sweep/end_calls_check.tsv` gives, per sample, how far the
+`end_calls/check.tsv` gives, per sample, how far the
 recomputed counts are from those of the summaries. The tables by segment
-and the window sweep use the recomputed counts; the pooled and
+use the recomputed counts; the pooled and
 per-chemistry figures use the counts of the summaries.
 
 ## Where the two disagree
@@ -179,7 +182,7 @@ stored per-read tables and the reads flucut wrote:
 
     PYTHONPATH=scripts:../lib:../../eval-tools/predictions-eval:../../eval-tools/amplicon-classifier \
       python scripts/disputed_ends.py -j 8 \
-      <results>/window_sweep/flucut_references.tsv \
+      <results>/flucut_references.tsv \
       <results>/disputed_ends/samples.tsv <results>/disputed_ends
 
 ## Scripts
@@ -199,13 +202,12 @@ stored per-read tables and the reads flucut wrote:
 | `scripts/end_calls.py` | the ends of each sample from the per-read tables |
 | `scripts/end_call_tables.py` | loading of those tables, scores, bootstrap, the definitions of the end-call measures |
 | `scripts/check_end_calls.py` | recomputed counts against the summaries |
-| `scripts/precision_recall.py` | precision, recall, F1, intervals, confusion matrix |
-| `scripts/window_sweep.py` | the terminal-window sweep |
+| `scripts/precision_recall.py` | TPR, FPR, precision, F1, intervals, the excluded ends, confusion matrix |
 | `scripts/site_distribution.py` | the per-site distribution, read by read |
 | `scripts/unconfirmed_calls.py` | internal calls the mapping cannot confirm |
 | `scripts/missed_sites.py` | the probe at the missed sites against the references |
 | `scripts/disputed_ends.py` | the ends the two methods call differently, judged from the bases of the read |
-| `scripts/figures_precision.py` | figures of the sweep and the sites |
+| `scripts/figures_precision.py` | figure of the sites |
 | `scripts/manuscript_files.py` | the LaTeX tables and the data file |
 | `scripts/provenance.py` | `provenance.tsv` |
 

@@ -22,7 +22,8 @@ from summaries import (CALL_WORDS, CATEGORY_ORIGIN, ENDS, ORIGINS,
 
 
 def mapping_outcome(truth: str) -> str:
-  """The four read origins, or why the amplicon was not compared."""
+  """The four read origins, undetermined, or why the amplicon was not
+  compared."""
   if truth in CATEGORY_ORIGIN:
     return CATEGORY_ORIGIN[truth]
   if truth.startswith("unmapped: "):
@@ -77,17 +78,17 @@ def main(out: str) -> None:
   frames = []
   for end in ENDS.values():
     wide = pooled(ends[ends.end == end], "flucut", "mapping", "ends",
-                  calls, calls)
+                  calls, calls + ["undetermined"])
     wide.insert(0, "end", end)
     frames.append(wide)
   pd.concat(frames).fillna(0).to_csv(f"{out}/end_origin_pooled.tsv",
                                      sep="\t", index=False,
                                      float_format="%.0f")
   pooled(classes, "flucut_category", "mapping_category", "amplicons",
-         list(CATEGORY_ORIGIN), list(CATEGORY_ORIGIN)).to_csv(
+         list(CATEGORY_ORIGIN), list(CATEGORY_ORIGIN) + ["undetermined"]).to_csv(
       f"{out}/read_class_pooled.tsv", sep="\t", index=False)
   pooled(classes, "flucut_origin", "mapping_origin", "amplicons",
-         ORIGINS, ORIGINS).to_csv(f"{out}/read_origin_pooled.tsv", sep="\t",
+         ORIGINS, ORIGINS + ["undetermined"]).to_csv(f"{out}/read_origin_pooled.tsv", sep="\t",
                          index=False)
   print(f"count tables written to {out}")
 

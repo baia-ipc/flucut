@@ -7,13 +7,14 @@ How closely the ends recomputed from the stored per-read tables
 The two differ only by reads which hold an amplicon that does not map
 (see end_calls.py); the share of compared ends that land in another
 cell is given per sample and pooled. The stored calls are also checked
-against the distances: every call of either method must be the one its
-distance gives at its own window (end_calls/consistency.tsv).
+against the distances: every terminal or internal call of either method
+must be the one its distance gives at its window
+(end_calls/consistency.tsv).
 
 Usage:
     check_end_calls.py <results_dir>
 
-Writes window_sweep/end_calls_check.tsv.
+Writes end_calls/check.tsv.
 """
 
 import sys
@@ -63,7 +64,7 @@ def main(results: str) -> None:
   consistency = read_frame(f"{results}/end_calls/consistency.tsv",
                            empty_is_missing=True)
   table = table.merge(consistency, on="sample_id")
-  table.to_csv(f"{results}/window_sweep/end_calls_check.tsv", sep="\t",
+  table.to_csv(f"{results}/end_calls/check.tsv", sep="\t",
                index=False)
   total = table.sum(numeric_only=True)
   print(f"ends in all: {total.all_ends_stored:.0f} stored, "

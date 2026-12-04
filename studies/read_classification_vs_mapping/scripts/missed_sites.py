@@ -120,7 +120,7 @@ def main(results: str, sets: list[str]) -> None:
                for row in sample_rows()}
   # the mapping's references are records of the set the summaries name
   mapping_refs = fasta_by_name(read_frame(
-      f"{results}/window_sweep/flucut_references.tsv",
+      f"{results}/flucut_references.tsv",
       empty_is_missing=True).fasta.iloc[0])
   recurrent = read_frame(f"{results}/sites/recurrent_read_by_read.tsv",
                          empty_is_missing=True)

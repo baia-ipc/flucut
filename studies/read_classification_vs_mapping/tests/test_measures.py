@@ -5,22 +5,70 @@ import os
 import sys
 
 import numpy as np
+import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 
 import end_call_tables as ect  # noqa: E402
 import end_calls  # noqa: E402
+import precision_recall  # noqa: E402
 import sample_table  # noqa: E402
 import summarise  # noqa: E402
 
 
 def test_scores():
-  s = ect.scores({"tp": 8, "fp_other_origin": 1, "fp_not_located": 1,
-                  "fp_no_primer": 0, "fn": 2})
+  s = ect.scores({"tp": 8, "fp": 2, "fp_primer_seen": 1, "fn": 2,
+                  "tn": 88})
   assert np.isclose(s["precision"], 0.8)
   assert np.isclose(s["precision_primer_seen"], 8 / 9)
   assert np.isclose(s["recall"], 0.8)
+  assert np.isclose(s["fpr"], 2 / 90)
   assert np.isclose(s["f1"], 0.8)
+
+
+def _ends(rows):
+  return pd.DataFrame(rows, columns=["end", "flucut", "mapping", "ends"])
+
+
+ENDS = [("5'", "internal", "internal", 8),
+        ("5'", "internal", "terminal", 2),
+        ("5'", "terminal", "internal", 2),
+        ("5'", "terminal", "terminal", 80),
+        ("5'", "no primer", "no primer", 8),
+        # excluded: never in a denominator, whatever flucut calls them
+        ("5'", "internal", "undetermined", 500),
+        ("5'", "terminal", "undetermined", 300),
+        ("5'", "no primer", "undetermined", 200),
+        # not paired: neither scored nor excluded
+        ("5'", "internal", "split otherwise", 7)]
+
+
+def test_undetermined_ends_never_enter_tpr_or_fpr():
+  c = ect.class_counts(_ends(ENDS), "5'", "internal")
+  assert c["tp"] + c["fp"] + c["fn"] + c["tn"] == 100
+  assert (c["tp"], c["fp"], c["fn"], c["tn"]) == (8, 2, 2, 88)
+  s = ect.scores(c)
+  assert np.isclose(s["recall"], 0.8) and np.isclose(s["fpr"], 2 / 90)
+
+
+def test_undetermined_ends_counted_as_excluded():
+  e = ect.excluded_counts(_ends(ENDS), "5'")
+  assert e["paired"] == 1100 and e["excluded"] == 1000
+  assert np.isclose(e["excluded_share"], 1000 / 1100)
+  assert (e["flucut_internal"], e["flucut_terminal"],
+          e["flucut_no_primer"], e["flucut_not_located"]) == \
+      (500, 300, 200, 0)
+
+
+def test_confusion_matrix_is_square_with_the_excluded_column():
+  table = _ends(ENDS)
+  wide = precision_recall.confusion_matrix(table)
+  classes = list(ect.COMPARED)
+  assert list(wide.columns[2:2 + len(classes)]) == classes
+  assert wide.columns[2 + len(classes)] == "undetermined"
+  five = wide[wide.end == "5'"]
+  assert list(five.flucut) == precision_recall.FLUCUT_CALLS
+  assert int(five.undetermined.sum()) == 1000
 
 
 def test_wilson():
@@ -57,8 +105,7 @@ def test_ends_paired_by_their_place_in_the_read(tmp_path):
   cls = tmp_path / "classifier"
   cls.mkdir()
   (cls / "classifier_summary.json").write_text(json.dumps({
-      "references": [{"name": "ref", "gene": "HA"}],
-      "settings": {"terminal_window": 10}}))
+      "references": [{"name": "ref", "gene": "HA"}]}))
   row = ("r\t1\t1\t900\tref\t+\t313\tUni12\t0\tinternal\t300\t587"
          "\tUni13\t0\tterminal\t0\t275\t.\tinternal_5p\t.\t0.99\t13"
          "\t288\t1\n")
