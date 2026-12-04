@@ -169,6 +169,24 @@ void amplicon_cut_facing_primer(const amplicon_t *a, const amplicon_t *other,
   }
 }
 
+/*
+   Whether the facing primer <hit> (a match of <primer> at the start of
+   the read in the orientation of the other layout), classified as
+   internal, is genome rather than a primer: the read continues after it
+   (at least one base lies between the match and the end of the read)
+   and the match is not the whole primer without errors. A primer which
+   started the amplicon is the last thing in the read, or is followed by
+   an adapter or a tail; a read which runs on past a primer-like site
+   into the segment has the site inside its template. A match at the end
+   of the read is judged by the genome test alone (end-origin.h).
+*/
+static bool facing_runs_on(const primer_t *primer, const primer_hit_t *hit,
+    end_origin_t origin) {
+  long span = hit->end - hit->start + 1;
+  return origin == ORIGIN_INTERNAL && hit->start > 0 &&
+         (hit->n_errors > 0 || span < (long)primer->seq_len);
+}
+
 void amplicon_note_facing(amplicon_analyzer_t *self, const char *other_seq,
     size_t len, const amplicon_t *other, amplicon_t *a) {
   long n = (long)len;
@@ -196,6 +214,10 @@ void amplicon_note_facing(amplicon_analyzer_t *self, const char *other_seq,
       (size_t)(avail < probe_len ? avail : probe_len),
       (size_t)(avail < ext ? avail : ext), &other->left.hit, out, n_out,
       &end);
+  if (a->facing.found &&
+      facing_runs_on(self->scheme->left + a->facing.variant,
+                     &other->left.hit, end.origin))
+    a->facing.found = false;
   a->facing.origin = end.origin;
   a->facing.ref = end.ref;
 }

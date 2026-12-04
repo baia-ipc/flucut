@@ -1571,7 +1571,13 @@ right end, which CUT_FACING_PRIMER removes (A11). CLASSIFY_FACING
 locates its probe as that of a right end, the bases before it read from
 it into the template, so that this 3′ end has an origin too (tags `ff`,
 `of`, `mf`). It is used for the category of the read only (A17): it
-does not change what is kept, nor where the read is placed.
+does not change what is kept, nor where the read is placed. A match at
+an internal place with bases of the read after it is a primer only if it
+is the whole primer without errors (lines 9–10): a primer which started
+the amplicon is the last thing in the read, or is followed by an adapter
+or a tail, while a read which runs on past a primer-like site of the
+genome has the site inside its template, and the site differs from the
+primer.
 
 ```
 CLASSIFY_FACING(a, other, n)
@@ -1585,6 +1591,9 @@ CLASSIFY_FACING(a, other, n)
 6      a.facing = other.left
 7      a.facing.hit = LOCATE(other_seq[lo:lo + n′ − 1])
 8      a.facing.origin = ORIGIN(a.facing.hit)
+9      if a.facing.origin == INTERNAL and other.left.start > 1 and
+           (errors(other.left) > 0 or length(other.left) < length(primer))
+10         a.facing = NIL // primer-like genome: the read runs on after it
 ```
 
 The terminal window of 10 bases (`--terminal-window`) is counted from

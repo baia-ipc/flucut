@@ -80,6 +80,20 @@ static void test_facing(amplicon_analyzer_t *a, const char *segment,
   snprintf(expected, sizeof(expected), "%.*s", (int)strlen(segment) - 13,
            segment);
   test_eq_mem(read + r->keep_from, amplicon_kept_length(r), expected);
+  /* the read runs on after the match with one error, 150 bases into the
+     segment: primer-like genome, not a primer (nothing facing, the end is
+     not internal) */
+  snprintf(read, sizeof(read), "%s%.150s%s%.10s", uni12, interior, rc12,
+           interior + 162);
+  r = amplicon_analyzer_run(a, read, strlen(read));
+  test_assert(!r->facing.found);
+  /* the whole primer without errors followed by bases (an adapter, a
+     tail): a primer */
+  snprintf(read, sizeof(read), "%s%.150s%s%s", uni12, interior,
+           "CCTGCTTTTGCT", "ACGTACGTAC");
+  r = amplicon_analyzer_run(a, read, strlen(read));
+  test_assert(r->facing.found);
+  test_assert(r->facing.origin == ORIGIN_INTERNAL);
   /* the primer of the right end at the right end: no facing primer */
   snprintf(read, sizeof(read), "%s%.150s%s", uni12, interior, rc13);
   r = amplicon_analyzer_run(a, read, strlen(read));

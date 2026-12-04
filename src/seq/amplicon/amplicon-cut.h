@@ -45,7 +45,8 @@ void amplicon_cut_facing_primer(const amplicon_t *a,
    orientation, of length <len>), if it faces <a> at its right end; with
    the references of the analyzer, its probe is classified as that of an
    end (see amplicon.h), and a match which is not a primer (end-origin.h)
-   is not kept */
+   is not kept; nor is one at an internal place with bases of the read
+   after it, unless it is the whole primer without errors */
 void amplicon_note_facing(amplicon_analyzer_t *self, const char *other_seq,
     size_t len, const amplicon_t *other, amplicon_t *a);
 
