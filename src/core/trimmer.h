@@ -181,9 +181,10 @@ trimmer_t* trimmer_new(const trimmer_config_t *config);
 void trimmer_run(trimmer_t *self, const fastq_batch_t *batch, size_t from,
     size_t to, strbuf_t *out, counter_t *counts);
 
-/* Classify the reads only against the references <allowed> (NULL: all);
-   see amplicon_analyzer_restrict_references */
-void trimmer_restrict_references(trimmer_t *self, const bool *allowed);
+/* Classify the reads only against the references of <selection> (NULL:
+   all); see amplicon_analyzer_restrict_references */
+void trimmer_restrict_references(trimmer_t *self,
+    const reference_selection_t *selection);
 
 /* Search only the primers of the types <types>, see
    amplicon_analyzer_restrict_virus */

@@ -118,9 +118,9 @@ void amplicon_analyzer_restrict_virus(amplicon_analyzer_t *self,
 }
 
 void amplicon_analyzer_restrict_references(amplicon_analyzer_t *self,
-    const bool *allowed) {
+    const reference_selection_t *selection) {
   if (self->refs != NULL)
-    reference_set_restrict(self->refs, allowed);
+    reference_set_restrict(self->refs, selection);
 }
 
 void amplicon_analyzer_delete(amplicon_analyzer_t *self) {

@@ -140,6 +140,9 @@ typedef struct {
   run_report_t *report;
   Logger *logger;
   worker_t *workers;       /* NULL: not yet created (see get_workers()) */
+  /* the references the workers classify the reads of the file being
+     processed against (NULL: all), see process_file() */
+  reference_selection_t *selection;
   live_group_t *groups;    /* the groups found until now */
   size_t n_groups;
   counter_t *file_counts;  /* the counts of the file being processed */
@@ -303,10 +306,14 @@ static void process_file(live_t *w, live_group_t *st, const char *path,
     counter_set_subtype_reads(st->counts, &subtype_reads);
     st->references_chosen = true;
   }
+  /* (built once for the workers, which share it) */
+  reference_selection_t *previous = w->selection;
+  w->selection = reference_selection_new(w->refs, st->allowed);
   for (size_t t = 0; t < opts->threads; t++) {
-    worker_restrict_references(workers + t, st->allowed);
+    worker_restrict_references(workers + t, w->selection);
     worker_restrict_virus(workers + t, st->virus);
   }
+  reference_selection_delete(previous);
   read_outputs_open(st->output, st->n_done > 0, w->logger);
   worker_process_file(workers, opts->threads, path, st->output,
                       w->file_counts, w->logger);
@@ -486,7 +493,8 @@ void live_run(options_t *opts, trimmer_config_t *config,
   live_t w = {.opts = opts, .config = config, .platform = platform,
       .autos = autos,
       .scheme = scheme, .refs = references, .report = report,
-      .logger = logger, .workers = NULL, .groups = NULL, .n_groups = 0,
+      .logger = logger, .workers = NULL, .selection = NULL, .groups = NULL,
+      .n_groups = 0,
       .file_counts = counter_new(scheme, references), .ended = false,
       .min_age = opts->live_min_age, .n_incomplete = 0,
       .last_new = time(NULL), .refresh = LIVE_REFRESH_MAX};
@@ -523,5 +531,6 @@ void live_run(options_t *opts, trimmer_config_t *config,
       worker_free(w.workers + t);
     free(w.workers);
   }
+  reference_selection_delete(w.selection);
   delete_groups(w.groups, w.n_groups);
 }

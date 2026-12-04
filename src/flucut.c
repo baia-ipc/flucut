@@ -162,6 +162,7 @@ static void trim_group(const options_t *opts, const trimmer_config_t *config,
      reference of each segment closest to it (chosen from its first
      file), so the other references of a segment, e.g. of other
      subtypes, do not match it spuriously */
+  reference_selection_t *selection = NULL;
   if (g->n_files > 0) {
     /* the type of the sample, from the references its reads were
        located in: its reads are trimmed with the primers of that type
@@ -172,8 +173,10 @@ static void trim_group(const options_t *opts, const trimmer_config_t *config,
         &types, &subtype_reads, logger);
     counter_set_subtype_reads(counts, &subtype_reads);
     log_sample_virus(types, g->name, logger);
+    /* (built once for the workers, which share it) */
+    selection = reference_selection_new(config->references, allowed);
     for (size_t t = 0; t < opts->threads; t++) {
-      worker_restrict_references(workers + t, allowed);
+      worker_restrict_references(workers + t, selection);
       worker_restrict_virus(workers + t, types);
     }
     free(allowed);
@@ -184,6 +187,11 @@ static void trim_group(const options_t *opts, const trimmer_config_t *config,
     worker_process_file(workers, opts->threads, g->files[j], out, counts,
                         logger);
   }
+  /* (the workers keep the selection until the next group restricts
+     them again) */
+  for (size_t t = 0; t < opts->threads; t++)
+    worker_restrict_references(workers + t, NULL);
+  reference_selection_delete(selection);
   read_outputs_close(out, logger);
 }
 

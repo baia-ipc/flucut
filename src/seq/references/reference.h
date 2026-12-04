@@ -52,6 +52,7 @@
 #include "fasta.h"
 #include "logger.h"
 #include "reference-index.h"
+#include "reference-selection.h"
 
 /* a probe mapped to the references */
 typedef struct {
@@ -110,16 +111,18 @@ reference_set_t* reference_set_new(const reference_index_t *index,
    result is the one the index approximates) */
 void reference_set_set_exhaustive(reference_set_t *self, bool exhaustive);
 
-/* Consider only the references <allowed> (one value for each reference,
-   copied); NULL (the default) considers all. Each read should be
-   classified against the references of each segment which are closest
-   to its sample (see auto_settings_choose_references()), as the other
+/* Consider only the references of <selection> (which must exist as long
+   as it is used, and can be shared by the sets of several threads);
+   NULL (the default) considers all. Each read should be classified
+   against the references of each segment which are closest to its
+   sample (see auto_settings_choose_references()), as the other
    references of a segment, e.g. those of other subtypes, match it
    spuriously (their untranslated regions are conserved, their coding
-   regions diverge). The references kept are indexed on their own, so
-   that the seeded search costs in proportion to them, not to the whole
-   set. */
-void reference_set_restrict(reference_set_t *self, const bool *allowed);
+   regions diverge). The seeded search uses the k-mer index of the
+   selection, so that it costs in proportion to the references kept, not
+   to the whole set. */
+void reference_set_restrict(reference_set_t *self,
+    const reference_selection_t *selection);
 
 /* Consider only the references of the segment <segment> (1 to 8, from
    their FASTA descriptions, see segments.h); 0 (the default) considers

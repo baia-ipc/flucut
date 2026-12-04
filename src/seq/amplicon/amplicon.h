@@ -390,11 +390,11 @@ void amplicon_analyzer_use_references(amplicon_analyzer_t *self,
 void amplicon_analyzer_use_adapters(amplicon_analyzer_t *self,
     adapters_t *adapters);
 
-/* Classify the reads only against the references <allowed> (one value
-   for each reference, see reference_set_restrict); NULL considers all.
-   Without references it has no effect */
+/* Classify the reads only against the references of <selection> (see
+   reference_set_restrict); NULL considers all. Without references it
+   has no effect */
 void amplicon_analyzer_restrict_references(amplicon_analyzer_t *self,
-    const bool *allowed);
+    const reference_selection_t *selection);
 
 /*
    Search only the primers of the types <types> (see virus.h). A scheme

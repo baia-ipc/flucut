@@ -43,8 +43,9 @@ void worker_restrict_virus(worker_t *w, virus_set_t types) {
   trimmer_restrict_virus(w->trimmer, types);
 }
 
-void worker_restrict_references(worker_t *w, const bool *allowed) {
-  trimmer_restrict_references(w->trimmer, allowed);
+void worker_restrict_references(worker_t *w,
+    const reference_selection_t *selection) {
+  trimmer_restrict_references(w->trimmer, selection);
 }
 
 void worker_free(worker_t *w) {

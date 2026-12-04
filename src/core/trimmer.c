@@ -80,8 +80,10 @@ void trimmer_restrict_virus(trimmer_t *self, virus_set_t types) {
     chimera_finder_restrict_virus(self->chimera, types);
 }
 
-void trimmer_restrict_references(trimmer_t *self, const bool *allowed) {
-  amplicon_analyzer_restrict_references(self->analyzer, allowed);
+void trimmer_restrict_references(trimmer_t *self,
+    const reference_selection_t *selection) {
+  const bool *allowed = reference_selection_allowed(selection);
+  amplicon_analyzer_restrict_references(self->analyzer, selection);
   self->cleavage = cleavage_anchors_chosen(self->config->cleavage, allowed);
   if (self->config->read_markers)
     marker_anchors_chosen(self->config->markers, allowed, self->markers);

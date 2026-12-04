@@ -58,9 +58,11 @@ typedef struct {
 void worker_init(worker_t *w, const trimmer_config_t *config,
     int compress_level);
 
-/* Classify the reads only against the references <allowed> (NULL: all);
+/* Classify the reads only against the references of <selection> (NULL:
+   all; shared by the workers, it must exist as long as they use it);
    set before processing a group (see reference_set_restrict) */
-void worker_restrict_references(worker_t *w, const bool *allowed);
+void worker_restrict_references(worker_t *w,
+    const reference_selection_t *selection);
 
 /* Search only the primers of the types <types>, see
    amplicon_analyzer_restrict_virus */

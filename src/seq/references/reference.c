@@ -11,6 +11,7 @@
 #include "primers.h"
 #include "reference.h"
 #include "reference-index.h"
+#include "reference-selection.h"
 #include "segments.h"
 
 struct reference_set_t {
@@ -20,16 +21,12 @@ struct reference_set_t {
   double max_error_rate;
   bool exhaustive;
   bool seeds_only;
-  /* if not NULL, whether each reference is considered (see
-     reference_set_restrict) */
-  bool *allowed;
-  /* with <allowed>: the k-mers of the references considered alone, and
-     the number of each of them in the whole set (<kept>, <n_kept>), so
-     that a probe's seeds are not looked up in all the references (see
-     reference_set_restrict) */
-  kmer_index_t *kept_kmers;
-  uint32_t *kept;
-  size_t n_kept;
+  /* if not NULL, the references considered, with their own k-mer
+     index (see reference_set_restrict; shared, not owned) */
+  const reference_selection_t *selection;
+  /* whether each reference is considered: those of <selection>, or
+     NULL (all) */
+  const bool *allowed;
   /* if > 0, only the references of this segment are considered (see
      reference_set_restrict_segment); 0: all */
   int restrict_segment;
@@ -59,10 +56,8 @@ reference_set_t* reference_set_new(const reference_index_t *index,
   self->max_error_rate = max_error_rate;
   self->exhaustive = false;
   self->seeds_only = false;
+  self->selection = NULL;
   self->allowed = NULL;
-  self->kept_kmers = NULL;
-  self->kept = NULL;
-  self->n_kept = 0;
   self->restrict_segment = 0;
   XMALLOC(self->rc, probe_len + 1);
   XMALLOC(self->reversed, probe_len + 1);
@@ -81,36 +76,10 @@ void reference_set_set_exhaustive(reference_set_t *self, bool exhaustive) {
   self->exhaustive = exhaustive;
 }
 
-void reference_set_restrict(reference_set_t *self, const bool *allowed) {
-  free(self->allowed);
-  self->allowed = NULL;
-  kmer_index_delete(self->kept_kmers);
-  self->kept_kmers = NULL;
-  free(self->kept);
-  self->kept = NULL;
-  self->n_kept = 0;
-  size_t n = self->fasta->n_records;
-  if (allowed == NULL || n == 0)
-    return;
-  XMALLOC(self->allowed, sizeof(bool) * n);
-  memcpy(self->allowed, allowed, sizeof(bool) * n);
-  /* the k-mers of the references kept, indexed on their own */
-  const char **seqs;
-  size_t *lens;
-  XMALLOC(seqs, sizeof(char *) * n);
-  XMALLOC(lens, sizeof(size_t) * n);
-  XMALLOC(self->kept, sizeof(uint32_t) * n);
-  for (size_t i = 0; i < n; i++) {
-    if (!allowed[i])
-      continue;
-    seqs[self->n_kept] = self->fasta->records[i].seq;
-    lens[self->n_kept] = self->fasta->records[i].seq_len;
-    self->kept[self->n_kept++] = (uint32_t)i;
-  }
-  self->kept_kmers = kmer_index_new(seqs, lens, self->n_kept,
-                                    REFERENCE_KMER_LEN);
-  free(seqs);
-  free(lens);
+void reference_set_restrict(reference_set_t *self,
+    const reference_selection_t *selection) {
+  self->selection = selection;
+  self->allowed = reference_selection_allowed(selection);
 }
 
 void reference_set_restrict_segment(reference_set_t *self, int segment) {
@@ -140,9 +109,6 @@ void reference_set_delete(reference_set_t *self) {
   pattern_scan_delete(self->scan_forward);
   pattern_scan_delete(self->scan_reverse);
   free(self->hits);
-  free(self->allowed);
-  kmer_index_delete(self->kept_kmers);
-  free(self->kept);
   free(self);
 }
 
@@ -289,13 +255,15 @@ static void seeded_search(reference_set_t *self, const char *query,
   /* (with the references restricted, the index of those kept: its
      sequence numbers are turned into those of the whole set, in the same
      order) */
-  const kmer_index_t *kmers = self->kept_kmers != NULL ? self->kept_kmers :
+  const kmer_index_t *kmers = self->selection != NULL ?
+                              reference_selection_kmers(self->selection) :
                               reference_index_kmers(self->index);
   size_t n = kmer_index_diagonals(kmers, query, len, REFERENCE_MAX_KMER_OCC,
                                   &self->hits, &self->hits_size);
-  if (self->kept_kmers != NULL)
+  if (self->selection != NULL)
     for (size_t i = 0; i < n; i++)
-      self->hits[i].seq = self->kept[self->hits[i].seq];
+      self->hits[i].seq = reference_selection_record(self->selection,
+                                                     self->hits[i].seq);
   for (size_t i = 0; i < n;) {
     uint32_t ref = self->hits[i].seq;
     if (!ref_allowed(self, ref)) {
