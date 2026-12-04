@@ -21,8 +21,7 @@ ORIGINS = [("terminal", "full", "full template"),
            ("internal_5p", "internal_5p", "internally primed (5')"),
            ("internal_3p", "internal_3p", "internally primed (3')"),
            ("deletion", "deletion", "internal deletion"),
-           ("no_primer", "no_primer", "no primer"),
-           ("fragment", "fragment", "fragment")]
+           ("no_primer", "no_primer", "no primer")]
 LINES = [("predicted_total", INK, ":", "flucut prediction"),
          ("irma_no_flucut", "#eb6834", "--", "IRMA wo flucut"),
          ("irma_flucut", "#008300", "-", "IRMA with flucut")]

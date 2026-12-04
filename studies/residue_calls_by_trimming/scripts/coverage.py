@@ -19,13 +19,13 @@ import study_context as ctx
 from predictions_eval import summary as predictions_summary
 
 # read origins of the coverage, grouped as flucut's categories: the
-# classes of the mapping (amplicon-classifier) and of flucut's prediction
+# cover classes of the mapping (amplicon-classifier) and of flucut's
+# prediction (which also draws reads placed on no segment, not_located)
 MEASURED = {"terminal": ["terminal+", "terminal-"],
-            "internal_5p": ["internal+", "internal-"],
-            "internal_3p": ["internal3"],
+            "internal_5p": ["internal_5p+", "internal_5p-"],
+            "internal_3p": ["internal_3p+", "internal_3p-"],
             "deletion": ["deletion"],
-            "no_primer": ["noprimer_terminal"],
-            "fragment": ["noprimer_fragment"]}
+            "no_primer": ["no_primer"]}
 PREDICTED = {"terminal": ["terminal+", "terminal-"],
              "internal_5p": ["internal_5p+", "internal_5p-"],
              "internal_3p": ["internal_3p+", "internal_3p-"],

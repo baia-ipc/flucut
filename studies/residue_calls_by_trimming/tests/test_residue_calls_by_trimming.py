@@ -123,7 +123,7 @@ def test_bundle_rewrites_links_and_packs_run_reports(tmp_path):
 CLASSIFIER = {
     "references": [{"name": "R1", "gene": "HA", "amplicons": 5}],
     "coverage": {"R1": {"measured": {"terminal+": [1, 2, 3],
-                                     "internal+": [0, 1, 1],
+                                     "internal_5p+": [0, 1, 1],
                                      "deletion": [0, 0, 2]}}}}
 
 
