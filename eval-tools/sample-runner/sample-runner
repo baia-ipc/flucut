@@ -97,7 +97,10 @@ def on_hosts(hosts: str, argv: list[str]) -> None:
                          + words)
     background = words[0] == "run"
     for host in hosts.split(","):
-        remote = f"cd {shlex.quote(os.getcwd())} && "
+        # "cd d && c &" would background the whole list in a subshell
+        # that keeps ssh's streams open, so ssh would never return; only
+        # the runner goes to the background, its streams redirected
+        remote = f"cd {shlex.quote(os.getcwd())} || exit 1; "
         remote += (f"setsid nohup {command} > /dev/null 2>&1 < /dev/null &"
                    if background else command)
         subprocess.run(["ssh", "-n", "-o", "BatchMode=yes", host, remote],
