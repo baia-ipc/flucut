@@ -8,6 +8,7 @@
 #include "kmer-index.h"
 #include "reference-index.h"
 #include "reference-subtype.h"
+#include "reference-termini.h"
 #include "segments.h"
 
 struct reference_index_t {
@@ -24,6 +25,9 @@ struct reference_index_t {
   /* the segment of each reference (1 to 8, 0 if its description names
      none, see segments.h), for reference_set_restrict_segment() */
   int *segment;
+  /* the first and the last base of the template of each reference (see
+     reference-termini.h) */
+  long *first_template, *last_template;
 };
 
 /* fill self->subtype (an id per record) and self->subtype_names */
@@ -73,6 +77,13 @@ reference_index_t* reference_index_new(const fasta_t *fasta) {
   for (size_t i = 0; i < n; i++)
     self->segment[i] = fasta->records[i].description == NULL ? 0 :
         segments_of_description(fasta->records[i].description);
+  XMALLOC(self->first_template, sizeof(long) * (n > 0 ? n : 1));
+  XMALLOC(self->last_template, sizeof(long) * (n > 0 ? n : 1));
+  for (size_t i = 0; i < n; i++)
+    reference_termini_find(fasta->records[i].seq,
+                           fasta->records[i].seq_len,
+                           self->first_template + i,
+                           self->last_template + i);
   XMALLOC(seqs, sizeof(char *) * (n > 0 ? n : 1));
   XMALLOC(lens, sizeof(size_t) * (n > 0 ? n : 1));
   for (size_t i = 0; i < n; i++) {
@@ -98,6 +109,8 @@ void reference_index_delete(reference_index_t *self) {
   free(self->subtype_names);
   free(self->subtype);
   free(self->segment);
+  free(self->first_template);
+  free(self->last_template);
   free(self);
 }
 
@@ -111,6 +124,16 @@ size_t reference_index_n_subtypes(const reference_index_t *self) {
 
 int reference_index_segment(const reference_index_t *self, size_t ref) {
   return self->segment[ref];
+}
+
+long reference_index_first_template(const reference_index_t *self,
+    size_t ref) {
+  return self->first_template[ref];
+}
+
+long reference_index_last_template(const reference_index_t *self,
+    size_t ref) {
+  return self->last_template[ref];
 }
 
 const char* reference_index_subtype_name(const reference_index_t *self,

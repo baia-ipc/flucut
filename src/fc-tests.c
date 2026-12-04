@@ -18,6 +18,7 @@
 #include "adaptor-search.h"
 #include "amplicon.h"
 #include "amplicon-test.h"
+#include "end-origin-test.h"
 #include "anchor-site.h"
 #include "auto-settings.h"
 #include "platform-check.h"
@@ -111,6 +112,7 @@ static test_group_t test_groups[] = {
    internal_matches_test, false},
   {'c', "the primer schemes", scheme_test, false},
   {'a', "the analysis and trimming of a read", amplicon_test, false},
+  {'K', "the origin of the ends of a read", end_origin_test, false},
   {'r', "the location of the reads in the references", reference_test,
    false},
   {'P', "the placement of a read on the references", placement_test,

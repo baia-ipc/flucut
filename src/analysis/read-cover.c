@@ -102,14 +102,15 @@ static void locate_by_left(const amplicon_t *a, const reference_hit_t *lp,
   } else {
     c->to = c->from + span;
   }
-  /* the origin of the 5' end: that of its probe; without a primer the
-     read is a fragment of unknown origin (grey); with a primer whose
-     probe did not map, from where the end found from inside the read
-     falls (the window allows for its approximation) */
+  /* the origin of the 5' end: that of its primer (end-origin.h); without
+     a primer the read is a fragment of unknown origin (grey); with a
+     primer of unknown origin, from where the end found from inside the
+     read falls (the window allows for its approximation) */
   if (!l->found)
     c->cover = COVER_NO_PRIMER;
   else
-    c->cover = primed_cover(l->ref.mapped ? l->origin == ORIGIN_INTERNAL :
+    c->cover = primed_cover(l->origin != ORIGIN_UNKNOWN ?
+        l->origin == ORIGIN_INTERNAL :
         !reference_hit_is_terminal(lp, start_window(span)), minus);
 }
 
@@ -163,13 +164,13 @@ static void locate_by_placement(const amplicon_t *a, long span,
    facing the layout (amplicon_t.facing); that one decides the class of
    a read placed by its other ends, but does not place it, so that where
    a read lies does not depend on it. Where the read ends is not
-   evidence, nor is an end located from inside the read: without its own
-   primer and probe, the end is that of a broken molecule, or of unknown
-   origin */
+   evidence: without its own primer, the end is that of a broken
+   molecule; with a primer whose probe was not located, the end has the
+   origin found from inside the read, if any (end-origin.h) */
 static const reference_hit_t* right_end_internal(const amplicon_t *a) {
   if (a->right.found)
-    return a->right.ref.mapped && a->right.origin == ORIGIN_INTERNAL ?
-           &a->right.ref : NULL;
+    return a->right.origin == ORIGIN_INTERNAL ?
+           amplicon_end_position(&a->right) : NULL;
   return a->facing.found && a->facing.ref.mapped &&
          a->facing.origin == ORIGIN_INTERNAL ? &a->facing.ref : NULL;
 }

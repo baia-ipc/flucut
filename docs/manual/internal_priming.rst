@@ -90,18 +90,68 @@ an end (the probe: ``--probe-len``, default 32 bases; for the right end,
 the reverse complement of the bases before its primer) are located in
 the references:
 
-- at a terminus of a segment (within ``--terminal-window`` bases of it,
-  default 60, as references often lack some bases of the termini;
-  counted from the first base of the record, which on a record with the
-  conserved terminus puts a normal probe 12 or 13 bases in): a normal
-  amplicon (tags ``ol``/``or``: ``terminal``);
+- at a terminus of a segment: a normal amplicon (tags ``ol``/``or``:
+  ``terminal``). The probe must begin within ``--terminal-window`` bases
+  (default 10) of the terminus of its reference, counted from the first
+  base of the template: the base after the conserved terminus (12 bases
+  at the 5' end, 13 at the 3' end; 9 and 10 in influenza B) found within
+  the first (or last) 20 bases of each record with at most two errors,
+  or the first (or last) base of a record which lacks it. A probe of a
+  terminal end begins right there, give or take a base or two of read
+  errors, while the internal priming sites lie from about 20 bases
+  inside the segment on;
 - at an interior position: internal priming (``internal``); the tags
   ``ml``/``mr`` give the reference and the position;
-- not located (no reference of the subtype, a probe too short):
-  ``unknown``.
+- not located: ``unknown``, unless the end is located from inside the
+  read (below).
 
 Among equally good locations, the one at a terminus is taken: an
 ambiguous read is never classified as internally primed.
+
+**Ends located from inside the read.** The probe of an end is often not
+located because the first bases after the primer differ from the
+references: the sample differs there (e.g. the signal peptide of the
+HA, a variable site), or the read has errors. The end then takes its
+origin from where it lies according to the rest of the read:
+
+#. probes further inside the read, every ``--probe-len`` bases, located
+   on the reference of the other end of the read (or anywhere, if
+   neither end is located); the end is then placed before the probe, if
+   the bases between them continue the reference (at most 30% of them
+   differ), or at the terminus, if they fit the terminus (at most 20%);
+#. its own probe, where the other end of the read and the length of the
+   template put it (within 20 bases plus 5% of the template), with up to
+   35% errors;
+#. for a template at most twice as long as the probe, whose probe
+   overlaps that of the other end, the other end and the length alone.
+
+Such an end has the origin of that position, but its whole primer is
+removed, as at an end not located (its terminus is not kept).
+
+**Matches which are not primers.** A match of a primer at an end is
+dropped (the end has no primer) when:
+
+- fewer than seven of its bases are in the read, the rest overhanging
+  the end of the read, and the end is not terminal: so few bases fit a
+  broken read end by chance;
+- it is a primer-like site of the genome which the read runs through:
+  at an internal location, the match and the bases outside it (8 to 20
+  of them) differ from the reference by at most the errors of the match
+  plus 40% of those bases. The bases outside a real primer are its tail
+  or an adapter, which differ at about three in four. With fewer bases
+  outside, the match is genome if its bases differ less from the
+  reference than from the primer.
+
+**A junction next to the primer.** A read with an internal deletion can
+keep only a few bases of the segment next to its primer, the rest of
+its probe lying beyond the junction: the probe is then located inside
+the segment, though the end was primed at the terminus. An end whose
+probe is located inside, but whose first eight bases are those of the
+template at the terminus of the same reference (at most one
+difference) and not those of the place found (at least three), while the
+rest of its probe is that of the place found (at most two differences),
+is terminal; the read, whose ends are then farther apart than it is long,
+is cut at its junction as any read with an internal deletion.
 
 The references are indexed by their k-mers (10-mers), so that the time
 hardly depends on their number; a probe without a candidate is aligned
@@ -136,8 +186,8 @@ ends is ``internal_5p`` (:ref:`reads-by-category`).
 
 The evidence is the primer, not where the read ends: a read that ends
 inside a segment without a primer there is a broken molecule, not an
-internally primed one, and an end whose probe was not located stays
-``unknown``. The trimming is the same as before the classification: the
+internally primed one, and an end whose probe was not located, and
+which is not located from inside the read, stays ``unknown``. The trimming is the same as before the classification: the
 whole primer is removed at an internally primed 3' end, as at any end
 not confidently terminal, and a facing Uni12-side primer is always
 removed whole.

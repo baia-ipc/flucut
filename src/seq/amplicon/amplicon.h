@@ -231,6 +231,12 @@ typedef enum {
    flank, without its outer bases (see amplicon-ends.h) */
 #define AMPLICON_MIN_TRUNCATED 8
 
+/* the fewest bases of a primer inside the read, the rest of it
+   overhanging the end of the read, for the match to be a primer at an
+   end which is not terminal (see end-origin.h), or at any end without
+   references: fewer fit a broken read end by chance */
+#define AMPLICON_MIN_INSIDE 7
+
 /* default window: the primer of an end must begin (left) or end (right)
    within this many bases of that end of the read */
 #define AMPLICON_DEFAULT_WINDOW 100
@@ -276,6 +282,10 @@ typedef struct {
      the end itself was not located (see "Ends located from inside"
      above); also for an end without a primer */
   reference_hit_t inner;
+  /* whether the bases between the end and the probe which located it
+     from inside agree with the reference (the origin of an end is taken
+     from its position from inside only then, see end-origin.h) */
+  bool inner_fits;
 } amplicon_end_t;
 
 /* a primer of the left end of the scheme found reverse-complemented at

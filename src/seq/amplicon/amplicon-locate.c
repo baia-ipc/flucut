@@ -48,6 +48,21 @@ static void template_span(const amplicon_t *a, size_t len, long *from,
 #define INNER_MAX_DIFFERENCE 0.3
 #define INNER_MAX_TERMINAL_DIFFERENCE 0.4
 
+/* the same at a terminus for the bases to fit it, so that the origin of
+   the end is taken from there (end-origin.h): a share near that of
+   unrelated sequences would make terminal ends of any read whose first
+   bases differ from the reference */
+#define INNER_MAX_FITTING_DIFFERENCE 0.2
+
+/* the search of the probe of an end where the other end puts it (see
+   locate_near_other()): the errors allowed, and the slack around the
+   position expected */
+#ifndef INNER_NEAR_MAX_ERROR_RATE
+#define INNER_NEAR_MAX_ERROR_RATE 0.35
+#endif
+#define INNER_NEAR_SLACK 20
+#define INNER_NEAR_SLACK_SHARE 0.05
+
 /* where the template of a complete amplicon begins or ends in a
    reference: after its conserved terminus (at most this many bases),
    or, in a reference without its terminus, at its first or last base;
@@ -65,11 +80,16 @@ static void template_span(const amplicon_t *a, size_t len, long *from,
    among them: the probe is of the other flank of an internal deletion,
    and the end is where the primer of a complete amplicon is, at the
    terminus of the segment, if the bases agree with the reference there;
-   otherwise the end is taken as if the bases continued the reference.
+   otherwise the end is taken as if the bases continued the reference,
+   and <fits> is set to false (it is true if the bases continue the
+   reference up to the probe, or agree with it at the terminus within
+   INNER_MAX_FITTING_DIFFERENCE).
 */
 static long inner_end_position(amplicon_analyzer_t *self,
-    const char *skipped, long shift, const reference_hit_t *hit) {
+    const char *skipped, long shift, const reference_hit_t *hit,
+    bool *fits) {
   long continued = hit->ref_start + (hit->reverse ? shift : -shift);
+  *fits = true;
   if (shift == 0)
     return continued;
   /* the skipped bases on the plus strand of the reference: before the
@@ -100,8 +120,56 @@ static long inner_end_position(amplicon_analyzer_t *self,
       best_end = end;
     }
   }
+  *fits = (double)best <= INNER_MAX_FITTING_DIFFERENCE * (double)shift;
   return (double)best <= INNER_MAX_TERMINAL_DIFFERENCE * (double)shift ?
          best_end : continued;
+}
+
+/* where the probe of an end at the start (<at_start>) or at the end of a
+   template of <n> bases begins, if the other end is at <other>: on the
+   other strand of its reference, <n> - 1 bases away */
+static long expected_start(long n, const reference_hit_t *other) {
+  return other->reverse ? other->ref_start - (n - 1) :
+                          other->ref_start + (n - 1);
+}
+
+/* the end at the start (<at_start>) or at the end of the template (<n>
+   bases at <template>) not located by its probes: its own probe is
+   searched where the other end, at <other>, and the length of the
+   template put it, with the errors INNER_NEAR_MAX_ERROR_RATE, within
+   INNER_NEAR_SLACK bases plus a share INNER_NEAR_SLACK_SHARE of the
+   template (the indels of the read); into <out> and <fits> as by
+   locate_from_inside(). A template at most twice as long as the probes,
+   whose own probe is not found there, is placed by the other end and its
+   length alone */
+static void locate_near_other(amplicon_analyzer_t *self,
+    const char *template, long n, bool at_start,
+    const reference_hit_t *other, reference_hit_t *out, bool *fits) {
+  long len = (long)reference_set_probe_len(self->refs);
+  if (len > n)
+    len = n;
+  const char *probe = template;
+  if (!at_start) {
+    reverse_complement(template + n - len, (size_t)len, self->probe);
+    self->probe[len] = '\0';
+    probe = self->probe;
+  }
+  long slack = INNER_NEAR_SLACK + (long)(INNER_NEAR_SLACK_SHARE * (double)n);
+  reference_set_locate_near(self->refs, probe, (size_t)len,
+                            other->ref_index, !other->reverse,
+                            expected_start(n, other), slack,
+                            INNER_NEAR_MAX_ERROR_RATE, out);
+  if (!out->mapped && n <= 2 * (long)reference_set_probe_len(self->refs)) {
+    /* a short template: the probe of the other end, which was located,
+       covers most of it, and puts the end where the template ends */
+    *out = *other;
+    out->reverse = !other->reverse;
+    out->ref_start = expected_start(n, other);
+    out->n_errors = -1;
+    out->ambiguous = false;
+    out->mapped = true;
+  }
+  *fits = out->mapped;
 }
 
 /* locate from inside the template (<n> bases at <template> in the read)
@@ -110,12 +178,14 @@ static long inner_end_position(amplicon_analyzer_t *self,
    the other end, if known: the probe must then map to its reference, on
    the other strand; <primer>: the end has a primer (see
    inner_end_position()). Into <out> (mapped: false if no probe is
-   located) */
+   located), and into <fits> whether the bases between the end and the
+   probe agree with the reference */
 static void locate_from_inside(amplicon_analyzer_t *self,
     const char *template, long n, bool at_start, bool primer,
-    const reference_hit_t *other, reference_hit_t *out) {
+    const reference_hit_t *other, reference_hit_t *out, bool *fits) {
   long probe_len = (long)reference_set_probe_len(self->refs);
   out->mapped = false;
+  *fits = false;
   for (long i = 0; i < AMPLICON_INNER_PROBES; i++) {
     /* (the probe must not reach the bases of the probe of the other
        end) */
@@ -143,6 +213,7 @@ static void locate_from_inside(amplicon_analyzer_t *self,
     /* from the first base of the probe out to the end of the template */
     if (!primer) {
       hit.ref_start += hit.reverse ? shift : -shift;
+      *fits = true;
     } else {
       const char *skipped = template;
       if (!at_start && shift > 0) {
@@ -153,11 +224,13 @@ static void locate_from_inside(amplicon_analyzer_t *self,
         self->skipped[shift] = '\0';
         skipped = self->skipped;
       }
-      hit.ref_start = inner_end_position(self, skipped, shift, &hit);
+      hit.ref_start = inner_end_position(self, skipped, shift, &hit, fits);
     }
     *out = hit;
     return;
   }
+  if (other != NULL)
+    locate_near_other(self, template, n, at_start, other, out, fits);
 }
 
 /* locate from inside the read the ends which were not located (see
@@ -182,14 +255,17 @@ void amplicon_locate_inner_ends(amplicon_analyzer_t *self, const char *seq,
        right_known = amplicon_end_position(&a->right) != NULL;
   if (amplicon_end_position(&a->left) == NULL)
     locate_from_inside(self, template, n, !minus, a->left.found,
-                       amplicon_end_position(&a->right), &a->left.inner);
+                       amplicon_end_position(&a->right), &a->left.inner,
+                       &a->left.inner_fits);
   if (!right_known)
     locate_from_inside(self, template, n, minus, a->right.found,
-                       amplicon_end_position(&a->left), &a->right.inner);
+                       amplicon_end_position(&a->left), &a->right.inner,
+                       &a->right.inner_fits);
   if (!right_known && amplicon_end_position(&a->left) == NULL &&
       amplicon_end_position(&a->right) != NULL)
     locate_from_inside(self, template, n, !minus, a->left.found,
-                       amplicon_end_position(&a->right), &a->left.inner);
+                       amplicon_end_position(&a->right), &a->left.inner,
+                       &a->left.inner_fits);
   /* a read of which no end was located by its own probe needs both
      ends: one probe alone can be a chance match of a read which is not
      of the references (such a read is left to its placement) */

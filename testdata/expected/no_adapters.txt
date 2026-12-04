@@ -39,7 +39,7 @@ adapters	all	1700	6
   "scheme": {
     "name": "uni12-mbt13+ibv-ga2",
     "left": ["uni12r", "b-pbs-unif", "b-pa-unif", "b-hana-unif", "b-np-unif", "b-m-uni3f", "b-mg-uni3f", "b-ns-uni3f"],
-    "right": ["mbtuni-13", "b-pbs-unir", "b-pa-unir", "b-hana-unir", "b-np-unir", "b-m-uni3r", "b-ns-uni3r"],
+    "right": ["mbtuni-13", "uni13", "b-pbs-unir", "b-pa-unir", "b-hana-unir", "b-np-unir", "b-m-uni3r", "b-ns-uni3r"],
     "choice": {
       "mode": "auto",
       "outcome": "not_found",
@@ -47,7 +47,7 @@ adapters	all	1700	6
       "reads": 8,
       "file": "testdata/adapters.fastq",
       "left": {"state": "few", "read_ends_with_terminus": 6, "tails": {"ACGCGTGATC": 0, "GTTACGCGCC": 0, "GGGGGG": 0}},
-      "right": {"state": "few", "read_ends_with_terminus": 6, "tails": {"ACGCGTGATC": 5, "GTTACGCGCC": 0, "CGGGTTATT": 0}}
+      "right": {"state": "few", "read_ends_with_terminus": 6, "tails": {"ACGCGTGATC": 5, "CGGGTTATT": 0, "GTTACGCGCC": 0}}
     }
   },
   "trim_policy": "primer",
@@ -70,7 +70,7 @@ adapters	all	1700	6
     "min_length": 50,
     "probe_length": 32,
     "probe_errors": 0.2,
-    "terminal_window": 60,
+    "terminal_window": 10,
     "exhaustive_search": false,
     "segment": null,
     "report_segment": null,
@@ -119,7 +119,7 @@ adapters	all	1700	6
     "markers": [],
     "primers": {
       "left": {"uni12r": 6, "b-pbs-unif": 0, "b-pa-unif": 0, "b-hana-unif": 0, "b-np-unif": 0, "b-m-uni3f": 0, "b-mg-uni3f": 0, "b-ns-uni3f": 0},
-      "right": {"mbtuni-13": 8, "b-pbs-unir": 0, "b-pa-unir": 0, "b-hana-unir": 0, "b-np-unir": 0, "b-m-uni3r": 0, "b-ns-uni3r": 0}
+      "right": {"mbtuni-13": 8, "uni13": 0, "b-pbs-unir": 0, "b-pa-unir": 0, "b-hana-unir": 0, "b-np-unir": 0, "b-m-uni3r": 0, "b-ns-uni3r": 0}
     },
     "ends": null,
     "internal_sites": null,
@@ -163,7 +163,7 @@ adapters	all	1700	6
       "markers": [],
       "primers": {
         "left": {"uni12r": 6, "b-pbs-unif": 0, "b-pa-unif": 0, "b-hana-unif": 0, "b-np-unif": 0, "b-m-uni3f": 0, "b-mg-uni3f": 0, "b-ns-uni3f": 0},
-        "right": {"mbtuni-13": 8, "b-pbs-unir": 0, "b-pa-unir": 0, "b-hana-unir": 0, "b-np-unir": 0, "b-m-uni3r": 0, "b-ns-uni3r": 0}
+        "right": {"mbtuni-13": 8, "uni13": 0, "b-pbs-unir": 0, "b-pa-unir": 0, "b-hana-unir": 0, "b-np-unir": 0, "b-m-uni3r": 0, "b-ns-uni3r": 0}
       },
       "ends": null,
       "internal_sites": null,

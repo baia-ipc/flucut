@@ -83,11 +83,13 @@ typedef struct {
 /* default fraction of the probe allowed to be errors (Nanopore reads) */
 #define REFERENCE_DEFAULT_MAX_ERROR_RATE 0.2
 
-/* default terminal window (see reference_hit_is_terminal()): generous,
-   as the references downloaded from the databases may lack some of the
-   bases of the termini, while the internal sites to detect are hundreds
-   of bases inside the segment */
-#define REFERENCE_DEFAULT_TERMINAL_WINDOW 60
+/* default terminal window (see reference_set_terminus_distance()): an
+   end is terminal if the template next to its primer begins within this
+   many bases of the terminus of its reference. The probes of terminal
+   ends fall within a few bases of it (errors at the read end move the
+   alignment by one or two bases), while internal priming sites lie from
+   about 20 bases inside the segment on */
+#define REFERENCE_DEFAULT_TERMINAL_WINDOW 10
 
 /* a searcher of probes in the references */
 typedef struct reference_set_t reference_set_t;
@@ -183,14 +185,47 @@ void reference_set_locate_within(reference_set_t *self, const char *probe,
     reference_hit_t *hit);
 
 /*
+   As reference_set_locate_within(), for a probe expected to begin at
+   <at> (the position of its first base, as in reference_hit_t), give or
+   take <slack> bases, with the errors <max_error_rate> instead of those
+   of the set: a probe whose place is known from elsewhere (the other end
+   of its read) needs only to be confirmed there, and the narrow window
+   leaves little room for a chance match.
+*/
+void reference_set_locate_near(reference_set_t *self, const char *probe,
+    size_t probe_len, size_t ref_index, bool reverse, long at, long slack,
+    double max_error_rate, reference_hit_t *hit);
+
+/*
    Whether the mapped probe <hit> is at a terminus of the segment (a
    normal amplicon) rather than at an interior position (internal
-   priming): within <terminal_window> bases of the start of the segment
-   for a forward match, of its end for a reverse match. The hit must be
-   mapped.
+   priming): within <terminal_window> bases of the first base of the
+   reference for a forward match, of its last base for a reverse match.
+   For an end whose position is inferred from the length of a read,
+   with a window to match (read-cover.c); the probe of an end with a
+   primer is measured from the termini of its reference instead
+   (reference_set_terminus_distance()). The hit must be mapped.
 */
 bool reference_hit_is_terminal(const reference_hit_t *hit,
     long terminal_window);
+
+/*
+   The distance of the mapped probe <hit> from the terminus of the
+   segment: the bases between the first base of the template of its
+   reference and the first base of the probe for a forward match, or
+   between the first base of the probe and the last base of the template
+   for a reverse match (reference-termini.h); negative if the probe
+   begins outside the template. Measured from the termini found in each
+   reference, it does not depend on whether a reference holds its
+   termini whole, in part or not at all.
+*/
+long reference_set_terminus_distance(const reference_set_t *self,
+    const reference_hit_t *hit);
+
+/* The first and the last base of the template of the reference <ref>
+   (reference-termini.h) */
+void reference_set_template_bounds(const reference_set_t *self, size_t ref,
+    long *first, long *last);
 
 /* The number of references */
 size_t reference_set_size(const reference_set_t *self);

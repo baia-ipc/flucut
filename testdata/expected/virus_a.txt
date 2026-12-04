@@ -47,7 +47,7 @@ reads	NC_004908.1	1700	5
   "scheme": {
     "name": "uni12-mbt13",
     "left": ["uni12r"],
-    "right": ["mbtuni-13"],
+    "right": ["mbtuni-13", "uni13"],
     "choice": {
       "mode": "auto",
       "outcome": "not_found",
@@ -55,7 +55,7 @@ reads	NC_004908.1	1700	5
       "reads": 12,
       "file": "testdata/reads.fastq",
       "left": {"state": "few", "read_ends_with_terminus": 10, "tails": {"ACGCGTGATC": 0, "GTTACGCGCC": 0, "GGGGGG": 0}},
-      "right": {"state": "few", "read_ends_with_terminus": 9, "tails": {"ACGCGTGATC": 9, "GTTACGCGCC": 0, "CGGGTTATT": 0}}
+      "right": {"state": "few", "read_ends_with_terminus": 9, "tails": {"ACGCGTGATC": 9, "CGGGTTATT": 0, "GTTACGCGCC": 0}}
     }
   },
   "trim_policy": "terminus",
@@ -83,7 +83,7 @@ reads	NC_004908.1	1700	5
     "min_length": 50,
     "probe_length": 32,
     "probe_errors": 0.2,
-    "terminal_window": 60,
+    "terminal_window": 10,
     "exhaustive_search": false,
     "segment": null,
     "report_segment": null,
@@ -211,7 +211,7 @@ reads	NC_004908.1	1700	5
     ],
     "primers": {
       "left": {"uni12r": 11},
-      "right": {"mbtuni-13": 10}
+      "right": {"mbtuni-13": 10, "uni13": 0}
     },
     "ends": {
       "left": {"terminal": 8, "internal": 2, "unknown": 1},
@@ -344,7 +344,7 @@ reads	NC_004908.1	1700	5
       ],
       "primers": {
         "left": {"uni12r": 11},
-        "right": {"mbtuni-13": 10}
+        "right": {"mbtuni-13": 10, "uni13": 0}
       },
       "ends": {
         "left": {"terminal": 8, "internal": 2, "unknown": 1},

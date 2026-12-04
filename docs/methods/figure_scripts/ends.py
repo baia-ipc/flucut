@@ -45,10 +45,10 @@ def origin():
   bar(ax, 5, 95, 3.6, TEMPLATE, h=0.3, alpha=0.45)
   bar(ax, 5, 13, 3.6, OK, h=0.6, alpha=0.3)
   bar(ax, 87, 95, 3.6, OK, h=0.6, alpha=0.3)
-  label(ax, 86, 4.25, "terminal windows (60 bases), at both ends",
+  label(ax, 86, 4.25, "terminal windows (10 bases), at both ends",
         fontsize=6.5, color="#1d6b41", ha="right")
   cases = [(6, "TERMINAL", "#1d6b41",
-            "the probe lies within 60 bases\nof the terminus"),
+            "the probe lies within 10 bases\nof the terminus"),
            (44, "INTERNAL", BAD,
             "the probe lies further inside:\ninternal priming"),
            (None, "UNKNOWN", MUTED, "the probe is not located")]

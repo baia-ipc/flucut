@@ -335,9 +335,10 @@ void reference_set_locate_seeded(reference_set_t *self, const char *probe,
   locate(self, probe, probe_len, false, true, hit);
 }
 
-void reference_set_locate_within(reference_set_t *self, const char *probe,
+/* reference_set_locate_within() with the errors <max_error_rate> */
+static void locate_within(reference_set_t *self, const char *probe,
     size_t probe_len, size_t ref_index, bool reverse, long from, long to,
-    reference_hit_t *hit) {
+    double max_error_rate, reference_hit_t *hit) {
   assert(probe != NULL);
   assert(hit != NULL);
   assert(ref_index < self->fasta->n_records);
@@ -353,7 +354,25 @@ void reference_set_locate_within(reference_set_t *self, const char *probe,
   else
     set_forward(self, probe, len);
   align_window(self, ref_index, from, to, reverse,
-               (long)((double)len * self->max_error_rate), hit);
+               (long)((double)len * max_error_rate), hit);
+}
+
+void reference_set_locate_within(reference_set_t *self, const char *probe,
+    size_t probe_len, size_t ref_index, bool reverse, long from, long to,
+    reference_hit_t *hit) {
+  locate_within(self, probe, probe_len, ref_index, reverse, from, to,
+                self->max_error_rate, hit);
+}
+
+void reference_set_locate_near(reference_set_t *self, const char *probe,
+    size_t probe_len, size_t ref_index, bool reverse, long at, long slack,
+    double max_error_rate, reference_hit_t *hit) {
+  long len = (long)(probe_len < self->probe_len ? probe_len :
+                    self->probe_len);
+  long from = reverse ? at - len + 1 - slack : at - slack;
+  long to = reverse ? at + slack : at + len - 1 + slack;
+  locate_within(self, probe, probe_len, ref_index, reverse, from, to,
+                max_error_rate, hit);
 }
 
 void reference_set_locate_in(reference_set_t *self, const char *probe,
@@ -368,4 +387,20 @@ bool reference_hit_is_terminal(const reference_hit_t *hit,
     long terminal_window) {
   assert(hit->mapped);
   return terminus_distance(hit) < terminal_window;
+}
+
+long reference_set_terminus_distance(const reference_set_t *self,
+    const reference_hit_t *hit) {
+  assert(hit->mapped);
+  return hit->reverse ?
+      reference_index_last_template(self->index, hit->ref_index) -
+      hit->ref_start :
+      hit->ref_start -
+      reference_index_first_template(self->index, hit->ref_index);
+}
+
+void reference_set_template_bounds(const reference_set_t *self, size_t ref,
+    long *first, long *last) {
+  *first = reference_index_first_template(self->index, ref);
+  *last = reference_index_last_template(self->index, ref);
 }

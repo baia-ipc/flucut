@@ -78,6 +78,10 @@ struct amplicon_analyzer_t {
      (see amplicon-locate.c) */
   char *skipped;
   size_t skipped_cap;
+  /* the bases outside a primer, read towards its probe (see
+     end-origin.h) */
+  char *outside;
+  size_t outside_cap;
   amplicon_t result;
 };
 

@@ -77,7 +77,7 @@ reads-b	KX058884.1	1850	6
     "min_length": 50,
     "probe_length": 32,
     "probe_errors": 0.2,
-    "terminal_window": 60,
+    "terminal_window": 10,
     "exhaustive_search": false,
     "segment": null,
     "report_segment": null,

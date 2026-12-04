@@ -35,7 +35,8 @@ void amplicon_compute_keep(const amplicon_t *a, trim_policy_t policy,
 
 /* Limit <from> and <to> (see amplicon_compute_keep()) so that a primer
    of the layout <other>, of the opposite orientation, at an end of the
-   read without a primer in <a>, is removed whole */
+   read without a primer in <a>, is removed whole: at the right end, the
+   primer facing <a> (amplicon_note_facing(), called before) */
 void amplicon_cut_facing_primer(const amplicon_t *a,
     const amplicon_t *other, size_t len, long *from, long *to);
 
@@ -43,7 +44,8 @@ void amplicon_cut_facing_primer(const amplicon_t *a,
    the opposite orientation (found in <other_seq>, the read in that
    orientation, of length <len>), if it faces <a> at its right end; with
    the references of the analyzer, its probe is classified as that of an
-   end (see amplicon.h) */
+   end (see amplicon.h), and a match which is not a primer (end-origin.h)
+   is not kept */
 void amplicon_note_facing(amplicon_analyzer_t *self, const char *other_seq,
     size_t len, const amplicon_t *other, amplicon_t *a);
 

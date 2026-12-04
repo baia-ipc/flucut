@@ -15,6 +15,7 @@
 #include "reference.h"
 #include "reference-index.h"
 #include "reference-subtype.h"
+#include "reference-termini.h"
 #include "reference-test.h"
 #include "test.h"
 
@@ -69,6 +70,9 @@ static void test_locate(reference_index_t *ix, bool exhaustive,
   test_eq_long(hit.ref_len, REF_LEN);
   test_assert(reference_hit_is_terminal(&hit, 60));
   test_assert(!reference_hit_is_terminal(&hit, 10));
+  /* (the reference has no terminus: the distance is from its first
+     base) */
+  test_eq_long(reference_set_terminus_distance(rs, &hit), 12);
 
   /* internal priming: an interior position, with two substitutions */
   take_probe(ref1, 500, PROBE, false, probe);
@@ -101,6 +105,7 @@ static void test_locate(reference_index_t *ix, bool exhaustive,
   test_eq_long(hit.ref_start, REF_LEN - 1 - 13);
   test_eq_long(hit.n_errors, 0);
   test_assert(reference_hit_is_terminal(&hit, 60));
+  test_eq_long(reference_set_terminus_distance(rs, &hit), 13);
 
   /* a read of the minus strand from an interior position */
   take_probe(ref1, 429, PROBE, true, probe);
@@ -169,6 +174,7 @@ static void test_locate(reference_index_t *ix, bool exhaustive,
 }
 
 void reference_test(void) {
+  reference_termini_test();
   /* the group of a reference: the subtype for influenza A, the lineage
      for influenza B, and "B" where no lineage is named */
   char group[32];

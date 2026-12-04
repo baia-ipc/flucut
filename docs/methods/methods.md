@@ -127,8 +127,9 @@ amplicon (`src/seq/primers/scheme.h`):
 
 | scheme | left end | right end |
 |---|---|---|
-| `uni12-mbt13+ibv-ga2` | `uni12r`, the seven of influenza B | `mbtuni-13`, the six of influenza B |
-| `uni12-mbt13` | `uni12r` | `mbtuni-13` |
+| `uni12-mbt13+ibv-ga2` | `uni12r`, the seven of influenza B | `mbtuni-13`, `uni13`, the six of influenza B |
+| `uni12-mbt13` | `uni12r` | `mbtuni-13`, `uni13` |
+| `uni12-inf13` | `uni12r` | `uni13-inf1`, `uni13` |
 | `ibv-ga2` | the seven of influenza B | the six of influenza B |
 | `mbt` | `mbtuni-12`, `mbtuni-12.4r` | `mbtuni-13` |
 | `uni` | `uni12`, `uni12r` | `uni13` |
@@ -243,7 +244,7 @@ Objects:
 - Global parameters, with their defaults: *e* (the most errors accepted
   in a primer match, as a share of the primer length: 20% or 30%, A2),
   *W* = 100 (window; Illumina preset 10), *P* = 32 (probe length),
-  *T* = 60 (terminal window), *refs* (the references, or `NIL`).
+  *T* = 10 (terminal window), *refs* (the references, or `NIL`).
 
 Positions inside the program are 0-based; here they are 1-based, as in
 the tags flucut writes.
@@ -1457,9 +1458,9 @@ If a primer bound inside the segment instead (internal priming), the
 amplicon starts there, and its first bases are those of the primer, not
 of the template. To tell the two apart, the 32 bases just inside each
 primer are taken as probe (lines 1–5) and located in the references
-(lines 7 and 10); the distance of the probe from the segment terminus
-decides: less than 60 bases is TERMINAL, more is INTERNAL, and a probe
-that is not found is UNKNOWN (ORIGIN lines 1–4).
+(lines 7 and 10); the distance of the probe from the terminus of the
+template of its reference decides: at most 10 bases is TERMINAL, more is
+INTERNAL, and a probe that is not found is UNKNOWN (ORIGIN lines 1–4).
 
 The origin says where the amplicon began; whether the bases of the
 primer may be kept there says, in addition, whether that primer binds
@@ -1501,13 +1502,48 @@ reference whose description does not say which segment it is) is not
 one of them, so the primer is removed whole there.
 
 ```
-ORIGIN(hr)
+ORIGIN(hr, p)
 1  return UNKNOWN if hr == NIL
-2  // distance of the hit from the terminus it would start at (→ D5)
-   if TERMINUS_DISTANCE(hr) < T
+2  // distance of the hit from the first template base (→ D5), less the
+   // bases of a segment-specific primer p beyond the conserved terminus
+   if TEMPLATE_DISTANCE(hr) − SPECIFIC_BASES(p) ≤ T
 3      return TERMINAL
 4  return INTERNAL
 ```
+
+A match of a primer at an end is not always a primer. NOT_PRIMER drops
+it (the end then has no primer): a match overhanging the read with fewer
+than seven bases inside it fits a broken read end by chance, and is kept
+only at a terminal end (line 2), and never without references; a match at a primer-like site of the
+genome, which the read runs through, continues the reference where the
+probe lies, with the bases outside it, while the bases outside a real
+primer are its tail or an adapter, which differ at about three in four
+(lines 4–8).
+
+```
+NOT_PRIMER(x)
+    // out: up to 20 bases outside the match, and the match, read towards
+    // the probe; D(k): differences of the last k of them from the bases
+    // of the reference before x.hit
+1  return false if x.origin == TERMINAL
+2  return true if x.partial and length(x.match) < 7
+3  return false if x.origin ≠ INTERNAL
+4  e = length(x.match)
+5  beyond = length(out) − e
+6  if beyond < 8
+7      return D(e) < x.errors // closer to the genome than to the primer
+8  return D(length(out)) ≤ x.errors + 0.4 · beyond
+```
+
+A read with an internal deletion can keep only a few bases of the
+segment next to its primer, the rest of its probe lying beyond the
+junction: the probe is then located inside the segment. If the first 8
+bases of the probe are those of the template at the terminus of the same
+reference (at most one difference) and not those of the place found (at
+least three), while the rest of the probe is that of the place found (at
+most two differences), the hit is moved to the terminus and the end is TERMINAL;
+the read, whose ends are then farther apart than it is long, is cut at
+its junction (A14).
 
 Both probes are read from the primer into the template. Without
 references every origin is UNKNOWN.
@@ -1535,9 +1571,14 @@ CLASSIFY_FACING(a, other, n)
 8      a.facing.origin = ORIGIN(a.facing.hit)
 ```
 
-The terminal window of 60 bases (`--terminal-window`) is generous
-because deposited references often lack some terminal bases, while
-internal sites lie hundreds of bases inside. Among equally good
+The terminal window of 10 bases (`--terminal-window`) is counted from
+the first (or last) base of the template of each reference: the
+conserved terminus (12 bases at the 5′ end, 13 at the 3′ end; 9 and 10 in
+influenza B) is searched in the first (last) 20 bases of the record, with
+at most two errors, and a record which lacks it counts from its own
+first (last) base. A terminal probe begins there, give or take a base or
+two of read errors, while the internal priming sites lie from about 20
+bases inside. Among equally good
 locations of a probe the one nearest the terminus is chosen (A10), so
 that an ambiguous end is never called internally primed. The position
 (`reference:position:strand`, 1-based on the plus strand, first base
@@ -1985,8 +2026,17 @@ Illumina library would be absent from the coverage analysis. In
 END_POSITION the
 terminus is tried from 8 bases before its first base to 21 after, as a
 reference can lack terminal bases or have a few more; flanks of 16 bases
-before a deletion are frequent in real samples. The origin of an end
-located from inside stays UNKNOWN.
+before a deletion are frequent in real samples.
+
+An end with a primer whose own probe was not located takes the origin
+of the position found from inside (ORIGIN of A9, and NOT_PRIMER), if the
+skipped bases continue the reference (at most 30% differ) or fit the
+terminus (at most 20%); its terminus is not kept. If no probe further
+inside is located, two more tries follow, when the other end is known:
+its own probe is searched where the other end and the length of the
+template put it (within 20 bases plus 5% of the template, with up to 35%
+errors); and a template at most twice as long as a probe is placed by
+the other end and its length alone.
 
 **Running time and memory.**
 
@@ -3934,13 +3984,25 @@ Their running time and memory are given in A5, A6 and A10.
 How many bases lie between the location of a probe and the end of the
 segment from which its read would have started (line 1).
 
-> **Source:** `terminus_distance` in `src/seq/references/reference.c`
+> **Source:** `terminus_distance`, `reference_set_terminus_distance` in
+> `src/seq/references/reference.c`; the template bounds in
+> `src/seq/references/reference-termini.c`
 
-> **Called from:** BETTER_HIT (D4), ORIGIN (A9) and COVER (A17)
+> **Called from:** TERMINUS_DISTANCE: BETTER_HIT (D4) and COVER (A17);
+> TEMPLATE_DISTANCE: ORIGIN (A9)
 
 ```
 TERMINUS_DISTANCE(hr)
 1  return hr.pos − 1 if hr.strand == "+" else length(hr.ref) − hr.pos
+```
+
+TEMPLATE_DISTANCE counts instead from the first (last) base of the
+template of the reference, after its conserved terminus (A9; found once,
+when the references are indexed):
+
+```
+TEMPLATE_DISTANCE(hr)
+1  return hr.pos − first(hr.ref) if hr.strand == "+" else last(hr.ref) − hr.pos
 ```
 
 The terminus is the end of the segment from which a read with this hit

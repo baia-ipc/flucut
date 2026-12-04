@@ -65,6 +65,13 @@ const char* reference_index_subtype_name(const reference_index_t *self,
    none, see segments.h) */
 int reference_index_segment(const reference_index_t *self, size_t ref);
 
+/* The first and the last base of the template of the reference <ref>,
+   after and before its conserved termini (see reference-termini.h) */
+long reference_index_first_template(const reference_index_t *self,
+    size_t ref);
+long reference_index_last_template(const reference_index_t *self,
+    size_t ref);
+
 /* The k-mer index of the sequences (for the searchers, reference.h) */
 const kmer_index_t* reference_index_kmers(const reference_index_t *self);
 

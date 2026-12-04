@@ -176,13 +176,13 @@ z
     <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1c2530" x="9.40896" y="14.318437" transform="rotate(-0 9.40896 14.318437)">Reference segment</text>
    </g>
    <g id="text_2">
-    <text style="font-size: 6.5px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #1d6b41" x="405.25056" y="15.69273" transform="rotate(-0 405.25056 15.69273)">terminal windows (60 bases), at both ends</text>
+    <text style="font-size: 6.5px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #1d6b41" x="405.25056" y="15.69273" transform="rotate(-0 405.25056 15.69273)">terminal windows (10 bases), at both ends</text>
    </g>
    <g id="text_3">
     <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1d6b41" x="28.0368" y="136.034125" transform="rotate(-0 28.0368 136.034125)">TERMINAL</text>
    </g>
    <g id="text_4">
-    <text style="font-size: 6.5px; font-family: 'DejaVu Sans'; fill: #5d6b7a" transform="translate(28.0368 149.383842)">the probe lies within 60 bases</text>
+    <text style="font-size: 6.5px; font-family: 'DejaVu Sans'; fill: #5d6b7a" transform="translate(28.0368 149.383842)">the probe lies within 10 bases</text>
     <text style="font-size: 6.5px; font-family: 'DejaVu Sans'; fill: #5d6b7a" transform="translate(28.0368 157.185619)">of the terminus</text>
    </g>
    <g id="patch_19">

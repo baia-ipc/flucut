@@ -188,8 +188,8 @@ enum {
   "   --probe-errors <x>     errors allowed in a probe, as a percentage\n" \
   "                          of its length (20%%) or a fraction (0.2)\n" \
   "                          (default: 20%%)\n" \
-  "   --terminal-window <n>  a probe within <n> bases of a segment end\n" \
-  "                          is terminal (default: " \
+  "   --terminal-window <n>  a probe within <n> bases of the terminus of\n" \
+  "                          its reference is terminal (default: " \
   XSTR(REFERENCE_DEFAULT_TERMINAL_WINDOW) ")\n" \
   "   --exhaustive-search    align each probe to the whole of every\n" \
   "                          reference, without the k-mer index (slower;\n" \

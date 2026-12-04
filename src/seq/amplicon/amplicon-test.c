@@ -285,7 +285,7 @@ static void test_inner_ends(Logger *logger) {
   char interior[INTERIOR + 1], sample[INTERIOR + 1], segment[1024];
   test_random_seq(interior, INTERIOR, 7);
   memcpy(sample, interior, INTERIOR + 1);
-  for (size_t i = 0; i < 30; i += 3)
+  for (size_t i = 0; i < 32; i += 4)
     sample[i] = sample[i] == 'A' ? 'C' : 'A';
   snprintf(segment, sizeof(segment), "%s%sCCTTGTTTCTACT", uni12, interior);
   fasta_record_t record = {.name = NULL, .description = NULL,
@@ -302,12 +302,13 @@ static void test_inner_ends(Logger *logger) {
   char read[1024];
 
   /* a complete amplicon: the left end is not located by its probe; it
-     is by a probe further inside, at the terminus; the origin of the
-     end, and so the trimming, stay those of an end not located */
+     is by a probe further inside, at the terminus: the end is terminal,
+     and its primer is removed whole, as at an end not located (its
+     terminus is not kept) */
   snprintf(read, sizeof(read), "%s%s%s", uni12, sample, rc13);
   const amplicon_t *r = amplicon_analyzer_run(a, read, strlen(read));
   test_assert(r->left.found && !r->left.ref.mapped);
-  test_assert(r->left.origin == ORIGIN_UNKNOWN);
+  test_assert(r->left.origin == ORIGIN_TERMINAL);
   test_eq_long(r->keep_from, 12);
   test_assert(r->left.inner.mapped);
   test_eq_long(r->left.inner.ref_start, 12);
@@ -395,6 +396,14 @@ void amplicon_test(void) {
       TRIM_PRIMER, AMPLICON_DEFAULT_WINDOW);
   snprintf(read, sizeof(read), "AGCAAAAGCAGG%sCCTGCTTTTGCT", body);
   check_keep(u, read, STRAND_PLUS, 1, body);
+  /* without references, five bases of a primer overhanging the read are
+     not a primer; seven are */
+  snprintf(read, sizeof(read), "AGCAAAAGCAGG%sCCTTG", body);
+  const amplicon_t *o = amplicon_analyzer_run(u, read, strlen(read));
+  test_assert(o->left.found && !o->right.found);
+  snprintf(read, sizeof(read), "AGCAAAAGCAGG%sCCTTGTT", body);
+  o = amplicon_analyzer_run(u, read, strlen(read));
+  test_assert(o->left.found && o->right.found);
   amplicon_analyzer_delete(u);
   scheme_delete(untailed);
   /* a read without the right primer: only the left end is trimmed */

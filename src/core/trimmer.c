@@ -127,12 +127,14 @@ static void append_primer_tags(trimmer_t *self, char l, const char *name,
 }
 
 /* append the tags of an end (<l>: 'l' or 'r'; <primers>: the primers of
-   that end of the scheme) */
+   that end of the scheme); its location is that of its probe or, if its
+   origin was found from inside the read, that position (end-origin.h) */
 static void append_end_tags(trimmer_t *self, const amplicon_end_t *end,
     char l, const primer_t *primers) {
   if (end->found)
     append_primer_tags(self, l, primers[end->variant].name, end->origin,
-                       &end->ref);
+                       end->ref.mapped || end->origin == ORIGIN_UNKNOWN ?
+                       &end->ref : &end->inner);
 }
 
 /* append the title of a read to <t>, its name (the first word)

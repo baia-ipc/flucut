@@ -6,7 +6,7 @@ SUCCESS | OUTDIR/reads-two-subtypes.fastq.gz: 14 of 16 reads written (14 with bo
 WARNING | OUTDIR/reads-two-subtypes.fastq.gz: HA segment: 4 of 13 complete amplicons shorter than the closest reference (NC_004908.1, 1714 bases), most at 1000-1009 bases: internal priming or deletions
 SUCCESS | Reports written: OUTDIR/flucut_report.html, OUTDIR/flucut_dashboard.html, OUTDIR/flucut_summary.json
 == reads-two-subtypes.fastq.gz ==
-md5: 7b3849db0befba9f62b856df73c3ed8a
+md5: 3d56802f3486f42b6e75d119884ddef9
 @full_plus simulated	fs:Z:+	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:12:+	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:full	tl:i:0	tr:i:10
 1728 AGCAAAAGCAGGGGA...AACCTTGTTTCTACT
 @full_minus simulated	fs:Z:-	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:12:+	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:full	tl:i:10	tr:i:0
@@ -27,17 +27,17 @@ md5: 7b3849db0befba9f62b856df73c3ed8a
 300 AACAAACTCCACAGA...TTTTAGTTCCGCTAG
 @left_only simulated	fs:Z:+	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:12:+	ct:Z:full	tl:i:0	tr:i:0
 512 AGCAAAAGCAGGGGA...TACAGGAGTATGAGA
-@full_plus_h3 simulated	fs:Z:+	fl:Z:uni12r	ol:Z:unknown	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:full	tl:i:12	tr:i:10
+@full_plus_h3 simulated	fs:Z:+	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:11:+	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:full	tl:i:12	tr:i:10
 1716 GGAATTACTTAACTA...AACCTTGTTTCTACT
-@full_minus_h3 simulated	fs:Z:-	fl:Z:uni12r	ol:Z:unknown	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:full	tl:i:10	tr:i:12
+@full_minus_h3 simulated	fs:Z:-	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:11:+	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:full	tl:i:10	tr:i:12
 1716 AGTAGAAACAAGGTT...TAGTTAAGTAATTCC
-@flanked_plus_h3 simulated	fs:Z:+	fl:Z:uni12r	ol:Z:unknown	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:full	tl:i:27	tr:i:20
+@flanked_plus_h3 simulated	fs:Z:+	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:11:+	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:full	tl:i:27	tr:i:20
 1716 GGAATTACTTAACTA...AACCTTGTTTCTACT
-@errors_plus_h3 simulated	fs:Z:+	fl:Z:uni12r	ol:Z:unknown	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:full	tl:i:12	tr:i:10
+@errors_plus_h3 simulated	fs:Z:+	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:11:+	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:full	tl:i:12	tr:i:10
 1716 GGAATTACTTAACTA...AACTGGGTTTCTACT
 == summary.tsv ==
 output	reads_in	bases_in	reads_out	bases_out	both_ends	one_end	no_end	minus_strand	dimers	too_short	filtered	with_internal_match	split	cut_at_junction	cut_again	left_terminal	left_internal	left_unknown	right_terminal	right_internal	right_unknown	short_complete	out_full	out_internal_5p	out_internal_3p	out_deletion	out_fragment	out_unplaced_amplicon	out_unplaced_fragment	cleavage_site	cleavage_reads	cleavage_support	cleavage_control	cleavage_multibasic	cleavage_verdict	pb2_627	pb2_701	pa_38	na_275	ha_226_228	m2_31	na_stalk	ns1_tail	pb1_f2	markers_attention
-reads-two-subtypes	16	19612	14	19255	14	1	1	3	1	2	0	0	0	0	0	8	2	5	11	2	1	4	10	2	1	0	1	0	0	NVPARSSR	5	0.8000	0.8000	0.0000	too few reads	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA
+reads-two-subtypes	16	19612	14	19255	14	1	1	3	1	2	0	0	0	0	0	12	2	1	11	2	1	4	10	2	1	0	1	0	0	NVPARSSR	5	0.8000	0.8000	0.0000	too few reads	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA
 == lengths.tsv ==
 output	group	length	reads
 reads-two-subtypes	NC_004908.1	20	1
@@ -55,7 +55,7 @@ reads-two-subtypes	NC_004908.1	1700	9
   "scheme": {
     "name": "uni12-mbt13+ibv-ga2",
     "left": ["uni12r", "b-pbs-unif", "b-pa-unif", "b-hana-unif", "b-np-unif", "b-m-uni3f", "b-mg-uni3f", "b-ns-uni3f"],
-    "right": ["mbtuni-13", "b-pbs-unir", "b-pa-unir", "b-hana-unir", "b-np-unir", "b-m-uni3r", "b-ns-uni3r"],
+    "right": ["mbtuni-13", "uni13", "b-pbs-unir", "b-pa-unir", "b-hana-unir", "b-np-unir", "b-m-uni3r", "b-ns-uni3r"],
     "choice": {
       "mode": "auto",
       "outcome": "not_found",
@@ -63,7 +63,7 @@ reads-two-subtypes	NC_004908.1	1700	9
       "reads": 16,
       "file": "testdata/reads-two-subtypes.fastq",
       "left": {"state": "few", "read_ends_with_terminus": 14, "tails": {"ACGCGTGATC": 0, "GTTACGCGCC": 0, "GGGGGG": 0}},
-      "right": {"state": "few", "read_ends_with_terminus": 12, "tails": {"ACGCGTGATC": 12, "GTTACGCGCC": 0, "CGGGTTATT": 0}}
+      "right": {"state": "few", "read_ends_with_terminus": 12, "tails": {"ACGCGTGATC": 12, "CGGGTTATT": 0, "GTTACGCGCC": 0}}
     }
   },
   "trim_policy": "terminus",
@@ -92,7 +92,7 @@ reads-two-subtypes	NC_004908.1	1700	9
     "min_length": 50,
     "probe_length": 32,
     "probe_errors": 0.2,
-    "terminal_window": 60,
+    "terminal_window": 10,
     "exhaustive_search": false,
     "segment": null,
     "report_segment": null,
@@ -143,7 +143,7 @@ reads-two-subtypes	NC_004908.1	1700	9
       "segments_expected": 8,
       "segments_found": 1,
       "segments_complete": 0,
-      "ends_not_located": 0.2069,
+      "ends_not_located": 0.0690,
       "reads_placed": 0.9375,
       "subtype_reads": {
         "ha": {"leading": "H9", "second": "H3", "reads": 14, "leading_reads": 10, "second_reads": 4, "second_expected": 0.00, "second_excess": 4.00, "second_share": 0.2857, "above_threshold": true, "scattered_reads": 0, "scattered_share": 0.0000, "distant_reference": false},
@@ -223,10 +223,10 @@ reads-two-subtypes	NC_004908.1	1700	9
     ],
     "primers": {
       "left": {"uni12r": 15, "b-pbs-unif": 0, "b-pa-unif": 0, "b-hana-unif": 0, "b-np-unif": 0, "b-m-uni3f": 0, "b-mg-uni3f": 0, "b-ns-uni3f": 0},
-      "right": {"mbtuni-13": 14, "b-pbs-unir": 0, "b-pa-unir": 0, "b-hana-unir": 0, "b-np-unir": 0, "b-m-uni3r": 0, "b-ns-uni3r": 0}
+      "right": {"mbtuni-13": 14, "uni13": 0, "b-pbs-unir": 0, "b-pa-unir": 0, "b-hana-unir": 0, "b-np-unir": 0, "b-m-uni3r": 0, "b-ns-uni3r": 0}
     },
     "ends": {
-      "left": {"terminal": 8, "internal": 2, "unknown": 5},
+      "left": {"terminal": 12, "internal": 2, "unknown": 1},
       "right": {"terminal": 11, "internal": 2, "unknown": 1},
       "right_left_primer": {"terminal": 0, "internal": 0, "unknown": 0}
     },
@@ -279,7 +279,7 @@ reads-two-subtypes	NC_004908.1	1700	9
         "segments_expected": 8,
         "segments_found": 1,
         "segments_complete": 0,
-        "ends_not_located": 0.2069,
+        "ends_not_located": 0.0690,
         "reads_placed": 0.9375,
         "subtype_reads": {
           "ha": {"leading": "H9", "second": "H3", "reads": 14, "leading_reads": 10, "second_reads": 4, "second_expected": 0.00, "second_excess": 4.00, "second_share": 0.2857, "above_threshold": true, "scattered_reads": 0, "scattered_share": 0.0000, "distant_reference": false},
@@ -359,10 +359,10 @@ reads-two-subtypes	NC_004908.1	1700	9
       ],
       "primers": {
         "left": {"uni12r": 15, "b-pbs-unif": 0, "b-pa-unif": 0, "b-hana-unif": 0, "b-np-unif": 0, "b-m-uni3f": 0, "b-mg-uni3f": 0, "b-ns-uni3f": 0},
-        "right": {"mbtuni-13": 14, "b-pbs-unir": 0, "b-pa-unir": 0, "b-hana-unir": 0, "b-np-unir": 0, "b-m-uni3r": 0, "b-ns-uni3r": 0}
+        "right": {"mbtuni-13": 14, "uni13": 0, "b-pbs-unir": 0, "b-pa-unir": 0, "b-hana-unir": 0, "b-np-unir": 0, "b-m-uni3r": 0, "b-ns-uni3r": 0}
       },
       "ends": {
-        "left": {"terminal": 8, "internal": 2, "unknown": 5},
+        "left": {"terminal": 12, "internal": 2, "unknown": 1},
         "right": {"terminal": 11, "internal": 2, "unknown": 1},
         "right_left_primer": {"terminal": 0, "internal": 0, "unknown": 0}
       },

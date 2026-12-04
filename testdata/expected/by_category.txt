@@ -87,7 +87,7 @@ deletion	NC_004908.1	550	2
   "scheme": {
     "name": "uni12-mbt13+ibv-ga2",
     "left": ["uni12r", "b-pbs-unif", "b-pa-unif", "b-hana-unif", "b-np-unif", "b-m-uni3f", "b-mg-uni3f", "b-ns-uni3f"],
-    "right": ["mbtuni-13", "b-pbs-unir", "b-pa-unir", "b-hana-unir", "b-np-unir", "b-m-uni3r", "b-ns-uni3r"],
+    "right": ["mbtuni-13", "uni13", "b-pbs-unir", "b-pa-unir", "b-hana-unir", "b-np-unir", "b-m-uni3r", "b-ns-uni3r"],
     "choice": {
       "mode": "auto",
       "outcome": "not_found",
@@ -95,7 +95,7 @@ deletion	NC_004908.1	550	2
       "reads": 12,
       "file": "testdata/reads.fastq",
       "left": {"state": "few", "read_ends_with_terminus": 10, "tails": {"ACGCGTGATC": 0, "GTTACGCGCC": 0, "GGGGGG": 0}},
-      "right": {"state": "few", "read_ends_with_terminus": 9, "tails": {"ACGCGTGATC": 9, "GTTACGCGCC": 0, "CGGGTTATT": 0}}
+      "right": {"state": "few", "read_ends_with_terminus": 9, "tails": {"ACGCGTGATC": 9, "CGGGTTATT": 0, "GTTACGCGCC": 0}}
     }
   },
   "trim_policy": "terminus",
@@ -123,7 +123,7 @@ deletion	NC_004908.1	550	2
     "min_length": 50,
     "probe_length": 32,
     "probe_errors": 0.2,
-    "terminal_window": 60,
+    "terminal_window": 10,
     "exhaustive_search": false,
     "segment": null,
     "report_segment": null,
@@ -251,7 +251,7 @@ deletion	NC_004908.1	550	2
     ],
     "primers": {
       "left": {"uni12r": 13, "b-pbs-unif": 0, "b-pa-unif": 0, "b-hana-unif": 0, "b-np-unif": 0, "b-m-uni3f": 0, "b-mg-uni3f": 0, "b-ns-uni3f": 0},
-      "right": {"mbtuni-13": 12, "b-pbs-unir": 0, "b-pa-unir": 0, "b-hana-unir": 0, "b-np-unir": 0, "b-m-uni3r": 0, "b-ns-uni3r": 0}
+      "right": {"mbtuni-13": 12, "uni13": 0, "b-pbs-unir": 0, "b-pa-unir": 0, "b-hana-unir": 0, "b-np-unir": 0, "b-m-uni3r": 0, "b-ns-uni3r": 0}
     },
     "ends": {
       "left": {"terminal": 10, "internal": 2, "unknown": 1},
@@ -384,7 +384,7 @@ deletion	NC_004908.1	550	2
       ],
       "primers": {
         "left": {"uni12r": 11, "b-pbs-unif": 0, "b-pa-unif": 0, "b-hana-unif": 0, "b-np-unif": 0, "b-m-uni3f": 0, "b-mg-uni3f": 0, "b-ns-uni3f": 0},
-        "right": {"mbtuni-13": 10, "b-pbs-unir": 0, "b-pa-unir": 0, "b-hana-unir": 0, "b-np-unir": 0, "b-m-uni3r": 0, "b-ns-uni3r": 0}
+        "right": {"mbtuni-13": 10, "uni13": 0, "b-pbs-unir": 0, "b-pa-unir": 0, "b-hana-unir": 0, "b-np-unir": 0, "b-m-uni3r": 0, "b-ns-uni3r": 0}
       },
       "ends": {
         "left": {"terminal": 8, "internal": 2, "unknown": 1},
@@ -486,7 +486,7 @@ deletion	NC_004908.1	550	2
       ],
       "primers": {
         "left": {"uni12r": 2, "b-pbs-unif": 0, "b-pa-unif": 0, "b-hana-unif": 0, "b-np-unif": 0, "b-m-uni3f": 0, "b-mg-uni3f": 0, "b-ns-uni3f": 0},
-        "right": {"mbtuni-13": 2, "b-pbs-unir": 0, "b-pa-unir": 0, "b-hana-unir": 0, "b-np-unir": 0, "b-m-uni3r": 0, "b-ns-uni3r": 0}
+        "right": {"mbtuni-13": 2, "uni13": 0, "b-pbs-unir": 0, "b-pa-unir": 0, "b-hana-unir": 0, "b-np-unir": 0, "b-m-uni3r": 0, "b-ns-uni3r": 0}
       },
       "ends": {
         "left": {"terminal": 2, "internal": 0, "unknown": 0},

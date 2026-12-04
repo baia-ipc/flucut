@@ -9,6 +9,7 @@
 #include "amplicon-cut.h"
 #include "amplicon-ends.h"
 #include "amplicon-locate.h"
+#include "end-origin.h"
 #include "fasta.h"
 #include "internal-matches.h"
 #include "primer-search.h"
@@ -72,6 +73,8 @@ amplicon_analyzer_t* amplicon_analyzer_new(const scheme_t *scheme,
   self->template_cap = 0;
   self->skipped = NULL;
   self->skipped_cap = 0;
+  self->outside = NULL;
+  self->outside_cap = 0;
   return self;
 }
 
@@ -131,11 +134,26 @@ void amplicon_analyzer_delete(amplicon_analyzer_t *self) {
   free(self->probe);
   free(self->template);
   free(self->skipped);
+  free(self->outside);
   free(self);
 }
 
 /* the number of errors of the primers found (for the comparison of the
    two orientations) */
+/* without references no end is known to be terminal: a primer overhanging
+   the read with fewer than AMPLICON_MIN_INSIDE bases inside it is not
+   one (see AMPLICON_MIN_INSIDE) */
+static void drop_short_overhang(amplicon_end_t *end) {
+  if (end->found && end->hit.partial &&
+      end->hit.end - end->hit.start + 1 < AMPLICON_MIN_INSIDE)
+    end->found = false;
+}
+
+static void drop_short_overhangs(amplicon_t *a) {
+  drop_short_overhang(&a->left);
+  drop_short_overhang(&a->right);
+}
+
 static long total_errors(const amplicon_t *a) {
   return (a->left.found ? a->left.hit.n_errors : 0) +
          (a->right.found ? a->right.hit.n_errors : 0);
@@ -178,14 +196,16 @@ void amplicon_analyze(amplicon_analyzer_t *self, const char *seq, size_t len,
   amplicon_search_internal(self, use_minus ? self->rc : seq, len, out);
   if (self->refs != NULL)
     amplicon_classify_ends(self, use_minus ? self->rc : seq, len, out);
+  else
+    drop_short_overhangs(out);
   out->strand = amplicon_n_ends(out) == 0 ? STRAND_NONE :
                 (use_minus ? STRAND_MINUS : STRAND_PLUS);
   long from, to;
   amplicon_compute_keep(out, self->policy, len, &from, &to);
   if (minus_searched && to >= from) {
     const amplicon_t *other = use_minus ? &plus : &minus;
-    amplicon_cut_facing_primer(out, other, len, &from, &to);
     amplicon_note_facing(self, use_minus ? seq : self->rc, len, other, out);
+    amplicon_cut_facing_primer(out, other, len, &from, &to);
   }
   /* the positions of the original read: for a read of the minus strand,
      the kept part is mirrored back (the read is not reverse-complemented,
@@ -214,6 +234,7 @@ const amplicon_t* amplicon_analyzer_run(amplicon_analyzer_t *self,
   amplicon_analyze_with_adapters(self, seq, len, out);
   amplicon_place(self, seq, out);
   amplicon_locate_inner_ends(self, seq, len, out);
+  end_origin_from_inside(self, seq, len, out);
   amplicon_find_junction(self, seq, len, out);
   return out;
 }
