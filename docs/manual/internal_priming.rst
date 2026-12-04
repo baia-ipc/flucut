@@ -181,7 +181,14 @@ dropped (the end has no primer) when:
   site than to the one its probe matched best. That is the test at a 3'
   end. At a 5' end all the bases after the match (4 to 12) are compared
   at once: with the match they differ from the reference by at most its
-  errors as a primer plus 25% of them.
+  errors as a primer plus 25% of them;
+- at a 3' end, the read runs on past the site after a few bases which
+  are not the genome (an insertion of the sample, errors of the read):
+  16 bases in a row after the match are found, with at most two
+  differences, in the genome just beyond the place (within as many
+  bases as the match and the bases after it, plus 20). The bases after
+  a primer are its tail, an adapter or nothing, never the genome a few
+  bases further on.
 
 A read which ends at a primer-like site of the genome, with fewer than
 four bases after the match that continue the genome, is primed there,

@@ -415,6 +415,19 @@ static void test_terminus_beside_primer(fixture_t *f) {
   test_assert(r->right.origin == ORIGIN_INTERNAL);
 }
 
+/* a read which runs on past the facing site of SITE_ERRORS after seven
+   bases which are not the genome (an insertion of the sample, errors of
+   the read): the 18 bases of the genome further on show that the read
+   has no primer there */
+static void test_genome_further_on(fixture_t *f) {
+  char read[INTERIOR + 128];
+  size_t end = SITE_ERRORS + strlen(RC_UNI12_ERRORS);
+  snprintf(read, sizeof(read), "%s%.*s%s%.18s", UNI12, (int)end,
+           f->interior, "CCTTGCC", f->interior + end);
+  const amplicon_t *r = run(f, read);
+  test_assert(!r->facing.found);
+}
+
 void end_origin_test(void) {
   Logger *logger = new_logger(stderr, LOG_ERROR);
   fixture_t f;
@@ -430,6 +443,7 @@ void end_origin_test(void) {
   test_long_flank_next_to_primer(&f);
   test_internal_site_like_terminus(&f);
   test_terminus_beside_primer(&f);
+  test_genome_further_on(&f);
   fixture_free(&f);
   test_genome_in_other_reference(logger);
   delete_logger(logger);

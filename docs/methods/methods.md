@@ -1557,7 +1557,13 @@ which differ at about three in four (lines 6–8, 11–14). That is the
 test at a 3′ end. At a 5′ end all the bases after the match (at most
 12) are compared at once: with the match they differ from the
 reference by at most its errors as a primer plus 25% of them (lines
-9–10). A read which
+9–10). At a 3′ end the read also runs on past the site when, after a
+few bases which differ (an insertion of the sample, errors of the
+read), it resumes the genome: any 16 consecutive bases after the match
+are found, with at most two differences (edit distance, the 16 bases
+anywhere in it), in the genome beyond the place, over as many bases as
+the match and the bases after it plus 20. The bases after a primer are
+its tail, an adapter or nothing, never the genome further on. A read which
 ends at a primer-like site, with fewer bases after the match, is primed
 there however closely the genome resembles the primer: the read cannot
 tell a primer annealed to such a site from one that overwrote the

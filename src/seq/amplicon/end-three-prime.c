@@ -2,8 +2,12 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdlib.h>
 #include <string.h>
+#include "alloc.h"
 #include "amplicon-analyzer.h"
+#include "edlib.h"
+#include "edlib-iupac.h"
 #include "end-three-prime.h"
 #include "fasta.h"
 #include "junction.h"
@@ -60,4 +64,51 @@ end_origin_t end_three_prime_beside_primer(const amplicon_analyzer_t *self,
     return ORIGIN_TERMINAL;
   }
   return ORIGIN_INTERNAL;
+}
+
+/* the <n> bases of the genome beyond the place <hit>, moved by <shift>
+   bases away from the template, as the primer reads (on the strand of
+   the probe, the base next to the place last) into <out>; false if they
+   reach beyond the reference */
+static bool genome_beyond(const amplicon_analyzer_t *self,
+    const reference_hit_t *hit, long shift, long n, char *out) {
+  const fasta_record_t *ref =
+      reference_set_fasta(self->refs)->records + hit->ref_index;
+  /* on the plus strand: before the place, or after it for a probe of
+     the minus strand */
+  long first = hit->reverse ? hit->ref_start + 1 + shift :
+                              hit->ref_start - shift - n;
+  if (first < 0 || first + n > (long)ref->seq_len)
+    return false;
+  if (hit->reverse)
+    reverse_complement(ref->seq + first, (size_t)n, out);
+  else
+    memcpy(out, ref->seq + first, (size_t)n);
+  out[n] = '\0';
+  return true;
+}
+
+bool end_three_prime_genome_further(const amplicon_analyzer_t *self,
+    const reference_hit_t *hit, const char *outside, size_t n,
+    size_t span) {
+  if (n < span + FURTHER_WINDOW)
+    return false;
+  long beyond = (long)(n - span);
+  long w = (long)span + beyond + FURTHER_SLACK;
+  char *genome;
+  XMALLOC(genome, (size_t)w + 1);
+  bool found = false;
+  if (genome_beyond(self, hit, 0, w, genome)) {
+    int n_pairs;
+    const EdlibEqualityPair *pairs = edlib_iupac_equalities(&n_pairs);
+    for (long i = 0; i + FURTHER_WINDOW <= beyond && !found; i++) {
+      EdlibAlignResult r = edlibAlign(outside + i, FURTHER_WINDOW, genome,
+          (int)w, edlibNewAlignConfig(FURTHER_MAX_EDITS, EDLIB_MODE_HW,
+                                      EDLIB_TASK_DISTANCE, pairs, n_pairs));
+      found = r.editDistance >= 0;
+      edlibFreeAlignResult(r);
+    }
+  }
+  free(genome);
+  return found;
 }

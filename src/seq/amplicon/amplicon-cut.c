@@ -51,6 +51,10 @@ static bool classify_end(amplicon_analyzer_t *self, const primer_t *primer,
   if (end_origin_not_primer(self, primer, hit, end->origin, outside, n,
                             &end->ref, probe, len, three_prime))
     return false;
+  if (three_prime && end->origin == ORIGIN_INTERNAL &&
+      end_three_prime_genome_further(self, &end->ref, outside, n,
+          (size_t)(hit->end - hit->start + 1)))
+    return false;
   end->keep_terminus = end->origin == ORIGIN_TERMINAL &&
       primers_binds_segment(primer, hit_segment(self, &end->ref));
   return true;
