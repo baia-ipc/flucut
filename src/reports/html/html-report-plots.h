@@ -22,6 +22,7 @@
 #include "counter.h"
 #include "html-writer.h"
 #include "lengths.h"
+#include "scheme.h"
 
 /* The legend of the coverage plots, drawn with <min_depth> */
 void plots_coverage_legend(html_writer_t *w, size_t min_depth);
@@ -29,9 +30,11 @@ void plots_coverage_legend(html_writer_t *w, size_t min_depth);
 /* The coverage of the reference <ref>, of length <len>, by the located
    reads of <c>; <min_depth>: a line is drawn at this depth, and the
    stretches below it are marked under the axis (0: none); <mark_site>:
-   the internal priming site with most read ends is marked */
-void plots_coverage(html_writer_t *w, const counter_t *c, size_t ref,
-    size_t len, size_t min_depth, bool mark_site);
+   the internal priming site with most read ends is marked, with the
+   primer of <scheme> which primed most of them */
+void plots_coverage(html_writer_t *w, const counter_t *c,
+    const scheme_t *scheme, size_t ref, size_t len, size_t min_depth,
+    bool mark_site);
 
 /* The lengths of the complete amplicons of the group <group> of <l>;
    <ref_len>: the length of their reference, marked (0: none, the plot

@@ -2362,11 +2362,13 @@ Symbols:
 ## A15. Clustering of internal priming sites
 
 Each end classified INTERNAL has a position on its reference: the first
-base after the primer. COUNT_SITE counts the reads that start at each
-position (lines 1–2). Sequencing errors shift a start by a few bases, so
-SITES clusters the positions that are at most 5 apart into one site
-(lines 5–15), named after its position with most reads (lines 12–13),
-and lists the sites, the most used first (line 17).
+base after the primer, and the primer that primed it. COUNT_SITE counts
+the reads that start at each position, for each primer (lines 1–3).
+Sequencing errors shift a start by a few bases, so SITES clusters the
+positions that are at most 5 apart into one site (lines 5–15), named
+after its position with most reads (lines 12–13), and lists the sites,
+the most used first (line 17). Two primers at one place give two sites,
+each with its own reads.
 
 > **Source:** `count_end` in `src/analysis/counter.c`; `add_sites` in
 > `src/reports/report.c`
@@ -2378,15 +2380,16 @@ and lists the sites, the most used first (line 17).
 ```
 COUNT_SITE(rs, a)
 1  for each end x of a with x.origin == INTERNAL
-2      // x.hit.pos: the first base after the primer
-       INC(rs.starts[x.hit.ref, x.side, x.hit.pos])
+2      // x.hit.pos: the first base after the primer; x.primer: the primer
+       // found there (at the right end, possibly a primer of the left end)
+3      INC(rs.starts[x.hit.ref, x.side, x.primer, x.hit.pos])
 ```
 
 ```
 SITES(rs)
  1  S = ⟨⟩
- 2  for each reference R and each side
- 3      c = rs.starts[R, side]
+ 2  for each reference R, each side and each primer P
+ 3      c = rs.starts[R, side, P]
  4      site = NIL
  5      for p = 1 to length(R)
  6          if c[p] > 0
@@ -2394,7 +2397,8 @@ SITES(rs)
  8                  append site to S
  9                  site = NIL
 10              if site == NIL
-11                  site = a new site with from = p, position = p, reads = 0
+11                  site = a new site with from = p, position = p,
+                           primer = P, reads = 0
 12              elseif c[p] > c[site.position]
 13                  site.position = p // the position with most reads
 14              site.to = p
@@ -2416,7 +2420,8 @@ Symbols:
 | COUNT_SITE | *O*(1) per read |  | *Θ*(*m*) | ¹ |
 | SITES | *Θ*(*m*) + *O*(*S* log *S*) | ² | *O*(*S*) |  |
 
-- ¹ Two counts per reference position, whatever the number of reads.
+- ¹ One count per reference position and primer, whatever the number of
+  reads.
 - ² A walk over the positions, then the sort of the sites.
 
 ## A16. Histogram of the lengths of complete amplicons

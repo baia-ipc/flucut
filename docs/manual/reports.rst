@@ -298,10 +298,12 @@ primer (terminal, internal, not located).
 
 **Internal priming sites.** The sites with 10 read ends or more, the
 largest first (at most five; the others are folded): segment, end
-(left: Uni12, right: Uni13), position of the first base after the
-primer (1-based on the plus strand of the reference, as in the
-``ml``/``mr`` tags; read ends at most 5 bases apart are one site), reads
-and their share of all reads.
+(left or right), the primer which primed the site, position
+of the first base after the primer (1-based on the plus strand of the
+reference, as in the ``ml``/``mr`` tags; read ends at most 5 bases apart
+are one site), reads and their share of all reads. A place primed by two
+primers (at the 3' end, a primer of the right end and a Uni12-side primer
+facing the layout) is two rows, each with its own reads.
 
 **Bases by segment.** The share of the located bases in each segment:
 the balance of the amplification.
@@ -328,7 +330,9 @@ reads is *not found*):
   reads are above them, so that internal priming shows as a step up at
   its site (at the 3' end, a step down), which is marked with its
   position when 5% or more of the depth is internally primed at either
-  end; reads with an internal deletion cover the two ends only. The dashed line is the depth of 50, and the stretches
+  end, with the primer which primed most of its reads (the tooltip of the
+  mark gives the same); reads with an internal deletion cover the two
+  ends only. The dashed line is the depth of 50, and the stretches
   below it are marked in red under the axis;
 * at the right, the **complete amplicons by length**, with the length of
   the segment marked: amplicons shorter than 90% of it (grey) come from
@@ -402,17 +406,17 @@ report, in a documented format (version 1, described in
   segments), ``cleavage_site`` and ``markers`` (what the reads carry
   at the cleavage site and at each marker), ``primers``, ``ends`` and
   ``internal_sites`` (with
-  references), ``short_complete`` and ``complete_amplicons`` (with the
+  references; each site with the primer which primed it), ``short_complete`` and ``complete_amplicons`` (with the
   histograms of the lengths).
 
 For example, the internal priming sites of each group with ``jq``::
 
    jq -r '.groups[] | .name as $g | .internal_sites[]? |
-          [$g, .reference, .end, .position, .reads] | @tsv' \
+          [$g, .reference, .end, .primer, .position, .reads] | @tsv' \
        out/flucut_summary.json
 
 which gives for the simulated reads::
 
-   reads  KF918483.1   left  1090  224
-   reads  KF918483.1   left  1158  6
-   reads  NC_002023.1  left  1595  1
+   reads  KF918483.1   left  uni12r  1090  224
+   reads  KF918483.1   left  uni12r  1158  6
+   reads  NC_002023.1  left  uni12r  1595  1

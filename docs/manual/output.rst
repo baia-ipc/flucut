@@ -135,7 +135,7 @@ A read has one category, the first of this list that applies:
 The single category does not hide the other end: the tags ``ol``,
 ``or`` and ``of`` give the origin of each end of every read, and the
 summary counts the ends by origin and the internal priming sites of each
-end (:doc:`reports`, ``docs/json_summary.md``).
+end, with the primer which primed each (:doc:`reports`, ``docs/json_summary.md``).
 
 The 5' end is the end with the Uni12-side primer (left), the 3' end the
 end with the Uni13-side primer (right), in the orientation of the

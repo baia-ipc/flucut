@@ -173,8 +173,8 @@ reads	not_located	1700	5
       "right_left_primer": {"terminal": 0, "internal": 0, "unknown": 0}
     },
     "internal_sites": [
-      {"reference": "QB023392.1", "end": "left", "position": 1345, "from": 1345, "to": 1345, "reads": 1},
-      {"reference": "QB023392.1", "end": "right", "position": 1364, "from": 1364, "to": 1364, "reads": 1}
+      {"reference": "QB023392.1", "end": "left", "primer": "uni12r", "position": 1345, "from": 1345, "to": 1345, "reads": 1},
+      {"reference": "QB023392.1", "end": "right", "primer": "mbtuni-13", "position": 1364, "from": 1364, "to": 1364, "reads": 1}
     ],
     "short_complete": 1,
     "complete_amplicons": [
@@ -269,8 +269,8 @@ reads	not_located	1700	5
         "right_left_primer": {"terminal": 0, "internal": 0, "unknown": 0}
       },
       "internal_sites": [
-        {"reference": "QB023392.1", "end": "left", "position": 1345, "from": 1345, "to": 1345, "reads": 1},
-        {"reference": "QB023392.1", "end": "right", "position": 1364, "from": 1364, "to": 1364, "reads": 1}
+        {"reference": "QB023392.1", "end": "left", "primer": "uni12r", "position": 1345, "from": 1345, "to": 1345, "reads": 1},
+        {"reference": "QB023392.1", "end": "right", "primer": "mbtuni-13", "position": 1364, "from": 1364, "to": 1364, "reads": 1}
       ],
       "short_complete": 1,
       "complete_amplicons": [

@@ -259,9 +259,9 @@ deletion	NC_004908.1	550	2
       "right_left_primer": {"terminal": 0, "internal": 0, "unknown": 0}
     },
     "internal_sites": [
-      {"reference": "NC_004908.1", "end": "left", "position": 712, "from": 712, "to": 712, "reads": 2},
-      {"reference": "NC_004908.1", "end": "right", "position": 31, "from": 31, "to": 31, "reads": 1},
-      {"reference": "NC_004908.1", "end": "right", "position": 911, "from": 911, "to": 911, "reads": 1}
+      {"reference": "NC_004908.1", "end": "left", "primer": "uni12r", "position": 712, "from": 712, "to": 712, "reads": 2},
+      {"reference": "NC_004908.1", "end": "right", "primer": "mbtuni-13", "position": 31, "from": 31, "to": 31, "reads": 1},
+      {"reference": "NC_004908.1", "end": "right", "primer": "mbtuni-13", "position": 911, "from": 911, "to": 911, "reads": 1}
     ],
     "short_complete": 6,
     "complete_amplicons": [
@@ -392,9 +392,9 @@ deletion	NC_004908.1	550	2
         "right_left_primer": {"terminal": 0, "internal": 0, "unknown": 0}
       },
       "internal_sites": [
-        {"reference": "NC_004908.1", "end": "left", "position": 712, "from": 712, "to": 712, "reads": 2},
-        {"reference": "NC_004908.1", "end": "right", "position": 31, "from": 31, "to": 31, "reads": 1},
-        {"reference": "NC_004908.1", "end": "right", "position": 911, "from": 911, "to": 911, "reads": 1}
+        {"reference": "NC_004908.1", "end": "left", "primer": "uni12r", "position": 712, "from": 712, "to": 712, "reads": 2},
+        {"reference": "NC_004908.1", "end": "right", "primer": "mbtuni-13", "position": 31, "from": 31, "to": 31, "reads": 1},
+        {"reference": "NC_004908.1", "end": "right", "primer": "mbtuni-13", "position": 911, "from": 911, "to": 911, "reads": 1}
       ],
       "short_complete": 4,
       "complete_amplicons": [

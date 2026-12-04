@@ -121,16 +121,17 @@ static void write_internal(json_writer_t *w, const report_t *r,
     return;
   }
   size_t n;
-  report_site_t *sites = report_sites(r->references, c, &n);
+  report_site_t *sites = report_sites(r->references, r->scheme, c, &n);
   json_open_block(w, '[');
   for (size_t i = 0; i < n && i < JSON_MAX_SITES; i++) {
     const report_site_t *x = sites + i;
     json_member(w, NULL);
     fputs("{\"reference\": ", f);
     fputs_json_string(r->references->records[x->ref].name, f);
-    fprintf(f, ", \"end\": \"%s\", \"position\": %zu, \"from\": %zu, "
-            "\"to\": %zu, \"reads\": %zu}", report_end_name(x->end),
-            x->pos, x->from, x->to, x->reads);
+    fprintf(f, ", \"end\": \"%s\", \"primer\": ", report_end_name(x->end));
+    fputs_json_string(x->primer, f);
+    fprintf(f, ", \"position\": %zu, \"from\": %zu, \"to\": %zu, "
+            "\"reads\": %zu}", x->pos, x->from, x->to, x->reads);
   }
   json_close_block(w, ']', true);
   free(sites);

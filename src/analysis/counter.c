@@ -14,8 +14,8 @@ struct counter_t {
   /* reads by primer found, for each end */
   size_t n_variants[COUNTER_N_ENDS];
   size_t *variants[COUNTER_N_ENDS];
-  /* internal ends: for each reference, NULL or the counts by end and
-     position (end * length + position) */
+  /* internal ends: for each reference, NULL or the counts by primer
+     (site_slot()) and position (slot * length + position) */
   const fasta_t *refs;
   size_t **sites;
   /* reconstructed coverage: for each reference, NULL or an array of
@@ -39,6 +39,26 @@ struct counter_t {
 #define COVER_SLOTS(len) (COVER_N_CATEGORIES * ((len) + 1))
 #define COVER_IDX(side, cat, pos, len) \
   ((side) * COVER_SLOTS(len) + (cat) * ((len) + 1) + (pos))
+
+/* the primers which prime a site of the end <end>: its own, and for the
+   right end the primers of the left end facing the layout (numbered
+   after its own) */
+static size_t n_site_primers(const counter_t *self, size_t end) {
+  return self->n_variants[end] +
+         (end == COUNTER_RIGHT ? self->n_variants[COUNTER_LEFT] : 0);
+}
+
+/* the number of site primers of all ends */
+static size_t n_site_slots(const counter_t *self) {
+  return n_site_primers(self, COUNTER_LEFT) +
+         n_site_primers(self, COUNTER_RIGHT);
+}
+
+/* the slot of the counts of the site primer <k> of the end <end> */
+static size_t site_slot(const counter_t *self, size_t end, size_t k) {
+  assert(k < n_site_primers(self, end));
+  return end == COUNTER_LEFT ? k : self->n_variants[COUNTER_LEFT] + k;
+}
 
 size_t counter_n_length_groups(const fasta_t *references) {
   return references == NULL ? 1 : references->n_records + 1;
@@ -91,7 +111,7 @@ void counter_clear(counter_t *self) {
   if (self->refs != NULL)
     for (size_t r = 0; r < self->refs->n_records; r++) {
       if (self->sites[r] != NULL)
-        memset(self->sites[r], 0, sizeof(size_t) * COUNTER_N_ENDS *
+        memset(self->sites[r], 0, sizeof(size_t) * n_site_slots(self) *
                self->refs->records[r].seq_len);
       if (self->cover[r] != NULL)
         memset(self->cover[r], 0, sizeof(size_t) * 2 *
@@ -109,7 +129,8 @@ void counter_clear(counter_t *self) {
    site) */
 static size_t* ref_sites(counter_t *self, size_t r) {
   if (self->sites[r] == NULL)
-    XCALLOC(self->sites[r], COUNTER_N_ENDS * self->refs->records[r].seq_len,
+    XCALLOC(self->sites[r],
+            n_site_slots(self) * self->refs->records[r].seq_len,
             sizeof(size_t));
   return self->sites[r];
 }
@@ -165,7 +186,7 @@ void counter_merge(counter_t *self, const counter_t *other) {
       if (other->sites[r] == NULL)
         continue;
       size_t *dest = ref_sites(self, r);
-      size_t n = COUNTER_N_ENDS * self->refs->records[r].seq_len;
+      size_t n = n_site_slots(self) * self->refs->records[r].seq_len;
       for (size_t i = 0; i < n; i++)
         dest[i] += other->sites[r][i];
     }
@@ -184,16 +205,16 @@ void counter_merge(counter_t *self, const counter_t *other) {
 }
 
 /* count the internal site of an end at <hit> (<e>: COUNTER_LEFT or
-   COUNTER_RIGHT) */
+   COUNTER_RIGHT), primed by the site primer <k> of that end */
 static void count_site(counter_t *self, const reference_hit_t *hit,
-    size_t e) {
+    size_t e, size_t k) {
   size_t r = hit->ref_index;
   assert(r < self->refs->n_records);
   size_t len = self->refs->records[r].seq_len;
   long pos = hit->ref_start;
   if (pos < 0 || (size_t)pos >= len)
     return;
-  ref_sites(self, r)[e * len + (size_t)pos]++;
+  ref_sites(self, r)[site_slot(self, e, k) * len + (size_t)pos]++;
 }
 
 /* count an end found (<e>: COUNTER_LEFT or COUNTER_RIGHT) */
@@ -206,7 +227,7 @@ static void count_end(counter_t *self, const amplicon_end_t *end,
   self->variants[e][end->variant]++;
   if (end->origin == ORIGIN_INTERNAL && end->ref.mapped &&
       self->refs != NULL)
-    count_site(self, &end->ref, e);
+    count_site(self, &end->ref, e, end->variant);
 }
 
 /* count a primer of the left end facing the layout at its right end: its
@@ -216,7 +237,8 @@ static void count_facing(counter_t *self, const amplicon_facing_t *f) {
     return;
   self->reads.facing[f->origin]++;
   if (f->origin == ORIGIN_INTERNAL && f->ref.mapped && self->refs != NULL)
-    count_site(self, &f->ref, COUNTER_RIGHT);
+    count_site(self, &f->ref, COUNTER_RIGHT,
+               self->n_variants[COUNTER_RIGHT] + f->variant);
 }
 
 /* the counts of counter_reads_t, in the order of the files of counts:
@@ -247,7 +269,7 @@ static void read_counts(counter_reads_t *r, size_t *out[N_READ_COUNTS]) {
   assert(n == N_READ_COUNTS);
 }
 
-#define COUNTS_HEADER "flucut-counts 9"
+#define COUNTS_HEADER "flucut-counts 10"
 
 void counter_save(const counter_t *self, FILE *file) {
   assert(self != NULL);
@@ -270,10 +292,15 @@ void counter_save(const counter_t *self, FILE *file) {
       if (self->sites[r] == NULL)
         continue;
       size_t len = self->refs->records[r].seq_len;
-      for (size_t i = 0; i < COUNTER_N_ENDS * len; i++)
-        if (self->sites[r][i] > 0)
-          fprintf(file, "site %zu %zu %zu %zu\n", r, i / len, i % len,
+      for (size_t i = 0; i < n_site_slots(self) * len; i++)
+        if (self->sites[r][i] > 0) {
+          size_t slot = i / len, end = slot < self->n_variants[COUNTER_LEFT] ?
+                        COUNTER_LEFT : COUNTER_RIGHT;
+          size_t k = end == COUNTER_LEFT ? slot :
+                     slot - self->n_variants[COUNTER_LEFT];
+          fprintf(file, "site %zu %zu %zu %zu %zu\n", r, end, k, i % len,
                   self->sites[r][i]);
+        }
     }
   if (self->refs != NULL)
     for (size_t r = 0; r < self->refs->n_records; r++) {
@@ -330,7 +357,7 @@ static bool load_line(counter_t *self, char *line, bool *ended) {
     }
     return true;
   }
-  size_t a, b, c, d;
+  size_t a, b, c, d, e;
   int n;
   if (sscanf(line, "variants %zu %zu%n", &a, &b, &n) == 2) {
     if (a >= COUNTER_N_ENDS || b != self->n_variants[a])
@@ -346,11 +373,13 @@ static bool load_line(counter_t *self, char *line, bool *ended) {
     }
     return true;
   }
-  if (sscanf(line, "site %zu %zu %zu %zu", &a, &b, &c, &d) == 4) {
+  if (sscanf(line, "site %zu %zu %zu %zu %zu", &a, &b, &c, &d, &e) == 5) {
     if (self->refs == NULL || a >= self->refs->n_records ||
-        b >= COUNTER_N_ENDS || c >= self->refs->records[a].seq_len)
+        b >= COUNTER_N_ENDS || c >= n_site_primers(self, b) ||
+        d >= self->refs->records[a].seq_len)
       return false;
-    ref_sites(self, a)[b * self->refs->records[a].seq_len + c] += d;
+    ref_sites(self, a)[site_slot(self, b, c) *
+                       self->refs->records[a].seq_len + d] += e;
     return true;
   }
   if (sscanf(line, "cover %zu %zu %zu%n", &a, &b, &c, &n) == 3) {
@@ -630,14 +659,21 @@ size_t counter_primer(const counter_t *self, size_t end, size_t variant) {
   return self->variants[end][variant];
 }
 
-const size_t* counter_sites(const counter_t *self, size_t ref, size_t end) {
+size_t counter_n_site_primers(const counter_t *self, size_t end) {
+  assert(end < COUNTER_N_ENDS);
+  return n_site_primers(self, end);
+}
+
+const size_t* counter_sites(const counter_t *self, size_t ref, size_t end,
+    size_t primer) {
   assert(end < COUNTER_N_ENDS);
   if (self->refs == NULL)
     return NULL;
   assert(ref < self->refs->n_records);
   if (self->sites[ref] == NULL)
     return NULL;
-  return self->sites[ref] + end * self->refs->records[ref].seq_len;
+  return self->sites[ref] +
+         site_slot(self, end, primer) * self->refs->records[ref].seq_len;
 }
 
 bool counter_has_coverage(const counter_t *self, size_t ref) {
@@ -839,7 +875,7 @@ void counter_test(void) {
   test_eq_size(counter_n_variants(c, COUNTER_RIGHT), sc->n_right);
   test_eq_size(counter_n_length_groups(&refs), 3);
   test_eq_size(counter_n_length_groups(NULL), 1);
-  test_assert(counter_sites(c, 1, COUNTER_LEFT) == NULL);
+  test_assert(counter_sites(c, 1, COUNTER_LEFT, 1) == NULL);
   amplicon_t a = test_amplicon(30, 129, 7);
   counter_add_read(c, &a, 200);
   counter_add_written(c, 100, READ_CATEGORY_INTERNAL_5P, NULL);
@@ -865,12 +901,17 @@ void counter_test(void) {
   test_eq_size(counter_primer(c, COUNTER_LEFT, 1), 2);
   test_eq_size(counter_primer(c, COUNTER_LEFT, 0), 0);
   test_eq_size(counter_primer(c, COUNTER_RIGHT, 0), 2);
-  const size_t *s = counter_sites(c, 1, COUNTER_LEFT);
+  const size_t *s = counter_sites(c, 1, COUNTER_LEFT, 1);
   test_assert(s != NULL);
   test_eq_size(s[7], 2);
   test_eq_size(s[6], 0);
-  test_eq_size(counter_sites(c, 1, COUNTER_RIGHT)[7], 0);
-  test_assert(counter_sites(c, 0, COUNTER_LEFT) == NULL);
+  /* only the primer found (left primer 1) has the site */
+  test_eq_size(counter_sites(c, 1, COUNTER_LEFT, 0)[7], 0);
+  test_eq_size(counter_sites(c, 1, COUNTER_RIGHT, 0)[7], 0);
+  test_eq_size(counter_n_site_primers(c, COUNTER_LEFT), sc->n_left);
+  test_eq_size(counter_n_site_primers(c, COUNTER_RIGHT),
+               sc->n_right + sc->n_left);
+  test_assert(counter_sites(c, 0, COUNTER_LEFT, 1) == NULL);
   /* coverage: the read is internal on the plus strand of reference 1,
      its span [7, 7 + 100) clamped to the reference length (20) */
   size_t cov[32];
@@ -889,7 +930,7 @@ void counter_test(void) {
   test_eq_size(counter_reads(sum)->reads_in, 4);
   test_eq_size(counter_reads(sum)->placed, 4);
   test_eq_size(counter_primer(sum, COUNTER_LEFT, 1), 4);
-  test_eq_size(counter_sites(sum, 1, COUNTER_LEFT)[7], 4);
+  test_eq_size(counter_sites(sum, 1, COUNTER_LEFT, 1)[7], 4);
   test_eq_size(lengths_count(counter_lengths(sum), 1, 10), 2);
   /* saved and loaded (added): the same counts, twice */
   FILE *f = tmpfile();
@@ -907,7 +948,7 @@ void counter_test(void) {
   test_eq_size(counter_reads(loaded)->origin[COUNTER_LEFT][ORIGIN_INTERNAL],
                8);
   test_eq_size(counter_primer(loaded, COUNTER_LEFT, 1), 8);
-  test_eq_size(counter_sites(loaded, 1, COUNTER_LEFT)[7], 8);
+  test_eq_size(counter_sites(loaded, 1, COUNTER_LEFT, 1)[7], 8);
   test_eq_size(lengths_count(counter_lengths(loaded), 1, 10), 4);
   test_eq_size(counter_coverage(loaded, 1, COVER_INTERNAL_5P_PLUS, cov), 4);
   test_eq_size(cov[7], 4);
@@ -928,7 +969,7 @@ void counter_test(void) {
   test_one_end_coverage(sc);
   counter_clear(sum);
   test_eq_size(counter_reads(sum)->reads_in, 0);
-  test_eq_size(counter_sites(sum, 1, COUNTER_LEFT)[7], 0);
+  test_eq_size(counter_sites(sum, 1, COUNTER_LEFT, 1)[7], 0);
   test_eq_size(counter_primer(sum, COUNTER_LEFT, 1), 0);
   counter_delete(c);
   counter_delete(sum);

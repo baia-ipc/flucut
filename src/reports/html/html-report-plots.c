@@ -8,6 +8,7 @@
 #include "html-page.h"
 #include "html-report-markup.h"
 #include "html-report-plots.h"
+#include "report.h"
 #include "svg-writer.h"
 #include "segments.h"
 #include "strbuf.h"
@@ -67,22 +68,44 @@ static void append_profile(strbuf_t *pts, const double *x, const double *y,
 /* an internal priming site is marked from this number of read ends */
 #define MIN_SITE_READS 10
 
+/* the reads at the position <p> of the reference <ref> of the primer
+   <k> of the end <e> */
+static size_t site_reads(const counter_t *c, size_t ref, size_t e, size_t k,
+    size_t p) {
+  const size_t *s = counter_sites(c, ref, e, k);
+  return s != NULL ? s[p] : 0;
+}
+
 /* the position (0-based) of the reference <ref>, of length <len>, at
-   which most internally primed read ends start; false if fewer than
+   which most internally primed read ends start, and the end and the
+   primer (see counter_sites()) of most of them; false if fewer than
    MIN_SITE_READS start at any */
 static bool main_site(const counter_t *c, size_t ref, size_t len,
-    size_t *pos) {
-  const size_t *left = counter_sites(c, ref, COUNTER_LEFT);
-  const size_t *right = counter_sites(c, ref, COUNTER_RIGHT);
+    size_t *pos, size_t *end, size_t *primer) {
   size_t best = 0;
   for (size_t p = 0; p < len; p++) {
-    size_t n = (left != NULL ? left[p] : 0) + (right != NULL ? right[p] : 0);
+    size_t n = 0;
+    for (size_t e = 0; e < COUNTER_N_ENDS; e++)
+      for (size_t k = 0; k < counter_n_site_primers(c, e); k++)
+        n += site_reads(c, ref, e, k, p);
     if (n > best) {
       best = n;
       *pos = p;
     }
   }
-  return best >= MIN_SITE_READS;
+  if (best < MIN_SITE_READS)
+    return false;
+  size_t most = 0;
+  for (size_t e = 0; e < COUNTER_N_ENDS; e++)
+    for (size_t k = 0; k < counter_n_site_primers(c, e); k++) {
+      size_t n = site_reads(c, ref, e, k, *pos);
+      if (n > most) {
+        most = n;
+        *end = e;
+        *primer = k;
+      }
+    }
+  return true;
 }
 
 /* the stacked bands with the depths <depth> (by band and position),
@@ -158,8 +181,9 @@ static void low_depth_marks(html_writer_t *w, const size_t *total,
   }
 }
 
-void plots_coverage(html_writer_t *w, const counter_t *c, size_t ref,
-    size_t len, size_t min_depth, bool mark_site) {
+void plots_coverage(html_writer_t *w, const counter_t *c,
+    const scheme_t *scheme, size_t ref, size_t len, size_t min_depth,
+    bool mark_site) {
   assert(c != NULL);
   if (len < 2)
     return;
@@ -208,10 +232,15 @@ void plots_coverage(html_writer_t *w, const counter_t *c, size_t ref,
     svg_line(w, "mark", COV_LEFT, y, COV_LEFT + inner, y);
     svg_label(w, COV_LEFT - 4, y + 4, "end", "%zu\xc3\x97", min_depth);
   }
-  size_t site;
-  if (mark_site && main_site(c, ref, len, &site)) {
+  size_t site, site_end, site_primer;
+  if (mark_site &&
+      main_site(c, ref, len, &site, &site_end, &site_primer)) {
+    const char *primer = report_site_primer(scheme, site_end, site_primer);
     double x = COV_LEFT + (double)site * inner / (double)(len - 1);
     svg_line(w, "site", x, COV_TOP - 2, x, bottom);
+    char tip[160];
+    snprintf(tip, sizeof(tip), "internal priming site at %zu, primer %s",
+             site + 1, primer);
     bool right_half = site * 2 > len;
     html_open(w, "text");
     html_attr(w, "class", "sitel");
@@ -219,7 +248,8 @@ void plots_coverage(html_writer_t *w, const counter_t *c, size_t ref,
     html_attr(w, "y", "%d", COV_TOP + 6);
     html_attr(w, "text-anchor", "%s", right_half ? "end" : "start");
     html_inline(w);
-    html_textf(w, "%zu", site + 1);
+    html_textf(w, "%zu %s", site + 1, primer);
+    html_tag_text(w, "title", tip);
     html_close(w);
   }
   html_close(w);

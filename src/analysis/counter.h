@@ -7,8 +7,8 @@
    - the reads with a primer found at each end, by primer of the scheme
      (variant);
    - the internal priming sites: with references, the read ends
-     classified as internal, by reference, end and position (that of the
-     first base after the primer, see reference_hit_t); the sites of the
+     classified as internal, by reference, end, primer and position (that
+     of the first base after the primer, see reference_hit_t); the sites of the
      right end are those of the 3' ends, primed by a primer of the right
      end or by one of the left end facing the layout (amplicon.h);
    - the lengths of the complete amplicons (lengths.h);
@@ -19,9 +19,10 @@
    A counter belongs to one thread; the counters of the threads are
    summed (counter_merge()) in the order of the input. The memory does
    not depend on the number of reads: the sites are counted in an array
-   of the positions of each reference, allocated when the reference has
-   its first internal end (at most twice the total length of the
-   references).
+   of the positions of each reference and primer, allocated when the
+   reference has its first internal end (at most the total length of the
+   references, by the number of primers of the scheme and of the left end
+   again).
 */
 
 #ifndef COUNTER_H
@@ -227,12 +228,22 @@ size_t counter_n_variants(const counter_t *self, size_t end);
 size_t counter_primer(const counter_t *self, size_t end, size_t variant);
 
 /*
-   The internal ends of the reference <ref>, at the end <end>: an array
-   of the length of the reference, by 0-based position on its plus
-   strand (of the first base after the primer, see reference_hit_t);
-   NULL if there are none (or no references)
+   The primers which can prime a site of the end <end>: those of the end,
+   then, for the right end, those of the left end (found facing the
+   layout, see amplicon_facing_t); the primer <primer> of a site is
+   numbered in that order
 */
-const size_t* counter_sites(const counter_t *self, size_t ref, size_t end);
+size_t counter_n_site_primers(const counter_t *self, size_t end);
+
+/*
+   The internal ends of the reference <ref>, at the end <end>, primed by
+   the site primer <primer> (see counter_n_site_primers()): an array of
+   the length of the reference, by 0-based position on its plus strand
+   (of the first base after the primer, see reference_hit_t); NULL if
+   there are none (or no references)
+*/
+const size_t* counter_sites(const counter_t *self, size_t ref, size_t end,
+    size_t primer);
 
 /*
    The reconstructed coverage of the reference <ref> by the class <cat>

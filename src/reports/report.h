@@ -95,21 +95,32 @@ const char* report_origin_name(end_origin_t origin);
 /* an internal priming site: the read ends of an end (COUNTER_LEFT or
    COUNTER_RIGHT) classified as internal, mapped to the positions <from>
    to <to> (1-based, see counter_sites()) of the reference <ref>, most of
-   them to <pos> */
+   them to <pos>, primed by the primer <primer> of the scheme (number
+   <primer_index> of the primers of the end, see counter_sites()); the
+   ends primed by two primers at one place are two sites */
 typedef struct {
   size_t ref, end;
+  const char *primer;
+  size_t primer_index;
   size_t pos, from, to;
   size_t reads;
 } report_site_t;
 
 /*
    The internal priming sites of the counts <c> (for the references
-   <refs>, NULL: none), by decreasing number of reads (then by reference,
-   end and position); their number is stored in <n>; the array is
-   allocated (to be freed by the caller; NULL if there are none)
+   <refs>, NULL: none; the primers of <scheme>), by decreasing number
+   of reads (then by reference, end, position and primer); their number
+   is stored in <n>; the array is allocated (to be freed by the caller;
+   NULL if there are none)
 */
-report_site_t* report_sites(const fasta_t *refs, const counter_t *c,
-    size_t *n);
+report_site_t* report_sites(const fasta_t *refs, const scheme_t *scheme,
+    const counter_t *c, size_t *n);
+
+/* The name of the primer <primer_index> of the end <end> of the scheme
+   (the primers of the left end follow those of the right end, see
+   counter_n_site_primers()) */
+const char* report_site_primer(const scheme_t *scheme, size_t end,
+    size_t primer_index);
 
 /*
    Whether the per-reference parts of the HTML report show the group

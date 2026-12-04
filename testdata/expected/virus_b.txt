@@ -183,9 +183,9 @@ reads-b	KX058884.1	1850	6
       "right_left_primer": {"terminal": 0, "internal": 0, "unknown": 0}
     },
     "internal_sites": [
-      {"reference": "KX058884.1", "end": "left", "position": 715, "from": 715, "to": 715, "reads": 2},
-      {"reference": "KX058884.1", "end": "right", "position": 34, "from": 34, "to": 34, "reads": 1},
-      {"reference": "KX058884.1", "end": "right", "position": 914, "from": 914, "to": 914, "reads": 1}
+      {"reference": "KX058884.1", "end": "left", "primer": "b-hana-unif", "position": 715, "from": 715, "to": 715, "reads": 2},
+      {"reference": "KX058884.1", "end": "right", "primer": "b-hana-unir", "position": 34, "from": 34, "to": 34, "reads": 1},
+      {"reference": "KX058884.1", "end": "right", "primer": "b-hana-unir", "position": 914, "from": 914, "to": 914, "reads": 1}
     ],
     "short_complete": 4,
     "complete_amplicons": [
@@ -286,9 +286,9 @@ reads-b	KX058884.1	1850	6
         "right_left_primer": {"terminal": 0, "internal": 0, "unknown": 0}
       },
       "internal_sites": [
-        {"reference": "KX058884.1", "end": "left", "position": 715, "from": 715, "to": 715, "reads": 2},
-        {"reference": "KX058884.1", "end": "right", "position": 34, "from": 34, "to": 34, "reads": 1},
-        {"reference": "KX058884.1", "end": "right", "position": 914, "from": 914, "to": 914, "reads": 1}
+        {"reference": "KX058884.1", "end": "left", "primer": "b-hana-unif", "position": 715, "from": 715, "to": 715, "reads": 2},
+        {"reference": "KX058884.1", "end": "right", "primer": "b-hana-unir", "position": 34, "from": 34, "to": 34, "reads": 1},
+        {"reference": "KX058884.1", "end": "right", "primer": "b-hana-unir", "position": 914, "from": 914, "to": 914, "reads": 1}
       ],
       "short_complete": 4,
       "complete_amplicons": [

@@ -29,7 +29,8 @@ const char* report_origin_name(end_origin_t origin) {
   return names[origin];
 }
 
-/* order of the sites: decreasing reads, then reference, end, position */
+/* order of the sites: decreasing reads, then reference, end, position,
+   primer */
 static int site_cmp(const void *a, const void *b) {
   const report_site_t *x = a, *y = b;
   if (x->reads != y->reads)
@@ -38,13 +39,28 @@ static int site_cmp(const void *a, const void *b) {
     return x->ref < y->ref ? -1 : 1;
   if (x->end != y->end)
     return x->end < y->end ? -1 : 1;
-  return x->pos < y->pos ? -1 : x->pos > y->pos ? 1 : 0;
+  if (x->pos != y->pos)
+    return x->pos < y->pos ? -1 : 1;
+  return x->primer_index < y->primer_index ? -1 :
+         x->primer_index > y->primer_index ? 1 : 0;
+}
+
+const char* report_site_primer(const scheme_t *scheme, size_t end,
+    size_t primer_index) {
+  assert(end < COUNTER_N_ENDS);
+  size_t own = end == COUNTER_LEFT ? scheme->n_left : scheme->n_right;
+  if (primer_index < own)
+    return (end == COUNTER_LEFT ? scheme->left : scheme->right)
+           [primer_index].name;
+  assert(end == COUNTER_RIGHT && primer_index - own < scheme->n_left);
+  return scheme->left[primer_index - own].name;
 }
 
 /* add the sites of the counts <s> of the positions of a reference of
-   length <len> (end <end>) to <sites> */
+   length <len> (end <end>, primer <primer_index>) to <sites> */
 static report_site_t* add_sites(report_site_t *sites, size_t *n,
-    size_t *cap, const size_t *s, size_t len, size_t ref, size_t end) {
+    size_t *cap, const size_t *s, size_t len, size_t ref, size_t end,
+    size_t primer_index, const char *primer) {
   report_site_t site = {0};
   bool open = false;
   for (size_t p = 0; p < len; p++) {
@@ -57,7 +73,8 @@ static report_site_t* add_sites(report_site_t *sites, size_t *n,
     }
     if (!open) {
       site = (report_site_t){.ref = ref, .end = end, .from = p + 1,
-                             .pos = p + 1};
+                             .pos = p + 1, .primer = primer,
+                             .primer_index = primer_index};
       open = true;
     } else if (s[p] > s[site.pos - 1])
       site.pos = p + 1;
@@ -71,9 +88,10 @@ static report_site_t* add_sites(report_site_t *sites, size_t *n,
   return sites;
 }
 
-report_site_t* report_sites(const fasta_t *refs, const counter_t *c,
-    size_t *n) {
+report_site_t* report_sites(const fasta_t *refs, const scheme_t *scheme,
+    const counter_t *c, size_t *n) {
   assert(c != NULL);
+  assert(scheme != NULL);
   assert(n != NULL);
   report_site_t *sites = NULL;
   size_t cap = 0;
@@ -81,12 +99,13 @@ report_site_t* report_sites(const fasta_t *refs, const counter_t *c,
   if (refs == NULL)
     return NULL;
   for (size_t r = 0; r < refs->n_records; r++)
-    for (size_t e = 0; e < COUNTER_N_ENDS; e++) {
-      const size_t *s = counter_sites(c, r, e);
-      if (s != NULL)
-        sites = add_sites(sites, n, &cap, s, refs->records[r].seq_len, r,
-                          e);
-    }
+    for (size_t e = 0; e < COUNTER_N_ENDS; e++)
+      for (size_t k = 0; k < counter_n_site_primers(c, e); k++) {
+        const size_t *s = counter_sites(c, r, e, k);
+        if (s != NULL)
+          sites = add_sites(sites, n, &cap, s, refs->records[r].seq_len, r,
+                            e, k, report_site_primer(scheme, e, k));
+      }
   if (*n > 1)
     qsort(sites, *n, sizeof(report_site_t), site_cmp);
   return sites;
@@ -151,7 +170,7 @@ void report_test(void) {
   fasta_t refs = {recs, 2};
   counter_t *c = counter_new(sc, &refs);
   size_t n;
-  test_assert(report_sites(&refs, c, &n) == NULL);
+  test_assert(report_sites(&refs, sc, c, &n) == NULL);
   test_eq_size(n, 0);
   /* left ends of reference 1 at 0-based 100 (3 reads), 103 (5), 107 (1):
      one site, 101-108, most at 104; at 300 (2): another; a right end of
@@ -174,8 +193,15 @@ void report_test(void) {
   a.right.ref.ref_start = 100;
   for (size_t i = 0; i < 4; i++)
     counter_add_read(c, &a, 50);
-  report_site_t *s = report_sites(&refs, c, &n);
-  test_eq_size(n, 3);
+  /* a primer of the left end facing the layout, at the same place of
+     reference 0: a site of its own, listed after the other */
+  a.right.found = false;
+  a.facing = (amplicon_facing_t){.found = true, .variant = 1,
+                                 .origin = ORIGIN_INTERNAL, .ref = a.right.ref};
+  for (size_t i = 0; i < 2; i++)
+    counter_add_read(c, &a, 50);
+  report_site_t *s = report_sites(&refs, sc, c, &n);
+  test_eq_size(n, 4);
   test_eq_size(s[0].ref, 1);
   test_eq_size(s[0].end, COUNTER_LEFT);
   test_eq_size(s[0].reads, 9);
@@ -186,8 +212,16 @@ void report_test(void) {
   test_eq_size(s[1].end, COUNTER_RIGHT);
   test_eq_size(s[1].reads, 4);
   test_eq_size(s[1].pos, 101);
+  test_eq_str(s[0].primer, sc->left[0].name);
+  test_eq_str(s[1].primer, sc->right[0].name);
   test_eq_size(s[2].reads, 2);
-  test_eq_size(s[2].pos, 301);
+  test_eq_size(s[2].ref, 0);
+  test_eq_size(s[2].end, COUNTER_RIGHT);
+  test_eq_size(s[2].pos, 101);
+  test_eq_str(s[2].primer, sc->left[1].name);
+  test_eq_size(s[3].reads, 2);
+  test_eq_size(s[3].pos, 301);
+  test_eq_str(s[3].primer, sc->left[0].name);
   /* a report of one segment: its references and their sites only */
   fasta_record_t named[2] = {{"r0", "segment 4 (HA)", seq, 1000},
                              {"r1", "NA gene", seq, 1000}};
@@ -199,7 +233,7 @@ void report_test(void) {
   test_assert(!report_shows_reference(&named_refs, 4, 2));
   test_assert(!report_shows_reference(&refs, 4, 0));
   test_assert(report_shows_reference(NULL, 4, 0));
-  test_eq_size(report_select_sites(&named_refs, 0, s, n), 3);
+  test_eq_size(report_select_sites(&named_refs, 0, s, n), 4);
   test_eq_size(report_select_sites(&named_refs, 6, s, n), 2);
   test_eq_size(s[0].reads, 9);
   test_eq_size(s[1].reads, 2);

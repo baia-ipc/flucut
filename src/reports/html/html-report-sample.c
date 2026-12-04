@@ -269,6 +269,7 @@ static void site_rows(html_writer_t *w, const report_t *r,
     markup_open_row(w);
     markup_td(w, "%s", segment != 0 ? segments_gene(segment) : ref->name);
     markup_td(w, "%s", report_end_name(x->end));
+    markup_td(w, "%s", x->primer);
     html_open(w, "td");
     if (x->from != x->to)
       html_attr(w, "title", "%zu-%zu", x->from, x->to);
@@ -283,7 +284,7 @@ static void site_rows(html_writer_t *w, const report_t *r,
 static void sites_table(html_writer_t *w, const report_t *r,
     const report_site_t *sites, size_t from, size_t to, size_t total) {
   html_open(w, "table");
-  markup_header_row(w, "segment", "end", "position", "reads",
+  markup_header_row(w, "segment", "end", "primer", "position", "reads",
                     "% of reads", NULL);
   site_rows(w, r, sites, from, to, total);
   html_close(w);
@@ -295,7 +296,7 @@ static void write_sites(html_writer_t *w, const report_t *r,
   markup_open(w, "section", "card");
   html_tag_text(w, "h3", "Internal priming sites");
   size_t n, total = counter_reads_analyzed(counter_reads(c));
-  report_site_t *sites = report_sites(r->references, c, &n);
+  report_site_t *sites = report_sites(r->references, r->scheme, c, &n);
   n = report_select_sites(r->references, r->options->report_segment, sites,
                           n);
   if (n == 0)

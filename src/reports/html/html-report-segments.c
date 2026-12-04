@@ -120,7 +120,7 @@ static void write_strip(html_writer_t *w, const report_t *r,
   write_numbers(w, q);
   html_close(w);
   markup_open(w, "div", "scov");
-  plots_coverage(w, c, q->ref, q->ref_len, QC_MIN_DEPTH,
+  plots_coverage(w, c, r->scheme, q->ref, q->ref_len, QC_MIN_DEPTH,
                  qc_internal_share(q) >= SITE_MARK_SHARE);
   html_close(w);
   markup_open(w, "div", "slen");
