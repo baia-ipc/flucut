@@ -10,7 +10,7 @@ with flucut d26b9b1. Their choice is described in
 Nothing is copied here. The reads are in
 `datasets/public_runs/readsets/<run>/`; each trimmer's output is in
 `processed/<trimmer>/raw/public_runs/<run>/`, its mapping in
-`processed/minimap2/<trimmer>/public_runs/<run>/` and its assembly in
+`processed/minimap2-isolate-references/<trimmer>/public_runs/<run>/` and its assembly in
 `processed/IRMA/<trimmer>/public_runs/<run>/`.
 
 ## samples.tsv (one row per run)
