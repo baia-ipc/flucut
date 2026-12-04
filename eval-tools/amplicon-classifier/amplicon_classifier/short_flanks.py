@@ -86,6 +86,32 @@ def flank_fits_terminus(flank: str, ref_seq: str, rest_at: int,
     return at_site >= at_terminus + margin
 
 
+def collinear_bases(flank: str, ref_seq: str, rest_at: int,
+                    rules: FlucutRules) -> int:
+    """The bases of `flank`, next to the rest of the read, which
+    continue the reference from the rest, which begins at `rest_at`:
+    those of the best-scoring ungapped extension of the rest into the
+    flank (`junction_extend_match` for a base which agrees,
+    `junction_extend_mismatch` for one which differs), shifted by up to
+    `junction_site_shift` bases at the cost of a gap (flucut's
+    collinear_bases())."""
+    best, n = 0, len(flank)
+    for shift in range(-rules.junction_site_shift,
+                       rules.junction_site_shift + 1):
+        score = 0 if shift == 0 else -rules.junction_extend_gap_open - \
+            rules.junction_extend_gap_extend * abs(shift)
+        top = 0
+        for k in range(n):
+            differs = _differences(flank[n - 1 - k], ref_seq,
+                                   rest_at - 1 - shift - k) > 0
+            score += rules.junction_extend_mismatch if differs else \
+                rules.junction_extend_match
+            if score > top:
+                top = score
+                best = max(best, k + 1)
+    return best
+
+
 def short_flank(seq: str, boundary: int, ref_seq: str, first_template: int,
                 aligned_from: int, p: Params, hit: Hit | None = None
                 ) -> tuple[Hit, int, int] | None:
@@ -113,6 +139,12 @@ def short_flank(seq: str, boundary: int, ref_seq: str, first_template: int,
         return None
     rest = hit.end + flank
     rest_at = aligned_from - (boundary - rest)
+    # at a site of internal priming which looks like the terminus, the
+    # read runs on from the rest into the flank along the reference
+    collinear = collinear_bases(seq[hit.end:rest], ref_seq, rest_at, rules)
+    if collinear >= rules.junction_collinear_bases and \
+            flank - collinear < rules.junction_flank_bases:
+        return None
     if rest_at - (first_template + flank) < p.min_deletion or \
             not flank_fits_terminus(seq[hit.end:rest], ref_seq, rest_at,
                                     at_terminus, rules):

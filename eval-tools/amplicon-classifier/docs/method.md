@@ -50,7 +50,11 @@ alignment:
    differ from the reference
    before the rest of the read by a third of its bases, and at least
    3, more than from the terminus: at a site of internal priming whose
-   next bases look like the terminus, the flank is the site itself.
+   next bases look like the terminus, the flank is the site itself; for
+   the same reason the flank is dropped where the alignment of the rest
+   runs on along the reference into it (an ungapped extension, +2 per
+   agreeing base, -4 per other) over 3 or more bases, leaving fewer
+   than 8.
    This holds also where the primer is close enough to the alignment to
    pass for bases the aligner clipped (step 4): a deleted genome which
    keeps only the last 9 bases of HA would otherwise look like internal
@@ -78,9 +82,10 @@ alignment:
    8 to 20 bases of the read outside it, differs from the reference
    there by at most its own errors plus 40% of those outside bases, is
    genome, not primer (a read which runs on through a primer-like
-   stretch, or ends in one); a primer cut short at the end of the read
-   must differ from the reference by `cut_primer_margin` more than from
-   the primer (0 by default: the same rule); and a primer at an end of the read whose template is not
+   stretch, or ends in one); at an internal end, a Uni12 primer facing
+   the 3' end with bases of the read beyond it is a primer only if it is
+   the whole primer without errors (a read which runs on past a
+   primer-like site); and a primer at an end of the read whose template is not
    aligned next to it is kept, with its site *not located*.
 5. **Origin of an end** (`flucut_rules.py`). An end with a primer is
    *terminal* if its first template base lies at most 10 bases from

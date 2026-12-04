@@ -13,8 +13,8 @@ which the read was sequenced.
 
 from dataclasses import dataclass, field
 
-from .end_checks import (primer_is_genome, primer_not_located,
-                         short_overhang)
+from .end_checks import (facing_runs_on, primer_is_genome,
+                         primer_not_located, short_overhang)
 from .flucut_rules import (DEFAULT_RULES, FlucutRules, end_call,
                            flucut_primer_tag, origin_of_distance)
 from .mapping import Alignment
@@ -44,7 +44,8 @@ class Params:
     gap: int = 10                # clipped template between primer and
     edge_gap: int = 40           # alignment; at an incomplete reference end
     tail_len: int = 10           # bases before a primer which are reported
-    max_flank: int = 60          # bases of a flank too short to map
+    max_flank: int = 64          # bases of a flank too short to map
+    # (flucut: twice the probe length)
     min_aligned: int = 30        # shorter alignments are ignored
     min_deletion: int = 80       # as flucut (JUNCTION_MIN_DELETION)
 
@@ -178,8 +179,9 @@ def _searched(aln: Alignment, ref: Reference, p: Params
     if rflank is None and right is not None:
         site = ref.length - 1 - aln.ref_of(max(n - right.end, aln.qs + 1)
                                            - 1, False)
-        if _internal(site - ref.t13, p) and \
-                primer_is_genome(rc, right, revcomp(ref.seq), site, p.rules):
+        if _internal(site - ref.t13, p) and (
+                primer_is_genome(rc, right, revcomp(ref.seq), site,
+                                 p.rules) or facing_runs_on(right, p.rules)):
             right = None
     left = None if lflank else left
     right = None if rflank else right

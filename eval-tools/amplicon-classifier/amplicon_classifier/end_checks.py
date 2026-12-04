@@ -11,6 +11,8 @@ classification by mapping to the evidence flucut reads: the primer.
   site continue the reference. The rule and its values are flucut's
   (see flucut_rules). At a terminal end the primer is the genome, and
   the check is not made.
+- A Uni12 primer facing the 3' end at an internal end, with bases of
+  the read beyond it, is a primer only if whole and without errors.
 - A match of which only a few bases are inside the read, the rest
   overhanging its edge, fits a broken read end by chance: it is a primer
   only at a terminal end.
@@ -45,18 +47,15 @@ def primer_is_genome(seq: str, hit: Hit, ref_seq: str, site: int,
     """Whether the match `hit` in `seq` (the read oriented as the
     reference `ref_seq`; the template begins at `site` of the reference,
     an internal position) is a site of the genome rather than a primer:
-    its own bases differ from the reference less than from the primer
-    (a primer cut short at the read end: by fewer than its errors plus
-    `cut_primer_margin`); or, with at least `genome_min_outside` bases
+    its own bases differ from the reference less than from the primer;
+    or, with at least `genome_min_outside` bases
     of the read outside it (up to `genome_outside`), the match and those
     bases differ from the reference by at most its errors plus
     `genome_max_difference` of the bases outside."""
     span = hit.end - hit.start
     if span <= 0:
         return False
-    margin = rules.cut_primer_margin if hit.missing else 0
-    if _differences(seq[hit.start:hit.end], ref_seq, site) < \
-            hit.errors + margin:
+    if _differences(seq[hit.start:hit.end], ref_seq, site) < hit.errors:
         return True
     outside = seq[max(0, hit.start - rules.genome_outside):hit.end]
     beyond = len(outside) - span
@@ -64,6 +63,19 @@ def primer_is_genome(seq: str, hit: Hit, ref_seq: str, site: int,
         return False
     return _differences(outside, ref_seq, site) <= \
         hit.errors + rules.genome_max_difference * beyond
+
+
+def facing_runs_on(hit: Hit, rules: FlucutRules) -> bool:
+    """Whether `hit`, a primer at the right end of an internal end
+    (the read reverse-complemented), is a Uni12 primer facing the 3' end
+    with bases of the read beyond it which is not the whole primer
+    without errors: a primer which started the amplicon is the last
+    thing in the read, or is followed by an adapter or a tail; a read
+    which runs on past a primer-like site has the site inside its
+    template (flucut's facing_runs_on()). A match at the very end of the
+    read is left to the genome test."""
+    return rules.facing_whole_primer and hit.oligo.kind == "12" and \
+        hit.start > 0 and (hit.errors > 0 or hit.missing > 0)
 
 
 def short_overhang(hit: Hit | None, rules: FlucutRules) -> bool:

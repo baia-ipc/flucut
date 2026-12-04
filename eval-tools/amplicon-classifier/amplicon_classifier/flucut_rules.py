@@ -31,10 +31,6 @@ module follows it.
   `genome_outside`), it differs from the reference there by at most its
   own errors plus `genome_max_difference` of the bases outside (see
   end_checks.py).
-- `cut_primer_margin`: a primer cut short at an end of the read (outer
-  bases missing or overhanging the read), at an internal end, is a
-  primer only if its bases differ from the reference before the site by
-  at least this many more than from the primer; 0 is the rule above.
 - `junction_flank_bases`, `junction_flank_max_differences`,
   `junction_site_min_differences`, `junction_site_shift`: a primer
   followed by a few bases of the segment next to its terminus, then by
@@ -47,8 +43,19 @@ module follows it.
   `junction_flank_bases` bases, and differ from the reference before
   the rest of the read (the best of the shifts by up to
   `junction_site_shift` bases) by at least a third of its bases, and at
-  least `junction_site_min_differences`, more than from the terminus
-  (see short_flanks.py).
+  least `junction_site_min_differences`, more than from the terminus;
+  and the alignment of the rest of the read must not run on collinear
+  into the flank (an ungapped extension scoring `junction_extend_match`
+  per agreeing base and `junction_extend_mismatch` per other, shifted
+  by up to `junction_site_shift` bases at a cost of
+  `junction_extend_gap_open` plus `junction_extend_gap_extend` per
+  base) over `junction_collinear_bases` or more bases leaving fewer than
+  `junction_flank_bases` (see short_flanks.py).
+- `facing_whole_primer`: a Uni12 primer at the right end (facing the
+  3' end), at an internal end, with bases of the read beyond it, is a
+  primer only if it is the whole conserved terminus without errors
+  (True: flucut's rule; a read which runs on past a primer-like site of
+  the genome).
 """
 
 from dataclasses import asdict, dataclass, fields, replace
@@ -64,11 +71,16 @@ class FlucutRules:
     genome_outside: int = 20
     genome_min_outside: int = 8
     genome_max_difference: float = 0.4
-    cut_primer_margin: int = 0
     junction_flank_bases: int = 8
     junction_flank_max_differences: int = 1
     junction_site_min_differences: int = 3
     junction_site_shift: int = 3
+    junction_collinear_bases: int = 3
+    junction_extend_match: int = 2
+    junction_extend_mismatch: int = -4
+    junction_extend_gap_open: int = 4
+    junction_extend_gap_extend: int = 2
+    facing_whole_primer: bool = True
 
 
 DEFAULT_RULES = FlucutRules()
