@@ -21,7 +21,6 @@ Every number of the tables and of their captions comes from these files.
 """
 
 import os
-import subprocess
 import sys
 
 import yaml
@@ -337,26 +336,9 @@ def tabS09(st, out):
     f.write("\n".join(errs) + "\n\\bottomrule\n\\end{longtable}\n}\n")
 
 
-def tag_commit(tag):
-  """the commit of a tag of the repository holding this script, or ''"""
-  r = subprocess.run(
-      ["git", "-C", os.path.dirname(os.path.abspath(__file__)), "rev-parse",
-       "--verify", "-q", tag + "^{commit}"],
-      capture_output=True, text=True)
-  return r.stdout.strip() if r.returncode == 0 else ""
-
-
 def flucut_release(st):
-  """flucut 0.1 (commit 840f5a76): the version flucut gave and its commit,
-  as recorded, or, when the run recorded only the checksum of the binary,
-  the commit of the release tag v<version>"""
-  version = st.v("flucut_version").split()[-1]
-  commit = st.v("flucut_commit")
-  if commit.startswith("sha256:"):
-    commit = tag_commit("v" + version) or commit
-  if commit.startswith("sha256:"):
-    return "flucut %s (binary sha256 %s)" % (version, commit[7:19])
-  return "flucut %s (commit %s)" % (version, commit[:8])
+  """flucut 1.0: the name and the version flucut gave"""
+  return "flucut %s" % st.v("flucut_version").split()[-1]
 
 
 VERSION_ITEMS = [("cutadapt", "cutadapt"),
