@@ -32,6 +32,26 @@
    most FURTHER_MAX_EDITS differences runs on past the site, after a few
    bases which differ (an insertion of the sample, errors of the read),
    and has no primer there.
+
+   The read against the genome. A read which ends at a primer-like site
+   of the genome, without a primer, carries the bases of the genome
+   there; a primer which primed there writes its own bases over them. So
+   the read bases of the match aligned to the conserved terminus (at
+   least READ_GENOME_MIN_BASES) are compared, from the place outwards,
+   with the terminus as the primer is ordered and with the genome beyond
+   the place in the reference the end is placed on (as many bases plus
+   READ_GENOME_EXTRA, the place moved by up to READ_GENOME_SHIFT bases
+   either way for a place found a base or two off), both by edit
+   distance with the outer end free (a primer cut short by the end of
+   the read is compared over the bases it has). A read closer to the
+   genome than to the primer by READ_GENOME_MARGIN or more has no primer
+   there; a tie stands, as where the genome is the primer. A sample
+   which differs from the reference at the site makes the read differ
+   from the genome too, so the call then stands. Nor is the read compared
+   where the genome differs from the terminus only in the length of runs
+   of one base (TTTT for TTT; each run counted once in both): nanopore
+   reads get those lengths wrong too often for one base to decide.
+   READ_GENOME_WINDOW bounds the bases compared.
 */
 
 #ifndef END_THREE_PRIME_H
@@ -40,6 +60,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include "amplicon.h"
+#include "primers.h"
 #include "reference.h"
 
 #define FLANK_MIN 4
@@ -49,6 +70,11 @@
 #define FURTHER_WINDOW 16
 #define FURTHER_SLACK 20
 #define FURTHER_MAX_EDITS 2
+#define READ_GENOME_MIN_BASES 6
+#define READ_GENOME_EXTRA 4
+#define READ_GENOME_SHIFT 2
+#define READ_GENOME_MARGIN 1
+#define READ_GENOME_WINDOW 48
 
 /*
    The origin of a 3' end placed inside the segment by its probe <probe>
@@ -68,5 +94,15 @@ end_origin_t end_three_prime_beside_primer(const amplicon_analyzer_t *self,
 bool end_three_prime_genome_further(const amplicon_analyzer_t *self,
     const reference_hit_t *hit, const char *outside, size_t n,
     size_t span);
+
+/*
+   Whether the read bases of the match <hit> of <primer> at a 3' end
+   placed at <ref> are closer to the genome there than to the primer
+   (see above); <outside> (<n> bases) as for end_origin_not_primer(); if
+   so, the match is not a primer
+*/
+bool end_three_prime_reads_genome(const amplicon_analyzer_t *self,
+    const primer_t *primer, const primer_hit_t *hit,
+    const reference_hit_t *ref, const char *outside, size_t n);
 
 #endif

@@ -1563,14 +1563,29 @@ read), it resumes the genome: any 16 consecutive bases after the match
 are found, with at most two differences (edit distance, the 16 bases
 anywhere in it), in the genome beyond the place, over as many bases as
 the match and the bases after it plus 20. The bases after a primer are
-its tail, an adapter or nothing, never the genome further on. A read which
-ends at a primer-like site, with fewer bases after the match, is primed
-there however closely the genome resembles the primer: the read cannot
-tell a primer annealed to such a site from one that overwrote the
-genome.
+its tail, an adapter or nothing, never the genome further on. At a 3′
+end, last, a read which ends at a primer-like site carries the bases of
+the genome there, while a primer which primed at the site writes its own
+bases over them. The read bases of the match aligned to the conserved
+terminus (at least 6) are compared, from the place outwards, with the
+terminus as the primer is ordered and with the genome beyond the place
+in the reference the end is placed on (as many bases plus 4, the place
+moved by up to 2 bases either way), by edit distance with the outer end
+free, so that a primer cut short by the end of the read is compared over
+the bases it has. A read closer to the genome than to the primer by one
+difference or more has no primer there. A tie stands: where the genome
+is the primer, or differs from it only where the read has errors, the
+read cannot tell a primer annealed to the site from one that overwrote
+the genome. Nor is the read compared where the genome differs from the
+terminus only in the length of runs of one base (TTTT for TTT; each run
+counted once in both): nanopore reads get those lengths wrong too often
+for one base to decide. A sample which differs from the reference at
+the site makes the read differ from the genome as well, and the call
+then stands.
 For an end located by its own
-probe, the test is repeated at the place of the probe in each other
-reference of the same segment and subtype which has both termini (the
+probe, the test of the bases after the match (lines 6–14) is repeated
+at the place of the probe in each other reference of the same segment
+and subtype which has both termini (the
 probe searched within 30 bases of the same distance from the terminus,
 with at most 25% errors), and the match is not a primer if it is genome
 in any of them: a sample can be closer to another reference at the site

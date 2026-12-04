@@ -10,7 +10,9 @@
 #include "edlib-iupac.h"
 #include "end-three-prime.h"
 #include "fasta.h"
+#include "iupac.h"
 #include "junction.h"
+#include "primers.h"
 #include "sequtil.h"
 
 /* the costs cost[i] of the first i bases of <probe> (<n> of them, at
@@ -111,4 +113,110 @@ bool end_three_prime_genome_further(const amplicon_analyzer_t *self,
   }
   free(genome);
   return found;
+}
+
+/* the reverse of the <n> bases of <seq> into <out> */
+static void reversed(const char *seq, long n, char *out) {
+  for (long i = 0; i < n; i++)
+    out[i] = seq[n - 1 - i];
+  out[n] = '\0';
+}
+
+/* <seq> (<n> bases) with each run of one base written once into <out>
+   (a degenerate code joins a run of a base it stands for); returns its
+   length */
+static long runs_once(const char *seq, long n, char *out) {
+  long m = 0;
+  for (long i = 0; i < n; i++) {
+    const char *a = i > 0 ? iupac_bases(seq[i]) : NULL,
+               *b = i > 0 ? iupac_bases(seq[i - 1]) : NULL;
+    if (i > 0 && (seq[i] == seq[i - 1] ||
+                  (a != NULL && b != NULL && strpbrk(a, b) != NULL)))
+      continue;
+    out[m++] = seq[i];
+  }
+  out[m] = '\0';
+  return m;
+}
+
+/* the edit distance of <query> (<m> bases, all aligned) to the start of
+   <target> (<n> bases, the rest of it free) */
+static long distance_from_start(const char *query, long m, const char *target,
+    long n) {
+  int n_pairs;
+  const EdlibEqualityPair *pairs = edlib_iupac_equalities(&n_pairs);
+  EdlibAlignResult r = edlibAlign(query, (int)m, target, (int)n,
+      edlibNewAlignConfig(-1, EDLIB_MODE_SHW, EDLIB_TASK_DISTANCE, pairs,
+                          n_pairs));
+  long d = r.editDistance;
+  edlibFreeAlignResult(r);
+  return d;
+}
+
+/* the read bases of the match <hit> aligned to the conserved terminus of
+   its primer: their number */
+static long terminus_bases(const primer_hit_t *hit) {
+  long first = hit->terminus_start > hit->start ? hit->terminus_start :
+               hit->start;
+  long last = hit->terminus_end < hit->end + 1 ? hit->terminus_end :
+              hit->end + 1;
+  return last > first ? last - first : 0;
+}
+
+/* the least edit distance of <query> (<m> bases, read outwards from the
+   place) to the genome beyond the place <hit>, the place moved by up to
+   READ_GENOME_SHIFT bases either way, over <g> bases of it (-1 if they
+   reach beyond the reference); with <runs>, each run of one base
+   counted once in both */
+static long distance_to_genome(const amplicon_analyzer_t *self,
+    const reference_hit_t *hit, const char *query, long m, long g,
+    bool runs) {
+  char genome[READ_GENOME_WINDOW + 1], rev[READ_GENOME_WINDOW + 1],
+       once[READ_GENOME_WINDOW + 1];
+  long best = -1;
+  for (long shift = -READ_GENOME_SHIFT; shift <= READ_GENOME_SHIFT;
+       shift++) {
+    if (!genome_beyond(self, hit, shift, g, genome))
+      continue;
+    reversed(genome, g, rev);
+    long n = runs ? runs_once(rev, g, once) : g;
+    long d = distance_from_start(query, m, runs ? once : rev, n);
+    if (best < 0 || d < best)
+      best = d;
+  }
+  return best;
+}
+
+bool end_three_prime_reads_genome(const amplicon_analyzer_t *self,
+    const primer_t *primer, const primer_hit_t *hit,
+    const reference_hit_t *ref, const char *outside, size_t n) {
+  long t = terminus_bases(hit), tl = (long)primer->terminus_len;
+  if (t < READ_GENOME_MIN_BASES || t > (long)n ||
+      t + READ_GENOME_EXTRA > READ_GENOME_WINDOW ||
+      tl + READ_GENOME_EXTRA > READ_GENOME_WINDOW)
+    return false;
+  /* the read, the terminus and the genome read from the place outwards:
+     the bases next to the place are compared first, and a primer cut
+     short by the end of the read over the bases it has; the terminus as
+     the primer is ordered (those of the right end are kept
+     reverse-complemented, scheme.h) */
+  char read[READ_GENOME_WINDOW + 1], term[READ_GENOME_WINDOW + 1],
+       ordered[READ_GENOME_WINDOW + 1];
+  reversed(outside + n - t, t, read);
+  if (primer->end == PRIMER_END_RIGHT)
+    primers_reverse_complement(primer->seq + primer->terminus_from,
+                               (size_t)tl, ordered);
+  else
+    memcpy(ordered, primer->seq + primer->terminus_from, (size_t)tl);
+  reversed(ordered, tl, term);
+  long to_primer = distance_from_start(read, t, term, tl);
+  long to_genome = distance_to_genome(self, ref, read, t,
+                                      t + READ_GENOME_EXTRA, false);
+  if (to_genome < 0 || to_primer - to_genome < READ_GENOME_MARGIN)
+    return false;
+  /* a genome which differs from the terminus only in the length of runs
+     of one base: the read does not tell them apart */
+  long m = runs_once(term, tl, ordered);
+  return distance_to_genome(self, ref, ordered, m, tl + READ_GENOME_EXTRA,
+                            true) != 0;
 }

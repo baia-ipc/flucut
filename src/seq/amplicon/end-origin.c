@@ -382,12 +382,15 @@ static void origin_from_inside(amplicon_analyzer_t *self, const char *seq,
       end->origin = end_three_prime_beside_primer(self, probe, n,
                                                   &end->inner);
   }
-  /* the genome further on (end-three-prime.h; the bases outside again,
-     as the probe is in the same buffer) */
+  /* the genome further on and the read against the genome
+     (end-three-prime.h; the bases outside again, as the probe is in the
+     same buffer) */
   if (right && end->origin == ORIGIN_INTERNAL) {
     out = end_origin_outside(self, seq, len, &end->hit, right, minus, &n);
     if (end_three_prime_genome_further(self, &end->inner, out, n,
-            (size_t)(end->hit.end - end->hit.start + 1)))
+            (size_t)(end->hit.end - end->hit.start + 1)) ||
+        end_three_prime_reads_genome(self, primers + end->variant,
+            &end->hit, &end->inner, out, n))
       end->origin = ORIGIN_UNKNOWN;
   }
 }

@@ -188,13 +188,27 @@ dropped (the end has no primer) when:
   differences, in the genome just beyond the place (within as many
   bases as the match and the bases after it, plus 20). The bases after
   a primer are its tail, an adapter or nothing, never the genome a few
-  bases further on.
+  bases further on;
+- at a 3' end, the read ends at a primer-like site and carries the
+  bases of the genome there, not those of the primer: a primer which
+  primed at the site writes its own bases over those of the genome. The
+  read bases of the match aligned to the conserved terminus are
+  compared (edit distance) with the terminus and with the genome beyond
+  the place, in the reference the end is placed on, the place moved by
+  up to two bases either way. A read closer to the genome by one
+  difference or more has no primer there.
 
-A read which ends at a primer-like site of the genome, with fewer than
-four bases after the match that continue the genome, is primed there,
-however closely the genome there resembles the primer: the read cannot
-tell a primer that anneals to a primer-like site from one that
-overwrote the genome, and both are internal priming.
+A read which ends at a primer-like site of the genome is primed there
+when it is as close to the primer as to the genome, or closer to the
+primer: where the genome is the primer, or differs from it only where
+the read has errors, the read cannot tell a primer that anneals to the
+site from one that overwrote the genome, and both are internal priming.
+Nor does one base decide where the genome differs from the primer only
+in the length of a run of one base (TTTT for TTT): nanopore reads get
+those lengths wrong too often. Where the sample differs from the
+reference at the site, the read differs from the reference as well,
+and the end keeps its primer: a read which merely ends there can then
+still be taken as primed.
 
 **A junction next to the primer.** A read with an internal deletion can
 keep only a few bases of the segment next to its primer, the rest of
