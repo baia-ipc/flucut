@@ -629,26 +629,36 @@ which a reference of another segment or subtype matches with as few
 errors, is not counted (line 14). References of one segment and subtype
 which match it equally well do not make it ambiguous: the probe says
 which subtype it belongs to, and the match kept stands for all of them.
-The subtype of a segment is decided before the reference, by the votes
-of all its references of each subtype together (line 17): a subtype
-whose lineages share its votes would otherwise lose to a single
+In the HA and the NA the subtype is decided before the reference, by
+the votes of all the references of each subtype together (line 17): a
+subtype whose lineages share its votes would otherwise lose to a single
 reference of another subtype with fewer votes than they have between
-them. A segment is clear if its leading subtype has at least 20 votes
-and 60% of the votes of the segment (line 19), and the reference chosen
-in it is the one with most votes of that subtype (lines 18 and 26). A
+them. The other segments are not counted by subtype, as their sequence
+does not follow the subtype of the isolate (segments are exchanged
+between viruses of different subtypes): there a subtype with many
+references would gather their votes and win over a single closer
+reference; the reference with most votes leads. A segment is clear if
+its leader has at least 20 votes and 60% of the votes of the segment
+(line 19), and the reference chosen in it is the one with most votes
+(of the leading subtype in the HA and the NA; lines 18 and 26). A
 segment that is not clear follows the subtype chosen by most clear
 segments (lines 21–22), if one of its plausible references has that
 subtype (lines 27–31); the HA and the NA never follow, as they make the
-subtype (line 29). Otherwise it takes the reference of its leading
-subtype (lines 32–33) or, with too few votes, keeps all its references
-(line 34). If a segment has too few votes, the count is
+subtype (line 29). Otherwise it takes its leading reference (lines 32–33) or, with too
+few votes, keeps all its references (line 34). The references as close
+to the reads as the chosen one, with at least half its votes (in the HA
+and the NA, of its subtype), are kept with it; a segment with too few
+votes which follows the clear ones keeps all the references of their
+subtype (lines 35–36). A sample far from every reference of a segment
+splits its votes among several of them, each close to its reads in
+other places, and its probes are placed on any of them. If a segment has too few votes, the count is
 extended once, to up to 20,000 reads (lines 7–8).
 
 > **Source:** `src/core/auto-settings.c`
 
 When a segment has several references (e.g. one per subtype, as in the
-built-in set), a readset is classified against one of them only: the
-one closest to its reads. Each segment is chosen by its own reads, since
+built-in set), a readset is classified against those closest to its
+reads only: one, or a few as close. Each segment is chosen by its own reads, since
 a reassortant is closest to references of different subtypes in
 different segments; a segment other than HA and NA whose reads do not
 single out a reference follows the segments that are clear.
@@ -680,12 +690,14 @@ CLOSEST_REFERENCES(file)
 15              // the subtype of a segment: the votes of its references counted together
                 clear = ∅
 16              for each segment s in undecided_segments
-17                  lead[s] = argmax(subtype X of refs[s], sum(votes[R] : R.subtype == X))
-18                  pick[s] = argmax(votes[R] : R in refs[s], R.subtype == lead[s])
                     best[s] = argmax(votes[refs[s]]) // the leading reference, at a tie: the first
-                    lead_votes = sum(votes[R] : R in refs[s], R.subtype == lead[s])
                     total = sum(votes[refs[s]])
-                    // with references without a subtype: pick[s] = best[s], lead_votes = votes[best[s]]
+                    if s is HA or NA // the subtype first
+17                      lead[s] = argmax(subtype X of refs[s], sum(votes[R] : R.subtype == X))
+18                      pick[s] = argmax(votes[R] : R in refs[s], R.subtype == lead[s])
+                        lead_votes = sum(votes[R] : R in refs[s], R.subtype == lead[s])
+                    else // the reference alone; also without subtypes
+                        lead[s] = best[s].subtype; pick[s] = best[s]; lead_votes = votes[best[s]]
 19                  clear = clear ∪ {s} if lead_votes ≥ 20 and lead_votes ≥ 0.6 · total
 20              // common: the subtype chosen in most clear segments (NIL if none is clear)
                 n_clear = [0, 0, 0, ...] // for each subtype
@@ -703,9 +715,15 @@ CLOSEST_REFERENCES(file)
 30                      if follow ≠ NIL
 31                          allowed[s] = {follow} // as the clear segments
 32                      elseif lead_votes ≥ 20
-33                          allowed[s] = {pick[s]} // no clear lead: the leading subtype
-34                      else INC(too_few) // s keeps all its references
-35  return allowed
+33                          allowed[s] = {pick[s]} // no clear lead: the leading reference
+34                      else INC(too_few); continue // s keeps all its references
+                    // c: the reference chosen; the references as close are kept with it
+                    // pool: lead[s] in the HA and the NA, common after a follow with
+                    // lead_votes < 20, any subtype otherwise
+35                  c = the reference in allowed[s]
+36                  allowed[s] = allowed[s] ∪ {R in refs[s] : R.subtype in pool and
+                                 (votes[R] ≥ 0.5 · votes[c] or (follow ≠ NIL and lead_votes < 20))}
+37  return allowed
 ```
 
 A read shorter than *P* gives no probe; a read so short that two of its
@@ -749,11 +767,14 @@ PB2 had no clear lead and H5N1 as a close contender, and follow H5N1;
 PB2 in the first sample, and PA and NP in both, had no clear lead and
 no close H5N1 reference, and keep the reference with most votes.
 
-Why one reference per segment: UTRs are conserved across subtypes, so a
-terminal read matches the segment of any subtype, while coding regions
-diverge, so that a noisy read start finds spurious interior matches in
-the wrong reference. One reference per segment avoids scattering the
-reads and inflating internal priming. The log (`-v`) says how each
+Why only the closest references of each segment: UTRs are conserved
+across subtypes, so a terminal read matches the segment of any subtype,
+while coding regions diverge, so that a noisy read start finds spurious
+interior matches in the wrong reference. Keeping only the closest
+references avoids scattering the reads and inflating internal priming.
+The references kept for a readset are indexed by their 10-mers on
+their own, so that the seeds of a probe are looked up among them and
+not among all the references. The log (`-v`) says how each
 reference was chosen.
 
 `--segment <s>` similarly restricts the classification to one segment,
@@ -779,7 +800,7 @@ Symbols:
 - ² Per probe: it is found through its seeds.
 - ³ One vote counter per reference, and the seed hits of one probe.
 
-The decision (lines 15–34) takes *O*(*M*) time, once per stage.
+The decision (lines 15–36) takes *O*(*M*) time, once per stage.
 
 ### Reads of a second HA or NA subtype
 
@@ -1666,6 +1687,8 @@ LOCATE(probe)
  5  for each (x, σ) in ⟨(q, "+"), (RC(q), "−")⟩
  6      for each reference R of allowed // chosen for the readset (→ A3); --segment
  7          // diagonals (position in R − position in x) of the 10-mers of x in R (→ D1)
+            // index: that of the references allowed for the readset, built once
+            // for it, so that the seeds are not looked up in all the references
             Δ = the diagonals of DIAGONALS(index, x) that are on R
  8          for each maximal run of Δ, sorted, with gaps ≤ length(x)
  9              lo = first diagonal of the run − K

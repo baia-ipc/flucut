@@ -178,8 +178,9 @@ marker_anchors_t* marker_anchors_new(const fasta_t *references,
    which must have room for MARKER_N_MARKERS pointers, is filled with
    the anchors of the first allowed reference of the segment of each
    marker which has them, or NULL where there is none. With the
-   references of several subtypes, one reference per segment is allowed
-   per sample, so these are the anchors of the subtype of that sample.
+   references of several subtypes, the references allowed for a sample
+   are the closest to it (one per segment, or a few as close), so these
+   are the anchors of a reference close to that sample.
 */
 void marker_anchors_chosen(const marker_anchors_t *self, const bool *allowed,
     const marker_reference_t **out);

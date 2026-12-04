@@ -125,7 +125,11 @@ void auto_settings_decide(auto_settings_t *self, trimmer_config_t *config,
    k-mers; a probe votes for the reference it is located in, unless
    another reference matches it as well (it then tells nothing).
 
-   A segment is clear if its reference with most votes has at least
+   In the HA and the NA the votes of the references of a subtype are
+   counted together, and the reference with most votes of the subtype
+   with most votes leads; in the other segments, whose sequence does not
+   follow the subtype of the isolate, the reference with most votes
+   leads. A segment is clear if its leader has at least
    AUTO_REFERENCE_MIN_VOTES votes and at least AUTO_REFERENCE_MIN_SHARE
    of the votes of the segment: that reference is chosen. The other
    segments, except the HA and the NA, follow the clear ones, where they
@@ -146,7 +150,16 @@ void auto_settings_decide(auto_settings_t *self, trimmer_config_t *config,
    (the sample is about as close to other references, and more reads
    would not change that), and for a segment with too few votes the
    reads up to AUTO_REFERENCE_MORE_READS are used as well; if it still
-   has too few, it keeps all its references. The choices are reported.
+   has too few, it keeps all its references.
+
+   The references as close to the reads as the chosen one are kept
+   with it: those with at least AUTO_REFERENCE_CLOSE_SHARE of its votes
+   (in the HA and the NA, of its subtype); where a segment with too few
+   votes follows the common subtype, all the references of that
+   subtype. A sample far from every reference of a segment splits its
+   votes among several of them, each close to the reads in other
+   places, and its probes are placed on any of them. The choices are
+   reported.
 
    <types>, unless NULL, is set to the types of influenza of the sample:
    the type of the references most probes were located in, where it has
@@ -195,6 +208,13 @@ size_t auto_settings_decide_references(const int *segment,
 */
 int auto_settings_common_subtype(const int *segment, const int *subtype,
     const size_t *votes, size_t n);
+
+/* Whether a reference with <ref_votes> is as close to the reads of a
+   sample as the reference chosen for its segment, with <chosen_votes>:
+   it has at least AUTO_REFERENCE_CLOSE_SHARE of its votes. Such
+   references are kept with the chosen one (see
+   auto_settings_choose_references) */
+bool auto_settings_close(size_t ref_votes, size_t chosen_votes);
 
 /* Whether a reference with <best_votes> of the <segment_votes> votes of
    its segment has a clear lead */

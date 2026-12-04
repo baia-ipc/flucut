@@ -107,8 +107,8 @@ cleavage_anchors_t* cleavage_anchors_new(const fasta_t *references,
    The anchor to use for a sample, among the references <allowed> (NULL:
    all of them; see auto_settings_choose_references()): the first HA
    reference allowed which has one, or NULL. With the references of
-   several subtypes, one HA reference is allowed per sample, so this is
-   the anchor of the subtype of that sample.
+   several subtypes, the HA references allowed for a sample are of one
+   subtype, so this is the anchor of the subtype of that sample.
 */
 const cleavage_reference_t* cleavage_anchors_chosen(
     const cleavage_anchors_t *self, const bool *allowed);

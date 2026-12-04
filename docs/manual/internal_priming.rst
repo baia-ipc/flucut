@@ -285,15 +285,15 @@ names a FASTA file to use instead of the built-in set, for instance one
 built from the seed sequences of IRMA
 (:doc:`irma`). ``-r <file>`` and ``-r off`` still override it.
 
-Each barcode (a different sample) is classified against one reference
-of each segment: the one closest to its reads. Each segment is chosen
+Each barcode (a different sample) is classified against the references
+of each segment closest to its reads: one, or a few as close. Each segment is chosen
 by its own reads, so that a reassortant gets, for each segment, the
 reference of the subtype that segment is closest to; a segment whose
 reads do not single out a reference follows the clear ones. This matters
 because the UTRs are conserved across subtypes (so a terminal read
 matches the segment of any subtype) and the coding regions diverge (so
-a read with a noisy start finds spurious interior matches); using one
-reference per segment avoids scattering the reads and inflating the
+a read with a noisy start finds spurious interior matches); using only
+the closest references of each segment avoids scattering the reads and inflating the
 internal priming.
 
 The choice is made from the first 2000 reads of the first file of the
@@ -305,16 +305,22 @@ subtype which match it equally well do not stop it from voting: it
 still says which subtype it belongs to, and the match kept stands for
 all of them.
 
-The subtype of a segment is decided first, by the votes of all its
-references of each subtype together, and then the reference within it:
-the one with most votes. Counting the subtype first matters where a
+In the HA and the NA the subtype is decided first, by the votes of all
+the references of each subtype together, and then the reference within
+it: the one with most votes. Counting the subtype first matters where a
 subtype has several references, as its lineages share its votes, and a
 single reference of another subtype would otherwise lead with fewer
-votes than they have between them.
+votes than they have between them. The other six segments are not
+counted by subtype: their sequence does not follow the subtype of the
+isolate (segments are exchanged between viruses of different subtypes),
+and a subtype with many references would gather the votes of all of
+them and win over a single reference closer to the reads. There the
+reference with most votes leads.
 
-A segment is clear if the subtype with most votes has at least 20 votes
-and at least 60% of the votes of the segment; its reference with most
-votes is chosen. The other segments follow the clear ones where they can: a
+A segment is clear if its leader (the subtype with most votes in the
+HA and the NA, the reference with most votes elsewhere) has at least 20
+votes and at least 60% of the votes of the segment; its reference with
+most votes is chosen. The other segments follow the clear ones where they can: a
 segment with too few votes takes the reference of the subtype chosen in
 most clear segments, and so does a segment without a clear lead, if
 that reference has at least half the votes of the leading one. The HA
@@ -323,12 +329,20 @@ segments do not tell (the internal genes of a reassortant are often
 closest to references of another subtype, e.g. an H5N1 with internal
 genes of low pathogenic viruses), so they are chosen by their own reads
 only.
-Otherwise a segment without a clear lead takes the reference with most
-votes of its leading subtype (common for the internal genes, which
-differ little between subtypes), and for a segment with too few votes the reads up to 20,000
+Otherwise a segment without a clear lead takes its leading reference
+(in the HA and the NA, the one with most votes of the leading subtype),
+and for a segment with too few votes the reads up to 20,000
 are used as well; if it still has too few, it keeps all its references.
+
+The references as close to the reads as the chosen one are kept with
+it: those with at least half its votes (in the HA and the NA, of its
+subtype); a segment with too few votes which follows the clear ones
+keeps all the references of their subtype. A sample far from every
+reference of a segment (e.g. a laboratory strain decades older than
+the references) splits its votes among several of them, each close to
+its reads in other places, and its probes are placed on any of them.
 The messages (``-v``) give the reference chosen for each segment, with
-its votes and how it was chosen, and how often the probes of one read
+its votes, how it was chosen and how many references are kept with it, and how often the probes of one read
 all vote for the same reference, with the number expected if each probe
 voted on its own.
 

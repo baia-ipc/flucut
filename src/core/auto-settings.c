@@ -170,12 +170,17 @@ static size_t subtype_best(const int *segment, const int *subtype,
   return best;
 }
 
-/* The reference to use for the segment <s>: the one with most votes
-   among those of the subtype with most votes in the segment, or the
-   one with most votes where the references have no subtype. The
-   subtype decides first, because the lineages of one subtype share the
-   votes of their subtype and one reference of another subtype would
-   otherwise lead with fewer.
+/* The reference to use for the segment <s>: in the HA and the NA, the
+   one with most votes among those of the subtype with most votes in
+   the segment; in the other segments, and where the references have
+   no subtype, the one with most votes. In the HA and the NA the subtype
+   decides first, because the lineages of one subtype share the votes
+   of their subtype and one reference of another subtype would
+   otherwise lead with fewer. The other segments are not counted by
+   subtype: their sequence does not follow the subtype of the isolate
+   (the segments are exchanged between viruses of different subtypes),
+   and a subtype with many references would gather the votes of all of
+   them and win over a single reference closer to the reads.
 
    <lead> and <lead_votes> take the subtype and its votes (the
    reference's own votes where there is no subtype), <total> the votes
@@ -192,8 +197,13 @@ static size_t segment_choice(const int *segment, const int *subtype,
   *clear = false;
   if (best == SIZE_MAX || n_refs < 2)
     return SIZE_MAX;
-  *lead = segment_subtype_lead(segment, subtype, votes, n, s, lead_votes);
+  if (s == AUTO_REFERENCE_HA || s == AUTO_REFERENCE_NA)
+    *lead = segment_subtype_lead(segment, subtype, votes, n, s, lead_votes);
   if (*lead < 0) {
+    /* (the subtype of the reference itself: the clear segments give the
+       subtype the others follow, see auto_settings_common_subtype) */
+    if (subtype != NULL)
+      *lead = subtype[best];
     *lead_votes = votes[best];
     *clear = segment_is_clear(votes[best], *total);
     return best;
@@ -282,6 +292,9 @@ size_t auto_settings_decide_references(const int *segment,
     bool clear = false;
     size_t chosen = segment_choice(segment, subtype, votes, n, s, &lead,
                                    &lead_votes, &unused, &clear);
+    /* the subtype the references kept must have (-1: any) */
+    int pool = s == AUTO_REFERENCE_HA || s == AUTO_REFERENCE_NA ? lead : -1;
+    bool few = false;
     if (!clear) {
       /* as the clear segments, if possible; otherwise the reference of
          the leading subtype, as more reads would not change the
@@ -290,6 +303,9 @@ size_t auto_settings_decide_references(const int *segment,
                                     common);
       if (follow != SIZE_MAX) {
         chosen = follow;
+        few = votes[best] < AUTO_REFERENCE_MIN_VOTES;
+        if (few)
+          pool = common;
       } else if (lead_votes < AUTO_REFERENCE_MIN_VOTES) {
         undecided++;
         continue;
@@ -297,9 +313,16 @@ size_t auto_settings_decide_references(const int *segment,
     }
     for (size_t i = 0; i < n; i++)
       if (segment[i] == s)
-        allowed[i] = i == chosen;
+        allowed[i] = i == chosen ||
+                     ((pool < 0 || subtype[i] == pool) &&
+                      (few || auto_settings_close(votes[i], votes[chosen])));
   }
   return undecided;
+}
+
+bool auto_settings_close(size_t ref_votes, size_t chosen_votes) {
+  return (double)ref_votes >= AUTO_REFERENCE_CLOSE_SHARE *
+                              (double)chosen_votes;
 }
 
 bool auto_settings_clear_lead(size_t best_votes, size_t segment_votes) {
@@ -379,14 +402,16 @@ static void log_references(const trimmer_config_t *config, const char *file,
   int common = auto_settings_common_subtype(segment, subtype, votes,
                                             fa->n_records);
   for (int s = 1; s <= SEGMENTS_N; s++) {
-    size_t n_refs, total, n_allowed = 0, chosen = 0;
+    size_t n_refs, total, n_allowed = 0, chosen = SIZE_MAX;
     size_t best = segment_best(segment, votes, fa->n_records, s, &n_refs,
                                &total);
     if (n_refs < 2)
       continue;
+    /* (the reference chosen: of those kept, the one with most votes) */
     for (size_t i = 0; i < fa->n_records; i++) {
       if (segment[i] == s && allowed[i]) {
-        chosen = i;
+        if (chosen == SIZE_MAX || votes[i] > votes[chosen])
+          chosen = i;
         n_allowed++;
       }
     }
@@ -397,7 +422,7 @@ static void log_references(const trimmer_config_t *config, const char *file,
       if (segment[i] == s)
         lprintf(logger, LOG_DEBUG, "votes of %s for %s: %s %zu\n", name,
                 file, fa->records[i].name, votes[i]);
-    if (n_allowed != 1) {
+    if (n_allowed == n_refs) {
       lprintf(logger, LOG_INFO, "reference of %s for %s: not chosen, too "
               "few probes (%zu) in the first %zu reads (%zu more match "
               "several references): all %zu are used\n", name, file, total,
@@ -424,11 +449,15 @@ static void log_references(const trimmer_config_t *config, const char *file,
       else
         how = "; about as close to other references";
     }
+    char others[64] = "";
+    if (n_allowed > 1)
+      snprintf(others, sizeof(others), "; kept with %zu as close",
+               n_allowed - 1);
     lprintf(logger, LOG_INFO, "reference of %s for %s: %s (%zu of %zu "
             "probes of the first %zu reads%s; %zu more match several "
-            "references)%s\n", name, file, fa->records[chosen].name,
+            "references)%s%s\n", name, file, fa->records[chosen].name,
             votes[chosen], total, n_reads, subtype_votes, ambiguous[s],
-            how);
+            how, others);
   }
 }
 
@@ -604,21 +633,22 @@ void auto_settings_test(void) {
                  1);
     test_assert(!allowed[0] && allowed[1] && !allowed[2]);
     test_assert(allowed[3] && allowed[4]);
-    /* no clear lead in segment 4 (a tie: the first is chosen), no vote
-       at all in segment 6 */
+    /* no clear lead in segment 4 (a tie: both are as close, both are
+       kept), no vote at all in segment 6 */
     const size_t tie[] = {50, 50, 0, 0, 0, 0, 0};
     test_eq_size(auto_settings_decide_references(segment, NULL, tie, 7,
                                                  allowed),
                  1);
-    test_assert(allowed[0] && !allowed[1] && !allowed[2]);
+    test_assert(allowed[0] && allowed[1] && !allowed[2]);
     test_assert(allowed[3] && allowed[4]);
     test_assert(!auto_settings_clear_lead(50, 100));
     test_assert(auto_settings_clear_lead(60, 100));
-    /* just the share needed */
-    const size_t share[] = {60, 40, 0, 30, 20, 0, 0};
+    /* just the share needed; the second reference, with more than
+       half the votes of the first, is kept with it */
+    const size_t share[] = {60, 40, 0, 30, 14, 0, 0};
     test_eq_size(auto_settings_decide_references(segment, NULL, share,
                                                  7, allowed), 0);
-    test_assert(allowed[0] && !allowed[1] && !allowed[2]);
+    test_assert(allowed[0] && allowed[1] && !allowed[2]);
     test_assert(allowed[3] && !allowed[4]);
   }
   /* the votes of the references of a subtype are counted together:
@@ -633,8 +663,9 @@ void auto_settings_test(void) {
     test_eq_size(auto_settings_decide_references(segment, subtype, votes,
                                                  5, allowed), 0);
     /* the subtype 0 has 178 votes of the 331 of the segment: it is
-       clear, and its reference with most votes is chosen */
-    test_assert(allowed[0] && !allowed[1] && !allowed[2] && !allowed[3]);
+       clear, and its reference with most votes is chosen, with the one
+       of the subtype with more than half its votes */
+    test_assert(allowed[0] && allowed[1] && !allowed[2] && !allowed[3]);
     test_assert(!allowed[4]);
     /* with the votes of the subtype 1 above the share, it is chosen */
     const size_t other[] = {30, 20, 10, 5, 200};
@@ -646,6 +677,47 @@ void auto_settings_test(void) {
     test_eq_size(auto_settings_decide_references(segment, subtype, split,
                                                  5, allowed), 0);
     test_assert(!allowed[0] && allowed[4]);
+  }
+  /* the references as close as the chosen one are kept with it: in the
+     HA (segment 4) those of its subtype, in the other segments (7)
+     those of any subtype */
+  {
+    const int segment[] = {4, 4, 4, 4, 7, 7, 7, 7};
+    const int subtype[] = {0, 0, 0, 1, 0, 0, 1, 2};
+    const size_t votes[] = {100, 60, 40, 90, 100, 30, 60, 50};
+    bool allowed[8];
+    test_eq_size(auto_settings_decide_references(segment, subtype, votes,
+                                                 8, allowed), 0);
+    test_assert(allowed[0] && allowed[1] && !allowed[2] && !allowed[3]);
+    test_assert(allowed[4] && !allowed[5] && allowed[6] && allowed[7]);
+    test_assert(auto_settings_close(50, 100));
+    test_assert(!auto_settings_close(49, 100));
+  }
+  /* outside the HA and the NA the votes are not counted by subtype: a
+     subtype with many references, each a little farther from the reads,
+     does not win over one closer reference of another subtype */
+  {
+    const int segment[] = {7, 7, 7, 7, 7};
+    const int subtype[] = {0, 0, 0, 0, 1};
+    const size_t votes[] = {30, 30, 25, 25, 80};
+    bool allowed[5];
+    test_eq_size(auto_settings_decide_references(segment, subtype, votes,
+                                                 5, allowed), 0);
+    test_assert(!allowed[0] && !allowed[1] && !allowed[2] && !allowed[3]);
+    test_assert(allowed[4]);
+  }
+  /* a segment with too few votes which follows the common subtype keeps
+     all the references of that subtype: segment 4 (HA) is clear for
+     subtype 1, segment 7 has two references of it */
+  {
+    const int segment[] = {4, 4, 7, 7, 7, 7};
+    const int subtype[] = {0, 1, 0, 1, 1, 2};
+    const size_t votes[] = {0, 90, 1, 2, 0, 0};
+    bool allowed[6];
+    test_eq_size(auto_settings_decide_references(segment, subtype, votes,
+                                                 6, allowed), 0);
+    test_assert(!allowed[0] && allowed[1]);
+    test_assert(!allowed[2] && allowed[3] && allowed[4] && !allowed[5]);
   }
   /* segments without a clear choice follow the clear ones: three
      subtypes (0, 1, 2) with a reference each in the segments 4, 6, 7
@@ -664,7 +736,9 @@ void auto_settings_test(void) {
     test_assert(!allowed[0] && allowed[1] && !allowed[2]);
     test_assert(!allowed[3] && allowed[4] && !allowed[5]);
     test_assert(!allowed[6] && allowed[7] && !allowed[8]);
-    test_assert(!allowed[9] && allowed[10] && !allowed[11]);
+    /* (in segment 8 the leader is as close as the reference of the
+       common subtype: it is kept with it) */
+    test_assert(!allowed[9] && allowed[10] && allowed[11]);
     /* in segment 8 the reference of the common subtype is not close:
        the one with most votes is chosen */
     const size_t far[] = {5, 90, 5, 0, 40, 2, 3, 0, 1, 0, 24, 50};

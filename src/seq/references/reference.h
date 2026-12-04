@@ -112,11 +112,13 @@ void reference_set_set_exhaustive(reference_set_t *self, bool exhaustive);
 
 /* Consider only the references <allowed> (one value for each reference,
    copied); NULL (the default) considers all. Each read should be
-   classified against the reference of each segment which is closest to
-   its sample (see auto_settings_choose_references()), as the other
+   classified against the references of each segment which are closest
+   to its sample (see auto_settings_choose_references()), as the other
    references of a segment, e.g. those of other subtypes, match it
    spuriously (their untranslated regions are conserved, their coding
-   regions diverge) */
+   regions diverge). The references kept are indexed on their own, so
+   that the seeded search costs in proportion to them, not to the whole
+   set. */
 void reference_set_restrict(reference_set_t *self, const bool *allowed);
 
 /* Consider only the references of the segment <segment> (1 to 8, from
