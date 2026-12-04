@@ -6,8 +6,8 @@ from sample_runner.settings import load_settings
 from sample_runner.steps import Sample, steps_to_do
 
 NAMES = ["raw_reads", "flucut", "irma_no_flucut", "irma_flucut",
-         "classifier", "irma_comparison", "predictions", "site",
-         "consensus_changes"]
+         "references", "alignments", "classifier", "irma_comparison",
+         "predictions", "site", "consensus_changes"]
 
 
 def samples(dataset, outdir="out"):
@@ -24,8 +24,16 @@ def test_steps_and_paths(dataset):
     assert "NSLOTS=2 TMPDIR=/scratch" in irma
     assert "FLU-minion ../reads/runA_barcode01.fastq.gz " \
         "runA_barcode01_IRMA" in irma
-    classifier = first.steps()[4].command
-    assert "-n runA_barcode01 -r " in classifier
+    steps = {s.name: s for s in first.steps()}
+    aligned = "out/runA/barcode01/alignments"
+    assert f"-o {aligned}/references.fasta" in steps["references"].command
+    assert "-r " in steps["references"].command     # the set given
+    assert f"--alignments {aligned} --only-align" in \
+        steps["alignments"].command
+    assert steps["alignments"].output == f"{aligned}/alignments.json"
+    classifier = steps["classifier"].command
+    assert f"-r {aligned}/references.fasta --alignments {aligned}" in \
+        classifier and "-n runA_barcode01 " in classifier
 
 
 def test_full_templates_pair_only_where_given(tmp_path, dataset):
@@ -42,7 +50,8 @@ def test_raw_reads_only_while_a_step_needs_them(tmp_path, dataset,
     first = samples(dataset)[0]
     assert steps_to_do(first)[0].name == "raw_reads"
     for step in first.steps():
-        if step.name in ("flucut", "irma_no_flucut", "classifier"):
+        if step.name in ("flucut", "irma_no_flucut", "references",
+                         "alignments", "classifier"):
             os.makedirs(os.path.dirname(step.output), exist_ok=True)
             with open(step.output, "w") as handle:
                 handle.write('{"running": false}')

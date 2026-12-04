@@ -22,5 +22,5 @@ def test_dry_run_lists_the_steps(dataset, tmp_path):
                            str(tmp_path / "out")],
                           capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
-    assert "2 samples, 18 steps to do" in done.stdout
+    assert "2 samples, 22 steps to do" in done.stdout
     assert not (tmp_path / "out").exists()

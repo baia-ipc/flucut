@@ -13,7 +13,9 @@ so the paths the outputs record are relative to it
 | `flucut` | flucut on the raw reads | `S/flucut/flucut_summary.json`, finished |
 | `irma_no_flucut` | IRMA on the raw reads | `S/irma/N_IRMA/` |
 | `irma_flucut` | IRMA on the reads flucut wrote | `S/irma/N_flucut_IRMA/` |
-| `classifier` | amplicon-classifier on the raw reads | `S/classifier/classifier_report.html` |
+| `references` | `choose-references`: one reference per segment for this sample, from the reference set | `S/alignments/references.json` |
+| `alignments` | minimap2 of the raw reads to those references, kept as `alignments.bam` beside `references.fasta` (`amplicon-classifier --only-align`) | `S/alignments/alignments.json` |
+| `classifier` | amplicon-classifier from the kept alignments | `S/classifier/classifier_report.html` |
 | `irma_comparison` | irma-before-after compare, before = `N_IRMA`, after = `N_flucut_IRMA` | `S/irma_comparison/irma_report.html` |
 | `predictions` | predictions-eval with flucut's reads and summary, and `-i` the IRMA comparison | `S/predictions/predictions_report.html` |
 | `site` | the codon of `pipeline: site:` in both IRMA runs | `S/site/<gene>_site.tsv` |
@@ -25,7 +27,11 @@ stops its sample only; its log says why.
 
 IRMA's settings file `<out>/irma_config.sh` (written by the runner)
 sends its working files to `irma_tmpdir`. Samples are locked in
-`<out>/locks/`, so that runners on several machines share them.
+`<out>/locks/`, so that runners on several machines share them. Every
+output is written under a temporary name holding the host and process,
+then renamed. The kept alignments are reused while their record
+(minimap2's version and options, the reads, the references) still
+matches; they take about 0.9 GB per million nanopore reads.
 
 ## The site table
 

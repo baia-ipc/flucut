@@ -46,6 +46,7 @@ from `pipeline:` (below).
 | `posthoc_dir` | flucut-posthoc's output: `posthoc_summary.json`, `reads.tsv.gz` |
 | `irma_dir` | IRMA on the reads written by flucut |
 | `irma_untrimmed_dir` | IRMA on the raw reads (for six samples, a run of the laboratory's made before this processing, copied into the per-sample directory) |
+| `alignments_dir` | the references chosen for the sample (`references.fasta`, `references.json`) and minimap2's alignments of the raw reads to them (`alignments.bam`, `alignments.json`), made by sample-runner's steps `references` and `alignments`; amplicon-classifier reads them instead of mapping again |
 | `log_dir` | the logs of each processing step, with GNU time |
 | `subset` | `ten samples of the timed run` for the ten samples first processed to measure the processing time (summarised apart) |
 | `subtype` | the subtype in the isolate names of the sample sheet (`isolates.tsv`), joined with `+` where a barcode's isolates differ |
@@ -95,8 +96,8 @@ per-sample directories.
 
 ## pipeline (settings of sample-runner)
 
-IRMA's module FLU-minion working in `/dev/shm`; amplicon-classifier
-choosing from `references/flu-a-references-v1.fasta`; flucut's markers
+IRMA's module FLU-minion working in `/dev/shm`; each sample's
+references chosen from flucut's current reference set; flucut's markers
 at commit f08cebf; and the site read in every IRMA run: the codon of HA
 residue 351 of the H5 reference QB222559.1
 (`references/h5_reference.fasta`), motif 346-352 (GLFGAIA), where the

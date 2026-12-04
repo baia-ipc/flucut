@@ -12,7 +12,11 @@ or relative to the directory of dataset.yaml.
   pipeline:
     irma_module: FLU-minion          # default FLU-minion
     irma_tmpdir: /dev/shm            # where IRMA works (default /dev/shm)
-    classifier_references: refs.fa   # optional: amplicon-classifier -r
+    classifier_references: refs.fa   # optional: the set each sample's
+                                     # references are chosen from
+                                     # (choose-references -r; default:
+                                     # flucut's current built-in set)
+    adapt_references: false          # optional: choose-references --adapt
     markers_commit: HEAD             # commit of metadata/markers.yaml
     threads: {flucut: 8, irma: 6, classifier: 8}
     site:                            # the codon read in every IRMA run
@@ -48,6 +52,7 @@ class Settings:
     irma_module: str = "FLU-minion"
     irma_tmpdir: str = "/dev/shm"
     classifier_references: str = ""
+    adapt_references: bool = False
     markers_commit: str = "HEAD"
     threads: dict = field(default_factory=lambda: dict(THREADS))
     site: SiteSpec | None = None
@@ -86,4 +91,5 @@ def load_settings(path: str) -> Settings:
         threads=THREADS | (given.get("threads") or {}),
         classifier_references=ds.resolve(
             given.get("classifier_references", "")),
+        adapt_references=bool(given.get("adapt_references", False)),
         site=_site(ds, given.get("site")))

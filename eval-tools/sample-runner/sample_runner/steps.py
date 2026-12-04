@@ -8,14 +8,20 @@ again. What "finished" means:
     into place only at its end; a finished run left there because that
     move failed is moved into place instead of running IRMA again, see
     irma_recovery.py);
+  - the references chosen for the sample: the record of the choice,
+    written after them;
+  - the kept alignments: their record, written last, after the BAM and
+    its references (each written under a temporary name and renamed);
   - the three packages of the mapping check: their report, written
     after their summary;
   - site, consensus: their tables (segments.tsv last).
 
 Where each step writes: the dataset may name the place, in the column
 that belongs to the step (flucut_dir, irma_untrimmed_dir, irma_dir,
-classifier_dir, irma_comparison_dir, predictions_dir, site_dir,
-consensus_dir). A step whose place is named writes there, so a run
+alignments_dir, classifier_dir, irma_comparison_dir, predictions_dir,
+site_dir, consensus_dir). The references and the alignments share
+alignments_dir, so that the BAM and its references stay together.
+A step whose place is named writes there, so a run
 finds what is already there and does not repeat it, however the
 outputs are arranged. A step whose column the dataset does not give
 writes under <output-dir>/<sample>/, and the runner works in the
@@ -110,6 +116,9 @@ class Sample:
         self.flucut_summary = f"{self.flucut_dir}/flucut_summary.json"
         self.irma_flucut = row.get("irma_dir") or \
             f"{self.base}/irma/{self.name}_flucut_IRMA"
+        self.alignments = row.get("alignments_dir") or \
+            f"{self.base}/alignments"
+        self.references = f"{self.alignments}/references.fasta"
         self.classifier = row.get("classifier_dir") or \
             f"{self.base}/classifier"
         self.irma_comparison = row.get("irma_comparison_dir") or \
@@ -182,18 +191,34 @@ class Sample:
                  lambda out: recover_irma(out, s.irma_tmpdir))]
 
     def _mapping_check(self) -> list[Step]:
-        """amplicon-classifier on the raw reads, then irma-before-after and
-        predictions-eval on its classification (see eval-tools/)."""
+        """The references of the sample (choose-references) and the
+        alignments of its raw reads, kept; amplicon-classifier from them;
+        then irma-before-after and predictions-eval on its classification
+        (see eval-tools/). Alignments kept and still valid are read, not
+        made again."""
         s = self.settings
-        refs = f"-r {s.classifier_references} " \
+        chosen_from = f"-r {s.classifier_references} " \
             if s.classifier_references else ""
+        adapt = "--adapt " if s.adapt_references else ""
         tool = f"{TIME} {PYTHON} {EVAL_TOOLS}"
+        classifier = f"{tool}/amplicon-classifier/amplicon-classifier -v " \
+            f"-j {s.threads['classifier']} -r {self.references} " \
+            f"--alignments {self.alignments}"
         comparison = self.irma_comparison
         return [
+            Step("references",
+                 f"{tool}/amplicon-classifier/choose-references -v "
+                 f"-j {s.threads['classifier']} {chosen_from}{adapt}"
+                 f"-o {self.references} {self.raw}",
+                 self._log("references"),
+                 f"{self.alignments}/references.json", _exists),
+            Step("alignments",
+                 f"{classifier} --only-align {self.raw}",
+                 self._log("alignments"),
+                 f"{self.alignments}/alignments.json", _exists),
             Step("classifier",
-                 f"{tool}/amplicon-classifier/amplicon-classifier -v "
-                 f"-j {s.threads['classifier']} -o {self.classifier} "
-                 f"-n {self.name} {refs}{self.raw}",
+                 f"{classifier} -o {self.classifier} -n {self.name} "
+                 f"{self.raw}",
                  self._log("classifier"),
                  f"{self.classifier}/classifier_report.html", _exists),
             Step("irma_comparison",
@@ -246,12 +271,13 @@ class Sample:
                 os.remove(path)
 
 
-NEEDS_RAW = {"flucut", "irma_no_flucut", "classifier"}
+NEEDS_RAW = {"flucut", "irma_no_flucut", "references", "alignments",
+             "classifier"}
 
 
 STEP_NAMES = ("raw_reads", "flucut", "irma_no_flucut", "irma_flucut",
-              "classifier", "irma_comparison", "predictions", "site",
-              "consensus_changes")
+              "references", "alignments", "classifier", "irma_comparison",
+              "predictions", "site", "consensus_changes")
 
 
 def steps_to_do(sample: Sample, only: tuple = ()) -> list[Step]:

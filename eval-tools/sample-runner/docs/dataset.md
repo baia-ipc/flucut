@@ -18,6 +18,7 @@ A tab-separated table, one row per sample:
 | `flucut_options` | optional: options added to the flucut command (`-p illumina`) |
 | `irma_untrimmed_dir` | optional: IRMA on the raw reads, made elsewhere; used instead of running step `irma_no_flucut` (it does not depend on flucut) |
 | `irma_full_templates_dir` | optional: IRMA on flucut's full templates only, made elsewhere |
+| `<step>_dir` | optional: where a step writes (`flucut_dir`, `irma_dir`, `alignments_dir`, `classifier_dir`, ...; see [outputs.md](outputs.md)); without it, under `<out>/<sample>/` |
 | `full_templates_differences_path` | optional: the positions where that run and IRMA on all of flucut's reads differ, classified elsewhere (`differences.tsv` of `studies/consensus_by_deletion_handling`) |
 
 With both optional columns, the whole-genome comparison has a second
@@ -39,7 +40,8 @@ All are optional.
 |---|---|---|
 | `irma_module` | IRMA's module | `FLU-minion` |
 | `irma_tmpdir` | where IRMA works; a finished run left there (its move into place failed) is moved into place instead of running IRMA again | `/dev/shm` |
-| `classifier_references` | the reference set amplicon-classifier chooses each segment's reference from (`-r`) | flucut's cached set |
+| `classifier_references` | the reference set `choose-references` picks each segment's reference from (`-r`) | flucut's current set |
+| `adapt_references` | `true`: `choose-references --adapt` (each reference corrected towards the sample's reads) | `false` |
 | `markers_commit` | the commit of this repository whose `metadata/markers.yaml` gives the markers of the whole-genome comparison | `HEAD` |
 | `threads` | `flucut`, `irma` (IRMA's processes), `classifier` | 8, 6, 8 |
 | `site` | the codon read in both IRMA runs (below); without it, no site step | none |
@@ -71,7 +73,6 @@ ATA (I):
     pipeline:
       irma_module: FLU-minion
       irma_tmpdir: /dev/shm
-      classifier_references: references/flu-a-references-v1.fasta
       markers_commit: f08cebf34e2ed0e472d0a97d8e44166c6888e2e9
       threads: {flucut: 8, irma: 6, classifier: 8}
       site:
