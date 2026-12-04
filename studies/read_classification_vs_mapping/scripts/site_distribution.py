@@ -34,7 +34,7 @@ import numpy as np
 import pandas as pd
 
 from end_call_tables import load_sites, sample_ids
-from summaries import ENDS, load_summaries
+from summaries import load_summaries
 from studylib.tables import read_frame
 
 MIN_READS = 50

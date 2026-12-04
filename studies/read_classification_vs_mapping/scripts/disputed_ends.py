@@ -17,8 +17,8 @@ template the amplicon reached at its two ends. The ends of the two
 methods are paired by their place in the read (as end_calls.py pairs
 them), the probe of each taken from that end of the part, and named by
 the side the mapping gives it. An end is terminal when the probe stops
-within the terminal window of the mapping (counted from the conserved
-terminus, flucut's rule) of the end of a reference record, the bases of
+at most the terminal window of the mapping (counted from the conserved
+terminus, flucut's rule) from the end of a reference record, the bases of
 the terminus the record carries left aside.
 
 Nothing is mapped again and flucut is not run again.

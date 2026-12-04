@@ -146,7 +146,7 @@ def end_call_measures() -> list[dict]:
            "denominator": f"{short}: flucut {cls}, any call of the "
                           "mapping"},
           {"measure": f"precision_primer_seen_{cls}_{short}",
-           "meaning": f"the same, over the ends the mapping calls "
+           "meaning": "the same, over the ends the mapping calls "
                       "terminal or internal",
            "numerator": both,
            "denominator": f"{short}: flucut {cls}, mapping terminal "

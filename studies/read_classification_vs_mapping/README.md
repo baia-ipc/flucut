@@ -114,7 +114,7 @@ outputs. The bootstrap seed is fixed (`scripts/end_call_tables.py`).
   runs (the samples of a run drawn together); the Wilson intervals treat
   every end as independent.
 - **Terminal window.** Both methods call an end terminal when its first
-  template base lies within the terminal window of the conserved
+  template base lies at most the terminal window from the conserved
   terminus; the mapping uses the window of `flucut_rules.py`, flucut the
   one of its run (`flucut_summary.json`). The sweep recomputes both
   calls from the distance each method measured
@@ -163,8 +163,8 @@ judgement.
 every end the two call differently (paired by their place in the read,
 as for the end calls) it takes the bases the read itself carries at that
 end of the part, the primer already removed by flucut, and locates them
-with edlib on both references: an end whose bases stop within the
-terminal window of the terminus of the segment is terminal, one whose
+with edlib on both references: an end whose bases stop at most the
+terminal window from the terminus of the segment is terminal, one whose
 bases stop farther inside is internal. It writes
 `results/disputed_ends/`:
 

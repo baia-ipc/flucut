@@ -3,13 +3,12 @@
 The references flucut located the probes in, with the bases of the
 conserved termini each record carries at its start and at its end.
 
-flucut measures the distance of a probe from the first (or last) base
-of the record; a record which carries the 12 or 13 bases of the
-conserved terminus puts a normal amplicon's probe 12 or 13 bases in.
-To compare flucut's terminal window with that of the mapping, which
-counts from the first template base after the terminus, the distances
-are corrected by these numbers. The termini are found as the mapping
-check finds them in its own references (eval-tools/amplicon-classifier).
+flucut and the mapping both measure the distance of an end from the
+first (or last) template base of its reference, after the conserved
+terminus the record carries (none in a record which begins after it).
+flucut writes the position of the probe in the record; the distance is
+that position less these bases. The termini are found as both find them
+(eval-tools/amplicon-classifier, references.py).
 
 <classifier> is the folder of amplicon-classifier in the repository.
 

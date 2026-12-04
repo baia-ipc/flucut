@@ -28,7 +28,6 @@ Writes, in manuscript/:
 import os
 import sys
 
-import numpy as np
 import pandas as pd
 
 from studylib.tables import read_frame

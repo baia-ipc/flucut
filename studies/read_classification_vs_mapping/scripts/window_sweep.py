@@ -52,7 +52,7 @@ def all_ends(results: str) -> pd.DataFrame:
 
 def at_window(call: pd.Series, distance: pd.Series, w: int) -> pd.Series:
   located = call.isin(CLASSES) & distance.notna()
-  return call.where(~located, np.where(distance < w, "terminal",
+  return call.where(~located, np.where(distance <= w, "terminal",
                                        "internal"))
 
 

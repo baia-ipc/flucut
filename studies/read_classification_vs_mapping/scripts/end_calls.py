@@ -42,7 +42,6 @@ stored call differs from the one recomputed from their distance).
 """
 
 import csv
-import dataclasses
 import gzip
 import json
 import os
@@ -51,7 +50,8 @@ import sys
 from collections import Counter
 from multiprocessing import Pool
 
-from amplicon_classifier.flucut_rules import DEFAULT_RULES, origin_of_distance
+from amplicon_classifier.flucut_rules import (origin_of_distance,
+                                           rules_of_settings)
 from amplicon_classifier.table import read_table
 from predictions_eval.end_pairs import flucut_ends, paired_ends
 from predictions_eval.flucut_tags import parse_part
@@ -96,11 +96,11 @@ def flucut_distance(position: tuple | None, refs: dict, window: int,
     return (None, ".", ".")
   ref, at, reverse = position
   length, t12, t13 = refs[ref]
-  raw = length - 1 - at if reverse else at
+  distance = (length - 1 - at if reverse else at) - (t13 if reverse else t12)
   bad["flucut ends located"] += 1
-  if (call == "terminal") != (raw < window):
+  if (call == "terminal") != (distance <= window):
     bad["flucut call not that of its distance"] += 1
-  return (clip(raw - (t13 if reverse else t12)), ref, at + 1)
+  return (clip(distance), ref, at + 1)
 
 
 def load_flucut(path: str) -> dict[str, list]:
@@ -187,11 +187,7 @@ def sample_tables(job: tuple) -> tuple[str, Counter]:
 
 def mapping_rules(summary: dict):
   """The rules of flucut the mapping used (its summary's settings)."""
-  settings = summary["settings"]
-  return dataclasses.replace(DEFAULT_RULES, **{
-      k: settings[k] for k in ("terminal_window", "error_rate",
-                               "min_truncated", "min_edge_bases",
-                               "read_end_window") if k in settings})
+  return rules_of_settings(summary["settings"])
 
 
 def _text(v) -> str:
