@@ -17,7 +17,14 @@
 #include "reference.h"
 
 /* Whether the reference <other> is <ref> itself or another reference of
-   its segment (see above) */
+   the same segment, of any subtype, both with their conserved termini:
+   a place in one of them is taken to the other by
+   reference_set_position_in() */
+bool reference_set_one_segment(const reference_set_t *self, size_t ref,
+    size_t other);
+
+/* Whether the reference <other> is <ref> itself or another reference of
+   its segment (see above): of the same segment and subtype */
 bool reference_set_same_segment(const reference_set_t *self, size_t ref,
     size_t other);
 

@@ -8,6 +8,7 @@
 #include "junction.h"
 #include "placement.h"
 #include "reference.h"
+#include "reference-segment.h"
 #include "sequtil.h"
 
 /* place on the references the kept part of a read of which no end was
@@ -37,8 +38,26 @@ void amplicon_template_span(const amplicon_t *a, size_t len, long *from,
         (minus ? (long)len - 1 - a->keep_from : a->keep_to);
 }
 
+/* the right end of <a>, if located on another reference of the segment
+   of the left end, given on the reference of the left end, at the same
+   distance from the template bound (see reference-segment.h): a sample
+   can be as close to several references of a segment, and each end of
+   a read is then located on the one it matches best */
+static void ends_on_one_reference(const reference_set_t *refs,
+    amplicon_t *a) {
+  const reference_hit_t *l = amplicon_end_position(&a->left);
+  reference_hit_t *r = a->right.found && a->right.ref.mapped ?
+                       &a->right.ref : &a->right.inner;
+  if (l == NULL || !r->mapped || r->ref_index == l->ref_index ||
+      !reference_set_one_segment(refs, l->ref_index, r->ref_index))
+    return;
+  r->ref_start = reference_set_position_in(refs, r, l->ref_index);
+  r->ref_index = l->ref_index;
+  r->ref_len = l->ref_len;
+}
+
 /* locate the junction of a read whose two ends mapped to the same
-   reference, farther apart than the template between them is long (see
+   segment, farther apart than the template between them is long (see
    "Internal deletions" in amplicon.h) */
 void amplicon_find_junction(amplicon_analyzer_t *self, const char *seq,
     size_t len, amplicon_t *a) {
@@ -46,6 +65,7 @@ void amplicon_find_junction(amplicon_analyzer_t *self, const char *seq,
   a->n_flank_cuts = 0;
   if (self->refs == NULL)
     return;
+  ends_on_one_reference(self->refs, a);
   const reference_hit_t *l = amplicon_end_position(&a->left),
                         *r = amplicon_end_position(&a->right);
   if (l == NULL || r == NULL || l->ref_index != r->ref_index ||

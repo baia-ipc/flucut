@@ -15,16 +15,24 @@ static bool has_termini(const reference_set_t *self, size_t ref) {
          last < (long)reference_set_fasta(self)->records[ref].seq_len - 1;
 }
 
+bool reference_set_one_segment(const reference_set_t *self, size_t ref,
+    size_t other) {
+  if (other == ref)
+    return true;
+  int segment = reference_index_segment(reference_set_index(self), ref);
+  return segment > 0 &&
+         reference_index_segment(reference_set_index(self), other) ==
+         segment && has_termini(self, ref) && has_termini(self, other);
+}
+
 bool reference_set_same_segment(const reference_set_t *self, size_t ref,
     size_t other) {
   if (other == ref)
     return true;
   const reference_index_t *index = reference_set_index(self);
-  int segment = reference_index_segment(index, ref),
-      subtype = reference_index_subtype(index, ref);
-  return segment > 0 && reference_index_segment(index, other) == segment &&
-         subtype >= 0 && reference_index_subtype(index, other) == subtype &&
-         has_termini(self, ref) && has_termini(self, other);
+  int subtype = reference_index_subtype(index, ref);
+  return subtype >= 0 && reference_index_subtype(index, other) == subtype &&
+         reference_set_one_segment(self, ref, other);
 }
 
 long reference_set_position_in(const reference_set_t *self,

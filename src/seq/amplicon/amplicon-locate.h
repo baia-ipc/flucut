@@ -10,7 +10,7 @@
 
    - a read of which no end was located is placed by a probe from inside
      its kept part (placement.h);
-   - a read whose two ends map to the same reference, farther apart than
+   - a read whose two ends map to the same segment, farther apart than
      the template between them is long, has the junction of its internal
      deletion located (junction.h).
 
@@ -36,7 +36,7 @@ void amplicon_template_span(const amplicon_t *a, size_t len, long *from,
     long *to);
 
 /* Locate the junction of the read <seq> (length <len>) analyzed in <a>,
-   if its two ends map to the same reference farther apart than the
+   if its two ends map to the same segment farther apart than the
    template between them is long */
 void amplicon_find_junction(amplicon_analyzer_t *self, const char *seq,
     size_t len, amplicon_t *a);

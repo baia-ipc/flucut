@@ -398,7 +398,7 @@ FLUCUT_RUN(inputs)
 
 `x.pos` is the position of an end on the reference, from its probe or
 from inside the read (A13). Steps 13 and 14 apply when both ends are
-located on the same reference, on opposite strands. FIND_JUNCTION
+located on the same segment, on opposite strands. FIND_JUNCTION
 checks that, and makes the comparison with the bases between the
 primers: the kept part can hold up to 13 terminus bases more at each
 end.
@@ -2137,7 +2137,11 @@ read from one has its two ends far apart on the reference but too few
 bases between them: DELETION_EXPECTED flags a read that is short by at
 least 70 bases, and FIND_JUNCTION then searches it for the junction of
 the deletion. Both ends must
-lie on the same reference, on opposite strands (lines 1–4). The read
+lie on the same segment, on opposite strands (lines 1–4). A sample can
+be as close to several references of a segment, which are then all kept
+for it (A3), and the two ends of a read can be located on two of
+them: the right end is then given on the reference of the left end, as
+far from the template bound on its side as in its own reference. The read
 follows the reference from its left end up to the junction, then again
 from a point further on up to its right end: these are the two flanks,
 each on its own diagonal (lines 11–12). A probe is taken from the middle
@@ -2179,7 +2183,7 @@ genomes. No base of the read is lost.
 ```
 FIND_JUNCTION(read, a)
  1  l = POSITION(a.left)
- 2  r = POSITION(a.right)
+ 2  r = POSITION(a.right), given on l.ref if on another reference of its segment
  3  if l == NIL or r == NIL or l.ref ≠ r.ref or l.strand == r.strand
  4      return NIL
  5  R = l.ref
