@@ -124,11 +124,9 @@ have more errors than R10 reads). Run it with
   ends less exact. The read identity in the report tells how close the
   adapted reference is.
 - Internal priming within the terminal window counts as terminal.
-- A read that ends at a stretch of the genome resembling a primer is
-  called primed there. Telling it apart needs the bases beyond the
-  stretch, which the method does not test; making such ends
-  undetermined would also exclude true priming at strong sites, whose
-  genome resembles the primer most.
+- An end at a stretch of the genome that reads like a primer counts as
+  internal priming: the mapping cannot, and need not, tell an annealed
+  primer from genome that reads like it.
 - The reads which do not map are described (primers, groups, a typical
   sequence), not identified.
 - The subtype is the one named by the closest reference of the set: a
