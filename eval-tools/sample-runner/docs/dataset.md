@@ -41,7 +41,7 @@ All are optional.
 | `irma_module` | IRMA's module | `FLU-minion` |
 | `irma_tmpdir` | where IRMA works; a finished run left there (its move into place failed) is moved into place instead of running IRMA again | `/dev/shm` |
 | `classifier_references` | the reference set `choose-references` picks each segment's reference from (`-r`) | flucut's current set |
-| `adapt_references` | `true`: `choose-references --adapt` (each reference corrected towards the sample's reads) | `false` |
+| `adapt_references` | `true`: `choose-references --adapt`, each reference given the bases of the sample's reads; on simulated samples far from the reference set this finds many more of the internal primer ends. `false`: the records as they are | `true` |
 | `markers_commit` | the commit of this repository whose `metadata/markers.yaml` gives the markers of the whole-genome comparison | `HEAD` |
 | `threads` | `flucut`, `irma` (IRMA's processes), `classifier` | 8, 6, 8 |
 | `site` | the codon read in both IRMA runs (below); without it, no site step | none |

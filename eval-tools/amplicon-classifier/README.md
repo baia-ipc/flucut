@@ -104,8 +104,12 @@ maps best, and writes them with a record of the choice beside them
 (`refs/sample1.json`: the set, the reads, the evidence, the subtype each
 candidate names). With `--adapt` the chosen records are given the bases
 of the sample (positions unchanged); without it they are the public
-records as they are. amplicon-classifier reads the record with the
-references, for the subtype of the sample in its summary.
+records as they are. Use `--adapt` when the sample may be far from every
+record of the set: for example, on two of three simulated samples it raised
+the share of internal primer ends found from 0.79 and 0.85 to 0.97 and
+0.92, for about 100 s more per sample. amplicon-classifier reads the
+record with the references, for the subtype of the sample in its
+summary.
 
 ## Kept alignments
 

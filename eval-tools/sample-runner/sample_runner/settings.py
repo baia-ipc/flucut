@@ -16,7 +16,7 @@ or relative to the directory of dataset.yaml.
                                      # references are chosen from
                                      # (choose-references -r; default:
                                      # flucut's current built-in set)
-    adapt_references: false          # optional: choose-references --adapt
+    adapt_references: true           # optional: choose-references --adapt
     markers_commit: HEAD             # commit of metadata/markers.yaml
     threads: {flucut: 8, irma: 6, classifier: 8}
     site:                            # the codon read in every IRMA run
@@ -52,7 +52,7 @@ class Settings:
     irma_module: str = "FLU-minion"
     irma_tmpdir: str = "/dev/shm"
     classifier_references: str = ""
-    adapt_references: bool = False
+    adapt_references: bool = True
     markers_commit: str = "HEAD"
     threads: dict = field(default_factory=lambda: dict(THREADS))
     site: SiteSpec | None = None
@@ -91,5 +91,5 @@ def load_settings(path: str) -> Settings:
         threads=THREADS | (given.get("threads") or {}),
         classifier_references=ds.resolve(
             given.get("classifier_references", "")),
-        adapt_references=bool(given.get("adapt_references", False)),
+        adapt_references=bool(given.get("adapt_references", True)),
         site=_site(ds, given.get("site")))

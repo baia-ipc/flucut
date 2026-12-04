@@ -97,7 +97,8 @@ per-sample directories.
 ## pipeline (settings of sample-runner)
 
 IRMA's module FLU-minion working in `/dev/shm`; each sample's
-references chosen from flucut's current reference set; flucut's markers
+references chosen from flucut's current reference set and adapted to
+its reads; flucut's markers
 at commit f08cebf; and the site read in every IRMA run: the codon of HA
 residue 351 of the H5 reference QB222559.1
 (`references/h5_reference.fasta`), motif 346-352 (GLFGAIA), where the
