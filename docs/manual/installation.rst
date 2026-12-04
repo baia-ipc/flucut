@@ -109,8 +109,9 @@ checks all of them.
 A large module is split into files by step, with one header for the
 rest of the program. The analysis of a read is used through
 ``amplicon.h``; its steps (``amplicon-ends.c``, ``amplicon-cut.c``,
-``amplicon-adapters.c``, ``amplicon-locate.c``) share the state of the
-analyzer through ``amplicon-analyzer.h``, which only they include. The
+``amplicon-adapters.c``, ``amplicon-locate.c``, ``amplicon-inner.c``)
+share the state of the analyzer through ``amplicon-analyzer.h``, which
+only they include. The
 unit tests of such a module are in a file of their own
 (``amplicon-test.c``, ``reference-test.c``).
 

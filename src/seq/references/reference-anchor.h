@@ -22,7 +22,7 @@
 
    The anchor gives places, not locations: the probe of each end is then
    searched there, with a higher error rate than a probe searched alone
-   (amplicon-locate.h).
+   (amplicon-inner.h).
 */
 
 #ifndef REFERENCE_ANCHOR_H

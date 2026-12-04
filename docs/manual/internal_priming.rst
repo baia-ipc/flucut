@@ -146,10 +146,16 @@ dropped (the end has no primer) when:
   broken read end by chance;
 - it is a primer-like site of the genome which the read runs through:
   at an internal location, the bases of the match differ from the
-  reference there less than from the primer; or the match and the bases outside it (8 to 20 of them)
-  differ from the reference by at most the errors of the match plus 40%
-  of those bases. The bases outside a real primer are its tail or an
-  adapter, which differ at about three in four.
+  reference there less than from the primer; or the match and the bases
+  outside it (8 to 20 of them) differ from the reference by at most the
+  errors of the match plus 40% of those bases. The bases outside a real
+  primer are its tail or an adapter, which differ at about three in
+  four. The reference is the one the probe matched best and, for an end
+  located by its own probe, each other reference of the same segment and
+  subtype, at the place where the probe is found in it (within 30 bases
+  of the same distance from the terminus, at most 25% errors): a sample
+  can be closer to another reference at the site than to the one its
+  probe matched best.
 
 **A junction next to the primer.** A read with an internal deletion can
 keep only a few bases of the segment next to its primer, the rest of

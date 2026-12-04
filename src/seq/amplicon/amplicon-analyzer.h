@@ -62,7 +62,7 @@ struct amplicon_analyzer_t {
   /* the references, if any (see amplicon_analyzer_use_references()) */
   reference_set_t *refs;
   /* the anchor of a template whose ends were not located (see
-     amplicon-locate.h) */
+     amplicon-inner.h) */
   reference_anchor_t *anchor;
   /* the segment of each reference (0: its description names none),
      read once from the descriptions: a segment-specific primer keeps

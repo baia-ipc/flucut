@@ -45,7 +45,7 @@ static bool classify_end(amplicon_analyzer_t *self, const primer_t *primer,
   end->keep_terminus = end->origin == ORIGIN_TERMINAL &&
       primers_binds_segment(primer, hit_segment(self, &end->ref));
   return !end_origin_not_primer(self, hit, end->origin, outside, n,
-                                &end->ref);
+                                &end->ref, probe, len);
 }
 
 /* an end of which the match is not a primer: no primer was found */

@@ -8,6 +8,7 @@
 #include "amplicon-analyzer.h"
 #include "amplicon-cut.h"
 #include "amplicon-ends.h"
+#include "amplicon-inner.h"
 #include "amplicon-locate.h"
 #include "end-origin.h"
 #include "fasta.h"

@@ -1519,7 +1519,13 @@ internal end, a match at a primer-like site of the genome, which the
 read runs through, is closer to the reference there than to the primer
 (line 5), or continues the reference with the bases outside it, while
 the bases outside a real primer are its tail or an adapter, which differ
-at about three in four (lines 6–9).
+at about three in four (lines 6–9). For an end located by its own
+probe, the test is repeated at the place of the probe in each other
+reference of the same segment and subtype which has both termini (the
+probe searched within 30 bases of the same distance from the terminus,
+with at most 25% errors), and the match is not a primer if it is genome
+in any of them: a sample can be closer to another reference at the site
+than to the one its probe matched best.
 
 ```
 NOT_PRIMER(x)
@@ -1934,7 +1940,7 @@ alone can match by chance (LOCATE_ENDS_FROM_INSIDE lines 10–12).
 
 > **Source:** `src/seq/reads/placement.c`; `amplicon_locate_inner_ends`,
 > `locate_from_inside`, `inner_end_position` in
-> `src/seq/amplicon/amplicon-locate.c`.
+> `src/seq/amplicon/amplicon-inner.c`.
 
 These positions serve the coverage analysis only: the trimming and the
 origins of A9 do not change.

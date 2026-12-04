@@ -156,6 +156,51 @@ static void test_junction_next_to_primer(fixture_t *f) {
   test_assert(r->right.origin != ORIGIN_TERMINAL);
 }
 
+/* a primer-like site of the genome where the reference matched best by
+   the probe differs from the read, but another reference of the segment
+   has the read's bases: the match is genome there, and not a primer */
+static void test_genome_in_other_reference(Logger *logger) {
+  enum { N = 600, AT = 400 };
+  static char interior[N + 1], best[N + 64], other[N + 64],
+              read[N + 128];
+  random_seq(interior, N, 23);
+  snprintf(best, sizeof(best), "%s%s%s", UNI12, interior, RC_UNI13);
+  /* the site, in the read: Uni12 reverse-complemented, one difference */
+  char site[] = RC_UNI12;
+  site[5] = site[5] == 'A' ? 'C' : 'A';
+  /* the other reference has the site, and three differences from the
+     read in the probe before it */
+  memcpy(other, best, sizeof(best));
+  memcpy(other + 12 + AT, site, strlen(site));
+  for (size_t i = 12 + AT - 28; i < 12 + AT; i += 6)
+    other[i] = other[i] == 'A' ? 'C' : 'A';
+  fasta_record_t records[2] = {
+    {.name = "best", .description =
+       "Influenza A virus (A/x/1/2000(H3N2)) segment 4 hemagglutinin",
+     .seq = best, .seq_len = strlen(best)},
+    {.name = "other", .description =
+       "Influenza A virus (A/y/1/2001(H3N2)) segment 4 hemagglutinin",
+     .seq = other, .seq_len = strlen(other)}};
+  fasta_t fasta = {.records = records, .n_records = 2};
+  reference_index_t *index = reference_index_new(&fasta);
+  reference_set_t *refs = reference_set_new(index,
+      REFERENCE_DEFAULT_PROBE_LEN, REFERENCE_DEFAULT_MAX_ERROR_RATE);
+  scheme_t *scheme = scheme_new_builtin(SCHEME_DEFAULT_A, logger);
+  amplicon_analyzer_t *a = amplicon_analyzer_new(scheme, 0.2,
+      TRIM_TERMINUS, AMPLICON_DEFAULT_WINDOW);
+  amplicon_analyzer_use_references(a, refs,
+                                   REFERENCE_DEFAULT_TERMINAL_WINDOW);
+  /* the read runs through the site, without a primer at its end */
+  snprintf(read, sizeof(read), "%s%.*s%s", UNI12, AT, interior, site);
+  const amplicon_t *r = amplicon_analyzer_run(a, read, strlen(read));
+  test_assert(r->left.found);
+  test_assert(!r->facing.found);
+  amplicon_analyzer_delete(a);
+  scheme_delete(scheme);
+  reference_set_delete(refs);
+  reference_index_delete(index);
+}
+
 void end_origin_test(void) {
   Logger *logger = new_logger(stderr, LOG_ERROR);
   fixture_t f;
@@ -165,5 +210,6 @@ void end_origin_test(void) {
   test_right_end(&f);
   test_junction_next_to_primer(&f);
   fixture_free(&f);
+  test_genome_in_other_reference(logger);
   delete_logger(logger);
 }

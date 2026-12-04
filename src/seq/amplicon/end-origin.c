@@ -9,6 +9,7 @@
 #include "amplicon-analyzer.h"
 #include "end-origin.h"
 #include "junction.h"
+#include "reference-segment.h"
 #include "sequtil.h"
 
 /* the fewest bases outside a match, continuing the reference, which make
@@ -20,6 +21,12 @@
    bases to continue the reference: the bases outside a real primer (its
    tail, an adapter) differ at about three in four */
 #define GENOME_MAX_DIFFERENCE 0.4
+
+/* the search of the place of a probe in the other references of its
+   segment: the slack around the place its own reference gives, and the
+   errors allowed (the sample is closer to some of them than to others) */
+#define GENOME_RECORD_SLACK 30
+#define GENOME_RECORD_MAX_ERROR_RATE 0.25
 
 /* the bases of the primer <p> beyond the conserved terminus of its end
    (a segment-specific primer of influenza B), which the probe begins
@@ -168,18 +175,11 @@ const char* end_origin_outside(amplicon_analyzer_t *self, const char *seq,
   return self->outside;
 }
 
-bool end_origin_not_primer(amplicon_analyzer_t *self,
-    const primer_hit_t *hit, end_origin_t origin, const char *outside,
-    size_t n, const reference_hit_t *ref) {
-  size_t span = (size_t)(hit->end - hit->start + 1);
-  if (origin == ORIGIN_TERMINAL)
-    return false;
-  if (hit->partial && span < AMPLICON_MIN_INSIDE)
-    return true;
-  if (origin != ORIGIN_INTERNAL)
-    return false;
-  if (span > n)
-    return false;
+/* whether the match <hit> of <span> bases, with the bases <outside>
+   (<n> of them, read towards the probe), is genome at the place before
+   the probe <ref> */
+static bool genome_at(amplicon_analyzer_t *self, const primer_hit_t *hit,
+    size_t span, const char *outside, size_t n, const reference_hit_t *ref) {
   long in_match = outside_differences(self, outside, n, span, ref);
   /* as close to the genome as to the primer, with errors from it */
   if (in_match < hit->n_errors)
@@ -190,6 +190,42 @@ bool end_origin_not_primer(amplicon_analyzer_t *self,
   long all = outside_differences(self, outside, n, n, ref);
   return (double)all <= (double)hit->n_errors +
                         GENOME_MAX_DIFFERENCE * (double)beyond;
+}
+
+/* whether the match <hit> is genome at the place of the probe <ref> in
+   another reference of its segment: the probe <probe> (<len> bases) is
+   searched there (see reference-segment.h) */
+static bool genome_in_segment(amplicon_analyzer_t *self,
+    const primer_hit_t *hit, size_t span, const char *outside, size_t n,
+    const reference_hit_t *ref, const char *probe, size_t len) {
+  for (size_t r = 0; r < reference_set_size(self->refs); r++) {
+    if (r == ref->ref_index ||
+        !reference_set_same_segment(self->refs, ref->ref_index, r))
+      continue;
+    reference_hit_t other;
+    reference_set_locate_near(self->refs, probe, len, r, ref->reverse,
+        reference_set_position_in(self->refs, ref, r), GENOME_RECORD_SLACK,
+        GENOME_RECORD_MAX_ERROR_RATE, &other);
+    if (other.mapped && genome_at(self, hit, span, outside, n, &other))
+      return true;
+  }
+  return false;
+}
+
+bool end_origin_not_primer(amplicon_analyzer_t *self,
+    const primer_hit_t *hit, end_origin_t origin, const char *outside,
+    size_t n, const reference_hit_t *ref, const char *probe, size_t len) {
+  size_t span = (size_t)(hit->end - hit->start + 1);
+  if (origin == ORIGIN_TERMINAL)
+    return false;
+  if (hit->partial && span < AMPLICON_MIN_INSIDE)
+    return true;
+  if (origin != ORIGIN_INTERNAL || span > n)
+    return false;
+  if (genome_at(self, hit, span, outside, n, ref))
+    return true;
+  return probe != NULL && len > 0 &&
+         genome_in_segment(self, hit, span, outside, n, ref, probe, len);
 }
 
 /* the probe of an end whose primer match is <hit>: at most the probe
@@ -235,7 +271,7 @@ static void origin_from_inside(amplicon_analyzer_t *self, const char *seq,
   const char *out = end_origin_outside(self, seq, len, &end->hit, right,
                                        minus, &n);
   end->origin = end_origin_not_primer(self, &end->hit, origin, out, n,
-                                      &end->inner) ?
+                                      &end->inner, NULL, 0) ?
                 ORIGIN_UNKNOWN : origin;
   /* a junction next to the primer (see above) */
   if (end->origin == ORIGIN_INTERNAL) {

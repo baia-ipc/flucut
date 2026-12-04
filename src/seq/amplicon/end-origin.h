@@ -35,7 +35,13 @@
      END_ORIGIN_MAX_OUTSIDE), it differs from the reference by at most
      its errors as a primer plus GENOME_MAX_DIFFERENCE of the bases
      outside; with fewer bases outside it, if its own bases differ less
-     from the reference than from the primer.
+     from the reference than from the primer. The genome is that of the
+     reference of the probe and, for an end located by its own probe, of
+     each other reference of the segment (reference-segment.h) at the
+     place where the probe is found there (within GENOME_RECORD_SLACK
+     bases, with at most GENOME_RECORD_MAX_ERROR_RATE errors): a sample
+     can be much closer to another reference at the site than to the one
+     its probe matched best.
 
    Such a match is dropped: the end has no primer.
 
@@ -115,16 +121,18 @@ const char* end_origin_outside(amplicon_analyzer_t *self, const char *seq,
    (mapped), is not a primer (see above): <outside> are the bases from the
    outer end of the read (at most END_ORIGIN_MAX_OUTSIDE before the match)
    to the last base of the match, <n> of them, read towards the probe (for
-   the right end, the reverse complement of the read)
+   the right end, the reverse complement of the read); <probe> (<len>
+   bases), if not NULL, is searched in the other references of the
+   segment of <ref>, and the genome compared there too
 */
 bool end_origin_not_primer(amplicon_analyzer_t *self,
     const primer_hit_t *hit, end_origin_t origin, const char *outside,
-    size_t n, const reference_hit_t *ref);
+    size_t n, const reference_hit_t *ref, const char *probe, size_t len);
 
 /*
    The origin of each end of <a> (found in the read <seq>, length <len>)
    whose primer was found but whose own probe was not located, from the
-   position of the end found from inside the read (amplicon-locate.h),
+   position of the end found from inside the read (amplicon-inner.h),
    if the bases between the end and the probe which located it agree
    with the reference: a primer of an end whose first bases differ from
    the references (a variable site of the sample) is located by the
