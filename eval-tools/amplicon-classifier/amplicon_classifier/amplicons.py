@@ -41,8 +41,7 @@ class End:
     # the last
     q: int
     hit: Hit | None
-    # terminal, internal, not_located (with a primer), undetermined;
-    # None: no primer
+    # terminal, internal (with a primer), undetermined; None: no primer
     origin: str | None
     distance: int = 0        # template bases from the conserved terminus
     control: tuple = ()      # which controls were found here
@@ -156,7 +155,7 @@ def _ends(first: Alignment, last: Alignment, ref: Reference,
     lo = _free_from(q0, flipped)
     right = call_end(rc, lo, q0, lambda q: size - 1 - last.ref_of(
         max(n - 1 - q, last.qs), False), revcomp(ref.seq), ref.t13,
-        p.oligos[1], lo == 0)
+        p.oligos[1], lo == 0, check_site=True)
     ends = []
     for side, c, oriented in (("left", left, seq), ("right", right, rc)):
         start = c.hit.start if c.hit else c.q

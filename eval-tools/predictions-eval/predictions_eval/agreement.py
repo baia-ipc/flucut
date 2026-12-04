@@ -8,7 +8,8 @@ from amplicon_classifier.flucut_classes import CATEGORIES
 from amplicon_classifier.html import pct
 from amplicon_classifier.origins import MEASURED_ORIGIN, ORIGINS, depth_stats
 
-from .flucut_names import CALLS, UNDETERMINED, MINUS, PREDICTED_ORIGIN, STRANDED
+from .flucut_names import (CALLS, MAPPING_CALLS, UNDETERMINED, MINUS,
+                           PREDICTED_ORIGIN, STRANDED)
 from .subtype import STATUS
 
 MIN_CASES = 20   # fewer cases are not judged
@@ -77,8 +78,8 @@ def _ratio(part: float, total: float) -> float | None:
 def origin_scores(origin: dict) -> dict:
     """Scores of the calls of flucut against the mapping, for each side
     of the amplicon, from the counts origin[side][flucut][mapping] (the
-    words of flucut_names.CALLS, and for the ends not compared what the
-    read is).
+    words of flucut_names.CALLS and MAPPING_CALLS, and for the ends not
+    compared what the read is).
 
     `called` and `agree` are over the ends which both call terminal or
     internal. The scores of a class are over the ends compared (paired
@@ -86,19 +87,21 @@ def origin_scores(origin: dict) -> dict:
     (TPR) over the ends the mapping calls so, the false positive rate
     (FPR) over those it calls otherwise, precision over the ends flucut
     calls so. The ends the mapping leaves undetermined are counted
-    apart (`excluded`, with flucut's calls of them)."""
+    apart (`excluded`, with flucut's calls of them). flucut's
+    not-located ends are no class of the mapping: they are reported as a
+    share of flucut's calls (`not_located_share`), not scored."""
     scores = {}
     for end, table in origin.items():
         def get(said: str, truth: str, table: dict = table) -> int:
             return table.get(said, {}).get(truth, 0)
 
         def said_as(call: str, table: dict = table) -> int:
-            return sum(get(call, truth) for truth in CALLS)
+            return sum(get(call, truth) for truth in MAPPING_CALLS)
 
         def measured_as(call: str, table: dict = table) -> int:
             return sum(get(said, call) for said in CALLS)
 
-        compared = sum(measured_as(c) for c in CALLS)
+        compared = sum(measured_as(c) for c in MAPPING_CALLS)
         excluded = {said: get(said, UNDETERMINED) for said in CALLS}
         n_excluded = sum(excluded.values())
         tt, ii = get("terminal", "terminal"), get("internal", "internal")
@@ -107,7 +110,9 @@ def origin_scores(origin: dict) -> dict:
             "called": tt + ti + it + ii, "agree": tt + ii,
             "compared": compared, "excluded": n_excluded,
             "excluded_share": _ratio(n_excluded, compared + n_excluded),
-            "excluded_by_flucut": excluded}
+            "excluded_by_flucut": excluded,
+            "not_located_called": said_as("not_located"),
+            "not_located_share": _ratio(said_as("not_located"), compared)}
         for c in ("terminal", "internal"):
             hit = get(c, c)
             scores[end].update({

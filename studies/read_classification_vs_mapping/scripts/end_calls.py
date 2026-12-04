@@ -17,8 +17,9 @@ counted under the side the mapping gives it (5' or 3'), with
   the conserved terminus (flucut's positions are on its own reference
   records; the bases of the terminus a record carries are subtracted,
   see flucut_references.py);
-- the call of the mapping, in the same words (or undetermined, an end
-  it cannot classify), and the distance of its end from the terminus.
+- the call of the mapping, in the same words but for not located,
+  which it has not (or undetermined, an end it cannot place), and the
+  distance of its end from the terminus.
   The mapping's terminal window is flucut's default
   (amplicon_classifier.flucut_classes); flucut's calls are checked at the
   window of its run.

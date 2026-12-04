@@ -3,10 +3,13 @@ from a table of end counts (columns end, flucut, mapping, ends).
 
 The scores are those of flucut's calls, with the mapping as the
 yardstick, over the ends paired by their place in the read. Both methods
-call an end in the same words: terminal, internal, not located (a primer
-whose site cannot be told), no primer. The mapping can also leave an end
-undetermined (amplicon_classifier.ends): such an end is excluded from
-every score, and counted apart (excluded_counts()).
+call an end in the same words: terminal, internal, no primer. flucut
+also calls an end not located (a primer whose site it cannot tell); the
+mapping has no such class, so it is not scored, and flucut's
+not-located ends are reported as a share of its calls with what the
+mapping says of them (not_located_counts()). The mapping can leave an
+end undetermined (amplicon_classifier.ends): such an end is excluded
+from every score, and counted apart (excluded_counts()).
 
 For a class c, over the ends the mapping classifies:
 
@@ -25,10 +28,12 @@ import pandas as pd
 from summaries import sample_rows
 from studylib.tables import read_frame
 
-# the calls of the mapping that are scored, and the one excluded
-COMPARED = ("terminal", "internal", "not located", "no primer")
+# the calls of the mapping, all scored, and the one excluded
+COMPARED = ("terminal", "internal", "no primer")
 UNDETERMINED = "undetermined"
 CLASSES = COMPARED
+# the calls of flucut
+FLUCUT_CALLS = ("terminal", "internal", "not located", "no primer")
 END_NAMES = ("5'", "3'")
 SEED = 20261128          # of every bootstrap
 REPLICATES = 2000
@@ -95,9 +100,25 @@ def excluded_counts(table: pd.DataFrame, end: str) -> dict:
   out = t[t.mapping == UNDETERMINED]
   row = {"paired": int(paired), "excluded": int(out.ends.sum()),
          "excluded_share": out.ends.sum() / paired if paired else np.nan}
-  for call in COMPARED:
+  for call in FLUCUT_CALLS:
     row["flucut_" + call.replace(" ", "_")] = int(
         out.ends[out.flucut == call].sum())
+  return row
+
+
+def not_located_counts(table: pd.DataFrame, end: str) -> dict:
+  """The ends at `end` flucut calls not located, among those the mapping
+  classifies: how many, their share of these ends, and the mapping's
+  calls of them (and how many it leaves undetermined)."""
+  t = table[table.end == end]
+  classified = t.ends[t.mapping.isin(COMPARED)].sum()
+  out = t[t.flucut == "not located"]
+  n = out.ends[out.mapping.isin(COMPARED)].sum()
+  row = {"classified": int(classified), "not_located": int(n),
+         "not_located_share": n / classified if classified else np.nan}
+  for call in (*COMPARED, UNDETERMINED):
+    row["mapping_" + call.replace(" ", "_")] = int(
+        out.ends[out.mapping == call].sum())
   return row
 
 

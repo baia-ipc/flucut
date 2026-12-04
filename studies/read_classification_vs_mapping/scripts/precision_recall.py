@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """
 TPR (recall), FPR, precision and F1 of flucut's end calls (terminal,
-internal, not located, no primer; 5' and 3' ends) against the mapping,
-over the ends the mapping classifies (definitions in end_call_tables.py).
-The ends the mapping leaves undetermined are excluded from every score
-and reported beside them: how many, their share of the paired ends, and
-what flucut called them. With intervals:
+internal, no primer; 5' and 3' ends) against the mapping, over the ends
+the mapping classifies (definitions in end_call_tables.py). The ends
+the mapping leaves undetermined are excluded from every score and
+reported beside them: how many, their share of the paired ends, and
+what flucut called them. flucut's not-located ends, a class the mapping
+has not, are reported as a share of its calls, with what the mapping
+says of them. With intervals:
 
 - a Wilson interval, which treats every end as independent and is
   therefore far too narrow: ends of one sample, and samples of one run,
@@ -23,7 +25,9 @@ Usage:
 
 Writes, in precision_recall/: pooled.tsv (one row per stratum, end and
 class), excluded.tsv (one row per stratum and end: the undetermined
-ends and flucut's calls of them), per_sample.tsv (one row per sample,
+ends and flucut's calls of them), not_located.tsv (one row per stratum
+and end: flucut's not-located ends and the mapping's calls of them),
+per_sample.tsv (one row per sample,
 segment, end and class), per_run.tsv (the same pooled per run, all
 segments), same_origin.tsv (the share of the ends both call terminal or
 internal with the same call, with its intervals) and
@@ -36,10 +40,11 @@ import sys
 import numpy as np
 import pandas as pd
 
-from end_call_tables import (CLASSES, COMPARED, END_NAMES, MIN_CASES,
-                             REPLICATES, SEED, UNDETERMINED, class_counts,
-                             excluded_counts, load_ends, run_bootstrap,
-                             run_of, sample_ids, scores, wilson)
+from end_call_tables import (CLASSES, COMPARED, END_NAMES, FLUCUT_CALLS,
+                             MIN_CASES, REPLICATES, SEED, UNDETERMINED,
+                             class_counts, excluded_counts, load_ends,
+                             not_located_counts, run_bootstrap, run_of,
+                             sample_ids, scores, wilson)
 from studylib.tables import read_frame
 
 COUNTS = ["tp", "fp", "fp_primer_seen", "fn", "tn"]
@@ -47,7 +52,6 @@ COUNTS = ["tp", "fp", "fp_primer_seen", "fn", "tn"]
 ORIGINS = ("terminal", "internal")
 SEGMENTS = ["PB2", "PB1", "PA", "HA", "NP", "NA", "M", "NS"]
 CHEMISTRIES = ["R10", "R9", "not recorded"]
-FLUCUT_CALLS = ["terminal", "internal", "not located", "no primer"]
 
 
 def stored_table(results: str) -> pd.DataFrame:
@@ -143,18 +147,17 @@ def strata(stored: pd.DataFrame, recomputed: pd.DataFrame,
   return out
 
 
-def excluded_table(stored: pd.DataFrame, recomputed: pd.DataFrame,
-                   chemistry: dict) -> pd.DataFrame:
-  """The undetermined ends of each stratum and end, with flucut's calls
-  of them."""
+def end_table(stored: pd.DataFrame, recomputed: pd.DataFrame,
+              chemistry: dict, counts, share: str) -> pd.DataFrame:
+  """One row per stratum and end, of the counts `counts(table, end)`."""
   rows = []
   for kind, name, table in strata(stored, recomputed, chemistry):
     for end in END_NAMES:
       row = {"stratum": kind, "group": name, "end": end}
-      row.update(excluded_counts(table, end))
+      row.update(counts(table, end))
       rows.append(row)
   out = pd.DataFrame(rows)
-  out["excluded_share"] = out.excluded_share.round(6)
+  out[share] = out[share].round(6)
   return out
 
 
@@ -251,8 +254,12 @@ def main(results: str) -> None:
 
   pooled_table(stored, recomputed, chemistry).to_csv(
       f"{out}/pooled.tsv", sep="\t", index=False)
-  excluded_table(stored, recomputed, chemistry).to_csv(
-      f"{out}/excluded.tsv", sep="\t", index=False)
+  end_table(stored, recomputed, chemistry, excluded_counts,
+            "excluded_share").to_csv(f"{out}/excluded.tsv", sep="\t",
+                                     index=False)
+  end_table(stored, recomputed, chemistry, not_located_counts,
+            "not_located_share").to_csv(f"{out}/not_located.tsv",
+                                        sep="\t", index=False)
   same_origin(stored, chemistry).to_csv(f"{out}/same_origin.tsv",
                                         sep="\t", index=False)
   confusion_matrix(stored).to_csv(f"{out}/confusion_matrix.tsv", sep="\t",

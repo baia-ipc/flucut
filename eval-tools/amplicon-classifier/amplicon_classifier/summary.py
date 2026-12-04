@@ -9,7 +9,9 @@ import numpy as np
 
 from . import __version__
 from .ends import (CLIP_SLACK, FLANK_MAX_DIFF, MAX_OUTER_ALIGNED,
-                   MIN_PRIMER)
+                   MIN_PRIMER, NOT_THE_PLACE, SITE_MAX_EDITS,
+                   SITE_PRIMER_END, SITE_PRIMER_END_LEN, SITE_SHIFT,
+                   TERMINAL_BASES, TERMINAL_BASES_PER_MISMATCH)
 from .flucut_classes import TERMINAL_WINDOW
 from .primers import MAX_ERRORS
 from .origins import COVER_CLASSES
@@ -210,6 +212,12 @@ def build_summary(config, params, references, evidence, counts, measured,
             "clip_slack": CLIP_SLACK, "min_primer": MIN_PRIMER,
             "max_outer_aligned": MAX_OUTER_ALIGNED,
             "flank_max_diff": FLANK_MAX_DIFF,
+            "site_max_edits": SITE_MAX_EDITS,
+            "site_primer_end": [SITE_PRIMER_END, SITE_PRIMER_END_LEN],
+            "site_shift": SITE_SHIFT,
+            "terminal_bases": list(TERMINAL_BASES),
+            "terminal_bases_per_mismatch": TERMINAL_BASES_PER_MISMATCH,
+            "not_the_place": NOT_THE_PLACE,
             "terminal_window_from": "terminus",
             "min_deletion": params.min_deletion,
             "min_aligned": params.min_aligned,

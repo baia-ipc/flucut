@@ -60,15 +60,32 @@ def test_undetermined_ends_counted_as_excluded():
       (500, 300, 200, 0)
 
 
-def test_confusion_matrix_is_square_with_the_excluded_column():
+def test_confusion_matrix_has_the_excluded_column():
+  # a row per call of flucut, a column per class of the mapping, which
+  # has no not located
   table = _ends(ENDS)
   wide = precision_recall.confusion_matrix(table)
   classes = list(ect.COMPARED)
+  assert "not located" not in classes
   assert list(wide.columns[2:2 + len(classes)]) == classes
   assert wide.columns[2 + len(classes)] == "undetermined"
   five = wide[wide.end == "5'"]
-  assert list(five.flucut) == precision_recall.FLUCUT_CALLS
+  assert list(five.flucut) == list(ect.FLUCUT_CALLS)
   assert int(five.undetermined.sum()) == 1000
+
+
+def test_not_located_ends_of_flucut_are_a_share_not_a_class():
+  rows = ENDS + [("5'", "not located", "terminal", 6),
+                 ("5'", "not located", "internal", 4),
+                 ("5'", "not located", "undetermined", 3)]
+  n = ect.not_located_counts(_ends(rows), "5'")
+  assert (n["classified"], n["not_located"]) == (110, 10)
+  assert np.isclose(n["not_located_share"], 10 / 110)
+  assert (n["mapping_terminal"], n["mapping_internal"],
+          n["mapping_undetermined"]) == (6, 4, 3)
+  # they count against the mapping's calls they fall in
+  c = ect.class_counts(_ends(rows), "5'", "terminal")
+  assert c["fn"] == 2 + 6
 
 
 def test_wilson():

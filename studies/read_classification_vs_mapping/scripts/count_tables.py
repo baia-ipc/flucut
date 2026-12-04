@@ -74,11 +74,13 @@ def main(out: str) -> None:
   ends, classes = pd.DataFrame(ends), pd.DataFrame(classes)
   ends.to_csv(f"{out}/end_origin_counts.tsv", sep="\t", index=False)
   classes.to_csv(f"{out}/read_class_counts.tsv", sep="\t", index=False)
+  # flucut's calls (rows) and the mapping's, which has no not located
   calls = ["terminal", "internal", "not located", "no primer"]
+  mapping_calls = ["terminal", "internal", "no primer", "undetermined"]
   frames = []
   for end in ENDS.values():
     wide = pooled(ends[ends.end == end], "flucut", "mapping", "ends",
-                  calls, calls + ["undetermined"])
+                  calls, mapping_calls)
     wide.insert(0, "end", end)
     frames.append(wide)
   pd.concat(frames).fillna(0).to_csv(f"{out}/end_origin_pooled.tsv",

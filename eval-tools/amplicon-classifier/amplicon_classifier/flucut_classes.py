@@ -21,8 +21,7 @@ TERMINUS_MAX_ERRORS = 2
 # the calls of an end: the place of its primer, no primer, or not
 # decided by the mapping (see ends.py)
 UNDETERMINED = "undetermined"
-END_CALLS = ("terminal", "internal", "not_located", "no primer",
-             UNDETERMINED)
+END_CALLS = ("terminal", "internal", "no primer", UNDETERMINED)
 # the categories of an amplicon: flucut's (its tag `ct`), in its order of
 # precedence, then the one of an amplicon the mapping cannot classify
 CATEGORIES = ["full", "internal_5p", "internal_3p", "deletion", "fragment",
@@ -47,7 +46,7 @@ def flucut_primer_tag(side: str, kind: str) -> str | None:
 
 def end_call(side: str, kind: str, origin: str | None) -> str:
     """The call of an end in flucut's terms: undetermined, the place of
-    its primer (terminal, internal, not_located), or no primer."""
+    its primer (terminal, internal), or no primer."""
     if origin == UNDETERMINED:
         return UNDETERMINED
     return origin if flucut_primer_tag(side, kind) and origin \

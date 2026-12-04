@@ -18,8 +18,8 @@ Columns (positions 1-based; `.` for none):
                             the first and the last template base on the
                             reference, the primer before or after it, its
                             errors, the origin of the primer (terminal,
-                            internal, not_located) or undetermined (see
-                            ends.py), the template bases
+                            internal) or undetermined (see ends.py), the
+                            template bases
                             from the conserved terminus of that side
     template_length         bases of the read between the two ends
     deletions               deleted intervals of the reference, inclusive
@@ -65,7 +65,7 @@ class TableEnd:
     pos: int
     primer: str | None
     errors: int | None
-    origin: str | None      # terminal, internal, not_located (a primer)
+    origin: str | None      # terminal, internal (a primer), undetermined
     distance: int           # template bases from the terminus
 
     @property
@@ -84,7 +84,7 @@ class TableEnd:
 
     @property
     def call(self) -> str:
-        """terminal, internal, not_located or `no primer`, in flucut's
+        """terminal, internal, `no primer` or undetermined, in flucut's
         terms (see flucut_classes.end_call())."""
         return end_call(self.side, self.kind, self.origin)
 

@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 from testing import UNI12, UNI13_RC, exact_alignment, random_seq
 from amplicon_classifier.amplicons import build_units
 from amplicon_classifier.unmapped import classify_unmapped
@@ -156,7 +158,7 @@ def test_bases_clipped_between_primer_and_alignment(reference, params):
     # the aligner may leave a few template bases unaligned next to the
     # primer; they are template, and the end lies that many bases out
     for clipped, origin, pos in ((CLIP_SLACK, "internal", 300 - CLIP_SLACK),
-                                 (CLIP_SLACK + 1, "not_located", 300)):
+                                 (CLIP_SLACK + 1, "undetermined", 300)):
         read = FLANK + UNI12 + random_seq(clipped, 7) + \
             reference.seq[300:] + revcomp(FLANK)
         aln = exact_alignment(reference, read, 42 + clipped, 300, 300)
@@ -202,8 +204,16 @@ def test_a_stretch_read_twice_is_not_joined(reference, params):
     assert junctions == ["same segment, rearranged"]
 
 
+def with_site(reference, at, site):
+    """The reference with `site` (forward strand) from `at` on: where a
+    primer anneals beyond a 3' end at `at`."""
+    seq = reference.seq[:at] + site + reference.seq[at + len(site):]
+    return replace(reference, seq=seq)
+
+
 def test_uni12_primer_at_the_3_prime_end(reference, params):
     # a Uni12-side primer annealed inside, on the other strand: flucut's ff
+    reference = with_site(reference, 300, revcomp(UNI12))
     read = FLANK + reference.seq[:300] + revcomp(UNI12) + FLANK
     aln = exact_alignment(reference, read, 30, 0, 300)
     (unit,), _, _ = units_of(reference, params, [aln])
@@ -272,8 +282,8 @@ def test_primer_whose_template_is_not_aligned(reference, params):
         revcomp(FLANK)
     aln = exact_alignment(reference, read, 82, 300, 300)
     (unit,), _, parts = units_of(reference, params, [aln])
-    assert unit.left.kind == "12" and unit.left.origin == "not_located"
-    assert unit.category == "fragment" and parts == [unit]
+    assert unit.left.kind == "12" and unit.left.origin == "undetermined"
+    assert unit.category == "undetermined" and parts == [unit]
 
 
 def test_primer_like_stretch_inside_a_read_is_not_its_end(params):
@@ -289,3 +299,50 @@ def test_primer_like_stretch_inside_a_read_is_not_its_end(params):
         aln = exact_alignment(ref, read, 0, 288 - outer, len(read))
         (unit,), _, _ = units_of(ref, params, [aln])
         assert unit.left.call == call
+
+
+def test_3_prime_internal_end_needs_a_primer_like_site(reference, params):
+    # a Uni13 primer after 300 aligned bases: internal where the genome
+    # beyond resembles the primer (4 differences, as at a real site)
+    for site, call in (("CCTGGGTTTTGCT", "internal"),
+                       (reference.seq[300:313], "undetermined")):
+        read = FLANK + reference.seq[:300] + UNI13_RC + FLANK
+        ref = with_site(reference, 300, site)
+        aln = exact_alignment(ref, read, 30, 0, 300)
+        (unit,), _, _ = units_of(ref, params, [aln])
+        assert (unit.right.call, unit.right.pos) == (call, 299)
+
+
+def test_3_prime_end_of_a_deletion_read_beside_its_primer(reference, params):
+    # 5 template bases beside the terminus between the alignment and the
+    # primer, too few to align: not a primer-like site, so the read
+    # bases beside the primer are the template at the terminus, and the
+    # read lacks the bases between
+    read = FLANK + reference.seq[:300] + reference.seq[582:] + \
+        revcomp(FLANK)
+    aln = exact_alignment(reference, read, 30, 0, 300)
+    (unit,), _, _ = units_of(reference, params, [aln])
+    assert (unit.right.origin, unit.right.pos) == ("terminal", 586)
+    assert unit.category == "deletion"
+    (start, end), = unit.deletions
+    assert start == 300 and 575 <= end <= 582
+
+
+def test_5_prime_end_needs_no_primer_like_site(reference, params):
+    # the same read at the 5' end keeps its place, inside the segment
+    read = FLANK + UNI12 + reference.seq[13:18] + reference.seq[300:] + \
+        revcomp(FLANK)
+    aln = exact_alignment(reference, read, 47, 300, 300)
+    (unit,), _, _ = units_of(reference, params, [aln])
+    assert (unit.left.origin, unit.left.pos) == ("internal", 295)
+
+
+def test_3_prime_site_whose_template_resembles_the_terminus(reference,
+                                                           params):
+    # the template before a real site reads like the template beside
+    # the terminus; the read bases are those of the place: internal
+    ref = with_site(reference, 288, reference.seq[575:587] + "CCTGGGTTTTGCT")
+    read = FLANK + ref.seq[:300] + UNI13_RC + FLANK
+    aln = exact_alignment(ref, read, 30, 0, 300)
+    (unit,), _, _ = units_of(ref, params, [aln])
+    assert (unit.right.call, unit.right.pos) == ("internal", 299)

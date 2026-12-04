@@ -35,8 +35,11 @@ import pandas as pd
 from site_distribution import FAR_LABEL, NEAR, NEAR_LABEL
 from studylib.tables import read_frame
 
-CLASSES = ["terminal", "internal", "not located", "no primer"]
-COLUMNS = CLASSES + ["undetermined", "split otherwise", "not influenza"]
+# flucut's calls of an end, and the mapping's (which has no not located)
+CALLS = ["terminal", "internal", "not located", "no primer"]
+MAPPING_CALLS = ["terminal", "internal", "no primer"]
+COLUMNS = MAPPING_CALLS + ["undetermined", "split otherwise",
+                           "not influenza"]
 READ_END_ROWS = [
     ("same_origin", "ends classified identically by both methods"),
     ("same_origin_5p", "\\quad 5$'$ ends only"),
@@ -93,8 +96,10 @@ def end_calls_table(results: str) -> str:
       "Above, the counts: one row per call of flucut, one column per "
       "call of the mapping, then the ends the mapping cannot classify "
       "(undetermined) and the ends not compared. Middle, TPR, FPR and "
-      "precision of each class over the ends the mapping classifies "
-      "(the first four columns): TPR, of the ends the mapping calls c, "
+      "precision of each class of the mapping over the ends it "
+      "classifies (the first three columns; flucut's not-located ends, "
+      "a class the mapping has not, count against its other calls and "
+      "are not scored): TPR, of the ends the mapping calls c, "
       "those flucut calls c; FPR, of the ends the mapping calls another "
       "class, those flucut calls c; in brackets, precision over the ends "
       "the mapping calls terminal or internal. Below, the undetermined "
@@ -106,17 +111,17 @@ def end_calls_table(results: str) -> str:
       "\\label{tab:end_calls}",
       "\\footnotesize",
       "\\setlength{\\tabcolsep}{3pt}",
-      "\\begin{tabular}{lrrrrrrr}",
+      "\\begin{tabular}{lrrrrrr}",
       "\\toprule",
-      " & \\multicolumn{4}{c}{call of the mapping} & & "
+      " & \\multicolumn{3}{c}{call of the mapping} & & "
       "\\multicolumn{2}{c}{not compared} \\\\",
-      "\\cmidrule(lr){2-5}\\cmidrule(lr){7-8}",
-      "call of flucut & terminal & internal & not located & no primer & "
+      "\\cmidrule(lr){2-4}\\cmidrule(lr){6-7}",
+      "call of flucut & terminal & internal & no primer & "
       "undetermined & split otherwise$^a$ & not influenza$^b$ \\\\",
       "\\midrule"]
   for end, label in (("5'", "5$'$ ends (Uni12 side)"),
                      ("3'", "3$'$ ends (Uni13 side)")):
-    lines.append(f"\\multicolumn{{8}}{{l}}{{\\textit{{{label}}}}}\\\\")
+    lines.append(f"\\multicolumn{{7}}{{l}}{{\\textit{{{label}}}}}\\\\")
     for row in matrix[matrix.end == end].itertuples(index=False):
       values = dict(zip(matrix.columns, row))
       lines.append(f"{values['flucut']} & " + " & ".join(
@@ -146,12 +151,12 @@ def end_calls_table(results: str) -> str:
       "\\toprule",
       " & & & \\multicolumn{4}{c}{call of flucut} \\\\",
       "\\cmidrule(lr){4-7}",
-      "end & undetermined & share$^c$ & " + " & ".join(CLASSES)
+      "end & undetermined & share$^c$ & " + " & ".join(CALLS)
       + " \\\\",
       "\\midrule"]
   for _, r in excluded.iterrows():
     calls = " & ".join(number(r["flucut_" + c.replace(" ", "_")])
-                       for c in CLASSES)
+                       for c in CALLS)
     lines.append(f"{tex_end(r['end'])} & {number(r.excluded)} & "
                  f"{pct(r.excluded_share, 2)} & {calls} \\\\")
   lines += [

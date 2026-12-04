@@ -8,9 +8,9 @@ method takes it for: flucut puts the left (5', Uni12-side) end of a read
 of the minus strand at the end of the read, and the mapping says from
 the alignment which side of the segment each end is. The side under
 which a pair is counted is the mapping's: the template says which end
-of the segment it is. Both calls use the same words (CALLS): the origin
-of the primer of the end (terminal, internal, not_located), or no
-primer.
+of the segment it is. Both calls use the same words: the origin of the
+primer of the end (terminal, internal), or no primer; flucut also calls
+an end not_located, and the mapping leaves one undetermined.
 
 The study read_classification_vs_mapping pairs the ends of its stored
 tables with these functions too.

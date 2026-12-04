@@ -1,5 +1,6 @@
 import json
 from collections import Counter
+from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -145,11 +146,12 @@ def test_coverage_of_several_references_is_added(reference):
 
 
 def test_scores_count_missed_and_false_primers():
-    # the same words on both sides: a call either side leaves not
-    # located, or makes without a primer, counts against the other
+    # an end flucut leaves not located or without a primer counts
+    # against its call; the mapping has no not-located class, and its
+    # undetermined ends are excluded
     origin = {"left": {
         "internal": {"internal": 8, "terminal": 1, "no primer": 1,
-                     "not_located": 2},
+                     "undetermined": 2},
         "terminal": {"terminal": 90, "internal": 2, "no primer": 10},
         "not_located": {"internal": 3, "terminal": 4},
         "no primer": {"internal": 7, "terminal": 6},
@@ -157,12 +159,15 @@ def test_scores_count_missed_and_false_primers():
     scores = origin_scores(origin)["left"]
     assert scores["called"] == 101
     assert scores["agree"] == 98
-    assert scores["internal_precision"] == 8 / 12
+    assert scores["internal_precision"] == 8 / 10
     assert scores["internal_recall"] == 8 / 20
     assert scores["terminal_precision"] == 90 / 102
     assert scores["terminal_recall"] == 90 / 101
-    assert scores["internal_called"] == 12
+    assert scores["internal_called"] == 10
     assert scores["internal_measured"] == 20
+    assert scores["excluded"] == 2
+    assert scores["not_located_called"] == 7
+    assert scores["not_located_share"] == 7 / 132
     assert origin_scores({"right": {}})["right"]["internal_recall"] is None
 
 
@@ -179,6 +184,9 @@ def test_uni12_primer_at_the_right_end(reference, params):
     """A Uni12-side primer at the right end (tags ff, of, mf) is compared
     with the right end of the mapping, the same physical end."""
     flank = random_seq(30, 31)
+    # the genome beyond the place resembles the primer, as at a site
+    reference = replace(reference, seq=reference.seq[:400] + revcomp(UNI12)
+                        + reference.seq[412:])
     template = reference.seq[12:400]
     read = flank + UNI12 + template + revcomp(UNI12) + flank
     aln = exact_alignment(reference, read, 42, 12, 388)

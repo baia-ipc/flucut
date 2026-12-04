@@ -6,7 +6,8 @@ from amplicon_classifier.origins import ORIGIN_LABELS, ORIGINS
 from amplicon_classifier.report_details import READ_LABELS, UNMAPPED_LABELS
 
 from .agreement import origin_scores, origin_table
-from .flucut_names import CALLS, CT_VALUES, SUMMARY_ENDS, UNDETERMINED
+from .flucut_names import (CALLS, CT_VALUES, MAPPING_CALLS, SUMMARY_ENDS,
+                           UNDETERMINED)
 
 BUCKETS = ["0", "1-2", "3-5", "6-20", ">20", "other reference"]
 END_TITLES = (("left", "5′ end (Uni12 side)"),
@@ -29,11 +30,13 @@ def _scores(f: dict) -> str:
         rows.append([label, sc["compared"]] + [
             _share(sc[f"{c}_{m}"]) for c in ("internal", "terminal")
             for m in ("recall", "fpr", "precision")] + [
+            _share(sc["not_located_share"]),
             sc["excluded"], _share(sc["excluded_share"]), flucut or "–"])
     return table(["end", "ends classified", "TPR", "FPR", "precision",
-                  "TPR", "FPR", "precision", "ends", "share",
-                  "flucut's calls"], rows,
+                  "TPR", "FPR", "precision", "not located by flucut",
+                  "ends", "share", "flucut's calls"], rows,
                  groups=[("", 2), ("internal", 3), ("terminal", 3),
+                         ("", 1),
                          ("undetermined by the mapping, excluded", 3)])
 
 
@@ -45,7 +48,7 @@ def _origin(f: dict) -> str:
         if counts:
             out.append(f"<h4>{label}</h4>" + cross_table(
                 "flucut \\ mapping", counts, CALLS,
-                [*CALLS, UNDETERMINED], agree))
+                [*MAPPING_CALLS, UNDETERMINED], agree))
         primers = f.get("primer", {}).get(end)
         if primers:
             out.append(cross_table("primer: flucut \\ mapping", primers,
@@ -57,7 +60,9 @@ def _origin(f: dict) -> str:
                     "(Uni12 side, 3′ end). TPR, FPR and precision are "
                     "over the ends the mapping classifies; the ends it "
                     "leaves undetermined are excluded and counted "
-                    "apart. Other: reads which do not map, "
+                    "apart. The mapping has no not-located ends: "
+                    "flucut's are given as a share of the ends "
+                    "classified, not scored. Other: reads which do not map, "
                     "or in which flucut and the mapping find different "
                     "numbers of amplicons."))
     return fold("Origin of the ends, read by read", *out,

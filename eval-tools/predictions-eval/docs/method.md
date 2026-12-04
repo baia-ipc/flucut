@@ -45,11 +45,16 @@ each, in their order in the read:
   flucut writes reads in their original orientation and puts the left
   end of a read of the minus strand (`fs` `-`) at its end. A pair is
   counted under the side the mapping gives the end (5′ or 3′), and each
-  method calls it in the same words: `terminal`, `internal`,
-  `not_located` (flucut's `unknown`: a primer whose site cannot be
-  told) or `no primer`. Precision and recall are over every end
-  compared: an end the other method leaves not located or without a
-  primer counts against the call, on both sides alike. The primers of
+  method calls it in the same words: `terminal`, `internal` or
+  `no primer`. flucut also calls an end `not_located` (its `unknown`:
+  a primer whose site it cannot tell); the mapping has no such class,
+  and leaves an end `undetermined` where it cannot say where the end
+  lies. TPR, FPR and precision of `terminal` and `internal` are over
+  the ends the mapping classifies, so that an end flucut leaves not
+  located or without a primer counts against the call; flucut's
+  not-located ends are reported as a share of its calls, with what the
+  mapping says of them, but not scored; the undetermined ends are
+  excluded and counted apart. The primers of
   the pair are counted too, by flucut's tags (`fl`, `fr`, `ff`);
 - **position**: `ml`/`mr`/`mf` against the mapped end, in buckets (0, 1-2,
   3-5, 6-20, more than 20 bases, other reference);

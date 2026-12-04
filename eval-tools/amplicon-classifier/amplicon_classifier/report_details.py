@@ -12,7 +12,7 @@ CATEGORY_LABELS = {
     "internal_3p": "primer at the 3′ end inside the segment, the 5′ end "
                    "not",
     "deletion": "internal deletion",
-    "fragment": "no primer at the 5′ end, or its site not located",
+    "fragment": "no primer at the 5′ end",
     "unplaced_amplicon": "not mapped, two primers, the length of a "
                          "segment",
     "unplaced_fragment": "not mapped, other"}
@@ -63,7 +63,7 @@ def _ends(s: dict) -> str:
                              f" of the segment)", label,
                              counts.get("terminal", 0),
                              counts.get("internal", 0),
-                             counts.get("not_located", 0), total])
+                             counts.get("undetermined", 0), total])
     offsets = s["terminal_offsets"]
     exact = {side: pct(sum(v for k, v in offsets.get(side, {}).items()
                            if abs(int(k)) <= 2),
@@ -71,7 +71,7 @@ def _ends(s: dict) -> str:
              for side in ("left", "right")}
     return fold(
         "Ends of the amplicons",
-        table(["end", "primer", "terminal", "internal", "not located",
+        table(["end", "primer", "terminal", "internal", "undetermined",
                "total"], rows,
               left=2),
         note(f"Terminal ends within 2 bases of the terminus: left "
@@ -236,10 +236,11 @@ def measured_terms(s: dict, min_depth: int = MIN_DEPTH,
     """The terms of the measured sample, those of its settings included."""
     window = s["settings"]["terminal_window"]
     return TERMS[:3] + [
-        ("terminal, internal, not located", "The origin of an end with "
+        ("terminal, internal, undetermined", "The origin of an end with "
          f"a primer: its template begins at most {window} bases from the "
          "conserved terminus of the segment, or farther inside "
-         "(internally primed), or is not aligned next to the primer."),
+         "(internally primed); undetermined where the mapping does not "
+         "say where it lies."),
         *TERMS[3:5],
         ("internal deletion", f"At least {s['settings']['min_deletion']} "
          "bases of the reference missing in the amplicon; only the bases "

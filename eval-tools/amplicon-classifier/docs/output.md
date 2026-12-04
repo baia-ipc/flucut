@@ -61,7 +61,7 @@ a read which does not map. Positions are 1-based; `.` is none.
 | `left_position`, `right_position` | first and last template base on the reference |
 | `left_primer`, `right_primer` | the primer before the left end, after the right end (`Uni12`, `Uni13`) |
 | `left_primer_errors`, `right_primer_errors` | errors in the primer |
-| `left_origin`, `right_origin` | with a primer: `terminal`, `internal` or `not_located` (the template next to the primer is not aligned); `undetermined` where the mapping cannot classify the end; `.` without a primer |
+| `left_origin`, `right_origin` | with a primer: `terminal` or `internal`; `undetermined` where the mapping cannot classify the end (with or without a primer, e.g. the template next to the primer is not aligned); `.` without a primer |
 | `left_distance`, `right_distance` | template bases from the conserved terminus of that side (0: the first base after it) |
 | `template_length` | bases of the read between the two ends |
 | `deletions` | deleted intervals of the reference (inclusive) |
@@ -82,7 +82,7 @@ from the mapping and taken in flucut's order (the first that applies):
 | `internal_5p` | a Uni12-side primer at the 5′ end, inside the segment | internally primed |
 | `internal_3p` | a primer at the 3′ end (Uni13-side, or Uni12-side on the other strand), inside the segment; the 5′ end not | internally primed |
 | `full` | a Uni12-side primer at the 5′ end, at the terminus | full template |
-| `fragment` | mapped, without a 5′ primer at a terminus or inside (no primer, or its site not located) | other |
+| `fragment` | mapped, without a 5′ primer | other |
 | `undetermined` | mapped, but the end that decides the category is undetermined (see [How it works](method.md)) | other |
 | `unplaced_amplicon` | not mapped: a primer at both ends, the length of one segment | other |
 | `unplaced_fragment` | not mapped, any other read | other |

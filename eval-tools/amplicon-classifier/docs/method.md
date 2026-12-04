@@ -76,15 +76,26 @@ between them, they are aligned on their own to the template beside the
 terminus (whole read stretch, free end on the reference): with at most
 40% differences the end is terminal and the amplicon lacks the
 reference between them and the alignment (a deletion when at least 80
-bases), otherwise the end is *not located*. At a terminus the primer
-is the terminus itself, so an alignment that covers at least 6 of its
-bases gives the end its primer, whole or cut short. An end without a
+bases), otherwise the end is *undetermined*: when the read beside a
+primer does not align, the mapping cannot say where the end lies, so it
+gives no verdict. At the 3′ end, an end
+placed inside the segment is terminal when the read bases beside its
+primer (4 to 12, at most one mismatch in 6) are the template beside the
+terminus and differ from the reference at the place at 2 bases or more:
+the read is a deletion read whose junction lies there. Otherwise it is
+internal only if the reference where its primer would lie resembles
+the primer (at most 6 edits over its length, or 3 of its 4 bases beside
+the template matching the primer's 3′ end, at the place or 1 base
+from it), and else undetermined. At a terminus the primer is the
+terminus itself, so an alignment that covers at least 6 of its bases
+gives the end its primer, whole or cut short. An end without a
 primer is *undetermined* when 6 to 11 read bases lie before its
 alignment, where a primer cut short may lie, when its alignment
 reaches the terminal window with fewer terminus bases left, where a
 primer may have been trimmed, or when another alignment of the same
-read lies there (a rearranged read); otherwise it has *no primer*. The amplicon takes
-flucut's category by flucut's precedence: `deletion`; else
+read lies there (a rearranged read); otherwise it has *no primer*.
+Each end is thus terminal, internal, without a primer, or
+undetermined. The amplicon takes flucut's category by flucut's precedence: `deletion`; else
 `internal_5p` (an internal Uni12 primer at the 5′ end); else
 `internal_3p` (an internal Uni13 or Uni12 primer at the 3′ end); else
 `full` (a terminal primer at the 5′ end); else `fragment`; it is
@@ -103,6 +114,8 @@ real deletion reads, which the simulation lacks), and then fixed:
 | `ends.CLIP_SLACK` | 5 | 2 and 10 give the same calls within 0.5% |
 | `ends.MAX_OUTER_ALIGNED` | 3 | the class definition shared with flucut: a primer-like match with 4 or more read bases beyond it that continue the genome is not a read end |
 | `ends.FLANK_MAX_DIFF` | 0.4 | random bases differ from the template beside the terminus at 40–60% (none below 40% for 40 bases or more); the flanks of deletion reads at 10–45%, most below 40% (NA 5′ ends of Run_25 barcode01: 90%; NS 3′ ends of Run_30 barcode22: 98%) |
+| `ends.TERMINAL_BASES`, `TERMINAL_BASES_PER_MISMATCH`, `NOT_THE_PLACE` | 4–12, 6, 2 | the 3′ flank of deletion reads is 4–12 bases between the primer and the junction; Nanopore errors allow one mismatch in 6; 2 differences from the reference at the place keep real sites whose own template resembles the terminus |
+| `ends.SITE_MAX_EDITS`, `SITE_PRIMER_END`, `SITE_SHIFT` | 6, 3 of 4, 1 | every listed real 3′ site passes (PA 2116, PB1 305, HA 63, NS 366, NA 729: 4–7 edits); the simulated sites (at most 5 mismatches) fail at 2.4% of their R9 ends without the shift, mostly places 1 base off, and at 0.25% with it |
 | `ends.MIN_PRIMER` | 6 | the simulation keeps a cut primer of 6 bases or more; 8 loses 1.7% of the terminal ends |
 | `flucut_classes.TERMINAL_WINDOW`, `MIN_DELETION` | 10, 80 | flucut's definitions of the classes |
 

@@ -47,10 +47,11 @@ def present_name(name: str) -> str:
 OL_TERMINAL = "terminal"
 OL_INTERNAL = "internal"
 OL_UNKNOWN = "unknown"
-# the calls of an end compared, the same for both methods: the origin of
-# its primer (flucut's `unknown` is `not_located`, the word of the
-# mapping), or no primer
+# the calls of an end by flucut: the origin of its primer (its `unknown`
+# is `not_located`: a primer whose site it cannot tell), or no primer
 CALLS = ["terminal", "internal", "not_located", "no primer"]
+# the calls of an end by the mapping, which has no not-located ends
+MAPPING_CALLS = ["terminal", "internal", "no primer"]
 # the call of an end the mapping cannot classify: excluded from the scores
 UNDETERMINED = "undetermined"
 CALL_OF_ORIGIN = {OL_TERMINAL: "terminal", OL_INTERNAL: "internal",

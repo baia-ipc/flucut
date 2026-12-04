@@ -61,7 +61,7 @@ outputs. The bootstrap seed is fixed (`scripts/end_call_tables.py`).
 | `summary_measures.tsv` | each measure pooled over the samples, with median, range, quartiles and the worst sample; for all samples and for each subset |
 | `summary_by_group.tsv` | the main measures by chemistry, subtype, role, read number, share of influenza reads, share of deletion amplicons and read quality |
 | `summary_correlations.tsv` | rank correlation of each measure with those properties |
-| `end_origin_counts.tsv`, `end_origin_pooled.tsv` | call of each amplicon end (terminal, internal, not located, no primer; undetermined for the mapping): flucut against the mapping, per sample and pooled |
+| `end_origin_counts.tsv`, `end_origin_pooled.tsv` | call of each amplicon end (terminal, internal, no primer; not located for flucut, undetermined for the mapping): flucut against the mapping, per sample and pooled |
 | `read_class_counts.tsv`, `read_class_pooled.tsv`, `read_origin_pooled.tsv` | class of each amplicon: flucut against the mapping, per sample, pooled by category and pooled by the four read origins of the flucut report |
 | `internal_sites.tsv` | the 200 largest internal priming sites of each sample, with the reads flucut reports there |
 | `recurrent_sites.tsv` | the sites merged over the samples (same reference and end, at most 5 bases apart) |
@@ -75,6 +75,7 @@ outputs. The bootstrap seed is fixed (`scripts/end_call_tables.py`).
 | `precision_recall/confusion_matrix.tsv` | the cross-table of the end calls: one row per call of flucut, one column per class of the mapping, then the undetermined ends and the ends not compared |
 | `precision_recall/pooled.tsv` | TPR (recall), FPR, precision and F1 of each class and end, with Wilson and run-bootstrap intervals, per-sample and per-run spread; all samples, each chemistry, each segment |
 | `precision_recall/excluded.tsv` | the ends the mapping leaves undetermined, per stratum and end: how many, their share of the paired ends, and flucut's calls of them |
+| `precision_recall/not_located.tsv` | the ends flucut calls not located, per stratum and end: how many, their share of the ends the mapping classifies, and the mapping's calls of them |
 | `precision_recall/per_sample.tsv`, `per_run.tsv`, `same_origin.tsv` | the same per sample and segment, per run, and the agreement on jointly classified ends with its intervals |
 | `sites/listed_sites.tsv`, `agreement_by_distance.tsv` | the sites of `internal_sites.tsv` with their distance from the terminus; the measure of `site_agreement.tsv` within and beyond the terminal window (10 bases) |
 | `sites/sites_read_by_read.tsv`, `distribution.tsv`, `recurrent_read_by_read.tsv` | every site of every sample, read by read: what flucut called the mapping's internal ends there; the distribution of the share found; the sites merged over the samples |
@@ -94,12 +95,13 @@ outputs. The bootstrap seed is fixed (`scripts/end_call_tables.py`).
   classes, because these define the classes. How it finds a primer and
   places an end is its own, read from the alignment of the whole read
   (`eval-tools/amplicon-classifier/docs/method.md`). An end with a
-  primer is *terminal*, *internal* or *not located* (a primer whose
-  template is not aligned next to it), an end without one has *no
+  primer is *terminal* or *internal*, an end without one has *no
   primer*; an amplicon is `full`, `internal_5p`, `internal_3p`,
   `deletion`, `fragment`, `unplaced_amplicon` or `unplaced_fragment`.
 - **Undetermined ends.** Where the alignment cannot tell the class of an
-  end, the mapping calls it *undetermined*. These ends are excluded from
+  end, the mapping calls it *undetermined*: so is an end whose primer
+  lies beside read bases that neither align nor match the terminus, as
+  the mapping cannot say where it lies. These ends are excluded from
   every score and reported beside every table
   (`precision_recall/excluded.tsv`): how many, their share of the paired
   ends at that side, and what flucut called them.
@@ -109,15 +111,19 @@ outputs. The bootstrap seed is fixed (`scripts/end_call_tables.py`).
   writes reads in their original orientation, the left end of a read of
   the minus strand at its end), and named by the side the mapping gives
   them. "Same origin" counts the ends both call terminal or internal.
-- **TPR, FPR, precision**, for each class (terminal, internal, not
-  located, no primer) and end, over the ends the mapping classifies:
+- **TPR, FPR, precision**, for each class of the mapping (terminal,
+  internal, no primer) and end, over the ends the mapping classifies:
   TPR (recall), of the ends the mapping calls c, those flucut calls c;
   FPR, of the ends the mapping calls another class, those flucut calls
   c; precision, of the ends flucut calls c, those the mapping calls c
   (`precision_primer_seen`: over the ends the mapping calls terminal or
   internal). FPR stays readable where a class is rare, as internal 3'
   ends are; precision does not. Ends not compared (split otherwise, not
-  influenza) are counted apart, the same way for both ends.
+  influenza) are counted apart, the same way for both ends. flucut's
+  *not located* ends (a primer whose site it cannot tell) are no class
+  of the mapping: they count against its other calls, and are reported
+  as a share of its calls with what the mapping says of them
+  (`precision_recall/not_located.tsv`), not scored.
 - **Intervals.** Samples of one sequencing run share library
   preparation, flow cell and basecalling, so they are not independent.
   The run-bootstrap intervals are percentiles of 2,000 resamples of the
@@ -192,7 +198,7 @@ classification.
 | `scripts/end_calls.py` | the ends of each sample from the per-read tables |
 | `scripts/end_call_tables.py` | loading of those tables, scores, bootstrap, the definitions of the end-call measures |
 | `scripts/check_end_calls.py` | recomputed counts against the summaries |
-| `scripts/precision_recall.py` | TPR, FPR, precision, F1, intervals, the excluded ends, confusion matrix |
+| `scripts/precision_recall.py` | TPR, FPR, precision, F1, intervals, the excluded ends, flucut's not-located ends, confusion matrix |
 | `scripts/site_distribution.py` | the per-site distribution, read by read |
 | `scripts/unconfirmed_calls.py` | internal calls the mapping cannot confirm |
 | `scripts/missed_sites.py` | the probe at the missed sites against the references |

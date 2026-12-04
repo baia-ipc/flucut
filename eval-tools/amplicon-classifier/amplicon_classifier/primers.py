@@ -26,7 +26,7 @@ from .seqio import revcomp
 MAX_ERRORS = 2
 
 # degenerate bases of the primers, and N
-_EQUALITIES = [("R", "A"), ("R", "G"), ("Y", "C"), ("Y", "T"), ("N", "A"),
+EQUALITIES = [("R", "A"), ("R", "G"), ("Y", "C"), ("Y", "T"), ("N", "A"),
                ("N", "C"), ("N", "G"), ("N", "T"), ("N", "R")]
 
 
@@ -69,7 +69,7 @@ def distance(query: str, target: str) -> int:
     if not target:
         return len(query)
     return edlib.align(query, target, mode="HW", task="distance",
-                       additionalEqualities=_EQUALITIES)["editDistance"]
+                       additionalEqualities=EQUALITIES)["editDistance"]
 
 
 def find(seq: str, first: int, last: int, oligos: tuple[Oligo, ...] =
@@ -84,7 +84,7 @@ def find(seq: str, first: int, last: int, oligos: tuple[Oligo, ...] =
         if len(target) < len(query) - MAX_ERRORS:
             continue
         found = edlib.align(query, target, mode="HW", task="locations",
-                            k=MAX_ERRORS, additionalEqualities=_EQUALITIES)
+                            k=MAX_ERRORS, additionalEqualities=EQUALITIES)
         errors = found["editDistance"]
         if errors < 0:
             continue
