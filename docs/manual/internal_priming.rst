@@ -170,9 +170,25 @@ found next to the place found (with at most 15%
 errors: the far flank), and the flank differs from the reference there
 by more than from the terminus (by a third of its bases, and at least
 three: at a site of internal priming which looks like the terminus, the
-flank is the site itself), the end is terminal; the read, whose ends
+flank is the site itself), and the read does not run on collinear with
+the reference from the rest into the flank, the end is terminal; the read, whose ends
 are then farther apart than it is long, is cut at its junction as any
 read with an internal deletion.
+
+The read runs on collinear with the reference when it continues the
+reference contiguously from the rest into the flank over three bases or
+more (an ungapped extension scoring +2 for a base which agrees and -4
+for one which differs, shifted by up to three bases for an indel of the
+read at a cost of 4 plus 2 per base), leaving fewer than eight bases of
+the flank. At a site of internal priming which looks like the terminus,
+the read is the site itself up to the primer, and only its last bases
+differ from the reference (where the sample differs, or bases of the
+primer); at a real junction the reference before the rest is unrelated
+to the flank. For example, on one R10 sample this keeps about 250 ends at
+recurrent internal sites of PB1, HA and M internal. Flanks shorter than
+eight bases are not taken, even when they agree with the terminus base by
+base: at internal sites they would make more ends terminal by mistake
+than they find junctions.
 
 The references are indexed by their k-mers (10-mers), so that the time
 hardly depends on their number; a probe without a candidate is aligned

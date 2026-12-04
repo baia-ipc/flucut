@@ -1556,10 +1556,17 @@ If it has at least 8 bases, the rest (the template bases after the
 flank, as many as the probe has, and at least 12) is located next to the
 place found with at most 15% errors (the far flank), and the flank differs from the reference before it (the fewest
 differences within 3 bases of shift) by more than from the terminus, by
-a third of its bases and at least three, the hit is moved to the terminus and the end is
-TERMINAL; the read, whose ends are then farther apart than it is long,
+a third of its bases and at least three, and the read does not run on
+collinear with the reference from the rest into the flank, the hit is
+moved to the terminus and the end is TERMINAL; the read, whose ends are then farther apart than it is long,
 is cut at its junction (A14). The same holds for an end located from
-inside the read (A13).
+inside the read (A13). The read runs on collinear when an ungapped
+extension of the rest into the flank along the reference (+2 for a base
+which agrees, −4 for one which differs; shifted by up to 3 bases at a
+cost of 4 + 2 per base) covers at least 3 bases and leaves fewer than 8
+of the flank: at a site of internal priming like the terminus the read
+is the site up to the primer, differing only in its last bases. Flanks
+under 8 bases are not taken.
 
 Both probes are read from the primer into the template. Without
 references every origin is UNKNOWN.

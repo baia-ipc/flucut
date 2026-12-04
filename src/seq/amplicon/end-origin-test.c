@@ -18,8 +18,11 @@
 
 /* the length of the segment of the tests, without its termini, the
    position in it of a site identical to the reverse complement of Uni12,
-   and that of the junction of a read with an internal deletion */
-enum { INTERIOR = 900, SITE = 500, JUNCTION = 300 };
+   that of the junction of a read with an internal deletion, and those of
+   two sites of internal priming like the termini (see
+   terminus_like_site()), at the 5' and at the 3' end of a read */
+enum { INTERIOR = 900, SITE = 500, JUNCTION = 300, SITE_5 = 600,
+       SITE_3 = 750, SITE_LIKE = 12, SITE_SAME = 5 };
 
 typedef struct {
   char interior[INTERIOR + 1];
@@ -40,16 +43,33 @@ static void random_seq(char *seq, size_t len, unsigned long state) {
   seq[len] = '\0';
 }
 
+/* the SITE_LIKE bases of <interior> from <at> made like those from
+   <like>: the SITE_SAME of them farthest from the primer, which primes
+   at the side <primer_first> (the first base, else the last), equal,
+   and every other base of the rest differing */
+static void terminus_like_site(char *interior, size_t at, size_t like,
+    bool primer_first) {
+  memcpy(interior + at, interior + like, SITE_LIKE);
+  for (size_t i = 0; i < SITE_LIKE - SITE_SAME; i += 2) {
+    size_t k = at + (primer_first ? i : SITE_LIKE - 1 - i);
+    interior[k] = interior[k] == 'A' ? 'C' : 'A';
+  }
+}
+
 /* a segment of influenza A, with its termini, whose interior has a site
-   of the sequence of the Uni12 primer reverse-complemented, and before
-   the position JUNCTION eight bases like its last eight (three
-   differences) */
+   of the sequence of the Uni12 primer reverse-complemented, before the
+   position JUNCTION eight bases like its last eight (three
+   differences), and two sites like its first and its last SITE_LIKE
+   bases */
 static void fixture_init(fixture_t *f, Logger *logger) {
   random_seq(f->interior, INTERIOR, 11);
   memcpy(f->interior + SITE, RC_UNI12, strlen(RC_UNI12));
   memcpy(f->interior + JUNCTION - 8, f->interior + INTERIOR - 8, 8);
   for (size_t i = JUNCTION - 8; i < JUNCTION; i += 3)
     f->interior[i] = f->interior[i] == 'A' ? 'C' : 'A';
+  terminus_like_site(f->interior, SITE_5, 0, true);
+  terminus_like_site(f->interior, SITE_3 - SITE_LIKE, INTERIOR - SITE_LIKE,
+                     false);
   snprintf(f->segment, sizeof(f->segment), "%s%s%s", UNI12, f->interior,
            RC_UNI13);
   f->record = (fasta_record_t){.name = NULL, .description = NULL,
@@ -218,6 +238,31 @@ static void test_long_flank_next_to_primer(fixture_t *f) {
   test_assert(r->junction.found);
 }
 
+/* a site of internal priming whose bases next to the primer are like
+   the template at the terminus, in a sample which differs from the
+   reference there (four differences in the SITE_LIKE bases before the
+   primer): the flank fits the terminus better than the site, but the
+   read runs on from the rest of its probe into the flank, collinear
+   with the reference, over JUNCTION_COLLINEAR_BASES bases or more,
+   leaving fewer than JUNCTION_FLANK_BASES of it: the end is internal,
+   at either end of the read */
+static void test_internal_site_like_terminus(fixture_t *f) {
+  char read[INTERIOR + 128];
+  snprintf(read, sizeof(read), "%s%.*s%.*s%s", UNI12,
+           SITE_3 - SITE_LIKE, f->interior, SITE_LIKE,
+           f->interior + INTERIOR - SITE_LIKE, RC_UNI13);
+  const amplicon_t *r = run(f, read);
+  test_assert(r->right.found && r->right.ref.mapped);
+  test_assert(r->right.origin == ORIGIN_INTERNAL);
+  test_assert(!r->junction.found);
+  snprintf(read, sizeof(read), "%s%.*s%s%s", UNI12, SITE_LIKE, f->interior,
+           f->interior + SITE_5 + SITE_LIKE, RC_UNI13);
+  r = run(f, read);
+  test_assert(r->left.found && r->left.ref.mapped);
+  test_assert(r->left.origin == ORIGIN_INTERNAL);
+  test_assert(!r->junction.found);
+}
+
 void end_origin_test(void) {
   Logger *logger = new_logger(stderr, LOG_ERROR);
   fixture_t f;
@@ -227,6 +272,7 @@ void end_origin_test(void) {
   test_right_end(&f);
   test_junction_next_to_primer(&f);
   test_long_flank_next_to_primer(&f);
+  test_internal_site_like_terminus(&f);
   fixture_free(&f);
   test_genome_in_other_reference(logger);
   delete_logger(logger);

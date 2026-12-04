@@ -64,17 +64,35 @@
    of the read alone), and the flank differs from the reference before
    it (with the least differences within JUNCTION_SITE_SHIFT bases) by
    more than from the terminus, by at least a third of its bases and at
-   least JUNCTION_SITE_MIN_DIFFERENCES differences, the end is
-   terminal: its position is moved to the terminus, so that the read,
+   least JUNCTION_SITE_MIN_DIFFERENCES differences, and the read does not
+   run on collinear with the reference from the rest into the flank, the
+   end is terminal: its position is moved to the terminus, so that the read,
    whose two ends are then farther apart than it is long, is searched for
    its junction and cut there as any read with an internal deletion (see
    junction.h). Some sites of internal priming are followed by bases like
    those of the template at the terminus, in a sample which differs from
    the references there: the rest of its probe then differs from the
    reference too, and the end stays internal.
+
+   The read runs on collinear with the reference if the best extension of
+   the rest into the flank, base by base without gaps (a base which
+   agrees scores JUNCTION_EXTEND_MATCH, one which differs
+   JUNCTION_EXTEND_MISMATCH; shifted by up to JUNCTION_SITE_SHIFT bases
+   for an indel of the read, at the cost of JUNCTION_EXTEND_GAP_OPEN plus
+   JUNCTION_EXTEND_GAP_EXTEND for each base of shift), covers at least
+   JUNCTION_COLLINEAR_BASES bases and leaves fewer than
+   JUNCTION_FLANK_BASES of the flank. At a site of internal priming
+   which looks like the terminus, the read is the site up to the primer,
+   and only its last bases differ from the reference; at a junction the
+   reference before the rest is unrelated to the flank, and an extension
+   of three or more bases is rare. Flanks shorter than JUNCTION_FLANK_BASES
+   are not taken, even when they agree with the terminus base by base:
+   at sites of internal priming they make more ends terminal by mistake
+   than they find junctions.
 */
 
 #define JUNCTION_FLANK_BASES 8
+#define JUNCTION_COLLINEAR_BASES 3
 #define JUNCTION_FLANK_MAX_DIFFERENCES 1
 #define JUNCTION_SITE_MIN_DIFFERENCES 3
 #define JUNCTION_SITE_SHIFT 3
@@ -83,6 +101,10 @@
 #define JUNCTION_REST_SLACK 4
 #define JUNCTION_REST_MAX_ERROR_RATE 0.15
 #define JUNCTION_PROBE_FACTOR 2
+#define JUNCTION_EXTEND_MATCH 2
+#define JUNCTION_EXTEND_MISMATCH (-4)
+#define JUNCTION_EXTEND_GAP_OPEN 4
+#define JUNCTION_EXTEND_GAP_EXTEND 2
 
 #ifndef END_ORIGIN_H
 #define END_ORIGIN_H

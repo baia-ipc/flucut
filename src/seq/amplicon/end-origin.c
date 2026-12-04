@@ -84,6 +84,35 @@ static long terminus_flank(const char *probe, long len,
   return flank;
 }
 
+/* the bases of the flank (the first <flank> of <probe>) next to the
+   rest of the probe which continue the reference <ref> from the rest,
+   located at <rest_at>: those of the best-scoring extension of the rest
+   into the flank, without gaps, a base which agrees scoring
+   JUNCTION_EXTEND_MATCH and one which differs JUNCTION_EXTEND_MISMATCH;
+   shifted by up to JUNCTION_SITE_SHIFT bases (an indel of the read),
+   at the cost of a gap */
+static long collinear_bases(const char *probe, long flank,
+    const fasta_record_t *ref, long rest_at, bool reverse) {
+  long best = 0;
+  for (long shift = -JUNCTION_SITE_SHIFT; shift <= JUNCTION_SITE_SHIFT;
+       shift++) {
+    long score = shift == 0 ? 0 : -JUNCTION_EXTEND_GAP_OPEN -
+                 JUNCTION_EXTEND_GAP_EXTEND * (shift < 0 ? -shift : shift);
+    long max = 0;
+    for (long k = 0; k < flank; k++) {
+      long at = reverse ? rest_at + 1 + shift + k : rest_at - 1 - shift - k;
+      score += differences_at(probe + flank - 1 - k, ref, at, reverse, 1) ?
+               JUNCTION_EXTEND_MISMATCH : JUNCTION_EXTEND_MATCH;
+      if (score > max) {
+        max = score;
+        if (k + 1 > best)
+          best = k + 1;
+      }
+    }
+  }
+  return best;
+}
+
 bool end_origin_flank_at_terminus(const amplicon_analyzer_t *self,
     const char *probe, size_t len, reference_hit_t *hit) {
   const fasta_record_t *ref =
@@ -106,6 +135,17 @@ bool end_origin_flank_at_terminus(const amplicon_analyzer_t *self,
       hit->reverse ? hit->ref_start - flank : hit->ref_start + flank,
       flank + JUNCTION_REST_SLACK, JUNCTION_REST_MAX_ERROR_RATE, &other);
   if (!other.mapped)
+    return false;
+  /* the read runs on from the rest into the flank, collinear with the
+     reference, over JUNCTION_COLLINEAR_BASES or more, leaving fewer than
+     JUNCTION_FLANK_BASES: at a site of internal priming, the bases next
+     to the primer are those of the site, and only the last of them
+     differ from the reference (a sample differing there, or bases of
+     the primer itself) */
+  long collinear = collinear_bases(probe, flank, ref, other.ref_start,
+                                   hit->reverse);
+  if (collinear >= JUNCTION_COLLINEAR_BASES &&
+      flank - collinear < JUNCTION_FLANK_BASES)
     return false;
   /* the flank fits the terminus clearly better than the reference before
      the rest of the probe (shifted by a few bases, for the indels of
