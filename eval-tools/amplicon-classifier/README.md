@@ -11,8 +11,11 @@ complete segment references and classifies, from the alignment, each
 amplicon end (the primer at it; terminal, internal or not located) and
 each amplicon, in flucut's own categories (`full`, `internal_5p`,
 `internal_3p`, `deletion`, `fragment`, `unplaced_amplicon`,
-`unplaced_fragment`) and by flucut's rules, so that the two compare
-name by name; and it measures the internal priming sites, the amplicon
+`unplaced_fragment`), so that the two compare name by name. It shares
+with flucut only the definitions of these classes; it detects them by
+its own simple means, from the alignment, and calls `undetermined` the
+ends and amplicons it cannot classify so (see
+[How it works](docs/method.md)). It also measures the internal priming sites, the amplicon
 lengths and the coverage by read origin.
 
 Its per-read table and summary are the evidence the comparison packages
@@ -69,13 +72,7 @@ The reads written by flucut can be given instead: coverage, positions
 and deletions are measured all the same, but the primers are gone, so
 the origin of the ends cannot be told from them.
 
-Settings: `--error-rate` (errors in a primer, as a share of its length),
-`--terminal-window` (an end whose template begins at most this many
-bases from the conserved terminus is terminal), `--min-edge-bases` (a
-primer overhanging the edge of a read with fewer bases inside it is
-kept only at a terminal end); their defaults
-are flucut's, set in `amplicon_classifier/flucut_rules.py`.
-`--min-deletion` (the smallest internal deletion, 80 bases, as flucut),
+Settings: `--min-deletion` (the smallest internal deletion, 80 bases, as flucut),
 `--max-site-mismatches` (an internal priming site whose template differs
 from the primer at more bases is not listed, 5; `all` lists every
 site).

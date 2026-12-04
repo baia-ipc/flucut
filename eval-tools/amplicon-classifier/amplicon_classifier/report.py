@@ -35,7 +35,7 @@ def head(s: dict, title: str, program: str, rows: list[list],
     rows = rows + [
         ["primers", primers],
         ["classification", f"primer errors up to "
-         f"{settings['error_rate']:.0%} of the primer; terminal: "
+         f"{settings['max_errors']}; terminal: "
          f"at most {settings['terminal_window']} bases from the "
          f"conserved terminus; deletion: at least "
          f"{settings['min_deletion']} bases"]]

@@ -6,7 +6,7 @@ from amplicon_classifier.origins import ORIGIN_LABELS, ORIGINS
 from amplicon_classifier.report_details import READ_LABELS, UNMAPPED_LABELS
 
 from .agreement import origin_scores, origin_table
-from .flucut_names import CALLS, CT_VALUES, SUMMARY_ENDS
+from .flucut_names import CALLS, CT_VALUES, SUMMARY_ENDS, UNDETERMINED
 
 BUCKETS = ["0", "1-2", "3-5", "6-20", ">20", "other reference"]
 END_TITLES = (("left", "5′ end (Uni12 side)"),
@@ -22,17 +22,19 @@ def _scores(f: dict) -> str:
     rows = []
     for end, sc in origin_scores(f["origin"]).items():
         label = dict(END_TITLES).get(end)
-        if not label or not sc["called"]:
+        if not label or not sc["compared"]:
             continue
-        rows.append([label, sc["called"], pct(sc["agree"], sc["called"], 2),
-                     _share(sc["internal_precision"]),
-                     _share(sc["internal_recall"]),
-                     _share(sc["terminal_precision"]),
-                     _share(sc["terminal_recall"])])
-    return table(["end", "ends called by both", "same origin",
-                  "confirmed", "found by flucut", "confirmed",
-                  "found by flucut"], rows,
-                 groups=[("", 3), ("internal", 2), ("terminal", 2)])
+        flucut = ", ".join(f"{c} {n:,}" for c, n in
+                           sc["excluded_by_flucut"].items() if n)
+        rows.append([label, sc["compared"]] + [
+            _share(sc[f"{c}_{m}"]) for c in ("internal", "terminal")
+            for m in ("recall", "fpr", "precision")] + [
+            sc["excluded"], _share(sc["excluded_share"]), flucut or "–"])
+    return table(["end", "ends classified", "TPR", "FPR", "precision",
+                  "TPR", "FPR", "precision", "ends", "share",
+                  "flucut's calls"], rows,
+                 groups=[("", 2), ("internal", 3), ("terminal", 3),
+                         ("undetermined by the mapping, excluded", 3)])
 
 
 def _origin(f: dict) -> str:
@@ -42,7 +44,8 @@ def _origin(f: dict) -> str:
         counts = f["origin"].get(end)
         if counts:
             out.append(f"<h4>{label}</h4>" + cross_table(
-                "flucut \\ mapping", counts, CALLS, CALLS, agree))
+                "flucut \\ mapping", counts, CALLS,
+                [*CALLS, UNDETERMINED], agree))
         primers = f.get("primer", {}).get(end)
         if primers:
             out.append(cross_table("primer: flucut \\ mapping", primers,
@@ -51,7 +54,10 @@ def _origin(f: dict) -> str:
     out.append(note("The ends are paired by their place in the read; the "
                     "side is the mapping's. Primers by flucut's tags: fl "
                     "(Uni12 side, 5′ end), fr (Uni13 side, 3′ end), ff "
-                    "(Uni12 side, 3′ end). Other: reads which do not map, "
+                    "(Uni12 side, 3′ end). TPR, FPR and precision are "
+                    "over the ends the mapping classifies; the ends it "
+                    "leaves undetermined are excluded and counted "
+                    "apart. Other: reads which do not map, "
                     "or in which flucut and the mapping find different "
                     "numbers of amplicons."))
     return fold("Origin of the ends, read by read", *out,

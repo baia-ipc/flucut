@@ -4,11 +4,11 @@ per measure, each with its share, what it is a share of, and a state
 
 from dataclasses import dataclass
 
-from amplicon_classifier.amplicons import CATEGORIES
+from amplicon_classifier.flucut_classes import CATEGORIES
 from amplicon_classifier.html import pct
 from amplicon_classifier.origins import MEASURED_ORIGIN, ORIGINS, depth_stats
 
-from .flucut_names import CALLS, MINUS, PREDICTED_ORIGIN, STRANDED
+from .flucut_names import CALLS, UNDETERMINED, MINUS, PREDICTED_ORIGIN, STRANDED
 from .subtype import STATUS
 
 MIN_CASES = 20   # fewer cases are not judged
@@ -81,11 +81,12 @@ def origin_scores(origin: dict) -> dict:
     read is).
 
     `called` and `agree` are over the ends which both call terminal or
-    internal. Precision and recall are over the ends compared (paired
-    by their place in the read), the same for both methods: precision is
-    over every end flucut calls so, whatever the mapping calls it (not
-    located or no primer included); recall over every end the mapping
-    calls so, whatever flucut calls it."""
+    internal. The scores of a class are over the ends compared (paired
+    by their place in the read) which the mapping classifies: recall
+    (TPR) over the ends the mapping calls so, the false positive rate
+    (FPR) over those it calls otherwise, precision over the ends flucut
+    calls so. The ends the mapping leaves undetermined are counted
+    apart (`excluded`, with flucut's calls of them)."""
     scores = {}
     for end, table in origin.items():
         def get(said: str, truth: str, table: dict = table) -> int:
@@ -97,18 +98,24 @@ def origin_scores(origin: dict) -> dict:
         def measured_as(call: str, table: dict = table) -> int:
             return sum(get(said, call) for said in CALLS)
 
+        compared = sum(measured_as(c) for c in CALLS)
+        excluded = {said: get(said, UNDETERMINED) for said in CALLS}
+        n_excluded = sum(excluded.values())
         tt, ii = get("terminal", "terminal"), get("internal", "internal")
         ti, it = get("terminal", "internal"), get("internal", "terminal")
         scores[end] = {
             "called": tt + ti + it + ii, "agree": tt + ii,
-            "internal_called": said_as("internal"),
-            "internal_measured": measured_as("internal"),
-            "terminal_called": said_as("terminal"),
-            "terminal_measured": measured_as("terminal"),
-            "internal_precision": _ratio(ii, said_as("internal")),
-            "internal_recall": _ratio(ii, measured_as("internal")),
-            "terminal_precision": _ratio(tt, said_as("terminal")),
-            "terminal_recall": _ratio(tt, measured_as("terminal"))}
+            "compared": compared, "excluded": n_excluded,
+            "excluded_share": _ratio(n_excluded, compared + n_excluded),
+            "excluded_by_flucut": excluded}
+        for c in ("terminal", "internal"):
+            hit = get(c, c)
+            scores[end].update({
+                f"{c}_called": said_as(c), f"{c}_measured": measured_as(c),
+                f"{c}_precision": _ratio(hit, said_as(c)),
+                f"{c}_recall": _ratio(hit, measured_as(c)),
+                f"{c}_fpr": _ratio(said_as(c) - hit,
+                                   compared - measured_as(c))})
     return scores
 
 

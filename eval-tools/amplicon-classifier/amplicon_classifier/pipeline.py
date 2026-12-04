@@ -17,7 +17,6 @@ import numpy as np
 from loguru import logger
 
 from .amplicons import Params
-from .flucut_rules import DEFAULT_RULES, FlucutRules
 from .origins import COVER_CLASSES
 from .analysis import init_worker, process_batch
 from .kept_alignments import make_alignments, open_alignments, reusable
@@ -48,7 +47,6 @@ class Config:
     references: str
     threads: int = 8
     minimap2: str = "minimap2"
-    rules: FlucutRules = DEFAULT_RULES
     min_deletion: int = 80
     max_site_mismatches: int | None = 5   # None: list every site
     command: str = ""
@@ -196,7 +194,7 @@ def run(config: Config) -> dict | None:
         if config.only_align:
             return None
     os.makedirs(config.outdir, exist_ok=True)
-    params = Params(OLIGOS, config.rules, min_deletion=config.min_deletion)
+    params = Params(OLIGOS, min_deletion=config.min_deletion)
     rows_path = os.path.join(config.outdir, READS)
     write_fasta(os.path.join(config.outdir, REFERENCES),
                 [(f"{r.name} {r.description}", r.seq) for r in references])

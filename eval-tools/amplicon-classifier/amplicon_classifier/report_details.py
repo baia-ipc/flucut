@@ -85,8 +85,7 @@ def _primer_search(s: dict) -> str:
     for name, errors in search["errors"].items():
         total = sum(errors.values())
         error_rows.append([name] + [pct(errors.get(str(e), 0), total)
-                                    for e in range(5)] +
-                          [search["truncated"].get(name, 0), total])
+                                    for e in range(5)] + [total])
     control_rows = [[context, c["searched"],
                      ", ".join(f"{n:,}" for n in c["found_each"]),
                      pct(c["found"], c["searched"], 2)]
@@ -98,9 +97,9 @@ def _primer_search(s: dict) -> str:
                    for seq, n in tails[:-1][:3]]
     return fold(
         "Primer search",
-        table(["primer", "0", "1", "2", "3", "4", "truncated", "found"],
+        table(["primer", "0", "1", "2", "3", "4", "found"],
               error_rows, groups=[("", 1), ("errors, of the primers found",
-                                            5), ("", 2)]),
+                                            5), ("", 1)]),
         table(["control search", "searched", "found by each control",
                "rate"], control_rows),
         note("Controls: the bases of each primer in another order, "

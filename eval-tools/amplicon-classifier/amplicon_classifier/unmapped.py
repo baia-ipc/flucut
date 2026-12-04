@@ -6,7 +6,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from .primers import N_CONTROLS, Hit, search_read_start
+from .primers import N_CONTROLS, PRIMER_LEN, Hit, find
 from .references import Reference
 from .seqio import revcomp
 
@@ -18,6 +18,15 @@ if TYPE_CHECKING:
 # nearer to it than to the reference of any other segment), as flucut
 # decides it (read-cover.c)
 SEGMENT_LENGTH_SLACK = 80
+# the primer of a read without an alignment is searched in this many
+# bases at each of its ends (adapters and barcodes come before it)
+READ_END = 100
+
+
+
+def _search_start(seq: str, control: int | None = None) -> Hit | None:
+    """The primer at the start of `seq`."""
+    return find(seq, 0, READ_END + PRIMER_LEN, control=control)
 
 
 @dataclass
@@ -52,10 +61,10 @@ def of_segment_length(length: int, references: list[Reference]) -> bool:
 def classify_unmapped(seq: str, p: Params,
                       references: list[Reference]) -> Unmapped:
     rc = revcomp(seq)
-    start = search_read_start(seq, p.oligos, p.rules)
-    end = search_read_start(rc, p.oligos, p.rules)
+    start = _search_start(seq)
+    end = _search_start(rc)
     controls = tuple(sum(
-        search_read_start(s, p.oligos, p.rules, i) is not None
+        _search_start(s, i) is not None
         for s in (seq, rc)) for i in range(N_CONTROLS))
     n = len(seq)
     if start and end:

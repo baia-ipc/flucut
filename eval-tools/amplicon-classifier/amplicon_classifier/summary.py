@@ -8,7 +8,9 @@ from collections import Counter
 import numpy as np
 
 from . import __version__
-from .flucut_rules import settings_of_rules
+from .ends import CLIP_SLACK, MIN_PRIMER
+from .flucut_classes import TERMINAL_WINDOW
+from .primers import MAX_ERRORS
 from .origins import COVER_CLASSES
 from .analysis import LENGTH_BIN, LENGTH_MAX, SHORT_FRACTION
 from .reference_choice import CHOICE_READS
@@ -203,7 +205,8 @@ def build_summary(config, params, references, evidence, counts, measured,
         "settings": {
             "primers": [{"name": o.name, "sequence": o.seq}
                         for o in params.oligos],
-            **settings_of_rules(params.rules),
+            "terminal_window": TERMINAL_WINDOW, "max_errors": MAX_ERRORS,
+            "clip_slack": CLIP_SLACK, "min_primer": MIN_PRIMER,
             "terminal_window_from": "terminus",
             "min_deletion": params.min_deletion,
             "min_aligned": params.min_aligned,
@@ -233,7 +236,6 @@ def build_summary(config, params, references, evidence, counts, measured,
         "end_calls": nested_counts(counts, "end_call"),
         "primer_search": {
             "errors": nested_counts(counts, "primer_errors"),
-            "truncated": nested_counts(counts, "primer_truncated"),
             "before_primer": {
                 name: [[seq, n] for seq, n in sorted(
                     tails.items(), key=lambda kv: -kv[1])[:5]]

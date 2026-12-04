@@ -2,15 +2,17 @@
 
 ## The idea
 
-flucut decides from a probe: the 32 bases after a primer are located in
-the references, and the read is drawn in the coverage plot from that
-position and its length. That is fast, and approximate. Here each read
-is aligned in full, so that every statement about a read rests on its
-alignment:
-
-- where its template begins and ends on the segment, to the base;
-- whether a primer lies exactly there, and which one;
-- which bases of the reference it covers, and which it lacks.
+The classifier uses the map information: where the whole read lies on
+the reference. flucut must decide from a short probe next to the
+primer, without mapping, and needs heuristics for it. The classifier
+has the alignment of the entire read, so it needs none of them: the
+place of each end, a deletion, a read that runs on past a primer-like
+site are read from the alignment. It shares with flucut only what
+defines the classes: their names, the terminal window and where it is
+measured, what a deletion read is, and the precedence between
+categories (`flucut_classes.py`). An end it cannot classify by these
+simple means is *undetermined*, and is left out of the comparison with
+flucut.
 
 ## Steps
 
@@ -33,85 +35,15 @@ alignment:
    than 100 bases: the two flanks of a deleted genome are then reported
    as two alignments, and joined in the next step. The records can be
    kept (`kept_alignments.py`) and classified again without mapping.
-3. **Amplicons** (`amplicons.py`). The alignments of a read are grouped
-   into amplicons. Consecutive alignments on the same segment and
-   strand, in order, with no primer between them, are one template; if
-   the reference between them has at least 80 bases more than the
-   read, that is a deletion (`--min-deletion`; the smallest junction
-   flucut accepts, above the deletions a sample can have with respect
-   to its reference, such as 60 bases in the stalk of an avian
-   neuraminidase). Bases of the read which fit both flanks of
-   a deletion are counted once, with the second flank. A flank of
-   fewer than 30 bases cannot be mapped: a primer followed by bases of
-   the segment next to its terminus, then by the alignment of the rest
-   of the read at least 80 bases farther, is such a flank, and the end
-   is terminal, by flucut's rule. The flank must have at least 8 bases,
-   differ from the template at the terminus at most at one base in its
-   first 8, and at one more in each further 8 bases or part of them (an
-   insertion or deletion of the read counts as one difference), and
-   differ from the reference
-   before the rest of the read by a third of its bases, and at least
-   3, more than from the terminus: at a site of internal priming whose
-   next bases look like the terminus, the flank is the site itself; for
-   the same reason the flank is dropped where the alignment of the rest
-   runs on along the reference into it (an ungapped extension, +2 per
-   agreeing base, -4 per other) over 3 or more bases, leaving fewer
-   than 8.
-   This holds also where the primer is close enough to the alignment to
-   pass for bases the aligner clipped (step 4): a deleted genome which
-   keeps only the last 9 bases of HA would otherwise look like internal
-   priming. A primer between two
-   alignments means two amplicons joined end to end.
-4. **Primers** (`primers.py`). At each end of an amplicon the conserved
-   terminus of each primer (Uni12 `AGCRAAAGCAGG`, Uni13
-   `AGTAGAAACAAGG`) is searched where the alignment begins, with up to
-   20% errors. Only the terminus is searched, not a tail, so the result
-   does not depend on the primer scheme. The primer may lie inside the
-   alignment (its bases match the reference at a terminus, and mostly
-   at an internal site) or just before it; near a terminus, where a
-   sample can differ much from the reference and the alignment begins a
-   few bases inside the segment, anywhere out to the terminus. The
-   position of the end is that of the first base after the primer, read
-   from the alignment. Within 100 bases of an end of the read a primer
-   can be cut short, by flucut's rule: up to half of its outer bases
-   missing (at least 8 left, one error fewer allowed), and at the edge
-   of the read the rest may overhang it, with the errors allowed reduced
-   in proportion. Three checks keep the primer to what flucut would call
-   one (`end_checks.py`): a primer overhanging the read with fewer than
-   7 bases inside it (`--min-edge-bases`) is kept only at a terminal
-   end; at an internal end, a "primer" whose bases differ from the
-   reference before the site less than from the primer, or which, with
-   8 to 20 bases of the read outside it, differs from the reference
-   there by at most its own errors plus 40% of those outside bases, is
-   genome, not primer (a read which runs on through a primer-like
-   stretch, or ends in one); at an internal end, a Uni12 primer facing
-   the 3' end with bases of the read beyond it is a primer only if it is
-   the whole primer without errors (a read which runs on past a
-   primer-like site); and a primer at an end of the read whose template is not
-   aligned next to it is kept, with its site *not located*.
-5. **Origin of an end** (`flucut_rules.py`). An end with a primer is
-   *terminal* if its first template base lies at most 10 bases from
-   the conserved terminus of its reference (`--terminal-window`,
-   counted from the terminus: the base right after it is at distance 0;
-   the terminus is searched in the first and last 20 bases of the
-   record, and a record without it counts from its own first or last
-   base), *internal*
-   farther inside, *not located* if the template next to the primer is
-   not aligned. An end without a primer has no origin: where a read
-   ends is not evidence, as for flucut. The amplicon then gets
-   flucut's category, by flucut's precedence: `deletion` (at least 80
-   bases of the reference missing), else `internal_5p` (the Uni12-side
-   primer at the 5′ end is internal), else `internal_3p` (the primer at
-   the 3′ end, Uni13-side or Uni12-side, is internal), else `full` (the
-   5′ primer is at the terminus), else `fragment`. A read which does
-   not map is `unplaced_amplicon` if it has a primer at both ends and a
-   template within 80 bases of the length of one segment (nearer to it
-   than to any other), `unplaced_fragment` otherwise. As in flucut, the
-   5′ end counts only a Uni12-side primer: a Uni13-side primer there is
-   reported, but the end has no primer in flucut's terms.
-6. **Coverage** (`pipeline.py`). The aligned intervals of each
+3. **Amplicons and ends** (`amplicons.py`, `ends.py`,
+   `flucut_classes.py`). See [Method](#method).
+4. **Reads which do not map** (`unmapped.py`). A read is
+   `unplaced_amplicon` if it has a primer within 100 bases of each end
+   and a template within 80 bases of the length of one segment (nearer
+   to it than to any other), `unplaced_fragment` otherwise.
+5. **Coverage** (`pipeline.py`). The aligned intervals of each
    amplicon, by category.
-7. **Outputs** (`analysis.py`, `table.py`, `summary.py`). Each amplicon
+6. **Outputs** (`analysis.py`, `table.py`, `summary.py`). Each amplicon
    is a line of the per-read table; the counts make the summary. The
    subtype of the mapping is the H of the HA reference chosen and the N
    of the NA reference chosen (`subtype.py`).
@@ -119,6 +51,47 @@ alignment:
 The comparison with flucut is in
 [predictions-eval](../../predictions-eval/docs/method.md), the one with
 IRMA in [irma-before-after](../../irma-before-after/README.md).
+
+## Method
+
+Consecutive alignments of a read on the same segment and strand, in
+order and with no primer in the read between them, form one amplicon;
+an amplicon whose alignment lacks at least 80 bases of the reference
+has an internal deletion. The place of each end is its first aligned
+template base: terminal when it lies at most 10 bases inside the
+segment from the conserved terminus (the base right after the terminus
+is at distance 0; a reference record without the terminus counts from
+its own first or last base), internal farther inside. The primer of an
+end is the conserved terminus of Uni12 (`AGCRAAAGCAGG`) or Uni13
+(`AGTAGAAACAAGG`), found by edit distance with at most 2 edits in the
+unaligned read bases before the alignment and in one primer length of
+the aligned ones (at a terminus, and partly at a priming site, the
+primer matches the reference and is aligned). A primer that ends more
+than 5 bases before the alignment has its template not aligned: the
+end is *not located*. At a terminus the primer is the terminus itself,
+so an alignment that covers at least 6 of its bases gives the end its
+primer, whole or cut short. An end without a primer is *undetermined*
+when 6 to 11 read bases lie before its alignment, where a primer cut
+short may lie, or when another alignment of the same read lies there
+(a rearranged read); otherwise it has *no primer*. The amplicon takes
+flucut's category by flucut's precedence: `deletion`; else
+`internal_5p` (an internal Uni12 primer at the 5′ end); else
+`internal_3p` (an internal Uni13 or Uni12 primer at the 3′ end); else
+`full` (a terminal primer at the 5′ end); else `fragment`; it is
+`undetermined` when the end that decides is undetermined. As in
+flucut, the 5′ end counts only a Uni12 primer. Alignments of fewer
+than 30 bases are ignored.
+
+The constants were chosen on three simulated samples (H1N1 and H3N2,
+R9 and R10 error profiles, 200,000 reads each), where the errors of the
+classifier against the truth can be counted, and then fixed:
+
+| constant | value | chosen because |
+|---|---|---|
+| `primers.MAX_ERRORS` | 2 | 3 edits find 2% more internal ends but call internal 7 times as often by chance; 1 edit misses 5% |
+| `ends.CLIP_SLACK` | 5 | 2 and 10 give the same calls within 0.5% |
+| `ends.MIN_PRIMER` | 6 | the simulation keeps a cut primer of 6 bases or more; 8 loses 1.7% of the terminal ends |
+| `flucut_classes.TERMINAL_WINDOW`, `MIN_DELETION` | 10, 80 | flucut's definitions of the classes |
 
 ## Chance matches
 
@@ -165,11 +138,10 @@ have more errors than R10 reads). Run it with
 | `mapping.py` | minimap2 and its alignments |
 | `kept_alignments.py` | alignments kept in a directory: making them, checking they still hold, reading them |
 | `reference_choice.py` | the choice of the references of a sample (`choose-references`), their adaptation, the record of the choice |
-| `flucut_rules.py` | the rules mirrored from flucut, with their values: terminal window, errors, cut-short and overhanging primers, genome sites, flanks at a junction, the names of the ends |
+| `flucut_classes.py` | what defines the classes, shared with flucut: names, terminal window, deletion, precedence |
 | `primers.py` | primers, controls, search |
-| `end_checks.py` | a primer which is genome; a short overhang; a primer whose site is not located |
-| `short_flanks.py` | flanks too short to map, at a deletion next to a terminus |
-| `amplicons.py` | alignments of a read to amplicons, ends, categories |
+| `ends.py` | the call of one end of an amplicon |
+| `amplicons.py` | alignments of a read to amplicons, their deletions and categories |
 | `unmapped.py` | reads which do not map: their primers and category |
 | `analysis.py` | counting and the lines of the per-read table, in worker processes |
 | `table.py` | the per-read table: its columns, and reading it back |

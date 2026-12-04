@@ -18,12 +18,14 @@ Columns (positions 1-based; `.` for none):
                             the first and the last template base on the
                             reference, the primer before or after it, its
                             errors, the origin of the primer (terminal,
-                            internal, not_located), the template bases
+                            internal, not_located) or undetermined (see
+                            ends.py), the template bases
                             from the conserved terminus of that side
     template_length         bases of the read between the two ends
     deletions               deleted intervals of the reference, inclusive
     category                flucut's category of the amplicon (full,
-                            internal_5p, internal_3p, deletion, fragment)
+                            internal_5p, internal_3p, deletion, fragment,
+                            undetermined)
                             or of a read which does not map
                             (unplaced_amplicon, unplaced_fragment)
     unmapped                for a read which does not map, what its
@@ -41,7 +43,7 @@ import gzip
 from dataclasses import dataclass, field
 from typing import Iterator
 
-from .flucut_rules import end_call, flucut_primer_tag
+from .flucut_classes import end_call, flucut_primer_tag
 from .primers import OLIGOS
 
 COLUMNS = ("read", "unit", "units", "read_length", "reference", "strand",
@@ -83,7 +85,7 @@ class TableEnd:
     @property
     def call(self) -> str:
         """terminal, internal, not_located or `no primer`, in flucut's
-        terms (see flucut_rules.end_call())."""
+        terms (see flucut_classes.end_call())."""
         return end_call(self.side, self.kind, self.origin)
 
 

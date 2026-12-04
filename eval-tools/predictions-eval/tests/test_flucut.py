@@ -254,3 +254,19 @@ def test_flanks_of_a_cut_read_are_one_read(tmp_path):
     assert [p.split("\t")[0] for p in reads["r"]] == ["6"]
     assert [p.split("\t")[0] for p in reads["s"]] == ["4", "2"]
     assert len(load_flucut_reads(str(path), by_record=True)) == 5
+
+
+def test_undetermined_ends_never_enter_the_scores():
+    from predictions_eval.agreement import origin_scores
+    origin = {"left": {"terminal": {"terminal": 90, "internal": 2,
+                                    "undetermined": 7},
+                       "internal": {"internal": 8, "undetermined": 3},
+                       "no primer": {"no primer": 10, "undetermined": 5}}}
+    sc = origin_scores(origin)["left"]
+    assert sc["compared"] == 110
+    assert sc["excluded"] == 15 and sc["excluded_share"] == 15 / 125
+    assert sc["excluded_by_flucut"]["internal"] == 3
+    assert sc["internal_recall"] == 8 / 10
+    assert sc["internal_fpr"] == 0 / 100
+    assert sc["terminal_fpr"] == 2 / 20
+    assert sc["terminal_precision"] == 90 / 92

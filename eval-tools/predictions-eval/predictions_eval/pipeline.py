@@ -9,7 +9,6 @@ from dataclasses import dataclass
 
 from loguru import logger
 
-from amplicon_classifier.flucut_rules import FlucutRules, rules_of_settings
 from amplicon_classifier.outputs import load_classified
 from amplicon_classifier.pipeline import REPORT as CLASSIFIER_REPORT
 from amplicon_classifier.pipeline import Coverage, write_json
@@ -81,11 +80,6 @@ def _flucut_own_references(summary_path: str | None, known) -> list:
     return extra
 
 
-def _rules(summary: dict) -> FlucutRules:
-    """The rules of flucut the mapping used (its summary's settings)."""
-    return rules_of_settings(summary["settings"])
-
-
 def run(config: Config) -> dict:
     """Compare flucut with the classification of one sample; returns the
     summary written."""
@@ -115,7 +109,7 @@ def run(config: Config) -> dict:
         for read in read_table(classified.reads_table):
             for ref, category, start, end in compare_read(
                     flucut.get(read.name), read, ref_lengths, lift, counts,
-                    trimmed, _rules(s)):
+                    trimmed):
                 if ref in index:
                     predicted.add([(index[ref], category, start, end)])
                 else:

@@ -11,7 +11,8 @@ ORIGIN_LABELS = dict(ORIGINS)
 # of the read, with the strand where it has one; a fragment is drawn as
 # `no_primer`)
 COVER_CLASSES = ["terminal+", "terminal-", "internal_5p+", "internal_5p-",
-                 "internal_3p+", "internal_3p-", "no_primer", "deletion"]
+                 "internal_3p+", "internal_3p-", "no_primer", "deletion",
+                 "undetermined"]
 _STRANDED_KIND = {"full": "terminal", "internal_5p": "internal_5p",
                   "internal_3p": "internal_3p"}
 # the categories of the amplicons (flucut's) and the cover classes, by
@@ -19,7 +20,7 @@ _STRANDED_KIND = {"full": "terminal", "internal_5p": "internal_5p",
 MEASURED_ORIGIN = {"full": "full", "internal_5p": "int",
                    "internal_3p": "int", "deletion": "del",
                    "fragment": "oth", "unplaced_amplicon": "oth",
-                   "unplaced_fragment": "oth",
+                   "unplaced_fragment": "oth", "undetermined": "oth",
                    "terminal+": "full", "terminal-": "full",
                    "internal_5p+": "int", "internal_5p-": "int",
                    "internal_3p+": "int", "internal_3p-": "int",

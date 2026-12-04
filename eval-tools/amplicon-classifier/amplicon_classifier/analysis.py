@@ -9,6 +9,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 
 from .amplicons import Params, Unit, build_units
+from .flucut_classes import TERMINAL_WINDOW
 from .unmapped import Unmapped, classify_unmapped
 from .mapping import parse_record
 from .origins import cover_class
@@ -40,7 +41,7 @@ def init_worker(references: list[Reference], params: Params) -> None:
 
 def _end_text(end) -> str:
     if end.hit is None:
-        return f"{end.pos + 1}\t.\t.\t.\t{end.distance}"
+        return f"{end.pos + 1}\t.\t.\t{end.origin or '.'}\t{end.distance}"
     return f"{end.pos + 1}\t{end.hit.oligo.name}\t{end.hit.errors}" \
            f"\t{end.origin}\t{end.distance}"
 
@@ -54,13 +55,11 @@ def _count_end(counts: Counter, unit: Unit, side: str) -> None:
     for i, found in enumerate(end.control):
         counts["control", "at an alignment boundary", f"found {i}"] += found
     if end.hit is None:
-        if end.distance > _state["params"].rules.terminal_window:
+        if end.distance > TERMINAL_WINDOW:
             counts["fragment_end", ref.name, side, end.pos + 1] += 1
         return
     counts["primer_errors", end.hit.oligo.name, end.hit.errors] += 1
-    if end.hit.missing:
-        counts["primer_truncated", end.hit.oligo.name] += 1
-    elif len(end.before) == _state["params"].tail_len:
+    if len(end.before) == _state["params"].tail_len:
         counts["before_primer", end.hit.oligo.name, end.before] += 1
     if end.origin == "internal":
         counts["site", ref.name, side, end.kind, end.pos + 1] += 1

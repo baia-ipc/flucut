@@ -52,5 +52,9 @@ def test_simulated_reads(tmp_path):
                  "references.fasta"):
         assert os.path.exists(out / name)
     reads = list(read_table(str(out / "reads.tsv.gz")))
+    # every class the simulation makes is called
+    called = {u.category for r in reads for u in r.units} | \
+        {r.category for r in reads if r.unmapped}
+    assert {"full", "internal_5p", "fragment", "unplaced_fragment"} <= called
     assert sum(1 for r in reads if not r.unmapped) == \
         summary["reads"]["classes"]["influenza"]

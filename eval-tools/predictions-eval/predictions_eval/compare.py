@@ -6,7 +6,6 @@ amplicons; and the coverage flucut predicts for the read."""
 
 from collections import Counter
 
-from amplicon_classifier.flucut_rules import DEFAULT_RULES
 from amplicon_classifier.table import TableRead, TableUnit
 
 from .end_pairs import flucut_ends, paired_ends
@@ -45,9 +44,8 @@ def _flucut_category(part: dict, cover: str) -> str:
 
 
 def _compare_unit(part: dict, category: str, unit: TableUnit,
-                  single: bool, counts: Counter, trimmed: bool,
-                  rules) -> None:
-    for pair in paired_ends(part, unit, trimmed, rules):
+                  single: bool, counts: Counter, trimmed: bool) -> None:
+    for pair in paired_ends(part, unit, trimmed):
         counts["origin", pair.side, pair.flucut_call,
                pair.mapping_call] += 1
         counts["primer", pair.side, pair.flucut_primer or "none",
@@ -76,15 +74,13 @@ def _compare_unit(part: dict, category: str, unit: TableUnit,
 
 def compare_read(parts: list[str] | None, read: TableRead,
                  ref_lengths: dict[str, int], lift: dict, counts: Counter,
-                 trimmed: bool = False, rules=DEFAULT_RULES
-                 ) -> list[tuple[str, str, int, int]]:
+                 trimmed: bool = False) -> list[tuple[str, str, int, int]]:
     """Count the agreement between the tags of a read and its mapping;
     returns the coverage flucut predicts for it: (reference, cover class,
     from, to) intervals. `parts`: the parts of the read in the output of
     flucut (see flucut_tags.load_flucut_reads(); None: not written);
     `trimmed`: the reads mapped are those written by flucut, without
-    their primers (`rules`: those of the mapping, see
-    end_pairs.paired_ends()).
+    their primers (see end_pairs.paired_ends()).
 
     A part and an amplicon are compared when the read has as many of
     each; otherwise its parts are counted against what the read is: not
@@ -112,7 +108,7 @@ def compare_read(parts: list[str] | None, read: TableRead,
         predicted.extend((ref, cover, a, b) for a, b in spans)
         if len(parts) == len(layout) and layout[i] is not None:
             _compare_unit(part, category, layout[i], len(parts) == 1,
-                          counts, trimmed, rules)
+                          counts, trimmed)
             continue
         if unmapped:
             other = read.category if len(parts) == 1 else truth_class

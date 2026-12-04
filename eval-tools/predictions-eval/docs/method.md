@@ -26,9 +26,15 @@ mapped (`ml`, `mr`, `mf`), the category of the read (`ct`, with the
 strand `fs`), the bases removed (`tl`, `tr`) and the part of a split read
 (`sp`).
 
-The mapping uses flucut's terms and rules (amplicon-classifier: the
-categories, the terminal window, the primers cut short), so the two are
-compared name by name. Each read is matched by name with its lines of
+The mapping uses flucut's terms (amplicon-classifier: the categories,
+the terminal window, the deletion threshold, the precedence) but its
+own detection, so the two are compared name by name. The ends the
+mapping leaves `undetermined` are excluded from every score: the
+true positive rate (TPR, the share of the ends of a class flucut calls
+so), the false positive rate (FPR, the ends flucut calls a class among
+those not of it) and the precision are over the ends the mapping
+classifies, and the excluded ends are reported beside them: how many,
+their share of the ends of that side, and flucut's calls of them. Each read is matched by name with its lines of
 the classifier's per-read table (`compare.py`); a part flucut wrote and
 an amplicon of the mapping are compared when the read has as many of
 each, in their order in the read:

@@ -51,6 +51,8 @@ OL_UNKNOWN = "unknown"
 # its primer (flucut's `unknown` is `not_located`, the word of the
 # mapping), or no primer
 CALLS = ["terminal", "internal", "not_located", "no primer"]
+# the call of an end the mapping cannot classify: excluded from the scores
+UNDETERMINED = "undetermined"
 CALL_OF_ORIGIN = {OL_TERMINAL: "terminal", OL_INTERNAL: "internal",
                   OL_UNKNOWN: "not_located"}
 

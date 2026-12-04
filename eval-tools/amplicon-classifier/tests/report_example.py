@@ -38,7 +38,7 @@ def example_summary(name: str = "one") -> dict:
         "inputs": {"reads": ["reads.fastq.gz"],
                    "references": "refs.fasta"},
         "settings": {"primers": [{"name": "Uni12", "sequence": "AGC"}],
-                     "error_rate": 0.2, "terminal_window": 10,
+                     "max_errors": 2, "terminal_window": 10,
                      "min_deletion": 100, "length_bin": 10,
                      "short_fraction": 0.9},
         "references": [{
@@ -60,7 +60,6 @@ def example_summary(name: str = "one") -> dict:
                           "none": {"internal": 50}},
                  "right": {"13": {"terminal": 1000, "internal": 2}}},
         "primer_search": {"errors": {"Uni12": {"0": 900, "1": 100}},
-                          "truncated": {"Uni12": 3},
                           "before_primer": {"Uni12": [["ACGT", 700],
                                                       ["all", 1000]]},
                           "control": {"at an alignment boundary": {
