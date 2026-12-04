@@ -286,6 +286,91 @@ static void locate_by_anchor(amplicon_analyzer_t *self,
                       &at_end->inner, &at_end->inner_fits);
 }
 
+/* the probe of the end at the start (<at_start>) or at the end of the
+   template (<n> bases at <template>), read from that end inwards, in a
+   buffer of its own (locate_near_other() uses self->probe); its length
+   into <len> */
+static const char* terminus_probe(amplicon_analyzer_t *self,
+    const char *template, long n, bool at_start, long *len) {
+  *len = (long)reference_set_probe_len(self->refs);
+  if (*len > n)
+    *len = n;
+  if (at_start)
+    return template;
+  XCHECKSPACEINC(self->skipped, &self->skipped_cap, (size_t)*len + 1, 256);
+  reverse_complement(template + n - *len, (size_t)*len, self->skipped);
+  self->skipped[*len] = '\0';
+  return self->skipped;
+}
+
+/* the end at the start (<at_start>) or at the end of the template (<n>
+   bases at <template>), the left end of the amplicon if <left>, at the
+   terminus of a reference, where the primer of a complete amplicon puts
+   it, and the other end where it and the length of the template put
+   it (locate_near_other()), both with the errors
+   INNER_NEAR_MAX_ERROR_RATE; the pair with the fewest errors among the
+   references considered into <term>, <far> and <far_fits>; the total
+   of its errors returned, -1 if none */
+static long locate_pair_at_terminus(amplicon_analyzer_t *self,
+    const char *template, long n, bool at_start, bool left,
+    reference_hit_t *term, reference_hit_t *far, bool *far_fits) {
+  long len, best = -1;
+  const char *probe = terminus_probe(self, template, n, at_start, &len);
+  for (size_t r = 0; r < reference_set_size(self->refs); r++) {
+    if (!reference_set_allows(self->refs, r))
+      continue;
+    long first, last;
+    reference_set_template_bounds(self->refs, r, &first, &last);
+    reference_hit_t hit, f;
+    reference_set_locate_near(self->refs, probe, (size_t)len, r, !left,
+                              left ? first : last, INNER_TERMINUS_SLACK,
+                              INNER_NEAR_MAX_ERROR_RATE, &hit);
+    if (!hit.mapped || (best >= 0 && hit.n_errors >= best))
+      continue;
+    bool fits;
+    locate_near_other(self, template, n, !at_start, &hit, false, &f, &fits);
+    if (!f.mapped || (best >= 0 && hit.n_errors + f.n_errors >= best))
+      continue;
+    best = hit.n_errors + f.n_errors;
+    *term = hit;
+    *far = f;
+    *far_fits = fits;
+  }
+  return best;
+}
+
+/* the ends of the template (<n> bases at <template>) of a read neither of
+   whose ends was located, by its probes or by an anchor: one end with a
+   primer at the terminus of a reference, the other where the template
+   ends (see locate_pair_at_terminus()); of the two ways (the left or
+   the right end at its terminus), the one with fewer errors. A short
+   amplicon of a sample which differs much from every reference at the
+   start of a segment (an amplicon primed inside the segment near its
+   start) is thus located: two probes in agreement with the length of
+   the template, near a terminus, leave little room for a chance match */
+static void locate_at_terminus(amplicon_analyzer_t *self,
+    const char *template, long n, bool minus, amplicon_t *a) {
+  reference_hit_t lt, lf, rt, rf;
+  bool lfits = false, rfits = false;
+  long l = a->left.found ? locate_pair_at_terminus(self, template, n,
+               !minus, true, &lt, &lf, &lfits) : -1;
+  long r = a->right.found ? locate_pair_at_terminus(self, template, n,
+               minus, false, &rt, &rf, &rfits) : -1;
+  if (l < 0 && r < 0)
+    return;
+  if (l >= 0 && (r < 0 || l <= r)) {
+    a->left.inner = lt;
+    a->left.inner_fits = true;
+    a->right.inner = lf;
+    a->right.inner_fits = lfits;
+  } else {
+    a->right.inner = rt;
+    a->right.inner_fits = true;
+    a->left.inner = rf;
+    a->left.inner_fits = rfits;
+  }
+}
+
 /* locate from inside the read the ends which were not located (see
    "Ends located from inside" in amplicon.h): each with the position of
    the other one, if known; if neither is, the left one first, then the
@@ -327,5 +412,7 @@ void amplicon_locate_inner_ends(amplicon_analyzer_t *self, const char *seq,
     a->left.inner.mapped = a->right.inner.mapped = false;
     if (a->left.found || a->right.found)
       locate_by_anchor(self, template, n, minus, a);
+    if (!a->left.inner.mapped && !a->right.inner.mapped)
+      locate_at_terminus(self, template, n, minus, a);
   }
 }

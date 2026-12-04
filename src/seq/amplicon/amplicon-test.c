@@ -355,6 +355,24 @@ static void test_inner_ends(Logger *logger) {
   test_assert(r->junction.left_to >= 308 && r->junction.left_to <= 312);
   test_eq_long(r->junction.right_from - r->junction.left_to, 400);
 
+  /* a short amplicon primed inside the segment near its start, of a
+     sample which differs from the reference in every fourth base: no
+     probe is located, the template is too short for an anchor; the left
+     end is at the terminus, the right one where the template ends: it
+     is internal */
+  char diverged[INTERIOR + 1];
+  memcpy(diverged, interior, INTERIOR + 1);
+  for (size_t i = 0; i < 66; i += 4)
+    diverged[i] = diverged[i] == 'A' ? 'C' : 'A';
+  snprintf(read, sizeof(read), "%s%.66s%s", uni12, diverged, rc13);
+  r = amplicon_analyzer_run(a, read, strlen(read));
+  test_assert(r->left.found && !r->left.ref.mapped);
+  test_assert(r->right.found && !r->right.ref.mapped);
+  test_assert(r->left.inner.mapped && r->right.inner.mapped);
+  test_eq_long(r->left.inner.ref_start, 12);
+  test_assert(r->left.origin == ORIGIN_TERMINAL);
+  test_assert(r->right.origin == ORIGIN_INTERNAL);
+
   amplicon_analyzer_delete(a);
   scheme_delete(sc);
   reference_set_delete(refs);

@@ -133,7 +133,17 @@ origin from where it lies according to the rest of the read:
    the references as a whole: it is cut into pieces of 32 bases, the
    10-mers of each piece shared with a reference say where the template
    would begin, and if at least three pieces agree (within 16 bases plus
-   5% of the template), the probe of each end is searched there as in 2.
+   5% of the template), the probe of each end is searched there as in 2;
+#. if the template is too short for three pieces (an amplicon primed
+   inside a segment near its start, of a sample which differs much from
+   every reference there), the probe of one end with a primer is
+   searched at the terminus of each reference, where the primer of a
+   complete amplicon puts it, and the probe of the other end where the
+   first end and the length of the template put it, both with up to
+   35% errors; the pair with the fewest errors in all is taken, of the
+   two ways (the left end or the right end at its terminus). Two probes
+   which agree with the length of the template, one of them at a
+   terminus, leave little room for a chance match.
 
 Such an end has the origin of that position, but its whole primer is
 removed, as at an end not located (its terminus is not kept).

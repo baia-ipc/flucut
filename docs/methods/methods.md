@@ -2099,7 +2099,17 @@ known, the template is anchored as a whole (`src/seq/references/reference-anchor
 its pieces of 32 bases vote, by their shared 10-mers, for where it begins
 in each reference and strand; if at least three pieces agree within
 16 bases plus 5% of the template, the probe of each end is searched
-there as above.
+there as above. A template too short for three pieces is placed by its
+two end probes alone (`locate_at_terminus()` in
+`src/seq/amplicon/amplicon-inner.c`): the probe of one end with a primer
+is searched at the terminus of each reference considered (within 8
+bases), where a complete amplicon puts it, and the probe of the other
+end where that end and the length of the template put it (as above),
+both with up to 35% errors; of all references and of the two ways (left
+end or right end at its terminus), the pair with the fewest errors in
+all is taken. It places the short amplicons primed inside a segment
+near its start in a sample which differs from every reference there
+by about a quarter of its bases.
 
 **Running time and memory.**
 
