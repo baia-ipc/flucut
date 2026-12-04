@@ -23,7 +23,8 @@ source "$(dirname "$0")/../lib/study.sh"
 STEPS=(recount summary)
 
 study_requirements() {
-  dataset_require sample,irma_uncut_dir,irma_full_templates_dir,flucut_classes_dir \
+  dataset_require \
+    sample,irma_uncut_dir,irma_full_templates_dir,flucut_classes_dir \
     consensus_changes,deletion_junctions
 }
 

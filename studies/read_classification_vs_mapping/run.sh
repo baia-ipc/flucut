@@ -26,9 +26,9 @@
 #               run this one replaced, if the output folder holds one), and
 #               the complete amplicons by segment
 #
-# The dataset gives, per sample: sample, flucut_dir, processed_dir (sample-runner's sample folder:
-# classifier/, predictions/, irma_comparison/) and,
-# optionally, irma_untrimmed_dir (the probes at missed sites), label,
+# The dataset gives, per sample: sample, flucut_dir, processed_dir
+# (sample-runner's sample folder: classifier/, predictions/, irma_comparison/)
+# and, optionally, irma_untrimmed_dir (the probes at missed sites), label,
 # role, host, reads_source and subset.
 
 source "$(dirname "$0")/../lib/study.sh"

@@ -6,8 +6,8 @@ terminal window, from the ends of end_calls/ (nothing is run again).
 An end is terminal when its first template base lies fewer than w
 template bases from the conserved terminus, internal beyond (the rule
 of both methods, amplicon_classifier.flucut_rules); the calls are
-recomputed from the distance each method measured. Ends either method does not locate, or
-where it finds no primer, keep that call. Two settings are swept, for
+recomputed from the distance each method measured. Ends either method does not
+locate, or where it finds no primer, keep that call. Two settings are swept, for
 w from 10 to 60:
 
 - "both at w": both methods with the same window, so that what is left

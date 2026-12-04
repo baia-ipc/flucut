@@ -28,7 +28,8 @@ mkdir -p "$out/genomes" "$out/reads"
   "$out/genomes"
 
 samples=$out/samples.tsv
-echo -e "sample\tgenome\tstrain\tlineage\terror_rate\twrong_pair_share\tseed\treads_1\ttruth" \
+echo -e "sample\tgenome\tstrain\tlineage\terror_rate\t"\
+"wrong_pair_share\tseed\treads_1\ttruth" \
   > "$samples"
 tail -n +2 "$here/genomes.tsv" |
   while IFS=$'\t' read -r genome strain lineage _; do
@@ -43,7 +44,8 @@ tail -n +2 "$here/genomes.tsv" |
               --first-site --seed "$seed" "$out/genomes/$genome.fasta" \
               "$out/reads/$name" > /dev/null
           fi
-          echo -e "$name\t$genome\t$strain\t$lineage\t$rate\t$wrong\t$seed\treads/$name/reads.fastq.gz\treads/$name"
+          echo -e "$name\t$genome\t$strain\t$lineage\t$rate\t$wrong\t$seed\t"\
+"reads/$name/reads.fastq.gz\treads/$name"
         done
       done
     done

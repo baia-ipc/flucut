@@ -48,7 +48,9 @@ if [ -s "$TABLE" ]; then
     done < "$TABLE"
 fi
 
-log() { printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" | tee -a "$LOG"; }
+log() {
+  printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" | tee -a "$LOG"
+}
 
 # Full Entrez query for one subtype, written out here so that the exact query
 # is part of the script and of the record table.
@@ -71,7 +73,9 @@ build_query() {
     fi
     date_clause=''
     case " $RECENT " in
-        *" $sub "*) date_clause=" AND (\"$RECENT_FROM\"[PDAT] : \"$RECENT_TO\"[PDAT])" ;;
+        *" $sub "*)
+            date_clause=" AND (\"$RECENT_FROM\"[PDAT] : "\
+"\"$RECENT_TO\"[PDAT])" ;;
     esac
     printf '%s AND %shemagglutinin[Title] AND %d:%d[SLEN]%s' \
         "$organism" "$clause" "$MIN_LEN" "$MAX_LEN" "$date_clause"
@@ -99,7 +103,8 @@ select_ids() {
     python3 -I - "$out.json" "$out" "$CAP" <<'PY'
 import json, sys
 src, dest, cap = sys.argv[1], sys.argv[2], int(sys.argv[3])
-ids = sorted(set(json.load(open(src))["esearchresult"].get("idlist", [])), key=int)
+ids = sorted(set(json.load(open(src))["esearchresult"].get("idlist", [])),
+             key=int)
 n = len(ids)
 if n > cap:
     ids = [ids[round(i * (n - 1) / (cap - 1))] for i in range(cap)]

@@ -14,7 +14,8 @@ first=1
 for set in tools tools_barcoded; do
   awk -v s=${set/tools/reads} -v first=$first -F'\t' -v OFS='\t' \
     'NR == 1 { if (first) print "set", $0; next }
-     { sub(/reads_barcoded/, "with_barcodes", s); sub(/^reads$/, "without_barcodes", s); print s, $0 }' \
+     { sub(/reads_barcoded/, "with_barcodes", s)
+       sub(/^reads$/, "without_barcodes", s); print s, $0 }' \
     $S/$set/reads.tsv
   first=0
 done > $T/simulated_reads.tsv
@@ -27,7 +28,8 @@ for set in tools tools_barcoded; do
   first=0
 done > $T/simulated_consensus_by_segment.tsv
 {
-  printf 'set\trun\tsegments\tmissing_5\tmissing_3\textra_5\textra_3\terrors\tambiguous\tn_bases\tcodon\n'
+  printf 'set\trun\tsegments\tmissing_5\tmissing_3\textra_5\textra_3\t'\
+'errors\tambiguous\tn_bases\tcodon\n'
   for set in tools tools_barcoded; do
     name=without_barcodes; [ $set = tools ] || name=with_barcodes
     awk -F'\t' -v OFS='\t' -v s=$name '
@@ -36,14 +38,16 @@ done > $T/simulated_consensus_by_segment.tsv
         m5[r] += $5; m3[r] += $6; x5[r] += $7; x3[r] += $8
         e[r] += $9 + $10 + $11; a[r] += $12; nb[r] += $14 }
       END { for (i = 1; i <= k; i++) { r = order[i]
-        print s, r, n[r], m5[r], m3[r], x5[r], x3[r], e[r], a[r], nb[r], codon[r] } }' \
+        print s, r, n[r], m5[r], m3[r], x5[r], x3[r], e[r], a[r], nb[r],
+              codon[r] } }' \
       $S/$set/site.tsv $S/$set/consensus.tsv
   done
 } > $T/simulated_consensus.tsv
 
 # IRMA checks, low coverage, flucut by its options
 paste <(cut -f1,2 $S/irma_checks/consensus.tsv) \
-  <(cut -f3- $S/irma_checks/consensus.tsv) > $T/irma_checks_consensus_by_segment.tsv
+  <(cut -f3- $S/irma_checks/consensus.tsv) \
+  > $T/irma_checks_consensus_by_segment.tsv
 cp $S/irma_checks/site.tsv $T/irma_checks_codon.tsv
 cp $S/low_coverage/coverage.tsv $T/low_coverage.tsv
 first=1
@@ -57,7 +61,8 @@ done > $T/flucut_options.tsv
   printf 'reads\tflucut\tprimer_error_rate\tmax_errors\n'
   for d in $S/flucut_options/*; do
     for l in default r-off r-off-a genome; do
-      sed -n 's/.*Error rate of the primer alignments.*: \([0-9.]*%\); errors in a primer: \([0-9]*%\).*/\1\t\2/p' \
+      sed -n 's/.*Error rate of the primer alignments.*: \([0-9.]*%\); '\
+'errors in a primer: \([0-9]*%\).*/\1\t\2/p' \
         $d/$l.log | sed "s/^/$(basename $d)\t$l\t/"
     done
   done
@@ -96,7 +101,8 @@ args=()
 for d in $P/SRR*; do
   r=$(basename $d)
   for v in flucut flucut-isolate flucut-references; do
-    [ -s $d/$v/flucut_summary.json ] && args+=("$r:$v=$d/$v/flucut_summary.json")
+    [ -s $d/$v/flucut_summary.json ] &&
+      args+=("$r:$v=$d/$v/flucut_summary.json")
   done
 done
 python3 -I $B/read_origins.py "${args[@]}" \

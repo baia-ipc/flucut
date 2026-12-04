@@ -24,60 +24,60 @@ COMP = str.maketrans("ACGTacgtNn", "TGCAtgcaNn")
 
 
 def translate(s):
-    return "".join(CODON.get(s[i:i + 3], "X") for i in range(0, len(s) - 2, 3))
+  return "".join(CODON.get(s[i:i + 3], "X") for i in range(0, len(s) - 2, 3))
 
 
 def records(path):
-    acc, seq = None, []
-    for line in open(path):
-        if line.startswith(">"):
-            if acc:
-                yield acc, "".join(seq)
-            acc, seq = line[1:].split()[0], []
-        elif acc:
-            seq.append(line.strip())
-    if acc:
+  acc, seq = None, []
+  for line in open(path):
+    if line.startswith(">"):
+      if acc:
         yield acc, "".join(seq)
+      acc, seq = line[1:].split()[0], []
+    elif acc:
+      seq.append(line.strip())
+  if acc:
+    yield acc, "".join(seq)
 
 
 def first_hit(seq, pattern, group):
-    seq = seq.upper()
-    for strand, s in (("+", seq), ("-", seq.translate(COMP)[::-1])):
-        for fr in range(3):
-            p = translate(s[fr:])
-            m = pattern.search(p)
-            if m:
-                nt = fr + m.start(group) * 3
-                return (m.group(group), strand + str(fr), nt + 1,
-                        s[nt:nt + 3], m.group(0))
-    return None
+  seq = seq.upper()
+  for strand, s in (("+", seq), ("-", seq.translate(COMP)[::-1])):
+    for fr in range(3):
+      p = translate(s[fr:])
+      m = pattern.search(p)
+      if m:
+        nt = fr + m.start(group) * 3
+        return (m.group(group), strand + str(fr), nt + 1,
+                s[nt:nt + 3], m.group(0))
+  return None
 
 
 def main():
-    fa, motif, group, variant, control, out_tsv, tally_tsv = sys.argv[1:8]
-    pattern, group = re.compile(motif), int(group)
-    tally = collections.Counter()
-    found_control = None
-    with open(out_tsv, "w") as o:
-        o.write("accession\tresidue\tframe\tcodon_nt\tcodon\tpeptide\n")
-        for acc, seq in records(fa):
-            hit = first_hit(seq, pattern, group)
-            if hit is None:
-                tally["no motif"] += 1
-                continue
-            tally[hit[0]] += 1
-            o.write("\t".join((acc,) + tuple(str(x) for x in hit)) + "\n")
-            if acc == control:
-                found_control = hit[0]
-    with open(tally_tsv, "w") as o:
-        o.write("residue\trecords\n")
-        for r, n in sorted(tally.items(), key=lambda x: -x[1]):
-            o.write("%s\t%d\n" % (r, n))
-    if found_control != variant:
-        sys.exit("positive control %s returned %r, expected %r: the screen "
-                 "is not trusted" % (control, found_control, variant))
-    print("control %s: %s" % (control, found_control), file=sys.stderr)
+  fa, motif, group, variant, control, out_tsv, tally_tsv = sys.argv[1:8]
+  pattern, group = re.compile(motif), int(group)
+  tally = collections.Counter()
+  found_control = None
+  with open(out_tsv, "w") as o:
+    o.write("accession\tresidue\tframe\tcodon_nt\tcodon\tpeptide\n")
+    for acc, seq in records(fa):
+      hit = first_hit(seq, pattern, group)
+      if hit is None:
+        tally["no motif"] += 1
+        continue
+      tally[hit[0]] += 1
+      o.write("\t".join((acc,) + tuple(str(x) for x in hit)) + "\n")
+      if acc == control:
+        found_control = hit[0]
+  with open(tally_tsv, "w") as o:
+    o.write("residue\trecords\n")
+    for r, n in sorted(tally.items(), key=lambda x: -x[1]):
+      o.write("%s\t%d\n" % (r, n))
+  if found_control != variant:
+    sys.exit("positive control %s returned %r, expected %r: the screen "
+             "is not trusted" % (control, found_control, variant))
+  print("control %s: %s" % (control, found_control), file=sys.stderr)
 
 
 if __name__ == "__main__":
-    main()
+  main()

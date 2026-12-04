@@ -30,36 +30,36 @@ EXTRA_CONTROLS = (
 
 def select_samples(manifest: pd.DataFrame, n_controls: int = N_CONTROLS
                    ) -> pd.DataFrame:
-    """The manifest with the columns 'selected' (yes/no) and 'selection'
-    (why a sample is run, or not)."""
-    out = manifest.copy()
-    roles = out.groupby("sample_id")["role"].agg(set)
-    artefact = {s for s, r in roles.items() if r == {"artefact"}}
-    mixed = {s for s, r in roles.items() if {"artefact", "control"} <= r}
-    controls = {s for s, r in roles.items() if r == {"control"}}
-    runs_k = sorted({s.split("/")[0] for s in artefact})
-    by_run = {}
-    for sid in sorted(controls):
-        run = sid.split("/")[0]
-        if run in runs_k:
-            by_run.setdefault(run, sid)    # the lowest barcode of the run
-    runs = sorted(by_run)                  # run folders start with the date
-    if len(runs) > n_controls:
-        idx = np.unique(np.round(np.linspace(0, len(runs) - 1, n_controls))
-                        .astype(int))
-        runs = [runs[i] for i in idx]
-    chosen = {by_run[r] for r in runs} | (set(EXTRA_CONTROLS) & controls)
+  """The manifest with the columns 'selected' (yes/no) and 'selection'
+  (why a sample is run, or not)."""
+  out = manifest.copy()
+  roles = out.groupby("sample_id")["role"].agg(set)
+  artefact = {s for s, r in roles.items() if r == {"artefact"}}
+  mixed = {s for s, r in roles.items() if {"artefact", "control"} <= r}
+  controls = {s for s, r in roles.items() if r == {"control"}}
+  runs_k = sorted({s.split("/")[0] for s in artefact})
+  by_run = {}
+  for sid in sorted(controls):
+    run = sid.split("/")[0]
+    if run in runs_k:
+      by_run.setdefault(run, sid)    # the lowest barcode of the run
+  runs = sorted(by_run)                  # run folders start with the date
+  if len(runs) > n_controls:
+    idx = np.unique(np.round(np.linspace(0, len(runs) - 1, n_controls))
+                    .astype(int))
+    runs = [runs[i] for i in idx]
+  chosen = {by_run[r] for r in runs} | (set(EXTRA_CONTROLS) & controls)
 
-    def why(sid: str) -> tuple[str, str]:
-        if sid in artefact:
-            return "yes", "artefact sample"
-        if sid in mixed:
-            return "no", "K and I isolates on one barcode"
-        if sid in chosen:
-            where = "with" if sid.split("/")[0] in runs_k else "without"
-            return "yes", f"control from a run {where} artefact samples"
-        return "no", "control not selected"
-    sel = out.sample_id.map(why)
-    out["selected"] = [s[0] for s in sel]
-    out["selection"] = [s[1] for s in sel]
-    return out
+  def why(sid: str) -> tuple[str, str]:
+    if sid in artefact:
+      return "yes", "artefact sample"
+    if sid in mixed:
+      return "no", "K and I isolates on one barcode"
+    if sid in chosen:
+      where = "with" if sid.split("/")[0] in runs_k else "without"
+      return "yes", f"control from a run {where} artefact samples"
+    return "no", "control not selected"
+  sel = out.sample_id.map(why)
+  out["selected"] = [s[0] for s in sel]
+  out["selection"] = [s[1] for s in sel]
+  return out

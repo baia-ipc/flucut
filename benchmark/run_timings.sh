@@ -10,7 +10,8 @@ cd "$(dirname "$0")"
 B=/home/baia/prj/flucut/code/benchmark
 export MEASURE_CPUS=${MEASURE_CPUS:-28-31}
 mkdir -p timings logs
-{ date; uptime; lscpu | grep -E 'Model name|^CPU\(s\)'; echo "MEASURE_CPUS=$MEASURE_CPUS"; } \
+{ date; uptime; lscpu | grep -E 'Model name|^CPU\(s\)';
+  echo "MEASURE_CPUS=$MEASURE_CPUS"; } \
   > timings/machine.txt
 # 32,000 simulated reads (the 3200 reads 10 times), three times each
 for i in 1 2 3; do
@@ -33,7 +34,7 @@ table=timings/run_scale.tsv
 printf 'run\tflucut\twall_s\tcpu_s\tpeak_mb\n' > $table
 for i in 1 2 3; do
   for v in "default:" "r-off:-r off" "complete-segments:-r $refs"; do
-    python3 -I $B/measure.py "$i	${v%%:*}" \
+    python3 -I $B/measure.py "$i"$'\t'"${v%%:*}" \
       "$FLUCUT -q -j 4 ${v#*:} -o $scratch/scale $pool" >> $table
     cp $scratch/scale/summary.tsv timings/run_scale_${v%%:*}_summary.tsv
     rm -rf $scratch/scale

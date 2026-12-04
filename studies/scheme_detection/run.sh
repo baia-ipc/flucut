@@ -109,7 +109,8 @@ step_timing() {
     for rep in $(seq 1 "$(settings_get timing.choice_repetitions)"); do
       rm -rf "$dir/choice"
       "$FLUCUT" -D -j 1 -r off -s auto -o "$dir/choice" "$first" 2>&1 |
-        sed -n 's/.*Primer scheme chosen in \([0-9.]*\) s of processor time.*/\1/p' |
+        sed -n 's/.*Primer scheme chosen in \([0-9.]*\) s of processor'\
+' time.*/\1/p' |
         awk -v f="$label" -v r="$rep" '{ print f "\t" r "\t" $1 }' \
         >> "$OUT/results/timing_choice.tsv"
     done

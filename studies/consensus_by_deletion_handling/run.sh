@@ -68,7 +68,8 @@ study_setup() {
       -v out="$OUT/results/samples" '
     BEGIN { print "sample_id", "reads", "flucut_keep", "flucut_cut",
               "irma_a", "irma_b", "irma_c", "irma_d", "irma_a_log",
-              "flucut_a", "junction_classifier", "subtype", "chemistry", "genome",
+              "flucut_a", "junction_classifier", "subtype", "chemistry",
+              "genome",
               "mixture", "variant", "flucut_options",
               "classifier" }
     function given(v, d) { return v != "" ? v : d }
@@ -200,7 +201,9 @@ step_assemble() {
 # arm E of one sample: amplicon-classifier on the raw reads (unless the
 # dataset gives its output), then irma-before-after correct on arm C
 correct_one() {
-  mkdir -p "$OUT/logs/correct/$(dirname "$1")" "$OUT/logs/classifier/$(dirname "$1")"   # (sample names may hold a /)
+  # (sample names may hold a /)
+  mkdir -p "$OUT/logs/correct/$(dirname "$1")" \
+    "$OUT/logs/classifier/$(dirname "$1")"
   local sid=$1 sd classifier tools work out
   sd=$OUT/results/samples/$sid
   out=$sd/irma_E

@@ -6,7 +6,8 @@
 # directory; there is no default, because the programs are of the
 # machine and not of the project. tools/README.md lists the ones
 # installed here.
-BENCHMARK_BIN=${BENCHMARK_BIN:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../tools/benchmark-programs" && pwd)}
+BENCHMARK_BIN=${BENCHMARK_BIN:-$(
+  cd "$(dirname "${BASH_SOURCE[0]}")/../../tools/benchmark-programs" && pwd)}
 export PATH=$BENCHMARK_BIN:$PATH      # python3 (with edlib), cutadapt
 export FLUCUT=$BENCHMARK_BIN/flucut
 export IRMA=$BENCHMARK_BIN/irma

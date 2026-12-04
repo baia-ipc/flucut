@@ -18,7 +18,8 @@ Usage:
 Options:
     --summary <dir>    Stored table samples.tsv [default: results/summary].
     --flucut <path>    flucut to run [default: ../code/bin/flucut].
-    --references <f>   Reference set [default: ~/.cache/flucut/irma-flu-references.fasta].
+    --references <f>   Reference set
+                       [default: ~/.cache/flucut/irma-flu-references.fasta].
     --samples <ids>    Comma-separated sample ids, instead of every sample.
     --workdir <dir>    Where the trimmed reads are written and then
                        removed [default: results/summary/flucut_subtypes].

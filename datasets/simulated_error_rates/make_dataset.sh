@@ -30,8 +30,10 @@ mkdir -p "$out/reads"
   echo -e "sample\terror_rate\tjoined_share\treads_1\ttruth"
   for rate in 0.01 0.02 0.04 0.08 0.12; do
     simulate "error_$rate" --error-rate "$rate"
-    echo -e "error_$rate\t$rate\t0\treads/error_$rate/reads.fastq.gz\treads/error_$rate"
+    echo -e "error_$rate\t$rate\t0\t"\
+"reads/error_$rate/reads.fastq.gz\treads/error_$rate"
   done
   simulate joined_error_0.04 --error-rate 0.04 --joined-share 0.05
-  echo -e "joined_error_0.04\t0.04\t0.05\treads/joined_error_0.04/reads.fastq.gz\treads/joined_error_0.04"
+  echo -e "joined_error_0.04\t0.04\t0.05\t"\
+"reads/joined_error_0.04/reads.fastq.gz\treads/joined_error_0.04"
 } > "$out/samples.tsv"

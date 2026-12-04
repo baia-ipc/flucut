@@ -59,7 +59,8 @@ while IFS=$'\t' read -r run platform project arm sample; do
 
   bad=0
   if [ "$platform" = nanopore ]; then
-    # a nanopore run is one file; ENA may name it <run>.fastq.gz or <run>_1.fastq.gz
+    # a nanopore run is one file; ENA may name it <run>.fastq.gz or
+    # <run>_1.fastq.gz
     u=${urls%%;*}
     fetch "$u" "$dir/$run.fastq.gz" || bad=1
   else

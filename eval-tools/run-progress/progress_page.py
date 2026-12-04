@@ -75,7 +75,8 @@ a { color:var(--reused); }
 # reuse, links) go in a full-width line below it
 COLUMNS = [("unit", "unit"), ("mode", "mode"), ("machine", "machine"),
            ("state", "state"), ("start", "start"), ("end", "end"),
-           ("eta", "rough ETA"), ("hours", "wall h"), ("cpu_hours", "CPU h"), ("nice", "nice"),
+           ("eta", "rough ETA"), ("hours", "wall h"), ("cpu_hours", "CPU h"),
+           ("nice", "nice"),
            ("build", "build / commit")]
 
 
@@ -248,7 +249,8 @@ def hosts_html(hosts: list[dict], esc) -> str:
             f"/dev/shm {h['shm_used']} GB</span>"
 
             f"{node_lines(h, esc)}"
-            f"<span class='muted'>{esc(h.get('users') or 'no user above half a processor')}"
+            f"<span class='muted'>"
+            f"{esc(h.get('users') or 'no user above half a processor')}"
             f"</span></div>")
     return f"<div class='hosts'>{''.join(cards)}</div>" if cards else ""
 
@@ -284,16 +286,22 @@ def _report_list(base: str, files: list[str], here: str, mark: str) -> str:
                            if f.count("/") >= 2 else f, []).append(f)
     lines = []
     for name, group in sorted(by_name.items(),
-                              key=lambda x: (min(g.count("/") for g in x[1]), x[0])):
+                              key=lambda x: (min(g.count("/") for g in x[1]),
+                                             x[0])):
         if len(group) > 5:
-            each = "".join(f"<li><a href='{os.path.relpath(os.path.join(base, g), here)}'>"
-                           f"{os.path.dirname(os.path.dirname(g)) or g}</a></li>"
-                           for g in group)
+            each = "".join(
+                f"<li><a href='"
+                f"{os.path.relpath(os.path.join(base, g), here)}'>"
+                f"{os.path.dirname(os.path.dirname(g)) or g}</a></li>"
+                for g in group)
             lines.append(f"<li><details><summary>{len(group)} × {name} "
-                         f"<span class='m'>(one per sample)</span>{mark}</summary>"
+                         f"<span class='m'>(one per sample)</span>"
+                         f"{mark}</summary>"
                          f"<ul class='each'>{each}</ul></details></li>")
         else:
-            lines += [f"<li><a href='{os.path.relpath(os.path.join(base, g), here)}'>{g}</a>{mark}</li>"
+            lines += [f"<li><a href='"
+                      f"{os.path.relpath(os.path.join(base, g), here)}'>"
+                      f"{g}</a>{mark}</li>"
                       for g in group]
     return "".join(lines)
 
@@ -311,7 +319,8 @@ def section_reports(folder: str) -> str:
     """The reports of the paper's sections (code/studies/sections/*.yaml),
     made again into <folder>/sections/; their list, linked."""
     code = os.path.abspath("../code")
-    specs = sorted(glob.glob(os.path.join(code, "studies", "sections", "*.yaml")))
+    specs = sorted(glob.glob(
+        os.path.join(code, "studies", "sections", "*.yaml")))
     if not specs:
         return ""
     python = os.path.abspath("../.conda/studies/bin/python")
@@ -336,7 +345,8 @@ def section_reports(folder: str) -> str:
         except OSError:
             pass
         if os.path.exists(out):
-            items.append(f"<li><a href='sections/{name}.html'>{html_escape(title)}</a></li>")
+            items.append(f"<li><a href='sections/{name}.html'>"
+                         f"{html_escape(title)}</a></li>")
     return ("<section><h2>Sections of the paper</h2><p class='m'>the most "
             "important results of the studies, by Results section</p>"
             f"<ol>{''.join(items)}</ol></section>") if items else ""
@@ -357,7 +367,8 @@ def _summaries(folder: str) -> str:
         elif os.path.isdir(path) and not os.path.islink(path):
             for f in _html_files(path):
                 if "/" in f or os.path.isdir(os.path.join(path, "results")):
-                    items.append(f"<li><a href='{name}/{f}'>{name}/{f}</a></li>")
+                    items.append(f"<li><a href='{name}/{f}'>"
+                                 f"{name}/{f}</a></li>")
     return "".join(items)
 
 
@@ -372,7 +383,8 @@ def make_study_report(out: str, row: dict) -> None:
     study_dir = ""
     if os.path.exists(info):
         with open(info) as handle:
-            items = dict(l.rstrip("\n").split("\t", 1) for l in handle if "\t" in l)
+            items = dict(l.rstrip("\n").split("\t", 1)
+                         for l in handle if "\t" in l)
         name = items.get("evaluation", name)
         dataset = items.get("dataset_name", dataset)
         for kind in ("studies", "benchmark"):
@@ -418,14 +430,16 @@ def report_index(rows: list[dict], folder: str, every: float = 600) -> None:
         json.dump(found, handle)
     os.replace(tmp_map, os.path.join(folder, "outputs.json"))
     parts = []
-    for unit in sorted(found, key=lambda u: float(states.get(u, {}).get("order") or 0)):
+    for unit in sorted(found, key=lambda u: float(
+            states.get(u, {}).get("order") or 0)):
         r = states.get(unit, {})
         state = r.get("state", "?")
         os.makedirs(os.path.join(folder, unit), exist_ok=True)
         items = []
         for out in sorted(found[unit]):
-            if state == "done" and "/datasets/" not in out + "/" and not os.path.exists(
-                    os.path.join(out, "study_report.html")):
+            if (state == "done" and "/datasets/" not in out + "/"
+                    and not os.path.exists(
+                        os.path.join(out, "study_report.html"))):
                 try:                       # every finished unit has one
                     make_study_report(out, r)
                 except (OSError, subprocess.TimeoutExpired):
@@ -444,46 +458,82 @@ def report_index(rows: list[dict], folder: str, every: float = 600) -> None:
             prev = os.path.join(out, "previous_results")
             lo = _report_list(prev, _html_files(prev), here, "") or \
                 "<li class='m'>none</li>"
-            li, lo = _fold_long(li, "reports"), _fold_long(lo, "previous reports")
+            li = _fold_long(li, "reports")
+            lo = _fold_long(lo, "previous reports")
             main = next((f for f in ("study_report.html", "live_report.html")
                          if os.path.exists(os.path.join(out, f))), "")
-            lead = (f"<a class='lead' href='{os.path.relpath(os.path.join(out, main), here)}'>"
-                    f"{'report of the study' if main == 'study_report.html' else 'live report'}"
-                    f"</a>{mark if main != 'study_report.html' else ''}") if main else \
+            lead_text = ('report of the study' if main == 'study_report.html'
+                         else 'live report')
+            lead_mark = mark if main != 'study_report.html' else ''
+            lead = (f"<a class='lead' href='"
+                    f"{os.path.relpath(os.path.join(out, main), here)}'>"
+                    f"{lead_text}"
+                    f"</a>{lead_mark}") if main else \
                 "<span class='m'>no study report yet</span>"
             name_out = os.path.relpath(out, os.path.dirname(here) + '/../..')
             parts_out = name_out.split("/")
-            heading = " · ".join(parts_out[1:]) if parts_out[0] == "results" and len(parts_out) > 1 else name_out
+            heading = (" · ".join(parts_out[1:])
+                       if parts_out[0] == "results" and len(parts_out) > 1
+                       else name_out)
+            rel_results = os.path.relpath(os.path.join(out, 'results'), here)
+            rel_previous = os.path.relpath(
+                os.path.join(out, 'previous_results'), here)
             items.append(f"<div class='out'><h3>{heading}</h3><div>{lead}</div>"
-                         f"<div class='cols'><div><h4>reports of this rerun</h4><ul>{li}</ul></div>"
-                         f"<div><h4>previous reports</h4><ul>{lo}</ul></div></div>"
-                         f"<div class='m small'>results: <a href='{os.path.relpath(out, here)}'>folder</a>"
-                         f" · <a href='{os.path.relpath(os.path.join(out, 'results'), here)}'>results/</a>"
-                         f" · <a href='{os.path.relpath(os.path.join(out, 'previous_results'), here)}'>previous_results/</a>"
+                         f"<div class='cols'><div><h4>reports of this rerun"
+                         f"</h4><ul>{li}</ul></div>"
+                         f"<div><h4>previous reports</h4><ul>{lo}</ul></div>"
+                         f"</div>"
+                         f"<div class='m small'>results: "
+                         f"<a href='{os.path.relpath(out, here)}'>folder</a>"
+                         f" · <a href='"
+                         f"{rel_results}"
+                         f"'>results/</a>"
+                         f" · <a href='"
+                         f"{rel_previous}"
+                         f"'>previous_results/</a>"
                          f"</div></div>")
-        parts.append(f"<section id='{unit}'><h2><span class='num'>{r.get('order', '')}</span> {unit}"
-                     f" <span class='st {state}'>{state}</span></h2>{''.join(items)}</section>")
+        parts.append(f"<section id='{unit}'><h2><span class='num'>"
+                     f"{r.get('order', '')}</span> {unit}"
+                     f" <span class='st {state}'>{state}</span></h2>"
+                     f"{''.join(items)}</section>")
     page = ("<!doctype html><html><head><meta charset='utf-8'>"
-            "<meta http-equiv='refresh' content='300'><title>Rerun reports</title><style>"
-            ":root{--bg:#f6f7f9;--card:#fff;--fg:#1d1d1f;--m:#6b7280;--l:#e5e7eb;--a:#1d4ed8}"
-            "@media (prefers-color-scheme:dark){:root{--bg:#111317;--card:#181b20;--fg:#e8e9ed;--m:#9aa0aa;--l:#2b3038;--a:#60a5fa}}"
-            "body{background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif;margin:16px}"
-            "section{background:var(--card);border:1px solid var(--l);border-radius:8px;padding:8px 14px;margin:0 0 12px}"
-            "h2{font-size:16px;margin:4px 0}.num{color:var(--m);display:inline-block;min-width:2.6em}"
-            ".st{font-size:11px;text-transform:uppercase;color:var(--m)}.st.done{color:#15803d}.st.running{color:#7c3aed}"
-            ".st.failed{color:#b91c1c}.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}"
-            "h4{margin:4px 0;font-size:11px;color:var(--m);text-transform:uppercase}ul{margin:0;padding-left:18px}"
-            ".m{color:var(--m)}.badge{font-size:11px;color:#7c3aed}a{color:var(--a)}.out{margin:6px 0}"
+            "<meta http-equiv='refresh' content='300'>"
+            "<title>Rerun reports</title><style>"
+            ":root{--bg:#f6f7f9;--card:#fff;--fg:#1d1d1f;--m:#6b7280;"
+            "--l:#e5e7eb;--a:#1d4ed8}"
+            "@media (prefers-color-scheme:dark){:root{--bg:#111317;"
+            "--card:#181b20;--fg:#e8e9ed;--m:#9aa0aa;--l:#2b3038;"
+            "--a:#60a5fa}}"
+            "body{background:var(--bg);color:var(--fg);"
+            "font:14px/1.45 system-ui,sans-serif;margin:16px}"
+            "section{background:var(--card);border:1px solid var(--l);"
+            "border-radius:8px;padding:8px 14px;margin:0 0 12px}"
+            "h2{font-size:16px;margin:4px 0}"
+            ".num{color:var(--m);display:inline-block;min-width:2.6em}"
+            ".st{font-size:11px;text-transform:uppercase;color:var(--m)}"
+            ".st.done{color:#15803d}.st.running{color:#7c3aed}"
+            ".st.failed{color:#b91c1c}"
+            ".cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}"
+            "h4{margin:4px 0;font-size:11px;color:var(--m);"
+            "text-transform:uppercase}ul{margin:0;padding-left:18px}"
+            ".m{color:var(--m)}.badge{font-size:11px;color:#7c3aed}"
+            "a{color:var(--a)}.out{margin:6px 0}"
             "summary{cursor:pointer}ul.each{columns:2 22em;font-size:13px}"
-            "a.lead{font-weight:700;font-size:15px}.small{font-size:12px;margin-top:4px}"
-            ".out{border:1px solid var(--l);border-radius:8px;padding:8px 12px;margin:10px 0;"
+            "a.lead{font-weight:700;font-size:15px}"
+            ".small{font-size:12px;margin-top:4px}"
+            ".out{border:1px solid var(--l);border-radius:8px;"
+            "padding:8px 12px;margin:10px 0;"
             "background:var(--bg)}.out h3{margin:0 0 4px;font-size:14px}"
             "</style></head><body><h1>Reports of the rerun</h1>"
-            f"<p class='m'>Every output folder of a unit, found by its previous_results/ mark; "
-            f"links to its folder in this directory ({unit_count(found)} units). Made {time.strftime('%Y-%m-%d %H:%M')}, "
-            "again every 10 minutes. Reports of a unit not done are not final.</p>"
+            f"<p class='m'>Every output folder of a unit, found by its "
+            f"previous_results/ mark; "
+            f"links to its folder in this directory ({unit_count(found)} "
+            f"units). Made {time.strftime('%Y-%m-%d %H:%M')}, "
+            "again every 10 minutes. "
+            "Reports of a unit not done are not final.</p>"
             + section_reports(folder)
-            + (f"<section><h2>Summary reports</h2><ul>{_summaries(folder)}</ul></section>"
+            + (f"<section><h2>Summary reports</h2>"
+               f"<ul>{_summaries(folder)}</ul></section>"
                if _summaries(folder) else "")
             + "".join(parts) + "</body></html>")
     tmp = f"{index}.{os.getpid()}.tmp"
@@ -555,7 +605,8 @@ def projected_ends(rows: list[dict], drivers=()) -> dict:
                  .split(",") if d.strip() in names]
         ready = max([now] + [ends.get(d, now) for d in needs])
         best = None
-        for host in [m.strip() for m in r.get("machine", "").split(",") if m.strip()]:
+        for host in [m.strip() for m in r.get("machine", "").split(",")
+                     if m.strip()]:
             lane = lanes.setdefault(host, [])
             free = sorted(lane)[0] if len(lane) >= slots.get(host, 1) else now
             start = max(ready, free)
@@ -601,9 +652,11 @@ def reuse_cell(row: dict, esc) -> str:
         text = f"<span class='badge {esc(mode)}'>{esc(mode)}</span> " \
                f"{esc(a.get('arm', ''))}"
         if mode == "reused" and a.get("hours_saved"):
-            text += f" <span class='muted'>(saves {esc(a['hours_saved'])} h)</span>"
+            text += (f" <span class='muted'>(saves "
+                     f"{esc(a['hours_saved'])} h)</span>")
         if a.get("checked_against"):
-            text += f"<br><span class='muted'>{esc(a['checked_against'])}</span>"
+            text += (f"<br><span class='muted'>"
+                     f"{esc(a['checked_against'])}</span>")
         parts.append(text)
     saved = saved_hours(row)
     total = f"<b>{saved:.1f} h saved</b><br>" if saved else ""
@@ -615,7 +668,8 @@ def report_link(row: dict, outputs: dict, esc) -> str:
     one output, its section of the reports index where it has several."""
     outs = outputs.get(row["unit"], [])
     if len(outs) > 1:
-        return f" <a class='rep' href='reports/index.html#{esc(row['unit'])}'>reports</a>"
+        return (f" <a class='rep' href='reports/index.html#"
+                f"{esc(row['unit'])}'>reports</a>")
     for out in outs:
         for name, label in (("study_report.html", "report"),
                             ("live_report.html", "live report")):
@@ -644,7 +698,8 @@ def links_cell(row: dict, esc) -> str:
             parts.append(f"{label} <span class='muted'>({when})</span>")
             continue
         mark = "" if state == "done" or "previous" in l.get("label", "") \
-            else f" <span class='badge {esc(state)}'>{esc(state)}, not final</span>"
+            else (f" <span class='badge {esc(state)}'>{esc(state)}, "
+                  f"not final</span>")
         parts.append(f"<a href='{esc(l['path'])}'>{label}{mark}</a>")
     if len(parts) > 6:          # a long list folded under its count
         return (f"<details><summary>{len(parts)} results</summary>"
@@ -671,7 +726,9 @@ def page(rows: list[dict], rendered: str, esc, drivers=()) -> str:
     for r in rows:
         if r["state"] == "running":
             r["progress"] = probe(r["unit"])
-            paused = os.path.join(os.environ.get("RUN_PROGRESS_PAUSED", os.path.join("state", "paused")), r["unit"])
+            paused = os.path.join(
+                os.environ.get("RUN_PROGRESS_PAUSED",
+                               os.path.join("state", "paused")), r["unit"])
             if os.path.exists(paused):          # frozen by hand (SIGSTOP)
                 with open(paused) as handle:
                     r["paused"] = handle.read().strip()
@@ -680,7 +737,8 @@ def page(rows: list[dict], rendered: str, esc, drivers=()) -> str:
             report_index(rows, os.path.join("state", "reports"))
     except OSError:
         pass
-    folder = os.environ.get("RUN_PROGRESS_HOSTS", os.path.join("state", "hosts"))
+    folder = os.environ.get("RUN_PROGRESS_HOSTS",
+                            os.path.join("state", "hosts"))
     try:                         # (RUN_PROGRESS_HOSTS=off: no host status)
         hosts = host_status(folder) if folder != "off" else []
     except OSError:
@@ -711,9 +769,12 @@ def page(rows: list[dict], rendered: str, esc, drivers=()) -> str:
            f"cost without it</div>",
            f"<div><b>{len(s['running'])}</b>running: "
            f"{running or 'nothing'}</div>",
-           f"<div><b>{len(drivers)}</b>drivers: {', '.join(alive) or 'none'}</div>"
-           f"<div><b><a href='reports/index.html'>reports</a></b>every study's reports, "
-           f"and the <a href='reports/index.html'>sections of the paper</a></div></div>",
+           f"<div><b>{len(drivers)}</b>drivers: "
+           f"{', '.join(alive) or 'none'}</div>"
+           f"<div><b><a href='reports/index.html'>reports</a></b>"
+           f"every study's reports, "
+           f"and the <a href='reports/index.html'>sections of the paper</a>"
+           f"</div></div>",
            hosts_html(hosts, esc),
            "<div class='wrap'><table><tr>"]
     out += [f"<th>{esc(title)}</th>" for _, title in COLUMNS]
@@ -732,7 +793,8 @@ def page(rows: list[dict], rendered: str, esc, drivers=()) -> str:
                 sub = " · ".join(esc(str(r.get(k, ""))) for k in
                                  ("study", "arm") if r.get(k))
                 num = esc(str(r.get("order", "")))
-                cells.append(f"<td class='unit'><span class='num'>{num}</span> <b>{value}</b>"
+                cells.append(f"<td class='unit'><span class='num'>{num}"
+                             f"</span> <b>{value}</b>"
                              f"{report_link(r, outputs, esc)}"
                              f"<small>{sub}</small></td>")
                 continue

@@ -1,6 +1,6 @@
 """The subtype of each sample from three sources: the sheet, flucut
-(read from flucut_summary.json of each sample) and the HA and NA references IRMA settled on,
-without and with flucut.
+(read from flucut_summary.json of each sample) and the HA and NA references
+IRMA settled on, without and with flucut.
 
 flucut names a subtype by picking, for each segment, the reference its
 reads map to best. IRMA does the same with its own reference set, and

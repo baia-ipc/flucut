@@ -21,7 +21,8 @@ JOBS=${IRMA_JOBS:-4}
 # which would shift every later field of a run without a second read file.
 fields() {
   awk -F'\t' -v OFS='\t' -v want="$1" '
-    NR == 1 { n = split(want, w, ","); for (i = 1; i <= NF; i++) c[$i] = i; next }
+    NR == 1 { n = split(want, w, ",")
+              for (i = 1; i <= NF; i++) c[$i] = i; next }
     { for (i = 1; i <= n; i++) {
         v = $(c[w[i]]); if (v == "") v = "-"
         printf "%s%s", v, (i < n ? OFS : ORS) } }' "$SHEET"

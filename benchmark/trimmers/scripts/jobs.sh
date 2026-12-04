@@ -71,7 +71,8 @@ same_script() {
 # a script with the location of the work folders left out (a run moved
 # to another folder runs the same commands): script_text <script>
 script_text() {
-  sed -E "s#'[^']*/(trim|sim|tuning|errors|coverage|irma_modes)/#'\1/#g" "$1" 2>/dev/null
+  sed -E "s#'[^']*/(trim|sim|tuning|errors|coverage|irma_modes)/#'\1/#g" \
+    "$1" 2>/dev/null
 }
 
 # the family and parameters of a configuration for reads of a kind,
@@ -239,7 +240,7 @@ coverage_one() {
     as_is "$set"$'\t'"$n"$'\t'"$seed"$'\t'"$config"
 }
 
-export -f write_launchers simulate_one write_script same_script script_text config_params \
-  score \
+export -f write_launchers simulate_one write_script same_script script_text \
+  config_params score \
   tune_one trim_one score_one irma_consensus consensus_one platform_one \
   error_one irma_mode_trim irma_mode_one coverage_one

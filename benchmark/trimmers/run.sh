@@ -95,7 +95,8 @@ study_setup() {
   W=$OUT/work
   SCRIPTS=$STUDY_DIR/scripts
   BENCH=$STUDY_DIR/..
-  READ_SIMULATION=${READ_SIMULATION:-$REPO/eval-tools/read-simulation/read-simulation}
+  read_simulation_dir=$REPO/eval-tools/read-simulation
+  READ_SIMULATION=${READ_SIMULATION:-$read_simulation_dir/read-simulation}
   THREADS=$(settings_get threads)
   IRMA_THREADS=$(settings_get irma_threads)
   TUNING_SEED=$(settings_get tuning_seed)

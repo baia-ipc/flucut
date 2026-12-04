@@ -1,6 +1,6 @@
 #!/bin/bash
-# Keep, from the read table of the classifier for one sample, the amplicons with an
-# internal deletion: read, unit, reference, strand, deletions (deleted
+# Keep, from the read table of the classifier for one sample, the amplicons
+# with an internal deletion: read, unit, reference, strand, deletions (deleted
 # intervals of the reference, 1-based, inclusive, comma-separated).
 # Only these rows are kept: the per-read table is read once, and the
 # later steps read only the amplicons with a deletion.

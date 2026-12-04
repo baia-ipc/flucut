@@ -185,8 +185,10 @@ def subtypes_html(subtypes: pd.DataFrame, plot: str = "",
   how = ""
   if named is not None and not named.empty:
     # (read back from a table, a version such as 0.1 comes as a number)
-    version = ", ".join(dict.fromkeys(named["flucut_version"].dropna().astype(str)))
-    references = ", ".join(dict.fromkeys(named["reference_set"].dropna().astype(str)))
+    version = ", ".join(
+        dict.fromkeys(named["flucut_version"].dropna().astype(str)))
+    references = ", ".join(
+        dict.fromkeys(named["reference_set"].dropna().astype(str)))
     how = (f" The subtypes here are those of {esc(version)}, named "
            f"against the references {esc(references)}.")
   intro = ("<p class=\"sub\">flucut names the subtype by mapping the "

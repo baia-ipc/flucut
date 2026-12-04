@@ -35,8 +35,8 @@ from the root of the data tree, as in
 so that it does not depend on where the definition is kept. The root is
 $FLUCUT_DATA if set, otherwise the first directory above dataset.yaml that
 holds both `datasets/` and `processed/`, and failing that the directory of
-dataset.yaml, so that a dataset kept whole in one directory still works. Absolute paths are taken as they
-are, and all paths are returned absolute.
+dataset.yaml, so that a dataset kept whole in one directory still works.
+Absolute paths are taken as they are, and all paths are returned absolute.
 
 Command line (for the run.sh of the evaluations):
 

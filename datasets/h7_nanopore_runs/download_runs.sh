@@ -21,7 +21,8 @@
 #   NCBI E-utilities, esearch on db=nuccore for the matching HA records:
 #     "<strain name>"[All Fields] AND hemagglutinin[All Fields]
 #     K2102092[All Fields]
-#     H7N6[All Fields] AND "New Zealand"[All Fields] AND 2024[All Fields] AND segment 4[All Fields]
+#     H7N6[All Fields] AND "New Zealand"[All Fields] AND 2024[All Fields]
+#       AND segment 4[All Fields]
 #
 # Pathotypes were established by reading the HA1/HA2 junction of the deposited
 # HA translation of each strain, not from any published text.
@@ -67,7 +68,8 @@ for entry in "${RUNS[@]}"; do
     | tail -1 | cut -f2 | cut -d';' -f1)
   case $url in
     *ftp.sra.ebi.ac.uk*) ;;
-    *) url=ftp.sra.ebi.ac.uk/vol1/fastq/${run:0:6}/0${run: -2}/$run/${run}_1.fastq.gz ;;
+    *) url=ftp.sra.ebi.ac.uk/vol1/fastq/${run:0:6}/0${run: -2}
+       url=$url/$run/${run}_1.fastq.gz ;;
   esac
 
   if fetch_fastq "$url" "$want"; then

@@ -90,7 +90,7 @@ def test_paired_reads_go_to_flucut_and_irma_only(tmp_path, dataset):
         "bin/flucut -p illumina -j" in steps["flucut"]
     assert steps["flucut"].endswith(
         "out/SRR1/reads/SRR1_1.fastq.gz out/SRR1/reads/SRR1_2.fastq.gz")
-    assert "FLU-minion ../reads/SRR1_1.fastq.gz ../reads/SRR1_2.fastq.gz SRR1_IRMA" \
-        in steps["irma_no_flucut"]
+    assert ("FLU-minion ../reads/SRR1_1.fastq.gz ../reads/SRR1_2.fastq.gz "
+            "SRR1_IRMA") in steps["irma_no_flucut"]
     assert "../flucut/SRR1_1.fastq.gz ../flucut/SRR1_2.fastq.gz " \
         "SRR1_flucut_IRMA" in steps["irma_flucut"]

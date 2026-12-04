@@ -23,14 +23,15 @@ columns = ["nanopore_influenza_a", "nanopore_influenza_b",
            "illumina_influenza_a", "illumina_influenza_b"]
 labels = ["Nanopore / influenza A", "Nanopore / influenza B",
           "Illumina / influenza A", "Illumina / influenza B"]
-lines = [".. list-table::", "   :header-rows: 1", "   :widths: 14 22 22 22 22", "",
+lines = [".. list-table::", "   :header-rows: 1",
+         "   :widths: 14 22 22 22 22", "",
          "   * - Capability"]
 for label in labels:
-    lines.append(f"     - {label}")
+  lines.append(f"     - {label}")
 for title, key in rows:
-    lines.extend(["   * - " + title])
-    for col in columns:
-        lines.append("     - " + str(DATA["cells"][col][key]))
+  lines.extend(["   * - " + title])
+  for col in columns:
+    lines.append("     - " + str(DATA["cells"][col][key]))
 table = "\n".join(lines) + "\n"
 OUT.write_text(table)
 manual = MANUAL.read_text()

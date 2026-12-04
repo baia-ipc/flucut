@@ -79,16 +79,24 @@ step_trim() {
 reuse_raw() {
   local sample=$1 prev=$REUSE_IRMA_RAW/work/irma/$1/raw v m o1 o2 n1 n2 ok=no
   local out=$OUT/work/irma/$sample/raw res=$OUT/results/consensus/$sample/raw
-  v=$(awk -F'\t' '$2 == "VERSION" { print $3 }' "$prev/logs/run_info.txt" 2>/dev/null)
-  m=$(awk -F'\t' '$2 == "MODULE_CONFIG" { print $3 }' "$prev/logs/run_info.txt" 2>/dev/null)
-  o1=$(awk -F'\t' '$1 == "OBSERVED_RAW_READS_OR_R1" { print $2 }' "$prev/logs/QC_log.txt" 2>/dev/null)
-  o2=$(awk -F'\t' '$1 == "OBSERVED_R2_READS" { print $2 }' "$prev/logs/QC_log.txt" 2>/dev/null)
-  n1=$(gzip -dc "$OUT/work/reads/$sample/raw_1.fastq.gz" | awk 'END { print NR / 4 }')
-  n2=$(gzip -dc "$OUT/work/reads/$sample/raw_2.fastq.gz" | awk 'END { print NR / 4 }')
-  [ "$v" = 1.4.0 ] && [ "$m" = FLU ] && [ "$o1" = "$n1" ] && [ "$o2" = "$n2" ] &&
+  v=$(awk -F'\t' '$2 == "VERSION" { print $3 }' \
+        "$prev/logs/run_info.txt" 2>/dev/null)
+  m=$(awk -F'\t' '$2 == "MODULE_CONFIG" { print $3 }' \
+        "$prev/logs/run_info.txt" 2>/dev/null)
+  o1=$(awk -F'\t' '$1 == "OBSERVED_RAW_READS_OR_R1" { print $2 }' \
+         "$prev/logs/QC_log.txt" 2>/dev/null)
+  o2=$(awk -F'\t' '$1 == "OBSERVED_R2_READS" { print $2 }' \
+         "$prev/logs/QC_log.txt" 2>/dev/null)
+  n1=$(gzip -dc "$OUT/work/reads/$sample/raw_1.fastq.gz" \
+         | awk 'END { print NR / 4 }')
+  n2=$(gzip -dc "$OUT/work/reads/$sample/raw_2.fastq.gz" \
+         | awk 'END { print NR / 4 }')
+  [ "$v" = 1.4.0 ] && [ "$m" = FLU ] &&
+    [ "$o1" = "$n1" ] && [ "$o2" = "$n2" ] &&
     ls "$prev"/*.fasta > /dev/null 2>&1 && ok=yes
   [ -s "$OUT/results/irma_raw_reused.tsv" ] ||
-    printf 'sample\tearlier_run\tversion\tmodule\tobserved_r1\treads_r1\tobserved_r2\treads_r2\treused\n' \
+    printf 'sample\tearlier_run\tversion\tmodule\tobserved_r1\treads_r1\t'\
+'observed_r2\treads_r2\treused\n' \
       > "$OUT/results/irma_raw_reused.tsv"
   printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$sample" "$prev" "$v" "$m" \
     "$o1" "$n1" "$o2" "$n2" "$ok" >> "$OUT/results/irma_raw_reused.tsv"
@@ -102,7 +110,8 @@ reuse_raw() {
 
 irma_one() {  # <sample> <set>
   local sample=$1 set=$2 irma out res config
-  if [ "$set" = raw ] && [ -n "${REUSE_IRMA_RAW:-}" ] && reuse_raw "$sample"; then
+  if [ "$set" = raw ] && [ -n "${REUSE_IRMA_RAW:-}" ] \
+      && reuse_raw "$sample"; then
     echo "IRMA on the raw reads of $sample reused from $REUSE_IRMA_RAW"
     return
   fi

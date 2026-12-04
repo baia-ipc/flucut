@@ -24,8 +24,10 @@ JOBS=${IRMA_JOBS:-4}
 # the columns this needs, in a fixed order, so that empty ones are kept
 fields() {
   awk -F'\t' -v OFS='\t' -v want="$1" '
-    NR == 1 { n = split(want, w, ","); for (i = 1; i <= NF; i++) c[$i] = i; next }
-    { for (i = 1; i <= n; i++) printf "%s%s", $(c[w[i]]), (i < n ? OFS : ORS) }' "$SHEET"
+    NR == 1 { n = split(want, w, ",")
+              for (i = 1; i <= NF; i++) c[$i] = i; next }
+    { for (i = 1; i <= n; i++)
+        printf "%s%s", $(c[w[i]]), (i < n ? OFS : ORS) }' "$SHEET"
 }
 
 fields sample,platform,reads_1,reads_2,flucut_dir,irma_dir |

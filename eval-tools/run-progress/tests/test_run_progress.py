@@ -116,7 +116,8 @@ def test_driver_runs_ready_units_in_order_and_survives_its_death(tmp_path):
     plan = tmp_path / "plan.tsv"
     plan.write_text(PLAN.replace("hostA", host).replace("hostB", host)
                     .replace("\tbroken\tbench\tall\trerun\t" + host + "\t\t",
-                             "\tbroken\tbench\tall\trerun\t" + host + "\tslow\t"))
+                             "\tbroken\tbench\tall\trerun\t" + host
+                             + "\tslow\t"))
     folder = str(tmp_path / "state")
     units = tmp_path / "units"
     units.mkdir()
