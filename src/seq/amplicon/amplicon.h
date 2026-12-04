@@ -233,8 +233,9 @@ typedef enum {
 
 /* the fewest bases of a primer inside the read, the rest of it
    overhanging the end of the read, for the match to be a primer at an
-   end which is not terminal (see end-origin.h), or at any end without
-   references: fewer fit a broken read end by chance */
+   end which is not terminal (see end-origin.h; an internal end needs
+   more), or at any end without references: fewer fit a broken read end
+   by chance */
 #define AMPLICON_MIN_INSIDE 7
 
 /* default window: the primer of an end must begin (left) or end (right)

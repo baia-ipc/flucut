@@ -48,9 +48,10 @@ cost, is taken, and among equally good matches the outermost. The
 overhang is considered only if the primer is not found inside the read.
 A primer overhanging the read with fewer than seven of its bases inside
 it is kept only at an end classified as terminal against the
-references, and so never without references; a match at a primer-like
-site of the genome which the read runs through is not a primer either
-(:doc:`internal_priming`).
+references, and so never without references; at an end classified as
+internal, ten bases inside are needed. A match
+at a primer-like site of the genome which the read runs through is not
+a primer either (:doc:`internal_priming`).
 
 Where the match ends inside the read is the boundary between primer and
 template. Sometimes the read cannot tell where it lies: where the last

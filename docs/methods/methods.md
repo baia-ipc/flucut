@@ -1538,15 +1538,23 @@ ORIGIN(hr, p)
 A match of a primer at an end is not always a primer. NOT_PRIMER drops
 it (the end then has no primer): a match overhanging the read with fewer
 than seven bases inside it fits a broken read end by chance, and is kept
-only at a terminal end (line 2), and never without references. At an
-internal end, a match at a primer-like site of the genome which the
-read runs on past continues the reference with the bases outside it
-(at least 8), while the bases outside a real primer are its tail or an
-adapter, which differ at about three in four (lines 4–7). A read which
-ends at a primer-like site, with fewer bases outside the match, is
-primed there however closely the genome resembles the primer: the read
-cannot tell a primer annealed to such a site from one that overwrote
-the genome. For an end located by its own
+only at a terminal end (line 2), and never without references; at an
+internal end ten are needed, as fewer are most often a read that ends a
+few bases into a primer-like site (line 4). At an internal end, a match
+whose conserved terminus has more errors than the terminus alone is
+allowed as a primer (two at *e* = 20%) is a primer-like stretch of the
+genome, whatever the tail of a tailed primer adds to the errors allowed
+in the whole match (line 5). A match at a primer-like site which the
+read runs on past continues the reference with the bases after it (at
+least 4, at most 12 compared), with at most the errors of the match plus
+25% of those bases, for a sample that differs from the reference and for
+the errors of the read; the bases after a real primer are its tail or an
+adapter, which differ at about three in four (lines 6–10). A read which
+ends at a primer-like site, with fewer bases after the match, is primed
+there however closely the genome resembles the primer: the read cannot
+tell a primer annealed to such a site from one that overwrote the
+genome.
+For an end located by its own
 probe, the test is repeated at the place of the probe in each other
 reference of the same segment and subtype which has both termini (the
 probe searched within 30 bases of the same distance from the terminus,
@@ -1558,14 +1566,18 @@ than to the one its probe matched best.
 NOT_PRIMER(x)
     // out: up to 20 bases outside the match, and the match, read towards
     // the probe; D(k): differences of the last k of them from the bases
-    // of the reference before x.hit
+    // of the reference before x.hit; x.terminus_errors: the errors of
+    // the alignment in the conserved terminus of the primer
  1  return false if x.origin == TERMINAL
  2  return true if x.partial and length(x.match) < 7
  3  return false if x.origin ≠ INTERNAL
- 4  beyond = length(out) − length(x.match)
- 5  if beyond < 8
- 6      return false
- 7  return D(length(out)) ≤ x.errors + 0.4 · beyond
+ 4  return true if x.partial and length(x.match) < 10
+ 5  return true if x.terminus_errors > MAX_ERRORS(x.primer.terminus, e)
+ 6  after = min(length(out) − length(x.match), 12)
+ 7  if after < 4
+ 8      return false
+ 9  k = length(x.match) + after
+10  return D(k) ≤ x.errors + 0.25 · after
 ```
 
 A read with an internal deletion can keep only a few bases of the

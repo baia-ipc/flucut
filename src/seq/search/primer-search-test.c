@@ -111,6 +111,20 @@ static void test_end(primer_search_t *s) {
             2, 0, 22, 1, 11, 23);
   check_end(s, p12, "ACGCGTGAT" "AGCAAAAGCAGGTTTTTTTTTT", true, skip, edge,
             2, 0, 20, 1, 9, 21);
+  /* the errors in the terminus: none for one in the tail, one for a
+     mismatch and one for a base inserted in the terminus */
+  {
+    primer_hit_t hit;
+    test_assert(primer_search_end(s, p12, "ACGCGTGAT" "AGCAAAAGCAGGTTTT",
+                                  22, true, skip, edge, 2, &hit));
+    test_eq_long(hit.terminus_errors, 0);
+    test_assert(primer_search_end(s, p12, "ACGCGTGATCAGCATAAGCAGGTTTT",
+                                  26, true, skip, edge, 2, &hit));
+    test_eq_long(hit.terminus_errors, 1);
+    test_assert(primer_search_end(s, p12, "ACGCGTGATCAGCAAAAAGCAGGTTTT",
+                                  27, true, skip, edge, 2, &hit));
+    test_eq_long(hit.terminus_errors, 1);
+  }
 
   /*
      The cost of the missing bases: a shorter match is allowed fewer
@@ -273,6 +287,13 @@ void primer_search_test(void) {
     test_eq(hit.start, 10, long, "%ld");
     test_eq(hit.terminus_start, 10, long, "%ld");
     test_eq(hit.terminus_end, 23, long, "%ld");
+    test_eq_long(hit.terminus_errors, 0);
+    /* two errors, one in the terminus, one in the tail */
+    read = "TTTTTTTTTT" "CCTTGTATCTACT" "GATCACCCGT";
+    test_assert(primer_search_run(s, &rc, read, strlen(read), 2, false,
+                                  true, &hit));
+    test_eq_long(hit.n_errors, 2);
+    test_eq_long(hit.terminus_errors, 1);
   }
   test_end(s);
   primer_search_delete(s);

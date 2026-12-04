@@ -92,7 +92,9 @@ static long distance(const char *primer, size_t primer_len,
 
    A primer base aligned to a base of the target gives its position; a
    primer base which is deleted in the target gives the position of the
-   target base which follows the deletion.
+   target base which follows the deletion. The errors of the alignment
+   in the primer bases <pos_a> to <pos_b> - 1 (a read base inserted
+   after one of them counts) are stored in <out_errors>.
 
    The operations of the alignment path of edlib consume, in the
    orientation used here (the primer is the query, the read the target):
@@ -105,11 +107,12 @@ static long distance(const char *primer, size_t primer_len,
 */
 static void map_primer_positions(const char *primer, size_t primer_len,
     const char *target, long start, long end, size_t pos_a, size_t pos_b,
-    long *out_a, long *out_b) {
+    long *out_a, long *out_b, long *out_errors) {
   assert(pos_a <= pos_b);
   assert(pos_b <= primer_len);
   *out_a = start;
   *out_b = end + 1;
+  *out_errors = 0;
   if (pos_a == 0 && pos_b == 0)
     return;
   int n_pairs;
@@ -127,6 +130,8 @@ static void map_primer_positions(const char *primer, size_t primer_len,
        is reached): an inserted base at the end of the tail is tail, and
        is thus removed, rather than kept as a base of the terminus */
     if (result.alignment[i] == EDLIB_EDOP_DELETE) {
+      if ((size_t)qpos > pos_a && (size_t)qpos <= pos_b)
+        (*out_errors)++;
       tpos++;
       continue;
     }
@@ -139,6 +144,10 @@ static void map_primer_positions(const char *primer, size_t primer_len,
       got_b = true;
       break;
     }
+    /* a mismatch, or a base of the primer missing in the read, in the
+       part sought */
+    if (got_a && result.alignment[i] != EDLIB_EDOP_MATCH)
+      (*out_errors)++;
     switch (result.alignment[i]) {
       case EDLIB_EDOP_MATCH:
       case EDLIB_EDOP_MISMATCH:
@@ -204,10 +213,10 @@ static bool search(const char *primer, size_t primer_len,
     end++;
   /* the bounds of the conserved terminus, before clipping the alignment
      to the read */
-  long terminus_start, terminus_end;
+  long terminus_start, terminus_end, terminus_errors;
   map_primer_positions(primer, primer_len, target, start, end,
                        terminus_from, terminus_from + terminus_len,
-                       &terminus_start, &terminus_end);
+                       &terminus_start, &terminus_end, &terminus_errors);
   hit->partial = start < pad_left || end >= pad_left + read_len;
   start -= pad_left;
   end -= pad_left;
@@ -220,6 +229,7 @@ static bool search(const char *primer, size_t primer_len,
   hit->n_errors = n_errors;
   hit->terminus_start = terminus_start - pad_left;
   hit->terminus_end = terminus_end - pad_left;
+  hit->terminus_errors = terminus_errors;
   return true;
 }
 
@@ -230,6 +240,7 @@ static void not_found(primer_hit_t *hit) {
   hit->n_errors = -1;
   hit->terminus_start = -1;
   hit->terminus_end = -1;
+  hit->terminus_errors = -1;
 }
 
 /* the search of a sequence whose last <terminus_len> bases are the
@@ -319,6 +330,26 @@ static long map_position(const char *ops, size_t n_ops, bool backward,
       tpos++;
   }
   return tpos;
+}
+
+/*
+   The errors of an alignment of trace_back() (its operations <ops>,
+   <n_ops>, from the inner end of the primer of length <m>, read from
+   the outer side) in the primer bases <lo> to <hi> - 1 (from the outer
+   side): a mismatch, a primer base missing in the read, a read base
+   inserted after one of them
+*/
+static long errors_between(const char *ops, size_t n_ops, size_t m,
+    size_t lo, size_t hi) {
+  long errors = 0;
+  size_t q = m;
+  for (size_t i = 0; i < n_ops && q > lo; i++) {
+    if (ops[i] != EDLIB_EDOP_MATCH && q <= hi)
+      errors++;
+    if (ops[i] != EDLIB_EDOP_DELETE)
+      q--;
+  }
+  return errors;
 }
 
 /*
@@ -459,6 +490,10 @@ bool primer_search_end(primer_search_t *self, const primer_t *primer,
   bool edge = j == 0 && q > 0;
   hit->partial = edge;
   hit->n_errors = last[best] - cost;
+  size_t ta = primer->terminus_from, tb = ta + primer->terminus_len;
+  hit->terminus_errors = left ?
+      errors_between(self->ops, n_ops, m, ta, tb) :
+      errors_between(self->ops, n_ops, m, m - tb, m - ta);
   long skipped = (long)q, len = (long)n;
   long pa = (long)primer->terminus_from,
        pb = (long)(primer->terminus_from + primer->terminus_len);

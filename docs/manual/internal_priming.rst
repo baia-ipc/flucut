@@ -153,24 +153,35 @@ dropped (the end has no primer) when:
 
 - fewer than seven of its bases are in the read, the rest overhanging
   the end of the read, and the end is not terminal: so few bases fit a
-  broken read end by chance;
+  broken read end by chance; at an internal location, fewer than ten:
+  those are most often a read which ends a few bases into a primer-like
+  site of the genome (the bases inside are those of the conserved
+  terminus, as the outer ones overhang);
+- at an internal location, its conserved terminus has more errors than
+  the terminus alone is allowed as a primer (two, with the default
+  allowance of 20% of a primer): the tail of a tailed primer adds to
+  the errors allowed in the whole match, but a stretch of the genome
+  which differs from the terminus at three or four bases is not a
+  primer;
 - it is a primer-like site of the genome which the read runs on past:
-  at an internal location, the match and the bases outside it (8 to 20
-  of them) differ from the reference by at most the errors of the match
-  plus 40% of those bases. The bases outside a real
-  primer are its tail or an adapter, which differ at about three in
-  four. The reference is the one the probe matched best and, for an end
-  located by its own probe, each other reference of the same segment and
-  subtype, at the place where the probe is found in it (within 30 bases
-  of the same distance from the terminus, at most 25% errors): a sample
-  can be closer to another reference at the site than to the one its
-  probe matched best.
+  at an internal location, the bases after the match (as many as the
+  read has, up to 12, at least 4) continue the reference: with the
+  match they differ from it (edit distance) by at most the errors of
+  the match plus 25% of those bases, a share which allows for a sample
+  that differs from the reference and for the errors of the read. The
+  bases after a real primer are its tail or an adapter, which differ at
+  about three in four. The reference is the one the probe matched best
+  and, for an end located by its own probe, each other reference of
+  the same segment and subtype, at the place where the probe is found
+  in it (within 30 bases of the same distance from the terminus, at
+  most 25% errors): a sample can be closer to another reference at the
+  site than to the one its probe matched best.
 
 A read which ends at a primer-like site of the genome, with fewer than
-eight bases outside the match, is primed there, however closely the
-genome there resembles the primer: the read cannot tell a primer that
-anneals to a primer-like site from one that overwrote the genome, and
-both are internal priming.
+four bases after the match that continue the genome, is primed there,
+however closely the genome there resembles the primer: the read cannot
+tell a primer that anneals to a primer-like site from one that
+overwrote the genome, and both are internal priming.
 
 **A junction next to the primer.** A read with an internal deletion can
 keep only a few bases of the segment next to its primer, the rest of

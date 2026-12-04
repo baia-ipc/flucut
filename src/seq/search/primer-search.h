@@ -76,6 +76,10 @@ typedef struct {
      is always removed whole.
   */
   long terminus_start, terminus_end;
+  /* the errors of the alignment in the conserved terminus (a read base
+     inserted after one of its bases is one of them); the missing bases
+     of a primer cut short are not errors */
+  long terminus_errors;
 } primer_hit_t;
 
 /* Create a new searcher (it contains buffers: use one for each thread) */

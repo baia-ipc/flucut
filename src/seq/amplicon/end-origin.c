@@ -7,21 +7,36 @@
 #include "fasta.h"
 #include "alloc.h"
 #include "amplicon-analyzer.h"
+#include "amplicon-ends.h"
 #include "end-origin.h"
 #include "junction.h"
 #include "reference-segment.h"
 #include "sequtil.h"
 
-/* the fewest bases outside a match, continuing the reference, by which
-   a read runs on past a primer-like site of the genome: a match nearer
+/* the fewest bases after a match, continuing the reference, by which a
+   read runs on past a primer-like site of the genome: a match nearer
    the end of the read is a primer */
-#define GENOME_MIN_OUTSIDE 8
+#define GENOME_MIN_OUTSIDE 4
 
-/* the share of the bases outside a match which may differ from the
-   reference, beyond the errors of the match, for the match and those
-   bases to continue the reference: the bases outside a real primer (its
-   tail, an adapter) differ at about three in four */
-#define GENOME_MAX_DIFFERENCE 0.4
+/* the most bases after a match compared with the reference: a read
+   which runs on past a site and ends in a few bases of an adapter still
+   continues the reference over most of them */
+#define GENOME_COMPARED 12
+
+/* the share of the bases after a match which may differ from the
+   reference continuation (edit distance) for them to continue it: the
+   sample differs from the reference, and the read has errors; the bases
+   after a real primer (its tail, an adapter) differ at about three in
+   four */
+#define GENOME_MAX_DIFFERENCE 0.25
+
+/* the fewest bases of a primer inside the read, the rest of it
+   overhanging the end of the read, for the match to be a primer at an
+   internal end (at an end not located, AMPLICON_MIN_INSIDE): fewer are
+   most often a read which ends a few bases into a primer-like site of
+   the genome (the bases inside are those of the conserved terminus, as
+   the outer ones overhang) */
+#define INTERNAL_MIN_INSIDE 10
 
 /* the search of the place of a probe in the other references of its
    segment: the slack around the place its own reference gives, and the
@@ -220,22 +235,30 @@ const char* end_origin_outside(amplicon_analyzer_t *self, const char *seq,
   return self->outside;
 }
 
-/* whether the match <hit> of <span> bases, with the bases <outside>
-   (<n> of them, read towards the probe), is genome at the place before
-   the probe <ref>: the read runs on past it */
+/* whether the match <hit> of <span> bases and the bases after it (in
+   <outside>, <n> bases read towards the probe <ref>, the match last)
+   continue the reference before the probe: the read runs on past the
+   match. Of the bases after the match, as many as the read has, up to
+   GENOME_COMPARED, at least GENOME_MIN_OUTSIDE, are compared: with the
+   match, aligned from the probe on, they differ from the reference by
+   at most the errors of the match as a primer plus
+   GENOME_MAX_DIFFERENCE of them */
 static bool genome_at(amplicon_analyzer_t *self, const primer_hit_t *hit,
     size_t span, const char *outside, size_t n, const reference_hit_t *ref) {
-  size_t beyond = n - span;
-  if (beyond < GENOME_MIN_OUTSIDE)
+  size_t after = n - span;
+  if (after > GENOME_COMPARED)
+    after = GENOME_COMPARED;
+  if (after < GENOME_MIN_OUTSIDE)
     return false;
-  long all = outside_differences(self, outside, n, n, ref);
+  long all = outside_differences(self, outside, n, span + after, ref);
   return (double)all <= (double)hit->n_errors +
-                        GENOME_MAX_DIFFERENCE * (double)beyond;
+                        GENOME_MAX_DIFFERENCE * (double)after;
 }
 
-/* whether the match <hit> is genome at the place of the probe <ref> in
-   another reference of its segment: the probe <probe> (<len> bases) is
-   searched there (see reference-segment.h) */
+/* whether the match <hit> of <span> bases and the bases after it
+   continue the reference at the place of the probe <ref> in another
+   reference of its segment: the probe <probe> (<len> bases) is searched
+   there (see reference-segment.h) */
 static bool genome_in_segment(amplicon_analyzer_t *self,
     const primer_hit_t *hit, size_t span, const char *outside, size_t n,
     const reference_hit_t *ref, const char *probe, size_t len) {
@@ -254,14 +277,23 @@ static bool genome_in_segment(amplicon_analyzer_t *self,
 }
 
 bool end_origin_not_primer(amplicon_analyzer_t *self,
-    const primer_hit_t *hit, end_origin_t origin, const char *outside,
-    size_t n, const reference_hit_t *ref, const char *probe, size_t len) {
+    const primer_t *primer, const primer_hit_t *hit, end_origin_t origin,
+    const char *outside, size_t n, const reference_hit_t *ref,
+    const char *probe, size_t len) {
   size_t span = (size_t)(hit->end - hit->start + 1);
   if (origin == ORIGIN_TERMINAL)
     return false;
-  if (hit->partial && span < AMPLICON_MIN_INSIDE)
+  if (hit->partial && span < (origin == ORIGIN_INTERNAL ?
+                              INTERNAL_MIN_INSIDE : AMPLICON_MIN_INSIDE))
     return true;
-  if (origin != ORIGIN_INTERNAL || span > n)
+  if (origin != ORIGIN_INTERNAL)
+    return false;
+  /* the errors the terminus alone is allowed as a primer, whatever the
+     tail allows */
+  if (hit->terminus_errors >
+      amplicon_max_errors_of(self->max_errors, primer->terminus_len))
+    return true;
+  if (span > n)
     return false;
   if (genome_at(self, hit, span, outside, n, ref))
     return true;
@@ -312,7 +344,8 @@ static void origin_from_inside(amplicon_analyzer_t *self, const char *seq,
   size_t n;
   const char *out = end_origin_outside(self, seq, len, &end->hit, right,
                                        minus, &n);
-  end->origin = end_origin_not_primer(self, &end->hit, origin, out, n,
+  end->origin = end_origin_not_primer(self, primers + end->variant,
+                                      &end->hit, origin, out, n,
                                       &end->inner, NULL, 0) ?
                 ORIGIN_UNKNOWN : origin;
   /* a junction next to the primer (see above) */

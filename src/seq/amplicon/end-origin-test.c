@@ -114,6 +114,19 @@ static void test_genome_site(fixture_t *f) {
   r = run(f, read);
   test_assert(r->facing.found);
   test_assert(r->facing.origin == ORIGIN_INTERNAL);
+  /* GENOME_MIN_OUTSIDE bases of the genome after the site, one of them
+     differing from the reference (the sample, or an error of the read):
+     the read runs on past it; with fewer, it ends at the site */
+  snprintf(read, sizeof(read), "%s%.*s", UNI12, SITE + 12 + 4,
+           f->interior);
+  read[strlen(read) - 2] = read[strlen(read) - 2] == 'A' ? 'C' : 'A';
+  r = run(f, read);
+  test_assert(!r->facing.found);
+  snprintf(read, sizeof(read), "%s%.*s", UNI12, SITE + 12 + 3,
+           f->interior);
+  r = run(f, read);
+  test_assert(r->facing.found);
+  test_assert(r->facing.origin == ORIGIN_INTERNAL);
 }
 
 /* a few bases of a primer at the end of a read, the rest overhanging
@@ -126,6 +139,53 @@ static void test_short_overhang(fixture_t *f) {
   test_assert(!r->right.found);
   snprintf(read, sizeof(read), "%s%.300s%.5s", UNI12,
            f->interior + INTERIOR - 300, RC_UNI13);
+  r = run(f, read);
+  test_assert(r->right.found && r->right.origin == ORIGIN_TERMINAL);
+}
+
+/* at an internal place, the bases of a primer at the end of a read, the
+   rest overhanging it, are a primer only if INTERNAL_MIN_INSIDE or more
+   are inside the read */
+static void test_internal_overhang(fixture_t *f) {
+  char read[INTERIOR + 128];
+  snprintf(read, sizeof(read), "%s%.300s%.9s", UNI12, f->interior + 100,
+           RC_UNI13);
+  const amplicon_t *r = run(f, read);
+  test_assert(!r->right.found);
+  snprintf(read, sizeof(read), "%s%.300s%.10s", UNI12, f->interior + 100,
+           RC_UNI13);
+  r = run(f, read);
+  test_assert(r->right.found && r->right.origin == ORIGIN_INTERNAL);
+}
+
+/* the tailed primer of the right end (reverse-complemented, its
+   terminus first) with <errors> substitutions in its terminus */
+static void tailed_primer(char *out, int errors) {
+  strcpy(out, RC_UNI13 "GATCACGCGT");
+  for (int i = 0; i < errors; i++) {
+    size_t k = 1 + 4 * (size_t)i;
+    out[k] = out[k] == 'A' ? 'C' : 'A';
+  }
+}
+
+/* at an internal place a primer has at most
+   INTERNAL_MAX_TERMINUS_ERRORS errors in its terminus, whatever its tail
+   allows; at a terminal one it keeps the errors of the whole primer */
+static void test_terminus_errors(fixture_t *f) {
+  char read[INTERIOR + 128], primer[32];
+  tailed_primer(primer, 2);
+  snprintf(read, sizeof(read), "%s%.300s%s", UNI12, f->interior + 100,
+           primer);
+  const amplicon_t *r = run(f, read);
+  test_assert(r->right.found && r->right.origin == ORIGIN_INTERNAL);
+  test_eq_long(r->right.hit.terminus_errors, 2);
+  tailed_primer(primer, 3);
+  snprintf(read, sizeof(read), "%s%.300s%s", UNI12, f->interior + 100,
+           primer);
+  r = run(f, read);
+  test_assert(!r->right.found);
+  snprintf(read, sizeof(read), "%s%.300s%s", UNI12,
+           f->interior + INTERIOR - 300, primer);
   r = run(f, read);
   test_assert(r->right.found && r->right.origin == ORIGIN_TERMINAL);
 }
@@ -276,6 +336,8 @@ void end_origin_test(void) {
   fixture_init(&f, logger);
   test_genome_site(&f);
   test_short_overhang(&f);
+  test_internal_overhang(&f);
+  test_terminus_errors(&f);
   test_right_end(&f);
   test_junction_next_to_primer(&f);
   test_long_flank_next_to_primer(&f);

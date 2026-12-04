@@ -24,25 +24,34 @@
      overhanging its end, fits a broken read end by chance: fewer than
      AMPLICON_MIN_INSIDE bases are kept as a primer only at an end whose
      probe is terminal, where those bases are the terminus of the segment
-     whatever they are;
+     whatever they are; at an internal end, fewer than
+     INTERNAL_MIN_INSIDE (those of the conserved terminus, as the outer
+     ones overhang) are most often a read which ends a few bases into a
+     primer-like site of the genome, and are not a primer either;
+   - at an internal location, a match with more errors in its conserved
+     terminus than the terminus alone is allowed as a primer is a
+     primer-like stretch of the genome, however few errors the tail of a
+     tailed primer leaves for the whole match;
    - the genome has primer-like sites, and a read which runs on past
      one, without a primer at its end, has the site in the window of its
-     end: the bases of the match and those outside it then continue the
+     end: the bases of the match and those after it then continue the
      reference where the probe lies, beyond the template, while those
-     outside a real primer are its tail, an adapter or the end of the
-     read. A match at an internal location is taken as genome if, with
-     the bases outside it (at least GENOME_MIN_OUTSIDE of them, up to
-     END_ORIGIN_MAX_OUTSIDE), it differs from the reference by at most
-     its errors as a primer plus GENOME_MAX_DIFFERENCE of the bases
-     outside. The genome is that of the reference of the probe and, for
-     an end located by its own probe, of each other reference of the
-     segment (reference-segment.h) at the place where the probe is found
-     there (within GENOME_RECORD_SLACK bases, with at most
-     GENOME_RECORD_MAX_ERROR_RATE errors): a sample can be much closer to
-     another reference at the site than to the one its probe matched
-     best. A read which ends at a primer-like site, with fewer bases
-     outside the match, is primed there, however much the genome is like
-     the primer.
+     after a real primer are its tail, an adapter or the end of the
+     read. A match at an internal location is taken as genome if the
+     bases after it, as many as the read has up to GENOME_COMPARED, at
+     least GENOME_MIN_OUTSIDE, with the match differ from the reference
+     (edit distance, aligned from the probe on) by at most the errors of
+     the match as a primer plus GENOME_MAX_DIFFERENCE of those bases:
+     the share allows for a sample which differs from the reference and
+     for the errors of the read. The genome is that of the reference of
+     the probe and, for an end located by its own probe, of each other
+     reference of the segment (reference-segment.h) at the place where
+     the probe is found there (within GENOME_RECORD_SLACK bases, with at
+     most GENOME_RECORD_MAX_ERROR_RATE errors): a sample can be much
+     closer to another reference at the site than to the one its probe
+     matched best. A read which ends at a primer-like site, with fewer
+     bases after the match, is primed there, however much the genome is
+     like the primer.
 
    Such a match is dropped: the end has no primer.
 
@@ -144,17 +153,18 @@ const char* end_origin_outside(amplicon_analyzer_t *self, const char *seq,
     size_t *n);
 
 /*
-   Whether the match <hit> of a primer at an end, whose probe is at <ref>
-   (mapped), is not a primer (see above): <outside> are the bases from the
-   outer end of the read (at most END_ORIGIN_MAX_OUTSIDE before the match)
-   to the last base of the match, <n> of them, read towards the probe (for
-   the right end, the reverse complement of the read); <probe> (<len>
-   bases), if not NULL, is searched in the other references of the
-   segment of <ref>, and the genome compared there too
+   Whether the match <hit> of the primer <primer> at an end, whose probe
+   is at <ref> (mapped), is not a primer (see above): <outside> are the
+   bases from the outer end of the read (at most END_ORIGIN_MAX_OUTSIDE
+   before the match) to the last base of the match, <n> of them, read
+   towards the probe (for the right end, the reverse complement of the
+   read); <probe> (<len> bases), if not NULL, is searched in the other
+   references of the segment of <ref>, and the genome compared there too
 */
 bool end_origin_not_primer(amplicon_analyzer_t *self,
-    const primer_hit_t *hit, end_origin_t origin, const char *outside,
-    size_t n, const reference_hit_t *ref, const char *probe, size_t len);
+    const primer_t *primer, const primer_hit_t *hit, end_origin_t origin,
+    const char *outside, size_t n, const reference_hit_t *ref,
+    const char *probe, size_t len);
 
 /*
    The origin of each end of <a> (found in the read <seq>, length <len>)
