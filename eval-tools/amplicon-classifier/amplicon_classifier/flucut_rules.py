@@ -24,12 +24,31 @@ module follows it.
   of that end of the read.
 - `genome_outside`, `genome_min_outside`, `genome_max_difference`: a
   match of a primer at an internal end can be bases of the genome which
-  resemble the primer. Together with the bases of the read outside it
-  (up to `genome_outside`), it is taken for genome if it differs from
-  the reference before the site by at most its own errors plus
-  `genome_max_difference` of the bases outside; with fewer than
-  `genome_min_outside` bases outside, if its own bases differ from the
-  reference less than from the primer (see end_checks.py).
+  resemble the primer. It is taken for genome if its own bases differ
+  from the reference before the site less than from the primer, however
+  many bases of the read lie outside it; or if, together with the bases
+  of the read outside it (at least `genome_min_outside`, up to
+  `genome_outside`), it differs from the reference there by at most its
+  own errors plus `genome_max_difference` of the bases outside (see
+  end_checks.py).
+- `cut_primer_margin`: a primer cut short at an end of the read (outer
+  bases missing or overhanging the read), at an internal end, is a
+  primer only if its bases differ from the reference before the site by
+  at least this many more than from the primer; 0 is the rule above.
+- `junction_flank_bases`, `junction_flank_max_differences`,
+  `junction_site_min_differences`, `junction_site_shift`: a primer
+  followed by a few bases of the segment next to its terminus, then by
+  template from inside the segment (a read with an internal deletion),
+  is terminal. The flank is the start of the bases after the primer
+  which agrees with the template at the terminus, with at most
+  `junction_flank_max_differences` differences in its first
+  `junction_flank_bases` bases and one more in each further
+  `junction_flank_bases` bases or part of them; it must have at least
+  `junction_flank_bases` bases, and differ from the reference before
+  the rest of the read (the best of the shifts by up to
+  `junction_site_shift` bases) by at least a third of its bases, and at
+  least `junction_site_min_differences`, more than from the terminus
+  (see short_flanks.py).
 """
 
 from dataclasses import asdict, dataclass, fields, replace
@@ -45,6 +64,11 @@ class FlucutRules:
     genome_outside: int = 20
     genome_min_outside: int = 8
     genome_max_difference: float = 0.4
+    cut_primer_margin: int = 0
+    junction_flank_bases: int = 8
+    junction_flank_max_differences: int = 1
+    junction_site_min_differences: int = 3
+    junction_site_shift: int = 3
 
 
 DEFAULT_RULES = FlucutRules()

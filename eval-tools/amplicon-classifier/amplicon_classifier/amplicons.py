@@ -44,7 +44,7 @@ class Params:
     gap: int = 10                # clipped template between primer and
     edge_gap: int = 40           # alignment; at an incomplete reference end
     tail_len: int = 10           # bases before a primer which are reported
-    short_flank: tuple = (6, 60)   # bases of a flank too short to map
+    max_flank: int = 60          # bases of a flank too short to map
     min_aligned: int = 30        # shorter alignments are ignored
     min_deletion: int = 80       # as flucut (JUNCTION_MIN_DELETION)
 
@@ -159,33 +159,34 @@ def _searched(aln: Alignment, ref: Reference, p: Params
     rc = revcomp(seq)
     left = search_left(seq, aln.qs, p.oligos, lgap, p.rules)
     right = search_left(rc, n - aln.qe, p.oligos, rgap, p.rules)
-    if left is not None:
+    # a primer at an internal end, or none: a flank too short to map may
+    # lie between the primer and the alignment, the bases of the segment
+    # end beyond a deletion (see short_flanks.py); else the primer may be
+    # genome (see end_checks.py)
+    lflank = rflank = None
+    if left is None or _internal(aln.rs - ref.first_template, p):
+        lflank = short_flank(seq, aln.qs, ref.seq, ref.first_template,
+                             aln.rs, p, left)
+    if lflank is None and left is not None:
         site = aln.ref_of(min(left.end, aln.qe - 1), True)
         if _internal(site - ref.t12, p) and \
                 primer_is_genome(seq, left, ref.seq, site, p.rules):
             left = None
-    if right is not None:
+    if right is None or _internal(ref.last_template - (aln.re - 1), p):
+        rflank = short_flank(rc, n - aln.qe, revcomp(ref.seq), ref.t13,
+                             ref.length - aln.re, p, right)
+    if rflank is None and right is not None:
         site = ref.length - 1 - aln.ref_of(max(n - right.end, aln.qs + 1)
                                            - 1, False)
         if _internal(site - ref.t13, p) and \
                 primer_is_genome(rc, right, revcomp(ref.seq), site, p.rules):
             right = None
+    left = None if lflank else left
+    right = None if rflank else right
     lctl = tuple(search_left(seq, aln.qs, p.oligos, lgap, p.rules, i)
                  is not None for i in range(N_CONTROLS))
     rctl = tuple(search_left(rc, n - aln.qe, p.oligos, rgap, p.rules, i)
                  is not None for i in range(N_CONTROLS))
-    # a flank too short to map: without a primer at a boundary, or with
-    # one some bases away from it, which may be the bases of the segment
-    # end beyond a deletion rather than template the aligner clipped
-    lflank = rflank = None
-    if left is None or aln.qs - left.end >= p.short_flank[0]:
-        lflank = short_flank(seq, aln.qs, ref.seq, ref.first_template,
-                             aln.rs, p)
-        left = None if lflank else left
-    if right is None or n - aln.qe - right.end >= p.short_flank[0]:
-        rflank = short_flank(rc, n - aln.qe, revcomp(ref.seq), ref.t13,
-                             ref.length - aln.re, p)
-        right = None if rflank else right
     ltail = seq[max(0, left.start - p.tail_len):left.start] if left else ""
     rtail = rc[max(0, right.start - p.tail_len):right.start] if right \
         else ""

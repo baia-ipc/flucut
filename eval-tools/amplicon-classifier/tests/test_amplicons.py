@@ -148,15 +148,49 @@ def test_same_at_the_end_of_the_segment(reference, params):
     assert unit.deletions == [(200, 568)]
 
 
-def test_short_flank_at_a_reference_without_its_terminus(params):
+def test_flank_of_fewer_bases_than_flucut_reads_stays_internal(
+        reference, params):
+    # 6 bases of the segment end after the primer: fewer than
+    # junction_flank_bases, so the end is internal, as in flucut
+    few = params.rules.junction_flank_bases - 2
+    read = FLANK + reference.seq[:12 + few] + reference.seq[400:] + FLANK
+    aln = exact_alignment(reference, read, 42 + few, 400, 200)
+    (unit,), _, _ = units_of(reference, params, [aln])
+    assert (unit.left.kind, unit.left.origin) == ("12", "internal")
+    assert unit.category == "internal_5p"
+
+
+def test_flank_with_errors_at_flucuts_limit(reference, params):
+    # one difference in 8 bases of the flank, two in 9 to 16, three in
+    # 17 to 24
+    for size, changed, terminal in ((8, [3], True), (8, [2, 4, 6], False),
+                                    (10, [3, 6], True),
+                                    (10, [2, 5, 8], False),
+                                    (18, [3, 9, 15], True)):
+        flank = list(reference.seq[12:12 + size])
+        for i in changed:
+            flank[i] = "A" if flank[i] != "A" else "C"
+        read = FLANK + UNI12 + "".join(flank) + reference.seq[400:] + FLANK
+        aln = exact_alignment(reference, read, 42 + size, 400, 200)
+        (unit,), _, _ = units_of(reference, params, [aln])
+        assert (unit.category == "deletion") == terminal
+        assert (unit.left.origin == "terminal") == terminal
+
+
+def test_flank_which_is_also_the_site_stays_internal(params):
+    # at a site of internal priming whose next bases are those of the
+    # segment end, the flank is the site itself: the end is internal
     from amplicon_classifier.references import Reference
-    body = random_seq(600, 31)
-    ref = Reference("ref", "segment 4", body[4:], 4, 0, 0)  # lacks 4 bases
-    read = FLANK + UNI12 + body[:20] + body[404:] + FLANK
-    aln = exact_alignment(ref, read, 62, 400, 196)
+    start = random_seq(20, 60)
+    body = start + random_seq(380, 61) + UNI12 + start + \
+        random_seq(200, 62)
+    seq = UNI12 + body + UNI13_RC
+    ref = Reference("ref", "segment 4", seq, 4, 12, 13)
+    read = FLANK + seq[412:] + FLANK
+    aln = exact_alignment(ref, read, 42, 424, 200)
     (unit,), _, _ = build_units([aln], {"ref": ref}, params)
-    assert unit.category == "deletion" and unit.left.kind == "12"
-    assert unit.blocks == [(0, 16), (400, 596)]
+    assert (unit.left.kind, unit.left.origin) == ("12", "internal")
+    assert unit.category == "internal_5p"
 
 
 def test_deletion_with_a_flank_shorter_than_the_clipped_bases(reference,
@@ -265,6 +299,43 @@ def test_genome_like_a_primer_is_not_taken_for_one(params):
         (unit,), _, _ = build_units([aln], {"ref": ref}, params)
         assert (unit.right.hit is not None) == primer
         assert unit.category == ("internal_3p" if primer else "full")
+
+
+def test_match_closer_to_the_genome_than_to_the_primer(params):
+    # the read ends in a stretch of the genome one base away from the
+    # primer: whatever the bases outside it (none, or an adapter), it is
+    # genome
+    from amplicon_classifier.references import Reference
+    site = revcomp(UNI12)
+    site = site[:5] + ("A" if site[5] != "A" else "C") + site[6:]
+    body = random_seq(300, 54) + site + random_seq(300, 55)
+    seq = UNI12 + body + UNI13_RC
+    ref = Reference("ref", "segment 4", seq, 4, 12, 13)
+    for extra in (0, 20):
+        read = FLANK + seq[:324] + random_seq(extra, 58)
+        aln = exact_alignment(ref, read, 30, 0, 312)
+        (unit,), _, _ = build_units([aln], {"ref": ref}, params)
+        assert unit.right.hit is None and unit.category == "full"
+
+
+def test_margin_for_a_primer_cut_short_at_the_read_end(params):
+    # the read ends inside a genome site equal to the primer: cut short,
+    # the match is as close to the genome as to the primer, a primer by
+    # default, genome when a margin is asked for
+    from dataclasses import replace
+    from amplicon_classifier.references import Reference
+    body = random_seq(300, 56) + revcomp(UNI12) + random_seq(300, 57)
+    seq = UNI12 + body + UNI13_RC
+    ref = Reference("ref", "segment 4", seq, 4, 12, 13)
+    read = FLANK + seq[:320]
+    aln = exact_alignment(ref, read, 30, 0, 312)
+    for margin, primer in ((0, True), (1, False)):
+        p = replace(params, rules=replace(params.rules,
+                                          cut_primer_margin=margin))
+        (unit,), _, _ = build_units([aln], {"ref": ref}, p)
+        assert (unit.right.hit is not None) == primer
+        if primer:
+            assert unit.right.hit.missing == 4
 
 
 def test_few_primer_bases_at_the_read_edge_only_at_a_terminus(

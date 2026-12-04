@@ -40,15 +40,21 @@ alignment:
    to its reference, such as 60 bases in the stalk of an avian
    neuraminidase). Bases of the read which fit both flanks of
    a deletion are counted once, with the second flank. A flank of
-   fewer than 30 bases cannot be mapped: a primer 6 to 60 bases before
-   an alignment, with the bases between them those of the segment next
-   to its terminus, is such a flank, and the end is terminal. This
-   holds also where the primer is close enough to the alignment to pass
-   for bases the aligner clipped (step 4): a deleted genome which keeps
-   only the last 9 bases of HA would otherwise look like internal
-   priming. A flank of fewer than 12 bases may differ from the segment
-   end at one base from 9 bases on, at none below, so that a few
-   bases do not fit the terminus by chance. A primer between two
+   fewer than 30 bases cannot be mapped: a primer followed by bases of
+   the segment next to its terminus, then by the alignment of the rest
+   of the read at least 80 bases farther, is such a flank, and the end
+   is terminal, by flucut's rule. The flank must have at least 8 bases,
+   differ from the template at the terminus at most at one base in its
+   first 8, and at one more in each further 8 bases or part of them (an
+   insertion or deletion of the read counts as one difference), and
+   differ from the reference
+   before the rest of the read by a third of its bases, and at least
+   3, more than from the terminus: at a site of internal priming whose
+   next bases look like the terminus, the flank is the site itself.
+   This holds also where the primer is close enough to the alignment to
+   pass for bases the aligner clipped (step 4): a deleted genome which
+   keeps only the last 9 bases of HA would otherwise look like internal
+   priming. A primer between two
    alignments means two amplicons joined end to end.
 4. **Primers** (`primers.py`). At each end of an amplicon the conserved
    terminus of each primer (Uni12 `AGCRAAAGCAGG`, Uni13
@@ -67,11 +73,14 @@ alignment:
    in proportion. Three checks keep the primer to what flucut would call
    one (`end_checks.py`): a primer overhanging the read with fewer than
    7 bases inside it (`--min-edge-bases`) is kept only at a terminal
-   end; at an internal end, a "primer" which, with up to 20 bases of the
-   read outside it, differs from the reference before the site by at
-   most its own errors plus 40% of those outside bases is genome, not
-   primer (a read which runs on through a primer-like stretch, or ends
-   in one); and a primer at an end of the read whose template is not
+   end; at an internal end, a "primer" whose bases differ from the
+   reference before the site less than from the primer, or which, with
+   8 to 20 bases of the read outside it, differs from the reference
+   there by at most its own errors plus 40% of those outside bases, is
+   genome, not primer (a read which runs on through a primer-like
+   stretch, or ends in one); a primer cut short at the end of the read
+   must differ from the reference by `cut_primer_margin` more than from
+   the primer (0 by default: the same rule); and a primer at an end of the read whose template is not
    aligned next to it is kept, with its site *not located*.
 5. **Origin of an end** (`flucut_rules.py`). An end with a primer is
    *terminal* if its first template base lies at most 10 bases from
@@ -147,7 +156,7 @@ have more errors than R10 reads). Run it with
 | `seqio.py` | FASTA and FASTQ reading |
 | `references.py` | references: termini, choice, adaptation, position maps |
 | `mapping.py` | minimap2 and its alignments |
-| `flucut_rules.py` | the rules mirrored from flucut, with their values: terminal window, errors, cut-short and overhanging primers, genome sites, the names of the ends |
+| `flucut_rules.py` | the rules mirrored from flucut, with their values: terminal window, errors, cut-short and overhanging primers, genome sites, flanks at a junction, the names of the ends |
 | `primers.py` | primers, controls, search |
 | `end_checks.py` | a primer which is genome; a short overhang; a primer whose site is not located |
 | `short_flanks.py` | flanks too short to map, at a deletion next to a terminus |

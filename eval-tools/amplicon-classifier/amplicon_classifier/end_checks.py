@@ -3,8 +3,9 @@ classification by mapping to the evidence flucut reads: the primer.
 
 - A primer found where the read runs on into the genome, or ends inside
   it, can be bases of the genome which resemble the primer. At an
-  internal end, the match and the bases of the read outside it are
-  compared with the reference before the site: the bases outside a real
+  internal end, a match closer to the reference before the site than to
+  the primer is genome. The match and the bases of the read outside it
+  are also compared with the reference there: the bases outside a real
   primer are its tail, an adapter or the end of the read, and differ
   from the reference at about three in four, while those of a genome
   site continue the reference. The rule and its values are flucut's
@@ -44,18 +45,23 @@ def primer_is_genome(seq: str, hit: Hit, ref_seq: str, site: int,
     """Whether the match `hit` in `seq` (the read oriented as the
     reference `ref_seq`; the template begins at `site` of the reference,
     an internal position) is a site of the genome rather than a primer:
-    with the bases of the read outside it, at least `genome_min_outside`
-    and up to `genome_outside`, it differs from the reference by at most
-    its errors plus `genome_max_difference` of the bases outside; with
-    fewer outside, its own bases differ from the reference less than from
-    the primer."""
+    its own bases differ from the reference less than from the primer
+    (a primer cut short at the read end: by fewer than its errors plus
+    `cut_primer_margin`); or, with at least `genome_min_outside` bases
+    of the read outside it (up to `genome_outside`), the match and those
+    bases differ from the reference by at most its errors plus
+    `genome_max_difference` of the bases outside."""
     span = hit.end - hit.start
     if span <= 0:
         return False
+    margin = rules.cut_primer_margin if hit.missing else 0
+    if _differences(seq[hit.start:hit.end], ref_seq, site) < \
+            hit.errors + margin:
+        return True
     outside = seq[max(0, hit.start - rules.genome_outside):hit.end]
     beyond = len(outside) - span
     if beyond < rules.genome_min_outside:
-        return _differences(outside[beyond:], ref_seq, site) < hit.errors
+        return False
     return _differences(outside, ref_seq, site) <= \
         hit.errors + rules.genome_max_difference * beyond
 
