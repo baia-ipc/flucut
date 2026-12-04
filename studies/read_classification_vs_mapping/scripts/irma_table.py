@@ -14,7 +14,9 @@ import pandas as pd
 
 from summaries import load_summaries
 
-RUNS = {"IRMA": "raw reads", "flucut_IRMA": "reads written by flucut"}
+# the run on the reads as sequenced and the one on the reads flucut
+# wrote, by their role in irma-before-after
+RUNS = {"before": "raw reads", "after": "reads written by flucut"}
 
 
 def main(out: str, out_pooled: str) -> None:
@@ -23,8 +25,7 @@ def main(out: str, out_pooled: str) -> None:
     for run in s["irma"]:
       for kind, counts in run["reads_by_kind"].items():
         rows.append({"sample_id": row["sample_id"],
-                     "irma_input": RUNS.get(run["label"],
-                                            run["label"]),
+                     "irma_input": RUNS.get(run["role"], run["label"]),
                      "read_kind": kind,
                      "assembled": counts.get("True", 0),
                      "not_assembled": counts.get("False", 0)})

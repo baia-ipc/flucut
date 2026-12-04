@@ -51,7 +51,10 @@ changed.
 
 At least one run is needed; the consensus changes need both. A run is
 labelled by its directory name without the sample name (`IRMA`,
-`flucut_IRMA`).
+`flucut_IRMA`); runs in directories of the same name (such as
+`IRMA/raw/<set>/<barcode>` and `IRMA/flucut-default/<set>/<barcode>`)
+by the first directory in which their paths differ (`raw`,
+`flucut-default`).
 
 | output | content |
 |---|---|

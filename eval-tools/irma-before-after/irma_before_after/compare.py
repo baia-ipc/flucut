@@ -41,6 +41,21 @@ def _label(path: str, sample: str) -> str:
     return name.strip("_") or "IRMA"
 
 
+def _labels(paths: list[str], sample: str) -> list[str]:
+    """The labels of the runs: their directory names without the sample
+    name; where these are not all different (runs in directories of the
+    same name, e.g. <set>/<dataset>/<run>/<barcode>), the first
+    directory, from the top, in which their paths differ."""
+    labels = [_label(path, sample) for path in paths]
+    if len(set(labels)) == len(labels):
+        return labels
+    parts = [os.path.abspath(path).split(os.sep) for path in paths]
+    for level in zip(*parts):
+        if len(set(level)) == len(level):
+            return list(level)
+    return [f"{label}_{k}" for k, label in enumerate(labels, 1)]
+
+
 def _changes(before, after) -> dict:
     """The consensus of each segment after flucut against before (the
     amended consensus, else the plain one)."""
@@ -66,9 +81,9 @@ def run(config: Config) -> dict:
     if not paths:
         raise ValueError("no IRMA run given")
     runs = []
-    for path in paths:
+    for path, label in zip(paths, _labels(paths, sample)):
         logger.info(f"reading the IRMA results in {path}")
-        runs.append(load_irma(path, config.samtools, _label(path, sample)))
+        runs.append(load_irma(path, config.samtools, label))
     roles = (["before"] if config.before else []) + ["after"] * \
         len(config.after)
     logger.info("counting the reads each run assembled")
