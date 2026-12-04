@@ -1614,6 +1614,19 @@ of the flank: at a site of internal priming like the terminus the read
 is the site up to the primer, differing only in its last bases. Flanks
 under 8 bases are not taken.
 
+At a 3′ end the bases beside the primer then decide between the place
+found and the terminus. The flank is the start of the probe, of at most
+12 bases, whose alignment to the template from the terminus (edit
+distance, banded) scores best, each base 1 and each difference 3 less.
+A flank of at least 4 bases with at least 2 differences fewer from the
+terminus than from the template at the place found makes the end
+TERMINAL, and the hit is moved to the terminus: the bases beside the
+primer of a read with an internal deletion are the template at the
+terminus, while those of a true site of internal priming are the
+template at the site. Otherwise the place stands; one difference does
+not decide, as it can be an error of the read. The test follows the one
+above, for an end located by its probe and for one located from inside the read.
+
 Both probes are read from the primer into the template. Without
 references every origin is UNKNOWN.
 

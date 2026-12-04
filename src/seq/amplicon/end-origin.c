@@ -10,6 +10,7 @@
 #include "amplicon-analyzer.h"
 #include "amplicon-ends.h"
 #include "end-origin.h"
+#include "end-three-prime.h"
 #include "junction.h"
 #include "reference-segment.h"
 #include "sequtil.h"
@@ -370,12 +371,16 @@ static void origin_from_inside(amplicon_analyzer_t *self, const char *seq,
                                       &end->hit, origin, out, n,
                                       &end->inner, NULL, 0, right) ?
                 ORIGIN_UNKNOWN : origin;
-  /* a junction next to the primer (see above) */
+  /* a junction next to the primer (see above), and at the 3' end the
+     bases beside the primer (end-three-prime.h) */
   if (end->origin == ORIGIN_INTERNAL) {
     const char *probe = end_probe(self, seq, len, &end->hit, right, minus,
                                   &n);
     if (end_origin_flank_at_terminus(self, probe, n, &end->inner))
       end->origin = ORIGIN_TERMINAL;
+    else if (right)
+      end->origin = end_three_prime_beside_primer(self, probe, n,
+                                                  &end->inner);
   }
 }
 

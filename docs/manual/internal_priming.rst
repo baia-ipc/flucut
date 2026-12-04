@@ -253,6 +253,26 @@ is none, a Uni12-side primer facing the layout (tags ``ff``, ``of``,
 not, has the category ``internal_3p``; one internally primed at both
 ends is ``internal_5p`` (:ref:`reads-by-category`).
 
+At the 3' end the bases directly beside the primer decide where the end
+is. A read with an internal deletion can keep even fewer bases of the
+segment beside its primer than the eight the junction rule above needs,
+and the probe, which allows about six errors in its 32 bases, still
+places the end at the far flank. The bases beside the primer of an end
+primed inside the segment are the template at the place found; those of
+a deletion read are the template at the terminus. flucut compares them
+with both: the flank at the terminus is the start of the probe (at most
+12 bases) whose alignment to the template from the terminus scores best,
+each base 1 and each difference 3 less. If it has at least 4 bases and
+at least two differences fewer from the terminus than from the template
+at the place found, the end is terminal, and the read is cut at its
+junction (a deletion read when 80 template bases or more are missing).
+Otherwise the place stands. Deciding by which of the two fits better,
+by more than one difference, keeps a true internal end with a
+sequencing error beside its primer. Bases that fit neither do not make
+the end unlocated: the sample can differ from the built-in reference by
+more than the errors of a read, so the bases of a true internal end may
+not match the reference at its place.
+
 The genome has places that look like the Uni12-side primer with one or
 two differences. A read which ends at such a place, or a few bases
 after it, is taken as primed there: a facing Uni12-side match is judged

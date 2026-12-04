@@ -5,6 +5,7 @@
 #include "amplicon-analyzer.h"
 #include "amplicon-cut.h"
 #include "end-origin.h"
+#include "end-three-prime.h"
 #include "primers.h"
 #include "reference.h"
 
@@ -43,6 +44,10 @@ static bool classify_end(amplicon_analyzer_t *self, const primer_t *primer,
   if (end->origin == ORIGIN_INTERNAL &&
       end_origin_flank_at_terminus(self, probe, template_len, &end->ref))
     end->origin = ORIGIN_TERMINAL;
+  /* at the 3' end, the bases beside the primer (end-three-prime.h) */
+  if (three_prime && end->origin == ORIGIN_INTERNAL)
+    end->origin = end_three_prime_beside_primer(self, probe, template_len,
+                                                &end->ref);
   if (end_origin_not_primer(self, primer, hit, end->origin, outside, n,
                             &end->ref, probe, len, three_prime))
     return false;

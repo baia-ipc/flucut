@@ -267,8 +267,10 @@ static void test_right_end(fixture_t *f) {
 /* a read with an internal deletion which keeps only the last eight
    bases of the template next to its 3' primer: its probe is located at
    the far flank, where the bases before the site are like those eight,
-   but the end is terminal, and the read is cut at its junction; not so
-   if the rest of the probe differs from the place found */
+   but the end is terminal, and the read is cut at its junction; so it
+   is if the rest of the probe differs from the place found too, as the
+   eight bases are those of the terminus and not of the place
+   (end-three-prime.h) */
 static void test_junction_next_to_primer(fixture_t *f) {
   char read[INTERIOR + 128];
   const char *last8 = f->interior + INTERIOR - 8;
@@ -279,13 +281,11 @@ static void test_junction_next_to_primer(fixture_t *f) {
   test_assert(r->right.origin == ORIGIN_TERMINAL);
   test_eq_long(r->right.ref.ref_start, 12 + INTERIOR - 1);
   test_assert(r->junction.found);
-  /* with differences in the rest of the probe as well, the place found
-     is that of a sample differing from the reference: not terminal */
   for (size_t i = 12 + JUNCTION - 40; i < 12 + JUNCTION - 8; i += 3)
     read[i] = read[i] == 'A' ? 'C' : 'A';
   r = run(f, read);
   test_assert(r->right.found);
-  test_assert(r->right.origin != ORIGIN_TERMINAL);
+  test_assert(r->right.origin == ORIGIN_TERMINAL);
 }
 
 /* a primer-like site of the genome where the reference matched best by
@@ -363,8 +363,10 @@ static void test_long_flank_next_to_primer(fixture_t *f) {
    primer): the flank fits the terminus better than the site, but the
    read runs on from the rest of its probe into the flank, collinear
    with the reference, over JUNCTION_COLLINEAR_BASES bases or more,
-   leaving fewer than JUNCTION_FLANK_BASES of it: the end is internal,
-   at either end of the read */
+   leaving fewer than JUNCTION_FLANK_BASES of it: the end is internal at
+   the 5' end; at the 3' end the flank is the template at the terminus
+   and differs from that at the place, which makes the end terminal
+   whatever the rest of the probe (end-three-prime.h) */
 static void test_internal_site_like_terminus(fixture_t *f) {
   char read[INTERIOR + 128];
   snprintf(read, sizeof(read), "%s%.*s%.*s%s", UNI12,
@@ -372,14 +374,45 @@ static void test_internal_site_like_terminus(fixture_t *f) {
            f->interior + INTERIOR - SITE_LIKE, RC_UNI13);
   const amplicon_t *r = run(f, read);
   test_assert(r->right.found && r->right.ref.mapped);
-  test_assert(r->right.origin == ORIGIN_INTERNAL);
-  test_assert(!r->junction.found);
+  test_assert(r->right.origin == ORIGIN_TERMINAL);
   snprintf(read, sizeof(read), "%s%.*s%s%s", UNI12, SITE_LIKE, f->interior,
            f->interior + SITE_5 + SITE_LIKE, RC_UNI13);
   r = run(f, read);
   test_assert(r->left.found && r->left.ref.mapped);
   test_assert(r->left.origin == ORIGIN_INTERNAL);
   test_assert(!r->junction.found);
+}
+
+/* a read with an internal deletion which keeps the last 7 bases of the
+   template next to its 3' primer (too few for the junction next to the
+   primer of end_origin_flank_at_terminus()): the bases are the template
+   at the terminus and not at the place found, so the end is terminal,
+   and the read is cut at its junction; with the 7 bases of the place
+   instead, it is internal, also with one of them differing (an error
+   of the read); with 6 bases which are neither, the place stands */
+static void test_terminus_beside_primer(fixture_t *f) {
+  enum { AT = 350 };
+  char read[INTERIOR + 128];
+  snprintf(read, sizeof(read), "%s%.*s%.7s%s", UNI12, AT - 100,
+           f->interior + 100, f->interior + INTERIOR - 7, RC_UNI13);
+  const amplicon_t *r = run(f, read);
+  test_assert(r->right.found && r->right.ref.mapped);
+  test_assert(r->right.origin == ORIGIN_TERMINAL);
+  test_eq_long(r->right.ref.ref_start, 12 + INTERIOR - 1);
+  test_assert(r->junction.found);
+  snprintf(read, sizeof(read), "%s%.*s%s", UNI12, AT + 7 - 100,
+           f->interior + 100, RC_UNI13);
+  r = run(f, read);
+  test_assert(r->right.found && r->right.origin == ORIGIN_INTERNAL);
+  char *b = read + strlen(UNI12) + AT + 7 - 100 - 3;
+  *b = *b == 'A' ? 'C' : 'A';
+  r = run(f, read);
+  test_assert(r->right.found && r->right.origin == ORIGIN_INTERNAL);
+  snprintf(read, sizeof(read), "%s%.*s%s%s", UNI12, AT - 100,
+           f->interior + 100, "GTCAGT", RC_UNI13);
+  r = run(f, read);
+  test_assert(r->right.found && r->right.ref.mapped);
+  test_assert(r->right.origin == ORIGIN_INTERNAL);
 }
 
 void end_origin_test(void) {
@@ -396,6 +429,7 @@ void end_origin_test(void) {
   test_junction_next_to_primer(&f);
   test_long_flank_next_to_primer(&f);
   test_internal_site_like_terminus(&f);
+  test_terminus_beside_primer(&f);
   fixture_free(&f);
   test_genome_in_other_reference(logger);
   delete_logger(logger);
