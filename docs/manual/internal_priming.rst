@@ -164,13 +164,16 @@ dropped (the end has no primer) when:
   which differs from the terminus at three or four bases is not a
   primer;
 - it is a primer-like site of the genome which the read runs on past:
-  at an internal location, the bases after the match (as many as the
-  read has, up to 12, at least 4) continue the reference: with the
-  match they differ from it (edit distance) by at most the errors of
-  the match plus 25% of those bases, a share which allows for a sample
-  that differs from the reference and for the errors of the read. The
-  bases after a real primer are its tail or an adapter, which differ at
-  about three in four. The reference is the one the probe matched best
+  at an internal location, the first 4 or more of the bases after the
+  match (of up to 12) continue the reference: with the match they
+  differ from it (edit distance) by at most 25% of those bases, a share
+  which allows for a sample that differs from the reference and for the
+  errors of the read, plus the differences of the match alone, or its
+  errors as a primer if fewer. A primer-like site agrees with the
+  reference however much it differs from the primer, so its errors as a
+  primer are no allowance for the bases after it. The bases after a
+  real primer are its tail or an adapter, which differ at about three
+  in four. The reference is the one the probe matched best
   and, for an end located by its own probe, each other reference of
   the same segment and subtype, at the place where the probe is found
   in it (within 30 bases of the same distance from the terminus, at

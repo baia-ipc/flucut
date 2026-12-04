@@ -2,6 +2,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdlib.h>
 #include <ctype.h>
 #include <string.h>
 #include "fasta.h"
@@ -18,9 +19,7 @@
    the end of the read is a primer */
 #define GENOME_MIN_OUTSIDE 4
 
-/* the most bases after a match compared with the reference: a read
-   which runs on past a site and ends in a few bases of an adapter still
-   continues the reference over most of them */
+/* the most bases after a match compared with the reference */
 #define GENOME_COMPARED 12
 
 /* the share of the bases after a match which may differ from the
@@ -195,21 +194,21 @@ end_origin_t end_origin_of(const amplicon_analyzer_t *self,
 }
 
 /* the differences between the last <n> bases of <outside> (read towards
-   the probe at <ref>) and the reference before the probe */
-static long outside_differences(amplicon_analyzer_t *self,
-    const char *outside, size_t total, size_t n,
-    const reference_hit_t *ref) {
-  if (!ref->reverse)
-    return junction_flank_differences(self->refs, outside + total - n, n,
-                                      ref->ref_index, ref->ref_start - 1,
-                                      true);
+   the probe at <ref>) and the reference before the probe: into cost[i]
+   (<n> + 1 of them) those of the last i bases */
+static void outside_costs(amplicon_analyzer_t *self, const char *outside,
+    size_t total, size_t n, const reference_hit_t *ref, long *cost) {
+  if (!ref->reverse) {
+    junction_flank_costs(self->refs, outside + total - n, n, ref->ref_index,
+                         ref->ref_start - 1, true, cost);
+    return;
+  }
   /* on the plus strand of the reference the bases follow the probe */
   XCHECKSPACEINC(self->skipped, &self->skipped_cap, n + 1, 256);
   reverse_complement(outside + total - n, n, self->skipped);
   self->skipped[n] = '\0';
-  return junction_flank_differences(self->refs, self->skipped, n,
-                                    ref->ref_index, ref->ref_start + 1,
-                                    false);
+  junction_flank_costs(self->refs, self->skipped, n, ref->ref_index,
+                       ref->ref_start + 1, false, cost);
 }
 
 const char* end_origin_outside(amplicon_analyzer_t *self, const char *seq,
@@ -238,21 +237,32 @@ const char* end_origin_outside(amplicon_analyzer_t *self, const char *seq,
 /* whether the match <hit> of <span> bases and the bases after it (in
    <outside>, <n> bases read towards the probe <ref>, the match last)
    continue the reference before the probe: the read runs on past the
-   match. Of the bases after the match, as many as the read has, up to
-   GENOME_COMPARED, at least GENOME_MIN_OUTSIDE, are compared: with the
-   match, aligned from the probe on, they differ from the reference by
-   at most the errors of the match as a primer plus
-   GENOME_MAX_DIFFERENCE of them */
+   match. The read continues the reference over the first i bases after
+   the match if these, with the match, aligned from the probe on, differ
+   from the reference by at most GENOME_MAX_DIFFERENCE of i plus the
+   differences of the match alone, or plus its errors as a primer if
+   fewer (a primer-like site of the genome agrees with the reference
+   whatever its errors as a primer, which are then no allowance for the
+   bases after it); it runs on past the match if it does so over
+   GENOME_MIN_OUTSIDE or more bases, of the first GENOME_COMPARED */
 static bool genome_at(amplicon_analyzer_t *self, const primer_hit_t *hit,
-    size_t span, const char *outside, size_t n, const reference_hit_t *ref) {
+    size_t span, const char *outside, size_t n,
+    const reference_hit_t *ref) {
   size_t after = n - span;
   if (after > GENOME_COMPARED)
     after = GENOME_COMPARED;
   if (after < GENOME_MIN_OUTSIDE)
     return false;
-  long all = outside_differences(self, outside, n, span + after, ref);
-  return (double)all <= (double)hit->n_errors +
-                        GENOME_MAX_DIFFERENCE * (double)after;
+  long *cost;
+  XMALLOC(cost, sizeof(long) * (span + after + 1));
+  outside_costs(self, outside, n, span + after, ref, cost);
+  long match = cost[span] < hit->n_errors ? cost[span] : hit->n_errors;
+  bool runs_on = false;
+  for (size_t i = GENOME_MIN_OUTSIDE; i <= after && !runs_on; i++)
+    runs_on = (double)cost[span + i] <=
+              (double)match + GENOME_MAX_DIFFERENCE * (double)i;
+  free(cost);
+  return runs_on;
 }
 
 /* whether the match <hit> of <span> bases and the bases after it

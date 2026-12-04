@@ -38,12 +38,15 @@
      reference where the probe lies, beyond the template, while those
      after a real primer are its tail, an adapter or the end of the
      read. A match at an internal location is taken as genome if the
-     bases after it, as many as the read has up to GENOME_COMPARED, at
-     least GENOME_MIN_OUTSIDE, with the match differ from the reference
-     (edit distance, aligned from the probe on) by at most the errors of
-     the match as a primer plus GENOME_MAX_DIFFERENCE of those bases:
-     the share allows for a sample which differs from the reference and
-     for the errors of the read. The genome is that of the reference of
+     first GENOME_MIN_OUTSIDE or more of the bases after it (of up to
+     GENOME_COMPARED) with the match differ from the reference (edit
+     distance, aligned from the probe on) by at most
+     GENOME_MAX_DIFFERENCE of those bases plus the differences of the
+     match alone, or its errors as a primer if fewer: the share allows
+     for a sample which differs from the reference and for the errors of
+     the read; a primer-like site agrees with the reference however much
+     it differs from the primer, and its errors as a primer are no
+     allowance for the bases after it. The genome is that of the reference of
      the probe and, for an end located by its own probe, of each other
      reference of the segment (reference-segment.h) at the place where
      the probe is found there (within GENOME_RECORD_SLACK bases, with at

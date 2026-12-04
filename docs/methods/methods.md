@@ -1545,11 +1545,15 @@ whose conserved terminus has more errors than the terminus alone is
 allowed as a primer (two at *e* = 20%) is a primer-like stretch of the
 genome, whatever the tail of a tailed primer adds to the errors allowed
 in the whole match (line 5). A match at a primer-like site which the
-read runs on past continues the reference with the bases after it (at
-least 4, at most 12 compared), with at most the errors of the match plus
-25% of those bases, for a sample that differs from the reference and for
-the errors of the read; the bases after a real primer are its tail or an
-adapter, which differ at about three in four (lines 6–10). A read which
+read runs on past continues the reference with the first 4 or more of
+the bases after it (at most 12 compared): with the match they differ
+from the reference by at most 25% of those bases, for a sample that
+differs from the reference and for the errors of the read, plus the
+differences of the match alone, or its errors as a primer if fewer (a
+primer-like site agrees with the reference however much it differs from
+the primer, so its errors as a primer are no allowance for the bases
+after it); the bases after a real primer are its tail or an adapter,
+which differ at about three in four (lines 6–12). A read which
 ends at a primer-like site, with fewer bases after the match, is primed
 there however closely the genome resembles the primer: the read cannot
 tell a primer annealed to such a site from one that overwrote the
@@ -1576,8 +1580,10 @@ NOT_PRIMER(x)
  6  after = min(length(out) − length(x.match), 12)
  7  if after < 4
  8      return false
- 9  k = length(x.match) + after
-10  return D(k) ≤ x.errors + 0.25 · after
+ 9  m = min(D(length(x.match)), x.errors)
+10  for i = 4 to after
+11      return true if D(length(x.match) + i) ≤ m + 0.25 · i
+12  return false
 ```
 
 A read with an internal deletion can keep only a few bases of the

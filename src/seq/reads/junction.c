@@ -189,6 +189,22 @@ static void locate_by_alignment(const search_t *s, long from, long to,
   free(buf);
 }
 
+void junction_flank_costs(reference_set_t *refs, const char *seq,
+    size_t len, size_t ref_index, long anchor, bool backwards, long *cost) {
+  assert(refs != NULL);
+  assert(seq != NULL || len == 0);
+  cost[0] = 0;
+  if (len == 0)
+    return;
+  search_t s = {.refs = refs, .seq = seq, .len = (long)len,
+                .ref_index = ref_index};
+  long *used;
+  XMALLOC(used, sizeof(long) * (len + 1));
+  flank_costs(&s, 0, (long)len, anchor, backwards, 8 + (long)len / 8, cost,
+              used);
+  free(used);
+}
+
 long junction_flank_differences(reference_set_t *refs, const char *seq,
     size_t len, size_t ref_index, long anchor, bool backwards) {
   assert(refs != NULL);

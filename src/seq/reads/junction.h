@@ -122,6 +122,15 @@ void junction_locate(reference_set_t *refs, const char *seq, size_t len,
 long junction_flank_differences(reference_set_t *refs, const char *seq,
     size_t len, size_t ref_index, long anchor, bool backwards);
 
+/*
+   As junction_flank_differences(), for every number i of the bases of
+   <seq> from the anchor on, 0 to <len>: into cost[i] (<len> + 1 of
+   them) the differences of those i bases. For telling over how many
+   bases a read continues the reference
+*/
+void junction_flank_costs(reference_set_t *refs, const char *seq,
+    size_t len, size_t ref_index, long anchor, bool backwards, long *cost);
+
 /* Unit tests */
 void junction_test(void);
 
