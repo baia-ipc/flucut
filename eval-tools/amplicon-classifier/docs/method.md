@@ -87,13 +87,14 @@ whole or cut short.
 **The 3′ end.** Uni13 is searched first, Uni12 only where Uni13 is not
 found within its limit; at a terminus Uni12 is not a primer of the 3′
 end. In order: Uni13 with at most 2 edits; the aligned terminus, as at
-the 5′ end; Uni13 with up to 4 edits at the terminus; Uni12 with at
-most 2 edits inside the segment. An end is:
+the 5′ end; Uni13 whole (13 read bases) with up to 4 edits at the
+terminus; Uni12 with at most 2 edits inside the segment. An end is:
 
 1. *terminal* when its alignment ends at most 10 bases from the
-   terminus and the read carries Uni13 there with at most 4 edits, over
-   the part of the primer present (at least 6 bases; an alignment which
-   covers 6 or more terminus bases is that part);
+   terminus and the read carries Uni13 there: with at most 2 edits
+   (missing bases count as edits), or whole with at most 4 edits over
+   its 13 read bases; or the alignment covers 6 or more terminus bases,
+   which are the primer, whole or cut short;
 2. *terminal* on a deletion read when the read carries Uni13 inside the
    segment and the 4 to 12 read bases beside it (at most one mismatch
    in 6) are the template beside the terminus and differ from the
@@ -138,7 +139,7 @@ real deletion reads, which the simulation lacks), and then fixed:
 | `ends.MAX_OUTER_ALIGNED` | 3 | the class definition shared with flucut: a primer-like match with 4 or more read bases beyond it that continue the genome is not a read end |
 | `ends.FLANK_MAX_DIFF` | 0.4 | random bases differ from the template beside the terminus at 40–60% (none below 40% for 40 bases or more); the flanks of deletion reads at 10–45%, most below 40% (NA 5′ ends of Run_25 barcode01: 90%; NS 3′ ends of Run_30 barcode22: 98%) |
 | `ends.TERMINAL_BASES`, `TERMINAL_BASES_PER_MISMATCH`, `NOT_THE_PLACE` | 4–12, 6, 2 | the 3′ flank of deletion reads is 4–12 bases between the primer and the junction; Nanopore errors allow one mismatch in 6; 2 differences from the reference at the place keep real sites whose own template resembles the terminus |
-| `ends.TERMINAL_MAX_ERRORS` | 4 | the edits of Uni13 at a terminus, where the alignment places the end and a chance match does not move it |
+| `ends.TERMINAL_MAX_ERRORS` | 4 | the edits of Uni13 whole at a terminus (13 read bases), as measured on read stretches of whole primers; a primer cut short is found only with at most 2 edits (its missing bases counted) or by the aligned terminus. On the simulated samples about 250 ends per sample whose primer is cut to 0–5 bases match it with 4 edits over the bases beyond and are called terminal (3′ terminal FPR 0.037–0.076, against 0.019–0.040 without the search with 4 edits) |
 | `ends.SITE_PRIMER_END`, `SITE_SHIFT` | 3 of 4, 1 | every listed real 3′ site passes (PA 2116, PB1 305, HA 63, NS 366, NA 729); without the shift the simulated sites fail at 2.4% of their R9 ends, mostly places 1 base off, and at 0.25% with it |
 | `ends.MIN_PRIMER` | 6 | the simulation keeps a cut primer of 6 bases or more; 8 loses 1.7% of the terminal ends |
 | `flucut_classes.TERMINAL_WINDOW`, `MIN_DELETION` | 10, 80 | flucut's definitions of the classes |

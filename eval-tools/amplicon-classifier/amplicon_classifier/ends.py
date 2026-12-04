@@ -36,8 +36,9 @@ MAX_OUTER_ALIGNED = 3
 # the template beside the terminus at no more than this share of them
 # are that template, too divergent for the aligner (see docs/method.md)
 FLANK_MAX_DIFF = 0.4
-# at the 3' end, Uni13 at a terminus may have this many edits (over the
-# part of it present); inside the segment, and Uni12, MAX_ERRORS
+# at the 3' end, Uni13 whole at a terminus (all PRIMER_LEN read bases
+# present) may have this many edits; a primer cut short, inside the
+# segment, and Uni12, MAX_ERRORS
 TERMINAL_MAX_ERRORS = 4
 # at the 3' end, the reference where the primer of an internal end lies
 # matches the primer's 3' end: at least SITE_PRIMER_END of the
@@ -145,6 +146,19 @@ def _placed(hit: Hit | None, q0: int, place: Callable[[int], int]
     return hit, (place(q) if q >= q0 else place(q0) - (q0 - q))
 
 
+def _whole_primer(seq: str, first: int, last: int, oligo: Oligo
+                  ) -> Hit | None:
+    """`oligo` with at most TERMINAL_MAX_ERRORS edits in seq[first:last],
+    counted only where the read holds the whole primer: at least
+    PRIMER_LEN read bases of the window end where the match ends, so no
+    outer bases of the primer are missing (a primer cut short at the end
+    of the read is not matched with more than MAX_ERRORS edits)."""
+    hit = find(seq, first, last, (oligo,), max_errors=TERMINAL_MAX_ERRORS)
+    if hit is None or hit.end - PRIMER_LEN < first:
+        return None
+    return hit
+
+
 def _near_primer(seq: str, first: int, last: int, q0: int,
                  place: Callable[[int], int], terminus: int, oligo: Oligo,
                  facing: Oligo | None, late: bool = False
@@ -152,15 +166,14 @@ def _near_primer(seq: str, first: int, last: int, q0: int,
     """The primer next to the alignment and the place it gives the end.
     At the 5' end the best of the primers; at the 3' end (`facing`:
     Uni12 there) Uni13 (`oligo`), or with `late` (where neither it nor
-    the aligned terminus is the primer) Uni13 with up to
+    the aligned terminus is the primer) Uni13 whole with up to
     TERMINAL_MAX_ERRORS edits at the terminus, else Uni12 inside the
     segment."""
     if facing is None:
         return _placed(find(seq, first, last), q0, place)
     if not late:
         return _placed(find(seq, first, last, (oligo,)), q0, place)
-    found = _placed(find(seq, first, last, (oligo,),
-                         max_errors=TERMINAL_MAX_ERRORS), q0, place)
+    found = _placed(_whole_primer(seq, first, last, oligo), q0, place)
     if found and found[1] - terminus <= TERMINAL_WINDOW:
         return found
     found = _placed(find(seq, first, last, (facing,)), q0, place)
@@ -214,13 +227,10 @@ def call_end(seq: str, lo: int, q0: int, place: Callable[[int], int],
     covered = terminus - pos
     if near is None and covered >= MIN_PRIMER:
         # the alignment covers the terminus: that is the primer, whole
-        # or cut short (at the 3' end with at most TERMINAL_MAX_ERRORS
-        # edits over the bases present)
+        # or cut short
         q = q0 + covered
         errors = distance(oligo.seq[-covered:], seq[q0:q])
-        if not three_prime or errors <= TERMINAL_MAX_ERRORS:
-            return EndCall(Hit(oligo, q0, q, errors), "terminal", terminus,
-                           q, 0)
+        return EndCall(Hit(oligo, q0, q, errors), "terminal", terminus, q, 0)
     if near is None and three_prime:
         near = _near_primer(seq, *window, q0, place, terminus, oligo,
                             facing, late=True)
