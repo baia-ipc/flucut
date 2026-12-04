@@ -32,6 +32,7 @@ import sys
 
 import pandas as pd
 
+from site_distribution import FAR_LABEL, NEAR, NEAR_LABEL
 from studylib.tables import read_frame
 
 CLASSES = ["terminal", "internal", "not located", "no primer"]
@@ -184,13 +185,12 @@ def read_end_rows(results: str) -> str:
 
 
 def sites_table(results: str) -> str:
-  harmonised = read_frame(f"{results}/sites/harmonised_window.tsv",
-                          empty_is_missing=True) \
-      .set_index("sites")
+  by_distance = read_frame(f"{results}/sites/agreement_by_distance.tsv",
+                           empty_is_missing=True).set_index("sites")
   dist = read_frame(f"{results}/sites/distribution.tsv", empty_is_missing=True)
   recurrent = read_frame(f"{results}/sites/recurrent_read_by_read.tsv",
                          empty_is_missing=True)
-  near, far = "within 60 bases of the terminus", "beyond 60 bases"
+  near, far = NEAR_LABEL, FAR_LABEL
   samples = sample_count(results)
   lines = [
       "\\begin{table}[htbp]",
@@ -198,8 +198,8 @@ def sites_table(results: str) -> str:
       f"{samples} samples. (A) Reads at a site counted by each method, for the "
       "sites the mapping assigns 50 reads or more (among the 200 largest "
       "of each sample), split by the distance of the site from the "
-      "segment terminus: within 60 template bases a site is internal for "
-      "the mapping only, so its loss is a matter of definition. (B) Read "
+      f"segment terminus: within or beyond the terminal window of "
+      f"{NEAR} template bases. (B) Read "
       "by read: of the ends the mapping calls internal at a site (50 or "
       "more, all sites of each sample), the share flucut calls internal "
       "at the same place (its probe within 20 bases). (C) The largest "
@@ -214,9 +214,12 @@ def sites_table(results: str) -> str:
       "sites & number & within 20\\% & below half & below a tenth & "
       "above double \\\\",
       "\\midrule"]
-  for key, label in ((far, "beyond 60 bases"), (near, "within 60 bases"),
-                     ("all sites", "all")):
-    r = harmonised.loc[key]
+  for key, label in ((far, f"beyond {NEAR} bases"),
+                     (near, f"within {NEAR} bases"), ("all sites", "all")):
+    if key not in by_distance.index:
+      lines.append(f"{label} & 0 & " + " & ".join(["--"] * 4) + " \\\\")
+      continue
+    r = by_distance.loc[key]
     n = r.sites_from_50_reads
     cells = [f"{int(r[c])} ({r[c] / n * 100:.1f}\\%)" for c in
              ("within_20_percent", "below_half", "below_tenth",
@@ -226,8 +229,9 @@ def sites_table(results: str) -> str:
       "\\midrule",
       "\\multicolumn{6}{l}{\\textit{(B) share of the mapping's ends "
       "found at the site}}\\\\",
-      "share found & \\multicolumn{2}{r}{5$'$, beyond 60 bases} & "
-      "\\multicolumn{2}{r}{3$'$, beyond 60 bases} & within 60 bases \\\\",
+      f"share found & \\multicolumn{{2}}{{r}}{{5$'$, beyond {NEAR} bases}} & "
+      f"\\multicolumn{{2}}{{r}}{{3$'$, beyond {NEAR} bases}} & "
+      f"within {NEAR} bases \\\\",
       "\\midrule"]
   five, three = "5'", "3'"
   for label in reversed(list(dict.fromkeys(dist.share_found))):
@@ -249,7 +253,7 @@ def sites_table(results: str) -> str:
       "\\midrule"]
   for _, r in missed.iterrows():
     end = r.end.replace("'", "$'$")
-    distance = "$>$60" if r.mapping_distance > 60 else \
+    distance = f"$>${NEAR}" if r.mapping_distance > NEAR else \
         str(int(r.mapping_distance))
     lines.append(f"{r.segment} {end} {int(r.position)} & {r.samples} & "
                  f"{number(r.ends_mapping)} & "

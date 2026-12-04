@@ -5,9 +5,9 @@ and the sites flucut misses.
 
 1. The measure of site_agreement.tsv (reads at a site by each method,
    for the 200 largest sites of each sample: within 20%, below half,
-   below a tenth, above double), with the windows harmonised: the sites
-   are split by their distance from the terminus, and a site within 60
-   template bases of it is internal for the mapping only.
+   below a tenth, above double), split by the distance of the site from
+   the terminus: within the terminal window of the classes (10 template
+   bases, amplicon_classifier.flucut_classes) or beyond it.
 2. Read by read, for every site of every sample: of the ends the
    mapping calls internal there, how many flucut calls internal at the
    same place (its probe within 20 template bases), internal elsewhere,
@@ -20,7 +20,7 @@ and the sites flucut misses.
 Usage:
     site_distribution.py <results_dir>
 
-Writes, in sites/: harmonised_window.tsv (1), listed_sites.tsv (the
+Writes, in sites/: agreement_by_distance.tsv (1), listed_sites.tsv (the
 sites of internal_sites.tsv with their distance from the terminus),
 sites_read_by_read.tsv
 (2), distribution.tsv (the sites of 2 with 50 ends or more, by share
@@ -33,12 +33,15 @@ import sys
 import numpy as np
 import pandas as pd
 
+from amplicon_classifier.flucut_classes import TERMINAL_WINDOW
 from end_call_tables import load_sites, sample_ids
 from summaries import load_summaries
 from studylib.tables import read_frame
 
 MIN_READS = 50
-NEAR = 60          # the harmonised window
+NEAR = TERMINAL_WINDOW   # sites split by the terminal window
+NEAR_LABEL = f"within {NEAR} bases of the terminus"
+FAR_LABEL = f"beyond {NEAR} bases"
 SAME_PLACE = 20    # flucut's probe this close: the same site
 MERGE = 5
 # the share of a site's ends found by flucut
@@ -65,16 +68,15 @@ def distance(refs: dict, sid: str, ref: str, end: str, pos: int) -> int:
   return pos - 1 - t12 if end == "5'" else length - 1 - t13 - (pos - 1)
 
 
-def harmonised(results: str, refs: dict) -> tuple[pd.DataFrame,
-                                                  pd.DataFrame]:
+def agreement_by_distance(results: str, refs: dict) -> tuple[pd.DataFrame,
+                                                            pd.DataFrame]:
   """The measure of site_agreement.tsv by distance class; and the
   listed sites with their distance from the terminus."""
   sites = read_frame(f"{results}/internal_sites.tsv", empty_is_missing=True)
   sites["distance"] = [distance(refs, s, r, e, p) for s, r, e, p in zip(
       sites.sample_id, sites.reference, sites.end, sites.position)]
-  sites["place"] = np.where(sites.distance <= NEAR,
-                            f"within {NEAR} bases of the terminus",
-                            f"beyond {NEAR} bases")
+  sites["place"] = np.where(sites.distance <= NEAR, NEAR_LABEL,
+                            FAR_LABEL)
   big = sites[sites.reads_mapping >= MIN_READS].copy()
   big["ratio"] = big.reads_flucut / big.reads_mapping
   rows = []
@@ -159,9 +161,8 @@ def read_by_read(results: str, refs: dict, frefs: dict) -> pd.DataFrame:
 
 def distribution(sites: pd.DataFrame) -> pd.DataFrame:
   big = sites[sites.ends_mapping >= MIN_READS].copy()
-  big["place"] = np.where(big.mapping_distance <= NEAR,
-                          f"within {NEAR} bases of the terminus",
-                          f"beyond {NEAR} bases")
+  big["place"] = np.where(big.mapping_distance <= NEAR, NEAR_LABEL,
+                          FAR_LABEL)
   big["share_found"] = pd.cut(big.found_share, SHARE_BINS,
                               labels=SHARE_LABELS, right=False)
   table = big.groupby(["end", "place", "share_found"], observed=False,
@@ -199,8 +200,8 @@ def main(results: str) -> None:
   out = f"{results}/sites"
   os.makedirs(out, exist_ok=True)
   refs, frefs = reference_table(results)
-  table, listed = harmonised(results, refs)
-  table.to_csv(f"{out}/harmonised_window.tsv", sep="\t", index=False)
+  table, listed = agreement_by_distance(results, refs)
+  table.to_csv(f"{out}/agreement_by_distance.tsv", sep="\t", index=False)
   listed.to_csv(f"{out}/listed_sites.tsv", sep="\t", index=False)
   sites = read_by_read(results, refs, frefs)
   sites.to_csv(f"{out}/sites_read_by_read.tsv", sep="\t", index=False)

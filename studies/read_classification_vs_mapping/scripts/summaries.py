@@ -26,12 +26,13 @@ CATEGORY_ORIGIN = {"full": "full", "internal_5p": "internal_5p",
                    "fragment": "other", "unplaced_amplicon": "other",
                    "unplaced_fragment": "other"}
 # flucut's cover classes (the bands of the coverage), which the mapping
-# uses too, as read origins
+# uses too, as read origins; the reads whose class the mapping leaves
+# undetermined are drawn as other
 COVER_ORIGIN = {"terminal+": "full", "terminal-": "full",
                 "internal_5p+": "internal_5p", "internal_5p-": "internal_5p",
                 "internal_3p+": "internal_3p", "internal_3p-": "internal_3p",
                 "deletion": "deletion", "no_primer": "other",
-                "not_located": "other"}
+                "not_located": "other", "undetermined": "other"}
 # the words of the end calls in the tables of the study
 CALL_WORDS = {"terminal": "terminal", "internal": "internal",
               "not_located": "not located", "no primer": "no primer",
@@ -53,10 +54,17 @@ def sample_rows() -> list[dict]:
   return rows
 
 
+def step_dir(row: dict, step: str) -> str:
+  """The output of a step of sample-runner (classifier, predictions,
+  irma_comparison): the folder the dataset names in <step>_dir, else
+  <step>/ in the sample folder processed_dir."""
+  return row.get(f"{step}_dir") or os.path.join(row["processed_dir"], step)
+
+
 def classifier_dir(row: dict) -> str:
-  """The output of amplicon-classifier in the sample folder
-  (classifier_summary.json, reads.tsv.gz)."""
-  return os.path.join(row["processed_dir"], "classifier")
+  """The output of amplicon-classifier (classifier_summary.json,
+  reads.tsv.gz)."""
+  return step_dir(row, "classifier")
 
 
 def _json(path: str) -> dict:
@@ -64,20 +72,20 @@ def _json(path: str) -> dict:
     return json.load(handle)
 
 
-def merged_summary(processed_dir: str) -> dict:
+def merged_summary(row: dict) -> dict:
   """The summary of a sample: the classifier's, with the comparison of
   flucut (predictions_summary.json, merged by predictions_eval) and
   flucut's subtype and the IRMA runs (irma_summary.json, as the list
   `irma`) laid over it."""
-  classified = _json(os.path.join(processed_dir, "classifier",
+  classified = _json(os.path.join(classifier_dir(row),
                                   "classifier_summary.json"))
-  predictions = _json(os.path.join(processed_dir, "predictions",
+  predictions = _json(os.path.join(step_dir(row, "predictions"),
                                    "predictions_summary.json"))
   s = predictions_summary.merge(classified, predictions)
   s["subtype"] = {**classified["subtype"], **predictions["subtype"]}
   s["inputs"] = {**classified["inputs"],
                  "flucut_reads": predictions["inputs"]["flucut_reads"]}
-  path = os.path.join(processed_dir, "irma_comparison", "irma_summary.json")
+  path = os.path.join(step_dir(row, "irma_comparison"), "irma_summary.json")
   s["irma"] = _json(path)["runs"] if os.path.exists(path) else []
   return s
 
@@ -87,7 +95,7 @@ def load_summaries():
   summary is reported and skipped."""
   for row in sample_rows():
     try:
-      yield row, merged_summary(row["processed_dir"])
+      yield row, merged_summary(row)
     except FileNotFoundError:
       print(f"no mapping summary: {row['sample_id']}", file=sys.stderr)
 

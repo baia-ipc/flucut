@@ -38,14 +38,14 @@ def main(results: str, builtin: str) -> None:
   for _, s in load_summaries():
     refs[s["inputs"]["references"]] += 1
     settings[(s["settings"]["terminal_window"],
-              s["settings"]["error_rate"])] += 1
+              s["settings"]["max_errors"])] += 1
     written.append(s["updated"])
   for path, n in sorted(refs.items()):
     add("reference set", f"{path} ({n} samples), sha256 "
         f"{sha256(path)}", "classifier_summary.json, inputs")
   add("flucut's current built-in references (missed sites only)",
       f"{builtin}, sha256 {sha256(builtin)}", "missed_sites.py")
-  add("mapping terminal window and primer errors",
+  add("mapping terminal window and most primer errors",
       dict(sorted(settings.items())), "classifier_summary.json, settings")
   add("summaries written", f"{min(written)} to {max(written)}",
       "classifier_summary.json, updated")

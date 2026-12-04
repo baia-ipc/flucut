@@ -15,6 +15,8 @@
 #               from the terminus, per sample (the slow step)
 #   check       the counts recomputed from the end calls against those of
 #               the summaries
+#   disputed    the ends the two methods call differently, judged from
+#               the bases of the read (results/disputed_ends/)
 #   precision   TPR, FPR, precision and F1 with run-bootstrap intervals
 #               over the ends the mapping classifies, the ends it leaves
 #               undetermined, the confusion matrix, the per-site
@@ -23,20 +25,18 @@
 #   manuscript  the tables as LaTeX and the precision and recall as one
 #               data file (results/manuscript/)
 #   provenance  the builds and settings behind the stored outputs
-#   previous    the main measures next to those of previous_results/ (the
-#               run this one replaced, if the output folder holds one), and
-#               the complete amplicons by segment
 #
-# The dataset gives, per sample: sample, flucut_dir, processed_dir
-# (sample-runner's sample folder: classifier/, predictions/, irma_comparison/)
-# and, optionally, irma_untrimmed_dir (the probes at missed sites), label,
-# role, host, reads_source and subset.
+# The dataset gives, per sample: sample, flucut_dir, the outputs of
+# sample-runner (classifier_dir, predictions_dir, irma_comparison_dir, or
+# processed_dir, the sample folder holding classifier/, predictions/ and
+# irma_comparison/) and, optionally, irma_untrimmed_dir (the probes at
+# missed sites), label, role, host, reads_source and subset.
 
 source "$(dirname "$0")/../lib/study.sh"
-STEPS=(summaries end_calls check precision manuscript provenance previous)
+STEPS=(summaries end_calls check disputed precision manuscript provenance)
 
 study_requirements() {
-  dataset_require sample,flucut_dir,processed_dir
+  dataset_require sample,flucut_dir
 }
 
 scripts() { cd "$STUDY_DIR/scripts"; }
@@ -88,6 +88,20 @@ step_check() {
   "$PYTHON" check_end_calls.py "$OUT/results"
 }
 
+step_disputed() {
+  local d=$OUT/results/disputed_ends
+  scripts
+  mkdir -p "$d"
+  "$PYTHON" -c '
+import sys, summaries
+print("sample\tflucut_dir\tclassifier_dir")
+for row in summaries.sample_rows():
+    print(row["sample"], row["flucut_dir"], summaries.classifier_dir(row),
+          sep="\t")' > "$d/samples.tsv"
+  "$PYTHON" disputed_ends.py -j "$THREADS" \
+    "$OUT/results/flucut_references.tsv" "$d/samples.tsv" "$d"
+}
+
 step_precision() {
   local r=$OUT/results run_set
   scripts
@@ -108,16 +122,6 @@ step_manuscript() {
 step_provenance() {
   scripts
   "$PYTHON" provenance.py "$OUT/results" "$(builtin_references)"
-}
-
-step_previous() {
-  scripts
-  if [ -d "$OUT/previous_results/results" ]; then
-    "$PYTHON" compare_with_previous.py "$OUT/results" \
-      "$OUT/previous_results/results"
-  else
-    echo "no previous_results/ in $OUT: nothing to compare"
-  fi
 }
 
 study_main "$@"

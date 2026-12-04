@@ -25,10 +25,10 @@ code/studies/read_classification_vs_mapping/run.sh \
 | `summaries` | the tables and figures from the mapping summaries (about a minute for 100 samples) |
 | `end_calls` | every amplicon end of every sample with the call of each method and its distance from the segment terminus, from the per-read tables (the slow step: `THREADS` samples at a time) |
 | `check` | the counts recomputed from the end calls against those of the summaries |
+| `disputed` | the ends the two methods call differently, judged from the bases of the read (`results/disputed_ends/`, see [Where the two disagree](#where-the-two-disagree)) |
 | `precision` | TPR, FPR, precision and F1 with intervals over the ends the mapping classifies, the ends it leaves undetermined, the per-site distribution, the sites flucut misses and the internal calls the mapping cannot confirm, with their figures |
 | `manuscript` | the tables as LaTeX and the TPR, FPR and precision as one data file, in `results/manuscript/` |
 | `provenance` | `results/provenance.tsv`: the builds and settings behind the stored outputs |
-| `previous` | with a `previous_results/` folder in the output folder: `results/comparison_with_previous.tsv` (agreement, precision, recall and F1, side by side) and `results/complete_amplicons_by_segment.tsv` (complete amplicons the mapping finds by segment, before and now; the gain is the reads whose split alignment the classifier now joins) |
 
 `settings.yaml` names flucut's current built-in reference set, with which
 the probes at the missed sites are compared beside the set of the stored
@@ -42,7 +42,8 @@ outputs. The bootstrap seed is fixed (`scripts/end_call_tables.py`).
 |---|---|
 | `sample` | required |
 | `flucut_dir` | required: flucut's output (the trimmed reads, whose titles carry flucut's calls, and `flucut_summary.json`) |
-| `processed_dir` | required: the sample folder of sample-runner: `classifier/` (`classifier_summary.json`, `reads.tsv.gz`), `predictions/` (`predictions_summary.json`) and, for the IRMA tables, `irma_comparison/` (`irma_summary.json`); merged by `predictions_eval.summary.merge()` |
+| `classifier_dir`, `predictions_dir`, `irma_comparison_dir` | the outputs of sample-runner: `classifier_summary.json` and `reads.tsv.gz`, `predictions_summary.json` and, for the IRMA tables, `irma_summary.json`; merged by `predictions_eval.summary.merge()` |
+| `processed_dir` | instead of the three above: the sample folder of sample-runner holding `classifier/`, `predictions/` and `irma_comparison/` |
 | `run` | the sequencing run: the bootstrap resamples runs (a sample without one is a run of its own) |
 | `irma_untrimmed_dir` | IRMA on the raw reads: the consensus the probes at missed sites are read from |
 | `label` | the short name of the sample in tables and figures |
@@ -75,10 +76,11 @@ outputs. The bootstrap seed is fixed (`scripts/end_call_tables.py`).
 | `precision_recall/pooled.tsv` | TPR (recall), FPR, precision and F1 of each class and end, with Wilson and run-bootstrap intervals, per-sample and per-run spread; all samples, each chemistry, each segment |
 | `precision_recall/excluded.tsv` | the ends the mapping leaves undetermined, per stratum and end: how many, their share of the paired ends, and flucut's calls of them |
 | `precision_recall/per_sample.tsv`, `per_run.tsv`, `same_origin.tsv` | the same per sample and segment, per run, and the agreement on jointly classified ends with its intervals |
-| `sites/listed_sites.tsv`, `harmonised_window.tsv` | the sites of `internal_sites.tsv` with their distance from the terminus; the measure of `site_agreement.tsv` within and beyond 60 bases of it |
+| `sites/listed_sites.tsv`, `agreement_by_distance.tsv` | the sites of `internal_sites.tsv` with their distance from the terminus; the measure of `site_agreement.tsv` within and beyond the terminal window (10 bases) |
 | `sites/sites_read_by_read.tsv`, `distribution.tsv`, `recurrent_read_by_read.tsv` | every site of every sample, read by read: what flucut called the mapping's internal ends there; the distribution of the share found; the sites merged over the samples |
 | `sites/missed_site_probes.tsv` | the probe flucut reads at the sites it misses, against the references of the stored outputs and the current built-in ones |
 | `sites/unconfirmed_calls.tsv`, `opposite_calls.tsv` | the 5' ends flucut calls internal where the mapping finds no primer, by what the mapping saw there; those it calls internal and the mapping terminal, by where flucut placed the probe |
+| `disputed_ends/` | `samples.tsv` (the samples read, with their folders), `disputed.tsv.gz` (one row per disputed end), `verdicts.tsv` (the counts by end, by the two calls and by what the reads said) |
 | `manuscript/` | `end_calls.tex`, `read_end_rows.tex`, `measures.tex`, `site_distribution.tex`, `end_call_precision_recall.tsv` |
 | `provenance.tsv` | the builds and settings behind the stored outputs |
 | `figures/` | `agreement_by_sample`, `priming_site_reads`, `site_agreement` (PDF, PNG) |
@@ -169,21 +171,9 @@ end of the part, the primer already removed by flucut, and locates them
 with edlib on both references: an end whose bases stop at most the
 terminal window from the terminus of the segment is terminal, one whose
 bases stop farther inside is internal. It writes
-`results/disputed_ends/`:
-
-| file | what it holds |
-|---|---|
-| `samples.tsv` | the samples it read, with the folder of each stored output |
-| `disputed.tsv.gz` | one row per disputed end: both calls, both positions, the probe and what it said on each reference |
-| `verdicts.tsv` | the counts, by end, by the two calls and by what the reads said |
-
-It is run on its own, against a table of samples, because it needs only the
-stored per-read tables and the reads flucut wrote:
-
-    PYTHONPATH=scripts:../lib:../../eval-tools/predictions-eval:../../eval-tools/amplicon-classifier \
-      python scripts/disputed_ends.py -j 8 \
-      <results>/flucut_references.tsv \
-      <results>/disputed_ends/samples.tsv <results>/disputed_ends
+`results/disputed_ends/` (step `disputed`); `verdicts.tsv` gives the
+counts of the panel of disputed ends in the manuscript's figure of the
+classification.
 
 ## Scripts
 

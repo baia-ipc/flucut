@@ -56,7 +56,7 @@ from amplicon_classifier.flucut_classes import place_of_distance
 from amplicon_classifier.table import read_table
 from predictions_eval.end_pairs import flucut_ends, paired_ends
 from predictions_eval.flucut_tags import parse_part
-from summaries import CALL_WORDS, load_summaries
+from summaries import CALL_WORDS, load_summaries, step_dir
 
 DMIN, DMAX = -20, 61
 NOT_COMPARED = "split otherwise"
@@ -237,9 +237,9 @@ def jobs(refs_path: str, out: str, samples_path: str | None = None):
     return
 
   for row, s in load_summaries():
-    classifier_dir = os.path.join(row["processed_dir"], "classifier")
     inputs = s["inputs"]
-    yield one(row["sample_id"], classifier_dir, row["flucut_dir"],
+    yield one(row["sample_id"], step_dir(row, "classifier"),
+              row["flucut_dir"],
               os.path.basename(inputs["flucut_reads"]),
               inputs["references"])
 
