@@ -379,14 +379,16 @@ def test_3_prime_uni13_searched_before_uni12(reference, params):
         assert (unit.right.kind, unit.right.call) == (kind, call)
 
 
-def test_3_prime_uni13_with_4_edits_only_whole(reference, params):
-    # Uni13 whole with 4 substitutions at the terminus is terminal; cut
-    # short at the end of the read (4 outer bases missing, which count
-    # as edits) and not covered by the alignment it is no primer found,
-    # and the end, where a primer cut short may lie, undetermined
+def test_3_prime_uni13_with_3_edits_only_whole(reference, params):
+    # Uni13 whole with 3 substitutions at the terminus is terminal, with
+    # 4 it is no primer found; cut short at the end of the read (3 outer
+    # bases missing, which count as edits) and not covered by the
+    # alignment it is no primer found either; the end, where a primer
+    # may lie, is undetermined
     for primer, flank, kind, call in (
-            ("CCATGATTGTAGT", FLANK, "13", "terminal"),
-            ("CCTTGTTTC", "", "none", "undetermined")):
+            ("CCATGATTGTACT", FLANK, "13", "terminal"),
+            ("CCATGATTGTAGT", FLANK, "none", "undetermined"),
+            ("CCTTGTTTCT", "", "none", "undetermined")):
         read = FLANK + reference.seq[:587] + primer + flank
         aln = exact_alignment(reference, read, 30, 0, 587)
         (unit,), _, _ = units_of(reference, params, [aln])

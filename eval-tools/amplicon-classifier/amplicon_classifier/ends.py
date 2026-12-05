@@ -39,7 +39,7 @@ FLANK_MAX_DIFF = 0.4
 # at the 3' end, Uni13 whole at a terminus (all PRIMER_LEN read bases
 # present) may have this many edits; a primer cut short, inside the
 # segment, and Uni12, MAX_ERRORS
-TERMINAL_MAX_ERRORS = 4
+TERMINAL_MAX_ERRORS = 3
 # at the 3' end, the reference where the primer of an internal end lies
 # matches the primer's 3' end: at least SITE_PRIMER_END of the
 # SITE_PRIMER_END_LEN bases next to the template
