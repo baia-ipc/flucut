@@ -19,7 +19,11 @@ Strata: all samples and each chemistry, from the counts of the mapping
 summaries (end_origin_counts.tsv); each segment, and each primer the
 mapping finds at an end (Uni13, Uni12), from the ends recomputed from
 the per-read tables (end_calls/), with the recomputed total beside them
-for comparison.
+for comparison. The strata by the primer of the mapping hold only the
+ends where the mapping finds a primer: the false calls at ends the
+mapping calls no primer are in neither, so their rows do not sum to the
+total. internal_by_primer.py splits flucut's internal calls by the
+primer flucut reports, in rows that do.
 
 Usage:
     precision_recall.py <results_dir>
@@ -149,8 +153,9 @@ def strata(stored: pd.DataFrame, recomputed: pd.DataFrame,
   out += [("segment", g, recomputed[recomputed.segment == g])
           for g in SEGMENTS]
   # the ends split by the primer the mapping finds there (flucut's tags:
-  # fr Uni13, ff Uni12 facing the 3' end)
-  out += [("primer of the mapping", name,
+  # fr Uni13, ff Uni12 facing the 3' end); the ends where it finds none
+  # are in neither
+  out += [("primer of the mapping, ends where it finds one", name,
            recomputed[recomputed.mapping_primer == tag])
           for tag, name in MAPPING_PRIMERS]
   return out

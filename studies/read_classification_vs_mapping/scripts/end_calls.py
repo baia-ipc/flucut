@@ -6,8 +6,10 @@ its distance from the segment terminus, from the stored per-read tables
 
 For each sample this joins, read by read, the amplicons of the mapping
 (`reads.tsv.gz` of amplicon-classifier) with the tags flucut wrote in
-the titles of its reads: the parts of a read are compared with its
-amplicons when there are as many of each, and the two ends of a part
+the titles of its reads: the parts of a read are compared with the
+pieces of the read the mapping finds (its amplicons, and the amplicons
+joined to them which do not map) when there are as many of each, as the
+mapping check does, and the two ends of a part
 are paired with those of its amplicon by their place in the read
 (predictions_eval.end_pairs, as the mapping check does). Each end is
 counted under the side the mapping gives it (5' or 3'), with
@@ -28,11 +30,9 @@ Distances are clipped to [-20, 61]; 61 stands for "more than 60".
 
 An end not compared is counted under the side flucut takes it for, with
 why: the read does not map (not influenza), or flucut writes another
-number of parts than the mapping finds amplicons (split otherwise; the
-stored rows do not say where a read held an amplicon that does not
-map, so a part next to one is split otherwise here too).
-check_end_calls.py measures how far this moves the counts from those of
-the summaries.
+number of parts than the mapping finds pieces, or the part faces an
+amplicon which does not map (split otherwise). check_end_calls.py
+checks that the compared ends are those of the summaries.
 
 Usage:
     end_calls.py [-j <n>] [-t <samples.tsv>] <flucut_references.tsv> <out_dir>
@@ -157,15 +157,15 @@ def sample_tables(job: tuple) -> tuple[str, Counter]:
     parts = flucut.get(read.name)
     if parts is None:
       continue
-    same = not read.unmapped and len(parts) == len(read.units)
+    same = not read.unmapped and len(parts) == len(read.layout)
     for i, part in enumerate(parts):
-      if not same:
+      unit = read.layout[i] if same else None
+      if unit is None:
         truth = NOT_INFLUENZA if read.unmapped else NOT_COMPARED
         for side, primer, call in flucut_ends(part):
           ends[SIDE_NAMES[side], ".", CALL_WORDS[call], None, primer,
                truth, None, None] += 1
         continue
-      unit = read.units[i]
       gene = genes[unit.reference]
       for pair in paired_ends(part, unit):
         f_call = CALL_WORDS[pair.flucut_call]

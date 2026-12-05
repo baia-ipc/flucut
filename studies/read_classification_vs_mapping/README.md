@@ -24,9 +24,9 @@ code/studies/read_classification_vs_mapping/run.sh \
 |---|---|
 | `summaries` | the tables and figures from the mapping summaries (about a minute for 100 samples) |
 | `end_calls` | every amplicon end of every sample with the call of each method and its distance from the segment terminus, from the per-read tables (the slow step: `THREADS` samples at a time) |
-| `check` | the counts recomputed from the end calls against those of the summaries |
+| `check` | the counts recomputed from the end calls against those of the summaries (they must be equal) |
 | `disputed` | the ends the two methods call differently, judged from the bases of the read (`results/disputed_ends/`, see [Where the two disagree](#where-the-two-disagree)) |
-| `precision` | TPR, FPR, precision and F1 with intervals over the ends the mapping classifies, the ends it leaves undetermined, the per-site distribution, the sites flucut misses and the internal calls the mapping cannot confirm, with their figures |
+| `precision` | TPR, FPR, precision and F1 with intervals over the ends the mapping classifies, the ends it leaves undetermined, the internal calls by the primer flucut reports, the per-site distribution, the sites flucut misses and the internal calls the mapping cannot confirm, with their figures |
 | `manuscript` | the tables as LaTeX and the TPR, FPR and precision as one data file, in `results/manuscript/` |
 | `provenance` | `results/provenance.tsv`: the builds and settings behind the stored outputs |
 
@@ -73,7 +73,8 @@ outputs. The bootstrap seed is fixed (`scripts/end_call_tables.py`).
 | `end_calls/check.tsv` | per sample, the recomputed counts against those of the summaries, and the stored calls against their distances |
 | `flucut_references.tsv` | flucut's reference records, with the bases of the conserved termini each carries |
 | `precision_recall/confusion_matrix.tsv` | the cross-table of the end calls: one row per call of flucut, one column per class of the mapping, then the undetermined ends and the ends not compared |
-| `precision_recall/pooled.tsv` | TPR (recall), FPR, precision and F1 of each class and end, with Wilson and run-bootstrap intervals, per-sample and per-run spread; all samples, each chemistry, each segment, and each primer the mapping finds at the end (Uni13, Uni12: the 3' internal ends split by primer) |
+| `precision_recall/pooled.tsv` | TPR (recall), FPR, precision and F1 of each class and end, with Wilson and run-bootstrap intervals, per-sample and per-run spread; all samples, each chemistry, each segment, and each primer the mapping finds at the end (Uni13, Uni12; the ends where it finds none are in neither, see *Internal calls by primer* under [How agreement is defined](#how-agreement-is-defined)) |
+| `precision_recall/internal_by_flucut_primer.tsv` | flucut's internal calls by the primer flucut reports (Uni13, Uni12, all): true calls, false calls, missed calls (under the mapping's primer), precision and TPR with Wilson and run-bootstrap intervals, per end |
 | `precision_recall/excluded.tsv` | the ends the mapping leaves undetermined, per stratum and end: how many, their share of the paired ends, and flucut's calls of them |
 | `precision_recall/not_located.tsv` | the ends flucut calls not located, per stratum and end: how many, their share of the ends the mapping classifies, and the mapping's calls of them |
 | `precision_recall/per_sample.tsv`, `per_run.tsv`, `same_origin.tsv` | the same per sample and segment, per run, and the agreement on jointly classified ends with its intervals (also: of the ends both call internal, the share with the same primer) |
@@ -155,13 +156,32 @@ primer; `internal_5p_confirmed_or_primer_seen` is the stricter measure
 of the report of predictions-eval, which counts an end without a primer in the
 mapping against flucut.
 
-**Recomputed ends.** The per-read tables do not record where a read
-held an amplicon that does not map, so a read whose parts flucut writes
-in another number than its influenza amplicons is not compared there.
-`end_calls/check.tsv` gives, per sample, how far the
-recomputed counts are from those of the summaries. The tables by segment
-use the recomputed counts; the pooled and
+**Recomputed ends.** The ends recomputed from the per-read tables
+(`end_calls/`) are paired as the mapping check pairs them: a part
+flucut writes is compared with the piece of the read the mapping finds
+in the same place, when flucut writes as many parts as the mapping
+finds pieces, and a part facing an amplicon that does not map is not
+compared. The compared ends are therefore those of the summaries, cell
+for cell; `end_calls/check.tsv` shows it per sample. The tables by
+segment and by primer use the recomputed counts; the pooled and
 per-chemistry figures use the counts of the summaries.
+
+**Internal calls by primer.** Two tables split the internal calls by
+primer (Uni13, Uni12), and they answer different questions.
+
+- `precision_recall/internal_by_flucut_primer.tsv` counts every end
+  flucut calls internal, true or false, under the primer flucut
+  reports there (its tags: `fr` Uni13; `ff` Uni12, and `fl` Uni12 at an
+  end flucut takes for the other side of the amplicon). An internal end
+  flucut misses has no primer of flucut's, so it is counted under the
+  primer the mapping finds. The rows of each end sum to the `all
+  samples` row of `pooled.tsv`; the script stops with an error if they
+  do not.
+- The strata `primer of the mapping, ends where it finds one` of
+  `pooled.tsv` split the ends by the primer the mapping finds. An end
+  where the mapping finds no primer is in neither row, so the false
+  internal calls at such ends are left out and these rows do not sum
+  to the total.
 
 ## Where the two disagree
 
@@ -199,6 +219,7 @@ classification.
 | `scripts/end_call_tables.py` | loading of those tables, scores, bootstrap, the definitions of the end-call measures |
 | `scripts/check_end_calls.py` | recomputed counts against the summaries |
 | `scripts/precision_recall.py` | TPR, FPR, precision, F1, intervals, the excluded ends, flucut's not-located ends, confusion matrix |
+| `scripts/internal_by_primer.py` | internal calls by the primer flucut reports |
 | `scripts/site_distribution.py` | the per-site distribution, read by read |
 | `scripts/unconfirmed_calls.py` | internal calls the mapping cannot confirm |
 | `scripts/missed_sites.py` | the probe at the missed sites against the references |

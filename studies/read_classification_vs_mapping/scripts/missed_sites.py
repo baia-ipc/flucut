@@ -154,9 +154,14 @@ def main(results: str, sets: list[str]) -> None:
                      "reference_set": set_name,
                      "best_reference": best,
                      "differences": d})
-  table = pd.DataFrame(rows)
+  table = pd.DataFrame(rows, columns=[
+      "site", "sample_id", "ends_mapping", "found_share", "probe",
+      "reference_set", "best_reference", "differences"])
   table.to_csv(f"{results}/sites/missed_site_probes.tsv", sep="\t",
                index=False)
+  if table.empty:
+    print("no site where flucut finds fewer than half of the ends")
+    return
   summary = table.groupby(["site", "reference_set"]).agg(
       samples=("sample_id", "nunique"),
       median_differences=("differences", "median"),

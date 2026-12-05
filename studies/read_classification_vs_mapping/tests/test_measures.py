@@ -6,11 +6,13 @@ import sys
 
 import numpy as np
 import pandas as pd
+import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 
 import end_call_tables as ect  # noqa: E402
 import end_calls  # noqa: E402
+import internal_by_primer  # noqa: E402
 import precision_recall  # noqa: E402
 import sample_table  # noqa: E402
 import summarise  # noqa: E402
@@ -160,3 +162,72 @@ def test_same_primer_of_the_ends_both_call_internal(monkeypatch):
   row = table[(table.stratum == "same primer, both internal")
               & (table.end == "3'")].iloc[0]
   assert (row.agree, row.called_by_both) == (6, 10)
+
+
+def test_part_facing_an_amplicon_that_does_not_map_is_not_compared(
+    tmp_path):
+  """The mapping finds an amplicon and, joined to it, one that does not
+  map (parts 1,x); flucut writes two parts. The first is compared with
+  the amplicon, the second is split otherwise, as in the mapping
+  check."""
+  import gzip
+  import json
+  from amplicon_classifier.table import HEADER
+  cls = tmp_path / "classifier"
+  cls.mkdir()
+  (cls / "classifier_summary.json").write_text(json.dumps({
+      "references": [{"name": "ref", "gene": "HA"}]}))
+  row = ("r\t1\t1\t900\tref\t+\t0\tUni12\t0\tterminal\t0\t587"
+         "\tUni13\t0\tterminal\t0\t588\t.\tfull\t.\t0.99\t1"
+         "\t588\t1,x\n")
+  with gzip.open(cls / "reads.tsv.gz", "wt") as handle:
+    handle.write(HEADER + row)
+  reads = tmp_path / "flucut.fastq.gz"
+  with gzip.open(reads, "wt") as handle:
+    for k in (1, 2):
+      handle.write(f"@r_{k}\tsp:Z:{k}/2\tfs:Z:+\tfl:Z:mbtuni-12"
+                   "\tol:Z:terminal\tfr:Z:mbtuni-13\tor:Z:internal"
+                   "\tct:Z:internal_3p\nACGT\n+\nIIII\n")
+  out = tmp_path / "out"
+  out.mkdir()
+  end_calls.sample_tables(("s", str(cls), str(reads),
+                           {"ref": (600, 12, 13)}, 60, str(out)))
+  with gzip.open(out / "s.ends.tsv.gz", "rt") as handle:
+    lines = [line.rstrip("\n").split("\t") for line in handle][1:]
+  mapping = {(line[0], line[5]): int(line[8]) for line in lines}
+  assert mapping[("3'", "terminal")] == 1
+  assert mapping[("3'", "split otherwise")] == 1
+  assert mapping[("5'", "split otherwise")] == 1
+
+
+def test_internal_calls_by_flucut_primer_sum_to_the_total(monkeypatch):
+  monkeypatch.setattr(internal_by_primer, "run_of", lambda sid: sid)
+  ends = pd.DataFrame(
+      [("s", "3'", "internal", "fr", "internal", "fr", 6),
+       ("s", "3'", "internal", "ff", "internal", "ff", 3),
+       # false calls where the mapping finds no primer still count
+       ("s", "3'", "internal", "fr", "no primer", ".", 5),
+       ("s", "3'", "internal", "fl", "terminal", "fr", 2),
+       # a missed call: under the mapping's primer
+       ("s", "3'", "terminal", "fr", "internal", "ff", 4),
+       ("s", "3'", "internal", "fr", "undetermined", ".", 50),
+       ("s", "3'", "terminal", "fr", "terminal", "fr", 90)],
+      columns=["sample_id", "end", "flucut", "flucut_primer", "mapping",
+               "mapping_primer", "ends"])
+  table = internal_by_primer.primer_table(
+      internal_by_primer.internal_counts(ends))
+  t = table[table.end == "3'"].set_index("primer")
+  assert (t.loc["Uni13", "tp"], t.loc["Uni13", "fp"],
+          t.loc["Uni13", "fn"]) == (6, 5, 0)
+  assert (t.loc["Uni12", "tp"], t.loc["Uni12", "fp"],
+          t.loc["Uni12", "fn"]) == (3, 2, 4)
+  assert t.loc["Uni12", "fp_primer_seen"] == 2
+  assert (t.loc["all", "tp"], t.loc["all", "fp"],
+          t.loc["all", "fn"]) == (9, 7, 4)
+  stored = pd.DataFrame({"tp": [0, 9], "fp": [0, 7],
+                         "fp_primer_seen": [0, 2], "fn": [0, 4]},
+                        index=["5'", "3'"])
+  internal_by_primer.check_sums(table, stored)
+  stored.loc["3'", "fp"] = 8
+  with pytest.raises(SystemExit):
+    internal_by_primer.check_sums(table, stored)

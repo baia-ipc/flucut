@@ -4,9 +4,10 @@ How closely the ends recomputed from the stored per-read tables
 (end_calls.py) reproduce the counts of the mapping summaries
 (end_origin_counts.tsv), at the windows the summaries were made with.
 
-The two differ only by reads which hold an amplicon that does not map
-(see end_calls.py); the share of compared ends that land in another
-cell is given per sample and pooled. The stored calls are also checked
+The ends are paired as the summaries pair them, so every compared end
+must land in the same cell: the share that lands in another is given
+per sample and pooled, and the script stops with an error if any does.
+The stored calls are also checked
 against the distances: every terminal or internal call of either method
 must be the one its distance gives at its window
 (end_calls/consistency.tsv).
@@ -77,6 +78,8 @@ def main(results: str) -> None:
   for key in ("flucut_call_not_that_of_its_distance",
               "mapping_call_not_that_of_its_distance"):
     print(f"{key}: {table[key].sum()}")
+  if total.cells_moved:
+    sys.exit("the recomputed ends differ from those of the summaries")
 
 
 if __name__ == "__main__":

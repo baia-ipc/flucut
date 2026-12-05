@@ -19,7 +19,8 @@
 #               the bases of the read (results/disputed_ends/)
 #   precision   TPR, FPR, precision and F1 with run-bootstrap intervals
 #               over the ends the mapping classifies, the ends it leaves
-#               undetermined, the confusion matrix, the per-site
+#               undetermined, the confusion matrix, the internal calls
+#               by the primer flucut reports, the per-site
 #               distribution, the sites flucut misses and the internal
 #               calls the mapping cannot confirm, with their figures
 #   manuscript  the tables as LaTeX and the precision and recall as one
@@ -106,6 +107,7 @@ step_precision() {
   local r=$OUT/results run_set
   scripts
   "$PYTHON" precision_recall.py "$r"
+  "$PYTHON" internal_by_primer.py "$r"
   "$PYTHON" site_distribution.py "$r"
   "$PYTHON" unconfirmed_calls.py "$r"
   run_set=$(cut -f1 "$r/flucut_references.tsv" | sed -n 2p)
