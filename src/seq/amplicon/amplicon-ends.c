@@ -138,6 +138,7 @@ static void search_end(amplicon_analyzer_t *self, const primer_t *primers,
   out->variant = 0;
   out->origin = ORIGIN_UNKNOWN;
   out->keep_terminus = false;
+  out->place_unknown = false;
   out->ref.mapped = false;
   bool end = partial_left || partial_right;
   size_t stride = self->max_primer_len + 1;
@@ -199,6 +200,7 @@ void amplicon_search_layout(amplicon_analyzer_t *self, const char *seq,
   out->right.variant = 0;
   out->right.origin = ORIGIN_UNKNOWN;
   out->right.keep_terminus = false;
+  out->right.place_unknown = false;
   out->right.ref.mapped = false;
   if (right_from < (long)len) {
     search_end(self, sc->right, self->right_max_errors, self->right_skip,

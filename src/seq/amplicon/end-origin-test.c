@@ -43,7 +43,9 @@ static void test_short_overhang(fixture_t *f) {
 
 /* at an internal place, the bases of a primer at the end of a read, the
    rest overhanging it, are a primer only if INTERNAL_MIN_INSIDE or more
-   are inside the read */
+   are inside the read; and the place is known only if the whole terminus
+   is found with at most WHOLE_MAX_EDITS edits, the bases cut off counted
+   as edits (end-three-prime.h) */
 static void test_internal_overhang(fixture_t *f) {
   char read[INTERIOR + 128];
   snprintf(read, sizeof(read), "%s%.300s%.9s", UNI12, f->interior + 100,
@@ -51,6 +53,10 @@ static void test_internal_overhang(fixture_t *f) {
   const amplicon_t *r = run(f, read);
   test_assert(!r->right.found);
   snprintf(read, sizeof(read), "%s%.300s%.10s", UNI12, f->interior + 100,
+           RC_UNI13);
+  r = run(f, read);
+  test_assert(r->right.found && r->right.origin == ORIGIN_UNKNOWN);
+  snprintf(read, sizeof(read), "%s%.300s%.11s", UNI12, f->interior + 100,
            RC_UNI13);
   r = run(f, read);
   test_assert(r->right.found && r->right.origin == ORIGIN_INTERNAL);
@@ -113,7 +119,9 @@ static void test_right_end(fixture_t *f) {
 /* a primer-like site of the genome where the reference matched best by
    the probe differs from the read, but another reference of the segment
    has the read's bases: a read which runs on past the site has no primer
-   there; a read which ends at the site is primed there */
+   there; at a read which ends at the site the primer is kept, but its
+   place is not known, as the read is as close to that genome as to the
+   primer (end_three_prime_place_unknown()) */
 static void test_genome_in_other_reference(Logger *logger) {
   enum { N = 600, AT = 400 };
   static char interior[N + 1], best[N + 64], other[N + 64],
@@ -155,7 +163,7 @@ static void test_genome_in_other_reference(Logger *logger) {
   snprintf(read, sizeof(read), "%s%.*s%s", UNI12, AT, interior, site);
   r = amplicon_analyzer_run(a, read, strlen(read));
   test_assert(r->facing.found);
-  test_assert(r->facing.origin == ORIGIN_INTERNAL);
+  test_assert(r->facing.origin == ORIGIN_UNKNOWN);
   amplicon_analyzer_delete(a);
   scheme_delete(scheme);
   reference_set_delete(refs);

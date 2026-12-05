@@ -1608,6 +1608,25 @@ When every reference tells and none matches, the read carries a primer
 but no place of the references can be its site: the end is not located
 (origin unknown), and its whole primer is removed.
 
+An internal 3′ end which passes these tests keeps its place only if the
+read shows the primer there. First, the whole conserved terminus of the
+primer is aligned (edit distance, IUPAC codes matching the bases they
+stand for, the read ends free) to the read bases beside the place: as
+many bases as the terminus has plus 2, and the first 3 bases of the
+probe. Terminus bases cut off by the end of the read count as edits,
+and more than 2 edits fail the test: a few bases of a primer at the end
+of a read are found by chance in the genome of many places. Second, the
+read bases of the match aligned to the terminus are compared, as above,
+with the genome beyond the place in each reference of the same segment
+and subtype, at the place of the probe in it: the read must be strictly
+closer to the primer than to the genome of every one of them. A tie
+fails, a genome which differs from the terminus only in the length of
+runs of one base included. When either test fails, the end is not
+located (origin unknown), but its primer is kept and removed whole, and
+the place stays as the position of the end, so the read is placed, cut
+and searched for a junction as with the end located: the origin is set
+to unknown after those steps.
+
 ```
 NOT_PRIMER(x)
     // out: up to 20 bases outside the match, and the match, read towards

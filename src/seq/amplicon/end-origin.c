@@ -409,6 +409,21 @@ static void origin_from_inside(amplicon_analyzer_t *self, const char *seq,
                                      &end->inner, probe, n))
       end->origin = ORIGIN_UNKNOWN;
   }
+  /* whether the read shows the primer at the place (end-three-prime.h;
+     the probe copied, as the bases outside share its buffer) */
+  if (right && end->origin == ORIGIN_INTERNAL) {
+    size_t m;
+    const char *probe = end_probe(self, seq, len, &end->hit, right, minus,
+                                  &m);
+    char *copy;
+    XMALLOC(copy, m + 1);
+    memcpy(copy, probe, m);
+    copy[m] = '\0';
+    out = end_origin_outside(self, seq, len, &end->hit, right, minus, &n);
+    end->place_unknown = end_three_prime_place_unknown(self,
+        primers + end->variant, &end->hit, &end->inner, out, n, copy, m);
+    free(copy);
+  }
 }
 
 void end_origin_from_inside(amplicon_analyzer_t *self, const char *seq,

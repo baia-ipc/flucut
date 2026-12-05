@@ -38,6 +38,7 @@ static bool classify_end(amplicon_analyzer_t *self, const primer_t *primer,
     const char *probe, size_t len, size_t template_len,
     const primer_hit_t *hit, const char *outside, size_t n,
     bool three_prime, amplicon_end_t *end) {
+  end->place_unknown = false;
   reference_set_locate(self->refs, probe, len, &end->ref);
   end->origin = end->ref.mapped ? end_origin_of(self, primer, &end->ref) :
                 ORIGIN_UNKNOWN;
@@ -65,6 +66,11 @@ static bool classify_end(amplicon_analyzer_t *self, const primer_t *primer,
     end->origin = ORIGIN_UNKNOWN;
     end->ref.mapped = false;
   }
+  /* at the 3' end, whether the read shows the primer at the place
+     (end-three-prime.h), applied once the read is placed */
+  end->place_unknown = three_prime && end->origin == ORIGIN_INTERNAL &&
+      end_three_prime_place_unknown(self, primer, hit, &end->ref, outside, n,
+                                    probe, len);
   end->keep_terminus = end->origin == ORIGIN_TERMINAL &&
       primers_binds_segment(primer, hit_segment(self, &end->ref));
   return true;
@@ -218,5 +224,6 @@ void amplicon_note_facing(amplicon_analyzer_t *self, const char *other_seq,
       (size_t)(avail < ext ? avail : ext), &other->left.hit, out, n_out,
       true, &end);
   a->facing.origin = end.origin;
+  a->facing.place_unknown = a->facing.found && end.place_unknown;
   a->facing.ref = end.ref;
 }

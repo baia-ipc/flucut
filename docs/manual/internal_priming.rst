@@ -199,17 +199,37 @@ dropped (the end has no primer) when:
   up to two bases either way. A read closer to the genome by one
   difference or more has no primer there.
 
-A read which ends at a primer-like site of the genome is primed there
+A read which ends at a primer-like site of the genome keeps its primer
 when it is as close to the primer as to the genome, or closer to the
 primer: where the genome is the primer, or differs from it only where
 the read has errors, the read cannot tell a primer that anneals to the
-site from one that overwrote the genome, and both are internal priming.
-Nor does one base decide where the genome differs from the primer only
-in the length of a run of one base (TTTT for TTT): nanopore reads get
-those lengths wrong too often. Where the sample differs from the
-reference at the site, the read differs from the reference as well,
-and the end keeps its primer: a read which merely ends there can then
-still be taken as primed.
+site from one that overwrote the genome. Nor does one base decide where
+the genome differs from the primer only in the length of a run of one
+base (TTTT for TTT): nanopore reads get those lengths wrong too often.
+Whether such an end is placed at the site is decided by the two tests
+of the next paragraph.
+
+**A read which shows the primer at the place.** An internal 3' end
+keeps its place only if the read shows the primer there, by two tests:
+
+- the whole primer: the whole conserved terminus of the primer is found
+  in the read bases beside the place (as many bases as the terminus,
+  plus two, and the first three bases of the probe) with at most two
+  edits, the terminus bases cut off by the end of the read counted as
+  edits. A few bases of a primer at the end of a read are found by
+  chance in the genome of many places;
+- the read against every reference: the read bases aligned to the
+  terminus are compared, as above, with the genome at the place of the
+  probe in every reference of the segment and subtype, not only the one
+  the end is placed on: the sample often differs from that reference at
+  the site and is closer to another one. The read must be strictly
+  closer to the primer than to each of them; a tie, a run of one base
+  included, does not show a primer.
+
+When either test fails, the primer is kept and removed whole, and the
+place of the end still places the read (its 5' end, its cut and its
+junction do not change), but the end is not located: its origin is
+``unknown``.
 
 **A site the primer can prime.** A primer primes where its 3' end
 anneals to the template. At an internal 3' end, the four bases of the

@@ -318,3 +318,88 @@ bool end_three_prime_site_primes(const amplicon_analyzer_t *self,
   }
   return false;
 }
+
+/* whether the whole terminus <ordered> (<tl> bases) of a primer is found
+   within WHOLE_MAX_EDITS edits in the read bases beside the place, the
+   last of <outside> (<n> bases) and the first WHOLE_INTO_PROBE of
+   <probe> (<len> bases); terminus bases cut off by the end of the read
+   are counted as edits */
+static bool whole_terminus(const char *ordered, long tl, const char *outside,
+    size_t n, const char *probe, size_t len) {
+  long w = (long)n < tl + WHOLE_BESIDE_EXTRA ? (long)n :
+           tl + WHOLE_BESIDE_EXTRA;
+  long k = probe == NULL ? 0 : (long)len < WHOLE_INTO_PROBE ? (long)len :
+           WHOLE_INTO_PROBE;
+  if (w + k == 0)
+    return tl <= WHOLE_MAX_EDITS;
+  char target[READ_GENOME_WINDOW + WHOLE_BESIDE_EXTRA + WHOLE_INTO_PROBE];
+  memcpy(target, outside + n - w, (size_t)w);
+  memcpy(target + w, probe, (size_t)k);
+  int n_pairs;
+  const EdlibEqualityPair *pairs = edlib_iupac_equalities(&n_pairs);
+  EdlibAlignResult r = edlibAlign(ordered, (int)tl, target, (int)(w + k),
+      edlibNewAlignConfig(-1, EDLIB_MODE_HW, EDLIB_TASK_DISTANCE, pairs,
+                          n_pairs));
+  long d = r.editDistance;
+  edlibFreeAlignResult(r);
+  return d <= WHOLE_MAX_EDITS;
+}
+
+/* whether the read bases of the match <hit> aligned to the terminus
+   <ordered> (<tl> bases) are as close to the genome beyond the place
+   <ref>, in some reference of the segment, as to the terminus, or closer;
+   <probe> (<len> bases) locates the place in the other references */
+static bool genome_as_close(const amplicon_analyzer_t *self,
+    const char *ordered, long tl, const primer_hit_t *hit,
+    const reference_hit_t *ref, const char *outside, size_t n,
+    const char *probe, size_t len) {
+  long t = terminus_bases(hit);
+  if (t < READ_GENOME_MIN_BASES || t > (long)n ||
+      t + READ_GENOME_EXTRA > READ_GENOME_WINDOW)
+    return false;
+  char read[READ_GENOME_WINDOW + 1], term[READ_GENOME_WINDOW + 1];
+  reversed(outside + n - t, t, read);
+  reversed(ordered, tl, term);
+  long to_primer = distance_from_start(read, t, term, tl);
+  for (size_t r = 0; r < reference_set_size(self->refs); r++) {
+    reference_hit_t place;
+    if (!place_in(self, ref, r, probe, len, &place))
+      continue;
+    long to_genome = distance_to_genome(self, &place, read, t,
+                                        t + READ_GENOME_EXTRA, false);
+    if (to_genome >= 0 && to_genome <= to_primer)
+      return true;
+  }
+  return false;
+}
+
+bool end_three_prime_place_unknown(const amplicon_analyzer_t *self,
+    const primer_t *primer, const primer_hit_t *hit,
+    const reference_hit_t *ref, const char *outside, size_t n,
+    const char *probe, size_t len) {
+  char ordered[READ_GENOME_WINDOW + 1];
+  long tl = (long)primer->terminus_len;
+  if (tl + READ_GENOME_EXTRA > READ_GENOME_WINDOW)
+    return false;
+  ordered_terminus(primer, ordered);
+  return !whole_terminus(ordered, tl, outside, n, probe, len) ||
+         genome_as_close(self, ordered, tl, hit, ref, outside, n, probe, len);
+}
+
+void end_three_prime_apply_place_unknown(amplicon_t *a) {
+  /* the position of the right end stays, as for an end located from
+     inside: it places the read */
+  if (a->right.found && a->right.place_unknown &&
+      a->right.origin == ORIGIN_INTERNAL) {
+    a->right.origin = ORIGIN_UNKNOWN;
+    if (a->right.ref.mapped) {
+      a->right.inner = a->right.ref;
+      a->right.ref.mapped = false;
+    }
+  }
+  if (a->facing.found && a->facing.place_unknown &&
+      a->facing.origin == ORIGIN_INTERNAL) {
+    a->facing.origin = ORIGIN_UNKNOWN;
+    a->facing.ref.mapped = false;
+  }
+}

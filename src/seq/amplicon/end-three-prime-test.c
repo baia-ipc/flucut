@@ -9,8 +9,9 @@
 #include "test.h"
 
 /* a primer-like site of the genome near the end of a read without a
-   primer is not a primer when the read runs through it; a primer of the
-   left end which primed the 3' end there is */
+   primer is not a primer when the read runs through it; at a read which
+   ends there, the match is a primer of the left end, but its place is not
+   known, as the read is as close to the genome as to the primer */
 static void test_genome_site(fixture_t *f) {
   char read[INTERIOR + 128];
   snprintf(read, sizeof(read), "%s%.*s", UNI12, SITE + 12 + 20,
@@ -24,7 +25,7 @@ static void test_genome_site(fixture_t *f) {
            "GATCGGAAGAGCACACGTCT");
   r = run(f, read);
   test_assert(r->facing.found);
-  test_assert(r->facing.origin == ORIGIN_INTERNAL);
+  test_assert(r->facing.origin == ORIGIN_UNKNOWN);
   /* GENOME_MIN_OUTSIDE bases of the genome after the site, one of them
      differing from the reference (the sample, or an error of the read):
      the read runs on past it; with fewer, it ends at the site */
@@ -37,7 +38,7 @@ static void test_genome_site(fixture_t *f) {
            f->interior);
   r = run(f, read);
   test_assert(r->facing.found);
-  test_assert(r->facing.origin == ORIGIN_INTERNAL);
+  test_assert(r->facing.origin == ORIGIN_UNKNOWN);
 }
 
 /* the bases after a primer-like site which runs on the reference are
@@ -71,7 +72,8 @@ static void test_bases_after_site(fixture_t *f) {
 /* a read which ends at a primer-like site of the genome with the bases
    of the genome there, which differ from the primer at two of them, has
    no primer there; with one of the two bases of the primer, it is as
-   close to the primer as to the genome, and primed there */
+   close to the primer as to the genome: the primer is kept, but its place
+   is not known */
 static void test_read_like_genome(fixture_t *f) {
   char read[INTERIOR + 128];
   size_t end = SITE_ERRORS + strlen(RC_UNI12_ERRORS);
@@ -81,7 +83,7 @@ static void test_read_like_genome(fixture_t *f) {
   read[strlen(UNI12) + SITE_ERRORS + 4] = RC_UNI12[4];
   r = run(f, read);
   test_assert(r->facing.found);
-  test_assert(r->facing.origin == ORIGIN_INTERNAL);
+  test_assert(r->facing.origin == ORIGIN_UNKNOWN);
   /* the same at a site like Uni13, a primer of the right end */
   end = SITE_13 + strlen(RC_UNI13_ERRORS);
   snprintf(read, sizeof(read), "%s%.*s", UNI12, (int)end, f->interior);
@@ -92,12 +94,13 @@ static void test_read_like_genome(fixture_t *f) {
   test_assert(r->right.found);
   test_assert(r->right.origin == ORIGIN_INTERNAL);
   /* a genome which differs from the primer only in the length of a run
-     of one base: the read does not tell them apart, and is primed */
+     of one base: the read does not tell them apart, and the place is not
+     known */
   end = SITE_RUN + strlen(RC_UNI12_RUN);
   snprintf(read, sizeof(read), "%s%.*s", UNI12, (int)end, f->interior);
   r = run(f, read);
   test_assert(r->facing.found);
-  test_assert(r->facing.origin == ORIGIN_INTERNAL);
+  test_assert(r->facing.origin == ORIGIN_UNKNOWN);
 }
 
 /* a primer at the 3' end of a read placed where the genome beside it is

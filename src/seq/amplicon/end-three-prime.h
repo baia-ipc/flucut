@@ -53,6 +53,29 @@
    reads get those lengths wrong too often for one base to decide.
    READ_GENOME_WINDOW bounds the bases compared.
 
+   Whether the read shows the primer at the place. An end which passes
+   the checks above keeps its primer at the place only if the read shows
+   that primer there, by two tests. The whole primer: the whole conserved
+   terminus of the primer must be found, within WHOLE_MAX_EDITS edits, in
+   the read bases beside the place (as many as the terminus has, plus
+   WHOLE_BESIDE_EXTRA, and the first WHOLE_INTO_PROBE bases of the
+   probe, for a place found a base or two off); terminus bases cut off
+   by the end of the read count as edits. A few bases of a primer at the
+   end of a read are found by chance in the genome of many places. The
+   read against every reference: the sample often differs from the
+   reference the end is placed on at the site, and is closer to another
+   reference of the segment. So the read bases aligned to the terminus
+   are compared, as above, with the genome at the place of the probe in
+   each reference of the segment (end_origin_place_in()); the read must
+   be strictly closer to the primer than to each of them. A tie does not
+   show a primer, nor does a genome which differs from the terminus only
+   in the length of runs of one base. Where either test fails, the
+   primer is kept and removed whole, and the place of the end still
+   places the read (its 5' end, cut and junction stay as they are), but
+   its origin is not known: the end is not located. This is applied once
+   the read is placed (end_three_prime_apply_place_unknown()), as the 5'
+   end may be placed from the 3' end (end-origin.h).
+
    The genome a primer can prime. A primer primes where its 3' end
    anneals to the template: the genome beside the place, the
    SITE_END_BASES bases beyond it, is the 3' end of the primer at
@@ -92,6 +115,9 @@
 #define READ_GENOME_SHIFT 2
 #define READ_GENOME_MARGIN 1
 #define READ_GENOME_WINDOW 48
+#define WHOLE_MAX_EDITS 2
+#define WHOLE_BESIDE_EXTRA 2
+#define WHOLE_INTO_PROBE 3
 #define SITE_END_BASES 4
 #define SITE_END_MIN_SAME 3
 #define SITE_END_SHIFT 2
@@ -136,5 +162,24 @@ bool end_three_prime_reads_genome(const amplicon_analyzer_t *self,
 bool end_three_prime_site_primes(const amplicon_analyzer_t *self,
     const primer_t *primer, const reference_hit_t *ref, const char *probe,
     size_t len);
+
+/*
+   Whether the read does not show <primer> at the place <ref> of a 3' end
+   whose match is <hit> (see above): <outside> (<n> bases) as for
+   end_origin_not_primer(), <probe> (<len> bases) the probe of the end,
+   which also locates the place in the other references
+*/
+bool end_three_prime_place_unknown(const amplicon_analyzer_t *self,
+    const primer_t *primer, const primer_hit_t *hit,
+    const reference_hit_t *ref, const char *outside, size_t n,
+    const char *probe, size_t len);
+
+/*
+   The 3' ends of <a> (its right end, and a primer facing it) marked by
+   end_three_prime_place_unknown() made not located; run once the read
+   is placed. The primer stays, and the position of the right end stays
+   in <inner>
+*/
+void end_three_prime_apply_place_unknown(amplicon_t *a);
 
 #endif

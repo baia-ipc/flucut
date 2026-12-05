@@ -261,7 +261,9 @@ typedef struct {
 /* where the amplicon started, at one end (see "Classification against
    the references" above) */
 typedef enum {
-  ORIGIN_UNKNOWN,      /* no references, or the probe was not located */
+  ORIGIN_UNKNOWN,      /* no references, the probe was not located, or
+                          the read does not show the primer at the place
+                          of a 3' end (end-three-prime.h) */
   ORIGIN_TERMINAL,     /* at a terminus of a segment: a normal amplicon */
   ORIGIN_INTERNAL,     /* at an interior position: internal priming */
 } end_origin_t;
@@ -287,6 +289,11 @@ typedef struct {
      from inside agree with the reference (the origin of an end is taken
      from its position from inside only then, see end-origin.h) */
   bool inner_fits;
+  /* a 3' end placed inside the segment where the read does not show the
+     whole primer, or is as close to the genome of some reference of the
+     segment as to the primer (end_three_prime_place_unknown()): it is
+     made not located once the read is placed */
+  bool place_unknown;
 } amplicon_end_t;
 
 /* a primer of the left end of the scheme found reverse-complemented at
@@ -298,6 +305,7 @@ typedef struct {
   size_t variant;      /* which primer of the left end of the scheme */
   end_origin_t origin; /* ORIGIN_UNKNOWN without references */
   reference_hit_t ref; /* the location of its probe (if located) */
+  bool place_unknown;  /* as for amplicon_end_t */
 } amplicon_facing_t;
 
 typedef struct {

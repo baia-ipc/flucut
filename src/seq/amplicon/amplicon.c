@@ -11,6 +11,7 @@
 #include "amplicon-inner.h"
 #include "amplicon-locate.h"
 #include "end-origin.h"
+#include "end-three-prime.h"
 #include "fasta.h"
 #include "internal-matches.h"
 #include "primer-search.h"
@@ -198,7 +199,8 @@ void amplicon_analyze(amplicon_analyzer_t *self, const char *seq, size_t len,
         total_errors(&minus) < total_errors(&plus)));
   *out = use_minus ? minus : plus;
   out->facing = (amplicon_facing_t){.found = false,
-                                    .origin = ORIGIN_UNKNOWN};
+                                    .origin = ORIGIN_UNKNOWN,
+                                    .place_unknown = false};
   amplicon_search_internal(self, use_minus ? self->rc : seq, len, out);
   if (self->refs != NULL)
     amplicon_classify_ends(self, use_minus ? self->rc : seq, len, out);
@@ -242,5 +244,6 @@ const amplicon_t* amplicon_analyzer_run(amplicon_analyzer_t *self,
   amplicon_locate_inner_ends(self, seq, len, out);
   end_origin_from_inside(self, seq, len, out);
   amplicon_find_junction(self, seq, len, out);
+  end_three_prime_apply_place_unknown(out);
   return out;
 }
