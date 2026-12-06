@@ -385,6 +385,13 @@ static void test_sibling_references(void) {
                                                           MARKER_PB2_627));
   test_assert(marker_anchors_of(anchors, 1, MARKER_PB2_627) != NULL);
   test_assert(marker_anchors_of(anchors, 2, MARKER_PB2_627) == NULL);
+  /* the reference chosen for the segment comes before the first one
+     allowed */
+  const bool second_refs[3] = {false, true, false};
+  const marker_reference_t *second[MARKER_N_MARKERS];
+  marker_anchors_chosen(anchors, NULL, second_refs, second);
+  test_assert(second[MARKER_PB2_627] == marker_anchors_of(anchors, 1,
+                                                          MARKER_PB2_627));
   /* a read carrying E, placed on the second reference */
   size_t len = strlen(PB2_627E);
   marker_span_t on_shifted = {150, 150 + (long)len - 1};
