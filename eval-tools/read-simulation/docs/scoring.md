@@ -40,7 +40,7 @@ that the origin it reports (terminal or internal) is right and that its
 position on the reference is within 5 bases of the true one (the true
 position is carried to the reference by a global alignment of the
 simulated segment with it), at both ends and at internal sites of
-every segment. Run flucut with `--no-split`. One line per segment. As a
+every segment. Run flucut with `--chimeras keep`. One line per segment. As a
 module: `read_simulation.score_read_ends.score()`.
 
 ## The end origins and categories flucut gave: `score-end-calls`
@@ -53,7 +53,7 @@ tags: terminal, internal; no primer if it found none) and the category of
 the read (`ct`) with the truth of `ends.tsv.gz` and `truth.tsv.gz`.
 Primer dimers and joined reads are left out; a read flucut did not
 write is `not written`, one it wrote as several is `split` (run flucut
-with `--no-split`). It prints, for the internal origin of each end and
+with `--chimeras keep`). It prints, for the internal origin of each end and
 for each category, the reads which agree, those flucut gave it, those
 with it in the truth, the precision and the recall. With an output
 directory it writes `confusion.tsv` (truth against flucut, per end and

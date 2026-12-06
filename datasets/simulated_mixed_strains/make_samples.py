@@ -38,7 +38,7 @@ PAIRS = [("ny04_h3n2", "vn12_h5n1"), ("vn12_h5n1", "ny04_h3n2"),
          ("vn12_h5n1", "vn13_h5n1")]
 # the options flucut is run with (no read is split: the subtypes are
 # counted before)
-FLUCUT_OPTIONS = "--no-split"
+FLUCUT_OPTIONS = "--chimeras keep"
 COLUMNS = ["sample", "series", "genome", "minor_genome", "minor_share",
            "error_rate", "seed", "minor_seed", "mix_seed",
            "reads_per_segment", "na_reads", "flucut_options"]

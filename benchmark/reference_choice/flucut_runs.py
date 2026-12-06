@@ -38,7 +38,7 @@ def flucut(program, reads, references, outdir):
   """Run flucut on the reads against the references; returns its log
   (with the debug messages) and the path of the trimmed reads."""
   result = subprocess.run(
-      [program, "-D", "--no-split", "-j", "1", "-r", references,
+      [program, "-D", "--chimeras", "keep", "-j", "1", "-r", references,
        "-o", outdir, reads],
       stderr=subprocess.PIPE, stdout=subprocess.DEVNULL, text=True)
   if result.returncode != 0:

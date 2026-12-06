@@ -9,7 +9,7 @@ end (terminal, internal, no primer) and the category of the read (full,
 internal_5p, internal_3p, fragment, unplaced_fragment). Primer dimers
 and joined reads are left out. A read flucut did not write is counted as
 `not written`; one it wrote as several reads (run flucut with
---no-split to avoid it) as `split`.
+--chimeras keep to avoid it) as `split`.
 
 Usage:
   read-simulation score-end-calls <simulation dir> <trimmed reads> \\

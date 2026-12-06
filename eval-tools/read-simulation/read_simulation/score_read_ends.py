@@ -6,7 +6,7 @@ For each simulated read end with a primer, the truth is known
 terminal (the start of the segment) or internal (an internal priming
 site), and so is the Uni13 end. flucut
 reports the origin of each end and where it lies on the reference (the
-tags ol, ml, or, mr of the trimmed reads; run flucut with --no-split).
+tags ol, ml, or, mr of the trimmed reads; run flucut with --chimeras keep).
 The true
 position is carried over to the reference by a global alignment of the
 simulated segment with it (pairwise.py).

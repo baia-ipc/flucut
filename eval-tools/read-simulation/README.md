@@ -26,12 +26,12 @@ lost, the template bases removed and the primer bases kept.
 
 Primers also anneal inside the segments. To simulate it at both ends,
 with the right primer untailed or tailed, and to score the end origins
-and categories flucut gives (run flucut with `--no-split`):
+and categories flucut gives (run flucut with `--chimeras keep`):
 
     read-simulation simulate genome.fasta work/sim2 --reads-per-segment 2000 \
         --internal-share 0 --internal-5p-share 0.04 --internal-3p-share 0.04 \
         --right-tails none:0.5,CGGGTTATT:0.5
-    flucut --no-split -o work/flucut2 work/sim2/reads.fastq.gz
+    flucut --chimeras keep -o work/flucut2 work/sim2/reads.fastq.gz
     read-simulation score-end-calls work/sim2 work/flucut2/reads.fastq.gz
 
 ## Commands
