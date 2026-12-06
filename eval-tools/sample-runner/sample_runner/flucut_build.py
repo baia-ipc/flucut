@@ -5,15 +5,20 @@ reproduce a run). Without it, the flucut built from this repository runs:
 `bin/flucut` of the repository holding sample-runner.
 
 Each sample's flucut step writes `flucut_build.json` beside flucut's
-summary, so that the output says which build made it:
+summary, so that the output says which build made it. The record is made
+for each sample just before flucut starts (a program rebuilt during a
+run is recorded as it is then), and the step fails if the program
+changed while flucut ran:
 
   build      flucut-<commit>, with -dirty added when the sources differ
              from the commit or are newer than the program (the program
-             may then not be the build of that commit); for a named
+             may then not be the build of that commit); flucut-unknown
+             (dirty) when git does not give the commit; for a named
              program, the part of its path called flucut-<commit>, else
              its path
   program    the program that ran
-  commit     the commit of this repository (default program only)
+  commit     the commit of this repository, empty if git does not give
+             it (default program only)
   dirty      true when the build inputs differ from that commit, or are
              newer than the program (default program only)
   sha256     the first 16 hex digits of the checksum of the program
@@ -23,7 +28,6 @@ summary, so that the output says which build made it:
 import hashlib
 import json
 import os
-import shlex
 import subprocess
 
 from sample_runner.dataset import Dataset, DatasetError
@@ -54,10 +58,23 @@ def require_built(program: str, ds: Dataset) -> None:
             f"program under tools: flucut")
 
 
-def _git(*args: str) -> str:
-    done = subprocess.run(["git", "-C", REPOSITORY, *args],
-                          capture_output=True, text=True)
-    return done.stdout.strip() if done.returncode == 0 else ""
+def _git(*args: str) -> str | None:
+    """The output of a git command in this repository; None if it fails."""
+    try:
+        done = subprocess.run(["git", "-C", REPOSITORY, *args],
+                              capture_output=True, text=True)
+    except OSError:
+        return None
+    return done.stdout.strip() if done.returncode == 0 else None
+
+
+def _mtime(path: str) -> float:
+    """Modification time of a file; 0 for a broken symbolic link or a
+    file that has gone."""
+    try:
+        return os.path.getmtime(path)
+    except OSError:
+        return 0.0
 
 
 def _newest(paths: tuple) -> float:
@@ -65,11 +82,11 @@ def _newest(paths: tuple) -> float:
     for name in paths:
         top = os.path.join(REPOSITORY, name)
         if os.path.isfile(top):
-            newest = max(newest, os.path.getmtime(top))
+            newest = max(newest, _mtime(top))
             continue
         for here, _, files in os.walk(top):
             for f in files:
-                newest = max(newest, os.path.getmtime(os.path.join(here, f)))
+                newest = max(newest, _mtime(os.path.join(here, f)))
     return newest
 
 
@@ -106,16 +123,35 @@ def describe_build(program: str, ds: Dataset) -> dict:
     commit = _git("rev-parse", "HEAD")
     changed = _git("status", "--porcelain", "--untracked-files=no", "--",
                    *BUILD_INPUTS)
-    newer = os.path.getmtime(program) < _newest(BUILD_INPUTS) \
+    newer = _mtime(program) < _newest(BUILD_INPUTS) \
         if os.path.isfile(program) else False
-    dirty = bool(changed) or newer
-    record.update(commit=commit, dirty=dirty)
-    record["build"] = f"flucut-{commit[:7]}" + ("-dirty" if dirty else "")
+    dirty = commit is None or changed is None or bool(changed) or newer
+    record.update(commit=commit or "", dirty=dirty)
+    record["build"] = f"flucut-{commit[:7] if commit else 'unknown'}" \
+        + ("-dirty" if dirty else "")
     return record
 
 
-def record_command(record: dict, directory: str) -> str:
-    """A shell command writing <record> to <directory>/flucut_build.json."""
-    text = json.dumps(record, indent=1)
-    return f"printf '%s\\n' {shlex.quote(text)} > " \
-           f"{shlex.quote(directory)}/flucut_build.json"
+RECORD_NAME = "flucut_build.json"
+
+
+def write_record(program: str, ds: Dataset, directory: str) -> str:
+    """Write the record of <program>, as it is now, to <directory>."""
+    record = describe_build(program, ds)
+    os.makedirs(directory, exist_ok=True)
+    with open(os.path.join(directory, RECORD_NAME), "w") as handle:
+        json.dump(record, handle, indent=1)
+        handle.write("\n")
+    return ""
+
+
+def check_record(program: str, directory: str) -> str:
+    """A message if <program> is not the one recorded in <directory>
+    (rebuilt while flucut ran), else an empty string."""
+    with open(os.path.join(directory, RECORD_NAME)) as handle:
+        recorded = json.load(handle).get("sha256", "")
+    now = _sha256(program) if os.path.isfile(program) else ""
+    if now == recorded:
+        return ""
+    return (f"{program} changed while flucut ran (checksum {recorded} "
+            f"recorded, {now} now): the record does not describe this run")

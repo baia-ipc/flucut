@@ -50,8 +50,9 @@ Options:
     --no-nice               run: keep the priority instead of the lowest
                             (for timings, which a niced run distorts).
     --on <hosts>            run, stop: comma-separated hosts (ssh).
-    -n --dry-run            run: list the steps to do; stop: show what
-                            would be done.
+    -n --dry-run            run: list the steps to do (with --on: the
+                            command each host would run, nothing
+                            started); stop: show what would be done.
     --sample <name>         site, consensus: the sample name written in
                             the tables [default: ].
     --classifier <json>     consensus: classifier_summary.json of the
@@ -67,9 +68,7 @@ Options:
 """
 
 import os
-import shlex
 import socket
-import subprocess
 import sys
 import time
 
@@ -83,30 +82,7 @@ from amplicon_classifier.cli import set_logger  # noqa: E402
 from sample_runner import __version__  # noqa: E402
 from sample_runner.dataset import DatasetError  # noqa: E402
 from sample_runner.flucut_build import REPOSITORY  # noqa: E402
-
-
-def on_hosts(hosts: str, argv: list[str]) -> None:
-    """The same command, without --on, on each host in the background."""
-    words = list(argv)
-    i = words.index("--on") if "--on" in words else None
-    if i is not None:
-        del words[i:i + 2]
-    else:
-        words = [w for w in words if not w.startswith("--on=")]
-    command = shlex.join([sys.executable, os.path.realpath(__file__)]
-                         + words)
-    background = words[0] == "run"
-    for host in hosts.split(","):
-        # "cd d && c &" would background the whole list in a subshell
-        # that keeps ssh's streams open, so ssh would never return; only
-        # the runner goes to the background, its streams redirected
-        remote = f"cd {shlex.quote(os.getcwd())} || exit 1; "
-        remote += (f"setsid nohup {command} > /dev/null 2>&1 < /dev/null &"
-                   if background else command)
-        subprocess.run(["ssh", "-n", "-o", "BatchMode=yes", host, remote],
-                       check=True)
-        if background:
-            print(f"runner started on {host}")
+from sample_runner.hosts import on_hosts  # noqa: E402
 
 
 def runner_log(outdir: str) -> None:
@@ -122,7 +98,11 @@ def runner_log(outdir: str) -> None:
 def main(args: dict) -> None:
     if args["run"] or args["stop"]:
         if args["--on"]:
-            on_hosts(args["--on"], sys.argv[1:])
+            failed = on_hosts(args["--on"], sys.argv[1:],
+                              os.path.realpath(__file__),
+                              args["--dry-run"])
+            if failed:
+                sys.exit(f"sample-runner: failed on {', '.join(failed)}")
             return
     if args["run"]:
         from sample_runner.runner import run_samples

@@ -3,6 +3,7 @@
 import gzip
 import os
 import subprocess
+import time
 
 from sample_runner import locks
 from sample_runner.settings import PACKAGE
@@ -13,10 +14,70 @@ def test_a_lock_is_claimed_once(tmp_path, monkeypatch):
     monkeypatch.setattr(locks, "CHECK_SECONDS", 0)
     out = str(tmp_path)
     assert locks.claim(out, "runA/barcode01") == locks.FREE
-    assert locks.live_locks(out) == {"runA/barcode01"}
     assert locks.claim(out, "runA/barcode01") == locks.BUSY
     locks.release(out, "runA/barcode01")
-    assert locks.live_locks(out) == set()
+    assert locks.claim(out, "runA/barcode01") == locks.FREE
+
+
+def test_a_lock_of_a_dead_process_is_taken_over(tmp_path, monkeypatch):
+    monkeypatch.setattr(locks, "CHECK_SECONDS", 0)
+    out = str(tmp_path)
+    dead = subprocess.Popen(["true"])
+    dead.wait()
+    assert locks.write_lock(out, "s", locks.HOST, dead.pid, "runner")
+    assert locks.claim(out, "s") == locks.FREE
+
+
+def fake_ssh(tmp_path, monkeypatch, body):
+    """An ssh that runs <body> instead of connecting."""
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir(exist_ok=True)
+    ssh = bin_dir / "ssh"
+    ssh.write_text(f"#!/bin/bash\n{body}\n")
+    ssh.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
+
+
+def test_a_process_on_another_host_is_alive_unless_ps_says_no(
+        tmp_path, monkeypatch):
+    fake_ssh(tmp_path, monkeypatch, "exit 0")
+    assert locks._alive("other", 1)
+    fake_ssh(tmp_path, monkeypatch, "exit 1")     # ps: no such process
+    assert not locks._alive("other", 1)
+
+
+def test_an_ssh_failure_leaves_the_process_alive(tmp_path, monkeypatch):
+    fake_ssh(tmp_path, monkeypatch, "exit 255")
+    assert locks._alive("other", 1)
+
+
+def empty_lock(tmp_path, age):
+    out = str(tmp_path)
+    path = locks.lock_path(out, "s")
+    os.makedirs(os.path.dirname(path))
+    open(path, "w").close()
+    stamp = time.time() - age
+    os.utime(path, (stamp, stamp))
+    return out, path
+
+
+def test_a_lock_being_written_is_not_taken_over(tmp_path, monkeypatch):
+    monkeypatch.setattr(locks, "CHECK_SECONDS", 0)
+    out, path = empty_lock(tmp_path, 0)      # created, not yet written
+    assert locks.claim(out, "s") == locks.BUSY
+    assert os.path.exists(path)
+
+
+def test_take_over_puts_back_a_young_empty_lock(tmp_path):
+    out, path = empty_lock(tmp_path, 0)
+    locks._take_over(path, None)
+    assert os.path.exists(path)
+
+
+def test_an_old_empty_lock_is_taken_over(tmp_path, monkeypatch):
+    monkeypatch.setattr(locks, "CHECK_SECONDS", 0)
+    out, path = empty_lock(tmp_path, 3600)
+    assert locks.claim(out, "s") == locks.FREE
 
 
 def test_runner_and_sample_of_a_command():

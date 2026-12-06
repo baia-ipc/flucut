@@ -7,9 +7,9 @@ The same format as the evaluations in code/studies read
 sample-runner, see settings.py). Two kinds of path appear, as in
 studylib. The files of the definition itself (`samples`) sit beside
 dataset.yaml. Everything that points into the data tree, that is the
-path columns of the table (reads_1, reads_2, and any column ending in
-_path or _dir) and the programs of `tools`, is written from the root of
-the data tree: $FLUCUT_DATA, else the first directory above dataset.yaml
+path columns of the table (reads_1, reads_2, truth, and any column
+ending in _path or _dir) and the programs of `tools`, is written from the
+root of the data tree: $FLUCUT_DATA, else the first directory above dataset.yaml
 holding both `datasets/` and `processed/`, else the directory of
 dataset.yaml. Absolute paths are taken as they are, and all paths are
 returned absolute.
@@ -20,7 +20,9 @@ import os
 
 import yaml
 
-PATH_COLUMNS = {"reads_1", "reads_2"}
+# the same columns as studylib (studies/lib/studylib/dataset.py); a test
+# compares the two lists
+PATH_COLUMNS = {"reads_1", "reads_2", "truth"}
 
 
 class DatasetError(Exception):

@@ -32,6 +32,7 @@ timed by GNU time.
 
 import json
 import os
+import shlex
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -40,8 +41,9 @@ from sample_runner.irma_recovery import recover as recover_irma
 from sample_runner.settings import EVAL_TOOLS, PACKAGE, Settings
 
 COMMAND = os.path.join(os.path.dirname(PACKAGE), "sample-runner")
-PYTHON = f"{sys.executable} -W ignore"
+PYTHON = f"{shlex.quote(sys.executable)} -W ignore"
 TIME = "/usr/bin/time -v"
+q = shlex.quote    # every path in a command is quoted: it runs in a shell
 
 
 @dataclass
@@ -52,16 +54,34 @@ class Step:
     output: str
     finished: object    # function: whether the output is finished
     recover: object = None  # function: output taken from elsewhere, or ""
+    before: object = None   # function run just before the command: "" or
+    after: object = None    # after it: a message, which fails the step
 
     def done(self) -> bool:
         return self.finished(self.output)
 
+    def _hook(self, hook, handle) -> bool:
+        """Run <hook>; False (its message written to the log) if it
+        reports a problem."""
+        try:
+            message = hook() if hook else ""
+        except OSError as error:
+            message = str(error)
+        if message:
+            handle.write(f"{self.name}: {message}\n")
+        return not message
+
     def run(self) -> bool:
         os.makedirs(os.path.dirname(self.log), exist_ok=True)
         with open(self.log, "w") as handle:
+            if not self._hook(self.before, handle):
+                return False
+            handle.flush()
             code = subprocess.run(self.command, shell=True,
                                   executable="/bin/bash", stdout=handle,
                                   stderr=subprocess.STDOUT).returncode
+            if not self._hook(self.after, handle):
+                return False
         return code == 0 and self.done()
 
 
@@ -140,15 +160,14 @@ class Sample:
     def _irma(self, reads: str, out: str, reads2: str = "") -> str:
         s = self.settings
         where = os.path.dirname(out)
-        reads = os.path.relpath(reads, where)
-        if reads2:
-            reads += " " + os.path.relpath(reads2, where)
-        return (f"mkdir -p {where} && cd {where} && "
-                f"NSLOTS={s.threads['irma']} TMPDIR={s.irma_tmpdir} "
-                f"{TIME} {s.irma} {s.irma_module} "
-                f"{reads} {os.path.basename(out)} "
-                f"--external-config "
-                f"{os.path.abspath(irma_config_path(self.outdir))}")
+        reads = " ".join(q(os.path.relpath(r, where))
+                         for r in (reads, reads2) if r)
+        config = os.path.abspath(irma_config_path(self.outdir))
+        return (f"mkdir -p {q(where)} && cd {q(where)} && "
+                f"NSLOTS={s.threads['irma']} TMPDIR={q(s.irma_tmpdir)} "
+                f"{TIME} {q(s.irma)} {q(s.irma_module)} "
+                f"{reads} {q(os.path.basename(out))} "
+                f"--external-config {q(config)}")
 
     def consensus_pairs(self) -> str:
         """The pairs of IRMA runs compared over all segments: trimming (raw
@@ -161,14 +180,14 @@ class Sample:
             self.full_differences:
             pairs.append(f"deletion_reads={self.irma_flucut},"
                          f"{self.irma_full},{self.full_differences}")
-        return " ".join(pairs)
+        return " ".join(q(p) for p in pairs)
 
     def _first_steps(self) -> list[Step]:
         s, r = self.settings, self.row
-        join = f"{PACKAGE}/join_reads.sh {r['reads_source']} "
-        join_cmd = f"{join}'{r['reads_1']}' {self.raw}"
+        join = f"{q(PACKAGE + '/join_reads.sh')} {q(r['reads_source'])} "
+        join_cmd = f"{join}{q(r['reads_1'])} {q(self.raw)}"
         if self.paired:
-            join_cmd += f" && {join}'{r['reads_2']}' {self.raw2}"
+            join_cmd += f" && {join}{q(r['reads_2'])} {q(self.raw2)}"
         options = r.get("flucut_options", "")
         options = f"{options} " if options else ""
         return [
@@ -176,12 +195,16 @@ class Sample:
             Step("raw_reads", join_cmd, self._log("raw_reads"),
                  self.raw2 or self.raw, _exists),
             Step("flucut",
-                 f"mkdir -p {self.flucut_dir} && "
-                 f"{s.flucut_record(self.flucut_dir)} && "
-                 f"{TIME} {s.flucut} "
-                 f"{options}-j {s.threads['flucut']} -o {self.flucut_dir} "
-                 f"-L {self.flucut_dir}/flucut.log {self.raw} {self.raw2}",
-                 self._log("flucut"), self.flucut_summary, _flucut_finished),
+                 f"mkdir -p {q(self.flucut_dir)} && "
+                 f"{TIME} {q(s.flucut)} "
+                 f"{options}-j {s.threads['flucut']} "
+                 f"-o {q(self.flucut_dir)} "
+                 f"-L {q(self.flucut_dir + '/flucut.log')} "
+                 f"{q(self.raw)}" + (f" {q(self.raw2)}" if self.raw2
+                                     else ""),
+                 self._log("flucut"), self.flucut_summary, _flucut_finished,
+                 before=lambda: s.record_flucut(self.flucut_dir),
+                 after=lambda: s.check_flucut(self.flucut_dir)),
             Step("irma_no_flucut",
                  self._irma(self.raw, self.irma_raw, self.raw2),
                  self._log("irma_no_flucut"), self.irma_raw, _exists,
@@ -199,41 +222,43 @@ class Sample:
         (see eval-tools/). Alignments kept and still valid are read, not
         made again."""
         s = self.settings
-        chosen_from = f"-r {s.classifier_references} " \
+        chosen_from = f"-r {q(s.classifier_references)} " \
             if s.classifier_references else ""
         adapt = "--adapt " if s.adapt_references else ""
-        tool = f"{TIME} {PYTHON} {EVAL_TOOLS}"
-        classifier = f"{tool}/amplicon-classifier/amplicon-classifier -v " \
-            f"-j {s.threads['classifier']} -r {self.references} " \
-            f"--alignments {self.alignments}"
+
+        def tool(path: str) -> str:
+            return f"{TIME} {PYTHON} {q(EVAL_TOOLS + '/' + path)}"
+        classifier = f"{tool('amplicon-classifier/amplicon-classifier')} " \
+            f"-v -j {s.threads['classifier']} " \
+            f"-r {q(self.references)} --alignments {q(self.alignments)}"
         comparison = self.irma_comparison
         return [
             Step("references",
-                 f"{tool}/amplicon-classifier/choose-references -v "
+                 f"{tool('amplicon-classifier/choose-references')} -v "
                  f"-j {s.threads['classifier']} {chosen_from}{adapt}"
-                 f"-o {self.references} {self.raw}",
+                 f"-o {q(self.references)} {q(self.raw)}",
                  self._log("references"),
                  f"{self.alignments}/references.json", _exists),
             Step("alignments",
-                 f"{classifier} --only-align {self.raw}",
+                 f"{classifier} --only-align {q(self.raw)}",
                  self._log("alignments"),
                  f"{self.alignments}/alignments.json", _exists),
             Step("classifier",
-                 f"{classifier} -o {self.classifier} -n {self.name} "
-                 f"{self.raw}",
+                 f"{classifier} -o {q(self.classifier)} -n {q(self.name)} "
+                 f"{q(self.raw)}",
                  self._log("classifier"),
                  f"{self.classifier}/classifier_report.html", _exists),
             Step("irma_comparison",
-                 f"{tool}/irma-before-after/irma-before-after compare -v "
-                 f"-c {self.classifier} -o {comparison} "
-                 f"-b {self.irma_raw} -a {self.irma_flucut}",
+                 f"{tool('irma-before-after/irma-before-after')} compare -v "
+                 f"-c {q(self.classifier)} -o {q(comparison)} "
+                 f"-b {q(self.irma_raw)} -a {q(self.irma_flucut)}",
                  self._log("irma_comparison"),
                  f"{comparison}/irma_report.html", _exists),
             Step("predictions",
-                 f"{tool}/predictions-eval/predictions-eval -v "
-                 f"-c {self.classifier} -o {self.predictions} "
-                 f"-f {self.flucut_reads} -s {self.flucut_summary} "
-                 f"-i {comparison}",
+                 f"{tool('predictions-eval/predictions-eval')} -v "
+                 f"-c {q(self.classifier)} -o {q(self.predictions)} "
+                 f"-f {q(self.flucut_reads)} -s {q(self.flucut_summary)} "
+                 f"-i {q(comparison)}",
                  self._log("predictions"),
                  f"{self.predictions}/predictions_report.html", _exists)]
 
@@ -244,18 +269,18 @@ class Sample:
             table = f"{self.site_dir}/{s.site.table_name}"
             steps.append(Step(
                 "site",
-                f"mkdir -p {self.site_dir} && {PYTHON} {COMMAND} site -v "
-                f"--sample {self.sid} "
-                f"{s.dataset.path} {table} no_flucut={self.irma_raw} "
-                f"flucut={self.irma_flucut}",
+                f"mkdir -p {q(self.site_dir)} && {PYTHON} {q(COMMAND)} "
+                f"site -v --sample {q(self.sid)} {q(s.dataset.path)} "
+                f"{q(table)} {q('no_flucut=' + self.irma_raw)} "
+                f"{q('flucut=' + self.irma_flucut)}",
                 self._log("site"), table, _exists))
         steps.append(Step(
             "consensus_changes",
-            f"{PYTHON} {COMMAND} consensus -v "
-            f"--sample {self.sid} "
-            f"--classifier {self.classifier}/classifier_summary.json "
-            f"--markers-commit {s.markers_commit} "
-            f"{self.consensus_dir} {self.consensus_pairs()}",
+            f"{PYTHON} {q(COMMAND)} consensus -v "
+            f"--sample {q(self.sid)} "
+            f"--classifier {q(self.classifier + '/classifier_summary.json')} "
+            f"--markers-commit {q(s.markers_commit)} "
+            f"{q(self.consensus_dir)} {self.consensus_pairs()}",
             self._log("consensus_changes"),
             f"{self.consensus_dir}/segments.tsv", _exists))
         return steps

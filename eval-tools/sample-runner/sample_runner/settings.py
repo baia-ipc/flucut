@@ -38,8 +38,8 @@ from dataclasses import dataclass, field
 
 from sample_runner.codon_site import SiteSpec
 from sample_runner.dataset import Dataset, DatasetError
-from sample_runner.flucut_build import (describe_build, program_of,
-                                        record_command)
+from sample_runner.flucut_build import (check_record, program_of,
+                                        write_record)
 
 PACKAGE = os.path.dirname(os.path.abspath(__file__))
 EVAL_TOOLS = os.path.dirname(os.path.dirname(PACKAGE))
@@ -59,14 +59,15 @@ class Settings:
     markers_commit: str = "HEAD"
     threads: dict = field(default_factory=lambda: dict(THREADS))
     site: SiteSpec | None = None
-    _build: dict | None = None
 
-    def flucut_record(self, directory: str) -> str:
-        """A shell command writing the record of the flucut build (found
-        once) to <directory>/flucut_build.json."""
-        if self._build is None:
-            self._build = describe_build(self.flucut, self.dataset)
-        return record_command(self._build, directory)
+    def record_flucut(self, directory: str) -> str:
+        """Write the record of the flucut build, as it is now, to
+        <directory>/flucut_build.json; "" or a message."""
+        return write_record(self.flucut, self.dataset, directory)
+
+    def check_flucut(self, directory: str) -> str:
+        """"" if flucut is still the program recorded in <directory>."""
+        return check_record(self.flucut, directory)
 
 
 def _site(ds: Dataset, given: dict | None) -> SiteSpec | None:

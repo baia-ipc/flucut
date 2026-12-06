@@ -1,6 +1,7 @@
 """The steps of a sample: their order, their commands, which are done."""
 
 import os
+import shlex
 
 from sample_runner.settings import load_settings
 from sample_runner.steps import Sample, steps_to_do
@@ -103,3 +104,18 @@ def test_paired_reads_go_to_flucut_and_irma_only(tmp_path, dataset):
             "SRR1_IRMA") in steps["irma_no_flucut"]
     assert "../flucut/SRR1_1.fastq.gz ../flucut/SRR1_2.fastq.gz " \
         "SRR1_flucut_IRMA" in steps["irma_flucut"]
+
+
+def test_paths_with_spaces_stay_whole_in_every_command(tmp_path, dataset):
+    rows = (tmp_path / "samples.tsv").read_text().replace(
+        "reads/BC01", "my reads/BC 01")
+    (tmp_path / "samples.tsv").write_text(rows)
+    settings = load_settings(dataset)
+    first = Sample(settings.dataset.samples[0], settings, "out dir")
+    for step in first.steps():
+        words = shlex.split(step.command)
+        assert "out" not in words and "dir" not in words, step.name
+        assert "my" not in words and "reads/BC" not in words, step.name
+    join = shlex.split(first.steps()[0].command)
+    assert join[2].endswith("my reads/BC 01.fastq.gz")
+    assert join[3] == first.raw and " " in join[3]

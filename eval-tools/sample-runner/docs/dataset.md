@@ -15,6 +15,7 @@ A tab-separated table, one row per sample:
 | `reads_source` | `minknow_fastq_pass`: `reads_1` is a `fastq_pass/barcodeNN` folder, whose files are joined in the order of their batch number; `porechop`: `reads_1` is one FASTQ file; `fastq`: the same, for any FASTQ file (use it for paired reads) |
 | `reads_1` | the raw reads (the first file of a pair) |
 | `reads_2` | optional: the second file of a read pair. A paired sample goes through `raw_reads`, `flucut`, `irma_no_flucut` and `irma_flucut` only (flucut and IRMA get both files; the classifier does not handle paired reads, so the steps after it are not run) |
+| `truth` | optional: a table of the true values of the sample, read by evaluations (a path from the data root, like `reads_1`) |
 | `flucut_options` | optional: options added to the flucut command (`-p illumina`) |
 | `irma_untrimmed_dir` | optional: IRMA on the raw reads, made elsewhere; used instead of running step `irma_no_flucut` (it does not depend on flucut) |
 | `irma_full_templates_dir` | optional: IRMA on flucut's full templates only, made elsewhere |
@@ -38,7 +39,9 @@ is missing. Either way, the flucut step writes `flucut/flucut_build.json`
 beside the summary of each sample: the build (`flucut-<commit>`, with
 `-dirty` when the sources differ from the commit or are newer than the
 program; for a named program, its `flucut-<commit>` directory or its
-path), the program, its `--version` and a checksum.
+path; `flucut-unknown-dirty` when git gives no commit), the program, its
+`--version` and a checksum. The record is made for each sample just before
+flucut starts, and the step fails if the program changed while flucut ran.
 
 ## The settings (`pipeline:`)
 

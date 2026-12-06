@@ -7,7 +7,9 @@ A sample is locked by a file <output-dir>/locks/<sample>.lock holding
   - kind "step": a step started outside a runner is still running (e.g.
     the step of a runner that was stopped); runners wait for it to end,
     then continue the sample.
-A lock whose process no longer exists is stale and is taken over.
+A lock whose process no longer exists is stale and is taken over. A lock
+file that is empty or unreadable is one being written, and is left alone
+while it is younger than LOCK_GRACE_SECONDS.
 """
 
 import glob
@@ -21,6 +23,7 @@ HOST = socket.gethostname()
 
 FREE, BUSY, WAIT = "free", "busy", "wait"
 CHECK_SECONDS = 2
+LOCK_GRACE_SECONDS = 10    # a lock file is written within this time
 
 
 def lock_path(results: str, sid: str) -> str:
@@ -60,6 +63,15 @@ def _read(path: str) -> tuple[str, int, str] | None:
         return None
 
 
+def _young(path: str) -> bool:
+    """Whether the file <path> was written less than LOCK_GRACE_SECONDS
+    ago (an empty lock is then probably being written)."""
+    try:
+        return time.time() - os.path.getmtime(path) < LOCK_GRACE_SECONDS
+    except OSError:
+        return False
+
+
 def write_lock(results: str, sid: str, host: str, pid: int, kind: str
                ) -> bool:
     """Create the lock of <sid>; False if it exists already."""
@@ -83,7 +95,8 @@ def _take_over(path: str, stale: tuple | None) -> None:
         os.rename(path, private)
     except FileNotFoundError:
         return    # another runner took it over
-    if _read(private) != stale:    # a fresh lock: put it back
+    if _read(private) != stale or (stale is None and _young(private)):
+        # a fresh lock, or one still being written: put it back
         try:
             os.link(private, path)
         except FileExistsError:
@@ -106,35 +119,12 @@ def claim(results: str, sid: str) -> str:
             time.sleep(CHECK_SECONDS)
             return FREE if _mine(results, sid) else BUSY
         held = _read(lock_path(results, sid))
+        if held is None and _young(lock_path(results, sid)):
+            return BUSY
         if held and _alive(held[0], held[1]):
             return BUSY if held[2] == "runner" else WAIT
         _take_over(lock_path(results, sid), held)
     return BUSY
-
-
-def live_locks(results: str) -> set:
-    """The samples whose lock is held by a running process, on any
-    machine (one ssh per other machine)."""
-    held = {}
-    for path in _lock_files(results):
-        lock = _read(path)
-        if lock:
-            sid = os.path.relpath(path, os.path.join(results, "locks"))
-            held[sid[:-len(".lock")]] = lock
-    pids = {}
-    for host in {h for h, _, _ in held.values()}:
-        cmd = ["ps", "-e", "-o", "pid="]
-        if host != HOST:
-            cmd = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10",
-                   host] + cmd
-        try:
-            out = subprocess.run(cmd, capture_output=True, text=True,
-                                 timeout=30).stdout
-            pids[host] = {int(p) for p in out.split()}
-        except subprocess.TimeoutExpired:
-            pids[host] = None    # unknown: assume alive
-    return {sid for sid, (host, pid, _) in held.items()
-            if pids[host] is None or pid in pids[host]}
 
 
 def local_steps(results: str) -> int:
