@@ -56,12 +56,30 @@ dataset names).
 
 | file | content |
 |---|---|
-| `changes.tsv` | one row per changed position (`base_changed`, `mixed_changed`): depth and alleles of both runs, the residue on the coding sequence of the reference amplicon-classifier chose, what the change does to the protein, the marker it lies on, the internal priming site of the mapping there, and for `trimming` the reads behind it (primed near it or running through it) with a `verdict` and a `cause` |
-| `segments.tsv` | per pair and segment: lengths and counts by class (`base_changed`, `mixed_changed`, `low_depth`, `long_gap`, `segment_end`, `plain_only`) |
+| `changes.tsv` | one row per changed position (`base_changed`, `mixed_changed`): depth and alleles of both runs, the residue and its codons (below), what the change does to the protein, the marker it lies on, the internal priming site of the mapping there, and for `trimming` the reads behind it (primed near it or running through it) with a `verdict` and a `cause` |
+| `segments.tsv` | per pair and segment: the reference amplicon-classifier chose (`reference`) and the record its residues are numbered on (`numbered_on`), lengths and counts by class (`base_changed`, `mixed_changed`, `low_depth`, `long_gap`, `segment_end`, `plain_only`) |
 | `markers.tsv` | per pair and marker of flucut's table: its value before and after |
 | `marker_reads.tsv` | per run and residue marker: the residues the reads carry |
 
+The codons of a change are read on the coding sequence of the
+reference amplicon-classifier chose for the segment. That reference
+differs between samples, and so would its residue numbers: an H5 HA
+whose cleavage site is one residue longer (RERRRRKR against REKRRKR)
+would move every residue after the site by one. With the setting
+`residue_numbering` ([dataset.md](dataset.md)), the residues are
+therefore numbered on the record of that set whose protein aligns best
+to the chosen one, counted from its Met. A residue the numbering record
+lacks takes the number before it with a letter (`340a`). Without the
+setting, the residues are those of the chosen reference.
+
 ## The collected tables (`collect`)
+
+`collect` reads the site and consensus files of each sample where the
+samples table puts them (`site_dir`, `consensus_dir`; by default
+`S/site/` and `S/consensus/`). It reads everything before it writes:
+if no sample has a site table (when the settings name a site), or no
+sample has been compared, it stops with a message naming the directory
+it looked in, and leaves the tables as they are.
 
 In `<out>/tables/`, each sorted, so that two collections of the same
 outputs give the same files:

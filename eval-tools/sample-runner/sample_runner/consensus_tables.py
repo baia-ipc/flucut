@@ -1,7 +1,8 @@
 """The per-sample tables of the whole-genome comparison, collected.
 
-Reads <output-dir>/<sample>/consensus/ of the samples (consensus_changes
-.py) and builds the tables over the samples:
+Reads the consensus directory of each sample (consensus_dir of the
+samples table, default <output-dir>/<sample>/consensus/; written by
+consensus_changes.py) and builds the tables over the samples:
 
   consensus_changes.tsv    every changed position of every sample
   consensus_by_sample.tsv  one row per sample and pair
@@ -36,13 +37,13 @@ def numbers(frame: pd.DataFrame) -> pd.DataFrame:
     return frame
 
 
-def read_sample_tables(results: str, samples: list[str],
+def read_sample_tables(directories: list[str],
                        name: str) -> pd.DataFrame:
-    """One table of every sample that has it, in the order of the sample
-    list."""
+    """<name>.tsv of every sample directory that has it, in the order of
+    the list."""
     frames = []
-    for sid in samples:
-        path = os.path.join(results, sid, "consensus", f"{name}.tsv")
+    for directory in directories:
+        path = os.path.join(directory, f"{name}.tsv")
         if os.path.exists(path):
             frame = pd.read_csv(path, sep="\t", dtype={"sample_id": str},
                                 keep_default_na=False)

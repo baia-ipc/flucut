@@ -115,8 +115,10 @@ def position_row(d: dict, a: Side, b: Side, n: int, diffs: list[dict],
     residue = coding.residue_at(b.codons, d["pos_b"])
     if residue is None:
         residue = coding.residue_at(a.codons, d["pos_a"])
+    number = a.reference.number(residue) \
+        if residue is not None and a.reference is not None else None
     row |= coding.annotate(n, residue, a.codons, b.codons, a.amended,
-                           b.amended)
+                           b.amended, number)
     row["markers"] = ",".join(dict.fromkeys(
         a.on(d["pos_a"]) + b.on(d["pos_b"])))
     row |= a.site_at(d["pos_a"])

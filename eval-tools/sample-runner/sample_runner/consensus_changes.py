@@ -7,9 +7,10 @@ A pair of IRMA runs is given as name=before,after, or as
 name=before,after,differences.tsv to take the changed positions from a
 comparison made elsewhere instead of comparing the two runs here. The
 pair named trimming is compared here, and the reads of its first run
-(the untrimmed one) say what caused each change. The residues are
-counted on the coding sequence of the reference amplicon-classifier
-chose for each segment (its classifier_summary.json).
+(the untrimmed one) say what caused each change. The codons are read
+on the coding sequence of the reference amplicon-classifier chose for
+each segment (its classifier_summary.json), and numbered on the record
+of the numbering set closest to it (numbering.py), if a set is given.
 
 Writes to <outdir>:
     changes.tsv       one row per changed position (classes base_changed
@@ -30,6 +31,7 @@ from sample_runner import coding
 from sample_runner import consensus_pairs as cp
 from sample_runner import markers as mk
 from sample_runner import marker_reads as mr
+from sample_runner.numbering import NumberingSet
 from sample_runner.consensus_rows import Side, position_row
 
 LISTED = ("base_changed", "mixed_changed")
@@ -78,6 +80,7 @@ def compare_pair(pair: str, run_a: cp.IrmaRun, run_b: cp.IrmaRun,
         b = Side(run_b, n, table, reference)
         seg = {"pair": pair, "segment": n, "gene": cp.GENES[n],
                "reference": reference.name if reference else "",
+               "numbered_on": reference.numbered_on if reference else "",
                "irma_before": a.name or "", "irma_after": b.name or "",
                "length_before": len(a.plain), "length_after": len(b.plain)}
         if not a.plain or not b.plain or not a.amended or not b.amended:
@@ -175,13 +178,16 @@ def marker_read_rows(run_a: cp.IrmaRun, run_b: cp.IrmaRun,
 
 
 def consensus_changes(outdir: str, pairs: list[str], sample: str,
-                      classifier: str, repo: str, commit: str) -> None:
+                      classifier: str, repo: str, commit: str,
+                      numbering: str = "") -> None:
     table = mk.load_table(repo, commit)
     primers = mk.load_primers(repo, commit)
     references = {}
     if classifier:
         path, names, sites = coding.chosen_references(classifier)
-        references = coding.load_references(path, names, sites, table)
+        references = coding.load_references(
+            path, names, sites, table,
+            NumberingSet(numbering) if numbering else None)
         missing = sorted(set(cp.GENES) - set(references))
         if missing:
             logger.warning(f"{sample}: no reference for the segments "

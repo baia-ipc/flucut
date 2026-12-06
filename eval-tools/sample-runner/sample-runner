@@ -61,6 +61,9 @@ Options:
                             metadata/markers.yaml (empty: the one of
                             this program) [default: ].
     --markers-commit <c>    consensus: its commit [default: HEAD].
+    --numbering <fasta>     consensus: the records the residues are
+                            numbered on (empty: the chosen reference of
+                            each sample) [default: ].
     -h --help               Show this help message and exit.
     -V --version            Show the version and exit.
     -v --verbose            Report the progress.
@@ -80,6 +83,7 @@ sys.path[:0] = [HERE, os.path.join(HERE, "..", "amplicon-classifier")]
 
 from amplicon_classifier.cli import set_logger  # noqa: E402
 from sample_runner import __version__  # noqa: E402
+from sample_runner.collect import NothingToCollect  # noqa: E402
 from sample_runner.dataset import DatasetError  # noqa: E402
 from sample_runner.flucut_build import REPOSITORY  # noqa: E402
 from sample_runner.hosts import on_hosts  # noqa: E402
@@ -129,7 +133,8 @@ def main(args: dict) -> None:
         repo = args["--markers-repo"]
         consensus_changes(args["<outdir>"], args["<pair>"],
                           args["--sample"], args["--classifier"],
-                          repo or REPOSITORY, args["--markers-commit"])
+                          repo or REPOSITORY, args["--markers-commit"],
+                          args["--numbering"])
 
 
 if __name__ == "__main__":
@@ -137,5 +142,5 @@ if __name__ == "__main__":
     set_logger(args["--verbose"], args["--quiet"])
     try:
         main(args)
-    except DatasetError as error:
+    except (DatasetError, NothingToCollect) as error:
         sys.exit(f"sample-runner: {error}")

@@ -7,8 +7,11 @@ frame of the consensus itself: a consensus with a frameshift, which
 Nanopore homopolymers produce, would otherwise give residue numbers that
 drift after it. The consensus is aligned to the reference CDS as the HA
 consensus is aligned in cds_alignment.py, and a position of the
-consensus is read as the reference codon it is aligned to. HA residues
-are therefore counted on HA0 from the initiator methionine.
+consensus is read as the reference codon it is aligned to. The residue
+numbers written are those of a fixed record of the numbering set
+(numbering.py), so that a residue has the same number in every sample:
+HA residues are counted on HA0 from the initiator methionine of that
+record.
 
 The protein of a segment is the longest reading frame of its reference:
 PB2, PB1, PA, HA, NP, NA, M1, NS1. The smaller frames (PB1-F2, PA-X, M2,
@@ -23,6 +26,7 @@ from Bio import SeqIO
 from sample_runner import markers
 from sample_runner.cds_alignment import map_positions, reference_cds
 from sample_runner.markers import call_codon
+from sample_runner.numbering import NumberingSet
 
 PROTEIN = {1: "PB2", 2: "PB1", 3: "PA", 4: "HA", 5: "NP", 6: "NA", 7: "M1",
            8: "NS1"}
@@ -51,12 +55,17 @@ class Reference:
     it."""
 
     def __init__(self, path: str, name: str, sites: list | None = None,
-                 table: list[dict] | None = None):
+                 table: list[dict] | None = None,
+                 numbering: NumberingSet | None = None):
         self.name = name
         self.seq = str(next(r.seq for r in SeqIO.parse(path, "fasta")
                             if r.id == name)).upper()
         self.cds = reference_cds(path, name)
         self.cds_start = self.seq.find(self.cds)
+        # residue of the CDS -> its number on the record of the numbering
+        # set (without a set: the residue itself)
+        self.numbered_on, self.numbers = numbering.number(self.cds) \
+            if numbering is not None else (name, {})
         self.sites = sites or []
         # where each marker of this segment lies in the reference, as
         # flucut places it (markers.py)
@@ -82,6 +91,13 @@ class Reference:
             if all(p is not None for p in got):
                 out[r + 1] = got
         return out
+
+    def number(self, residue: int) -> str:
+        """The number written for a residue of the CDS ("" before the
+        first residue the numbering record has)."""
+        if not self.numbers:
+            return str(residue)
+        return self.numbers.get(residue, "")
 
     def site_at(self, consensus_positions: dict[int, int],
                 pos: int | None) -> dict:
@@ -118,13 +134,16 @@ SITE_WINDOW = 15    # bases: a change this far from a site is at it
 
 def load_references(path: str, names: dict[int, str],
                     sites: dict[str, list],
-                    table: list[dict]) -> dict[int, Reference]:
+                    table: list[dict], numbering: NumberingSet | None = None
+                    ) -> dict[int, Reference]:
     """The reference of each segment, with the priming sites the
-    mapping found in it and the markers of that segment placed on it."""
+    mapping found in it, the markers of that segment placed on it and
+    its residues numbered on the numbering set, if given."""
     have = {record.id for record in SeqIO.parse(path, "fasta")} if path \
         else set()
     return {n: Reference(path, name, sites.get(name),
-                         [m for m in table if int(m["segment"]) == n])
+                         [m for m in table if int(m["segment"]) == n],
+                         numbering)
             for n, name in names.items() if name in have}
 
 
@@ -154,10 +173,13 @@ def residue_at(codons: dict[int, list[int]], pos: int | None) -> int | None:
 
 
 def annotate(segment: int, residue: int | None, codons_a, codons_b,
-             amended_a: dict, amended_b: dict) -> dict:
+             amended_a: dict, amended_b: dict,
+             number: str | None = None) -> dict:
     """Protein, residue and codons of a change, read at the same residue
-    of both consensus sequences."""
-    out = {"protein": PROTEIN[segment], "residue": residue or "",
+    (of the reference CDS) of both consensus sequences; <number> is the
+    residue number written (default: the residue itself)."""
+    out = {"protein": PROTEIN[segment],
+           "residue": (residue or "") if number is None else number,
            "codon_before": "", "codon_after": "", "aa_before": "",
            "aa_after": "", "effect": ""}
     if residue is None:

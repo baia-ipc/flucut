@@ -20,6 +20,9 @@ or relative to the directory of dataset.yaml.
                                      # flucut's current built-in set)
     adapt_references: true           # optional: choose-references --adapt
     markers_commit: HEAD             # commit of metadata/markers.yaml
+    residue_numbering: refs.fa       # optional: the records the residues
+                                     # of the consensus changes are
+                                     # numbered on (numbering.py)
     threads: {flucut: 8, irma: 6, classifier: 8}
     site:                            # the codon read in every IRMA run
       reference: h5_reference.fasta
@@ -31,6 +34,10 @@ or relative to the directory of dataset.yaml.
       primed_codon: AAA              # optional
       primer_window: 8               # optional
       contig: A_HA_H5                # optional: taken first if several
+
+The reference files (classifier_references, residue_numbering,
+site: reference) lie in the data tree: a relative path is read from its
+root, as the path columns of the samples (dataset.py).
 """
 
 import os
@@ -55,6 +62,7 @@ class Settings:
     irma_module: str = "FLU-minion"
     irma_tmpdir: str = "/dev/shm"
     classifier_references: str = ""
+    residue_numbering: str = ""
     adapt_references: bool = True
     markers_commit: str = "HEAD"
     threads: dict = field(default_factory=lambda: dict(THREADS))
@@ -78,7 +86,7 @@ def _site(ds: Dataset, given: dict | None) -> SiteSpec | None:
             raise DatasetError(f"{ds.path}: pipeline: site: no '{key}'")
     motif = given.get("motif")
     return SiteSpec(
-        reference=ds.resolve(given["reference"]),
+        reference=ds.in_data(given["reference"]),
         record=str(given["record"]), gene=str(given["gene"]),
         residue=int(given["residue"]),
         motif=tuple(int(m) for m in motif) if motif else None,
@@ -101,7 +109,8 @@ def load_settings(path: str) -> Settings:
         irma_tmpdir=str(given.get("irma_tmpdir", "/dev/shm")),
         markers_commit=str(given.get("markers_commit", "HEAD")),
         threads=THREADS | (given.get("threads") or {}),
-        classifier_references=ds.resolve(
+        classifier_references=ds.in_data(
             given.get("classifier_references", "")),
+        residue_numbering=ds.in_data(given.get("residue_numbering", "")),
         adapt_references=bool(given.get("adapt_references", True)),
         site=_site(ds, given.get("site")))

@@ -18,7 +18,11 @@ from Bio.Seq import Seq
 def reference_cds(fasta: str, name: str) -> str:
     """Longest open reading frame of a reference record."""
     record = next(r for r in SeqIO.parse(fasta, "fasta") if r.id == name)
-    seq = str(record.seq).upper()
+    return longest_orf(str(record.seq).upper())
+
+
+def longest_orf(seq: str) -> str:
+    """Longest open reading frame of a sequence, from a Met to a stop."""
     best = ""
     for frame in range(3):
         sub = seq[frame:]

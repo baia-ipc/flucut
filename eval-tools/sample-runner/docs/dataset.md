@@ -2,8 +2,14 @@
 
 sample-runner reads the same dataset file as the evaluations in
 `code/studies` (`studies/lib/studylib/dataset.py`): a `dataset.yaml`
-beside a table of samples. Paths are absolute or relative to the
-directory of `dataset.yaml`.
+beside a table of samples. The table of samples is read beside
+`dataset.yaml`. Every other path points into the data tree and is
+absolute or relative to its root: `$FLUCUT_DATA`, else the first
+directory above `dataset.yaml` holding both `datasets/` and
+`processed/`, else the directory of `dataset.yaml`. This holds for the
+path columns of the table (`reads_1`, `reads_2`, `truth`, every column
+ending in `_dir` or `_path`), the programs of `tools:` and the reference
+files of `pipeline:`.
 
 ## The samples (`samples:`)
 
@@ -19,7 +25,7 @@ A tab-separated table, one row per sample:
 | `flucut_options` | optional: options added to the flucut command (`-p illumina`) |
 | `irma_untrimmed_dir` | optional: IRMA on the raw reads, made elsewhere; used instead of running step `irma_no_flucut` (it does not depend on flucut) |
 | `irma_full_templates_dir` | optional: IRMA on flucut's full templates only, made elsewhere |
-| `<step>_dir` | optional: where a step writes (`flucut_dir`, `irma_dir`, `alignments_dir`, `classifier_dir`, ...; see [outputs.md](outputs.md)); without it, under `<out>/<sample>/` |
+| `<step>_dir` | optional: where a step writes (`flucut_dir`, `irma_dir`, `alignments_dir`, `classifier_dir`, ..., `site_dir`, `consensus_dir`; see [outputs.md](outputs.md)); without it, under `<out>/<sample>/`. `collect` reads the site and consensus files from the same directories |
 | `full_templates_differences_path` | optional: the positions where that run and IRMA on all of flucut's reads differ, classified elsewhere (`differences.tsv` of `studies/consensus_by_deletion_handling`) |
 
 With both optional columns, the whole-genome comparison has a second
@@ -53,6 +59,7 @@ All are optional.
 | `irma_tmpdir` | where IRMA works; a finished run left there (its move into place failed) is moved into place instead of running IRMA again | `/dev/shm` |
 | `classifier_references` | the reference set `choose-references` picks each segment's reference from (`-r`) | flucut's current set |
 | `adapt_references` | `true`: `choose-references --adapt`, each reference given the bases of the sample's reads; on simulated samples far from the reference set this finds many more of the internal primer ends. `false`: the records as they are | `true` |
+| `residue_numbering` | a FASTA file of records the residues of the consensus changes are numbered on: each segment on the record whose protein aligns best to that of the chosen reference ([outputs.md](outputs.md)) | the chosen reference of each sample |
 | `markers_commit` | the commit of this repository whose `metadata/markers.yaml` gives the markers of the whole-genome comparison | `HEAD` |
 | `threads` | `flucut`, `irma` (IRMA's processes), `classifier` | 8, 6, 8 |
 | `site` | the codon read in both IRMA runs (below); without it, no site step | none |
@@ -69,7 +76,8 @@ All are optional.
 | `primed_codon`, `primer_window` | optional: a primer anneals inside the gene just before the codon; the reads starting at most `primer_window` (8) bases before the codon are counted, and those of them carrying `primed_codon` |
 | `contig` | optional: the IRMA contig taken first when the gene has several (`A_HA_H5`) |
 
-The table is `<out>/<sample>/site/<gene>_site.tsv`.
+The table is `<gene>_site.tsv` in `site_dir` (default
+`<out>/<sample>/site/`).
 
 ## Example: the I351K validation
 
@@ -84,8 +92,9 @@ ATA (I):
       irma_module: FLU-minion
       irma_tmpdir: /dev/shm
       threads: {flucut: 8, irma: 6, classifier: 8}
+      residue_numbering: references/inhouse_nanopore/segment_references/flu-a-references-v1.fasta
       site:
-        reference: references/h5_reference.fasta
+        reference: references/inhouse_nanopore/segment_references/h5_reference.fasta
         record: QB222559.1
         gene: HA
         residue: 351

@@ -6,8 +6,12 @@ samples, in <output-dir>/tables/:
                   (site_table.py), if the settings name a site
   consensus_*.tsv the whole-genome comparison (consensus_tables.py)
 
-Every table is sorted before it is written, so two collections of the
-same outputs give the same files.
+The per-sample files are read where the samples table puts them
+(site_dir, consensus_dir), by default <output-dir>/<sample>/site/ and
+<output-dir>/<sample>/consensus/. Every table is sorted before it is
+written, so two collections of the same outputs give the same files.
+If no sample has a site table, or no sample has been compared, nothing
+is written: a table over the samples is never replaced by an empty one.
 """
 
 import os
@@ -25,6 +29,10 @@ CONSENSUS = [
     ("segments", ["pair", "sample_id", "segment"]),
     ("markers", ["pair", "sample_id", "marker"]),
     ("marker_reads", ["sample_id", "run", "marker"])]
+
+
+class NothingToCollect(Exception):
+    """No sample has the per-sample files of a table."""
 
 
 def write(df: pd.DataFrame, outdir: str, name: str, sort: list) -> None:
@@ -49,19 +57,32 @@ def step_table(samples: list[Sample]) -> pd.DataFrame:
 
 
 def site_table(samples: list[Sample], name: str) -> pd.DataFrame:
-    frames = [pd.read_csv(path, sep="\t", dtype=str, keep_default_na=False)
-              for path in (os.path.join(s.base, "site", name)
-                           for s in samples) if os.path.exists(path)]
-    return pd.concat(frames, ignore_index=True) if frames \
-        else pd.DataFrame()
+    """The site tables of the samples; NothingToCollect if none has
+    one."""
+    paths = [os.path.join(s.site_dir, name) for s in samples]
+    frames = [pd.read_csv(p, sep="\t", dtype=str, keep_default_na=False)
+              for p in paths if os.path.exists(p)]
+    if not frames:
+        raise NothingToCollect(
+            f"no sample has a site table ({name} in site_dir, for example "
+            f"{paths[0] if paths else '-'})")
+    return pd.concat(frames, ignore_index=True)
 
 
-def consensus_tables(outdir: str, results: str, sids: list[str]) -> None:
-    tables = {name: ct.read_sample_tables(results, sids, name)
+def read_consensus(samples: list[Sample]) -> dict[str, pd.DataFrame]:
+    """The consensus tables of the samples; NothingToCollect if no sample
+    has been compared."""
+    dirs = [s.consensus_dir for s in samples]
+    tables = {name: ct.read_sample_tables(dirs, name)
               for name, _ in CONSENSUS}
     if not len(tables["segments"]):
-        logger.warning("no sample has been compared yet")
-        return
+        raise NothingToCollect(
+            "no sample has been compared (segments.tsv in consensus_dir, "
+            f"for example {dirs[0] if dirs else '-'})")
+    return tables
+
+
+def write_consensus(outdir: str, tables: dict[str, pd.DataFrame]) -> None:
     for name, sort in CONSENSUS:
         frame = tables[name]
         if name == "markers":
@@ -77,14 +98,17 @@ def consensus_tables(outdir: str, results: str, sids: list[str]) -> None:
 
 
 def collect(dataset: str, results: str) -> None:
-    """The tables of the samples of <dataset> processed in <results>."""
+    """The tables of the samples of <dataset> processed in <results>.
+    Everything is read before anything is written."""
     settings = load_settings(dataset)
     samples = [Sample(r, settings, results)
                for r in settings.dataset.samples]
+    site = site_table(samples, settings.site.table_name) \
+        if settings.site is not None else None
+    consensus = read_consensus(samples)
     outdir = os.path.join(results, "tables")
     os.makedirs(outdir, exist_ok=True)
     write(step_table(samples), outdir, "steps", ["sample"])
-    if settings.site is not None:
-        write(site_table(samples, settings.site.table_name), outdir,
-              "site", ["sample_id", "label"])
-    consensus_tables(outdir, results, [s.sid for s in samples])
+    if site is not None:
+        write(site, outdir, "site", ["sample_id", "label"])
+    write_consensus(outdir, consensus)

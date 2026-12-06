@@ -280,6 +280,7 @@ class Sample:
             f"--sample {q(self.sid)} "
             f"--classifier {q(self.classifier + '/classifier_summary.json')} "
             f"--markers-commit {q(s.markers_commit)} "
+            f"--numbering {q(s.residue_numbering)} "
             f"{q(self.consensus_dir)} {self.consensus_pairs()}",
             self._log("consensus_changes"),
             f"{self.consensus_dir}/segments.tsv", _exists))
