@@ -2,26 +2,23 @@
 
 #include <assert.h>
 #include <errno.h>
-#include <glob.h>
 #include <signal.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
-#include "khash.h"
 #include "alloc.h"
 #include "auto-references.h"
 #include "counter.h"
 #include "counter-add.h"
 #include "file.h"
-#include "group-state.h"
 #include "input-groups.h"
+#include "live-files.h"
+#include "live-group.h"
 #include "live.h"
 #include "read-outputs.h"
-#include "reads-reader.h"
 #include "report.h"
 #include "results.h"
 #include "strutils.h"
@@ -31,8 +28,6 @@
    so that a signal (live_stop) is noticed quickly */
 #define LIVE_SLEEP_STEP 0.1
 
-KHASH_MAP_INIT_STR(strsize, long)
-
 /* set by the signal handler (SIGINT, SIGTERM); file-level, as a signal
    handler can only communicate through such a variable (the only state
    of the module) */
@@ -41,96 +36,6 @@ static volatile sig_atomic_t live_stop = 0;
 static void live_signal(int sig) {
   (void)sig;
   live_stop = 1;
-}
-
-/* state of a group in the live mode */
-typedef struct {
-  char *name;
-  read_outputs_t *output;  /* its output files */
-  char **done;             /* the files processed, in processing order */
-  size_t n_done, done_cap;
-  khash_t(strsize) *done_set;   /* file sizes (-1: unknown/warned) */
-  counter_t *counts;
-  /* the references chosen for it (see process_file): whether they were
-     chosen yet, and whether each is considered (NULL: all) */
-  bool references_chosen;
-  bool *allowed;
-  /* (and whether each is the one chosen for its segment) */
-  bool *chosen;
-  /* the types of influenza of those references: the primers searched
-     in its reads (see auto_settings_reference_types) */
-  virus_set_t virus;
-} live_group_t;
-
-static bool is_done(const live_group_t *st, const char *path) {
-  return kh_get(strsize, st->done_set, path) != kh_end(st->done_set);
-}
-
-static long path_size(const char *path) {
-  struct stat st;
-  return stat(path, &st) == 0 ? (long)st.st_size : -1L;
-}
-
-/* warn (once) if a processed file was modified after its processing */
-static void check_size(live_group_t *st, const char *path, Logger *logger) {
-  khiter_t k = kh_get(strsize, st->done_set, path);
-  assert(k != kh_end(st->done_set));
-  long size = kh_value(st->done_set, k);
-  if (size >= 0 && path_size(path) != size) {
-    lprintf(logger, LOG_WARN, "%s was modified after being processed: "
-            "the new reads are not processed (increase --min-age)\n",
-            path);
-    kh_value(st->done_set, k) = -1;
-  }
-}
-
-static void add_done(live_group_t *st, const char *path, long size) {
-  if (st->n_done == st->done_cap) {
-    st->done_cap = st->done_cap == 0 ? 64 : st->done_cap * 2;
-    XREALLOC(st->done, sizeof(char *) * st->done_cap);
-  }
-  char *copy = xstrdup(path);
-  st->done[st->n_done++] = copy;
-  int ret;
-  khiter_t k = kh_put(strsize, st->done_set, copy, &ret);
-  if (ret == -1)
-    fatal_printf("Failed allocating the processed files\n");
-  kh_value(st->done_set, k) = size;
-}
-
-/* save the counts and the list of processed files of a group (for
-   --resume, see group-state.h) */
-static void save_state(const options_t *opts, const live_group_t *st,
-    Logger *logger) {
-  group_state_save(opts->outdir, st->name, st->counts, st->done, st->n_done,
-                   logger);
-}
-
-/* with --resume: read the list of processed files and the counts of a
-   group, if available */
-static void load_state(const options_t *opts, live_group_t *st,
-    Logger *logger) {
-  size_t n;
-  char **files = group_state_load_files(opts->outdir, st->name, &n);
-  if (files == NULL)
-    return;
-  for (size_t i = 0; i < n; i++)
-    if (!is_done(st, files[i]))
-      add_done(st, files[i], -1);
-  group_state_free_files(files, n);
-  if (!group_state_load_counts(opts->outdir, st->name, st->counts))
-    lprintf(logger, LOG_WARN, "%s: the counts of the files processed "
-            "before resuming could not be read\n", st->name);
-  lprintf(logger, LOG_INFO, "%s: %zu file%s processed before resuming\n",
-          st->name, st->n_done, st->n_done == 1 ? "" : "s");
-}
-
-/* remove the output of a group and its state files (when it is processed
-   from the beginning, as the output is then appended to) */
-static void clear_group(const options_t *opts, const live_group_t *st,
-    Logger *logger) {
-  read_outputs_remove(st->output, logger);
-  group_state_remove(opts->outdir, st->name, logger);
 }
 
 /* the live mode: the arguments of live_run() and its state */
@@ -167,67 +72,13 @@ typedef struct {
 /* the state of the group <name>, created (and, with --resume, loaded) if
    new */
 static live_group_t* get_group(live_t *w, const char *name) {
-  const options_t *opts = w->opts;
   for (size_t i = 0; i < w->n_groups; i++)
     if (strcmp(w->groups[i].name, name) == 0)
       return w->groups + i;
   XREALLOC(w->groups, sizeof(live_group_t) * (w->n_groups + 1));
   live_group_t *st = w->groups + w->n_groups++;
-  st->name = xstrdup(name);
-  st->output = read_outputs_new(opts->outdir, name, opts->by_category,
-                                opts->filtered);
-  st->done = NULL;
-  st->n_done = 0;
-  st->done_cap = 0;
-  st->done_set = kh_init(strsize);
-  st->counts = counter_new(w->scheme, w->refs);
-  st->references_chosen = false;   /* from its first file (process_file) */
-  st->allowed = NULL;
-  st->chosen = NULL;
-  st->virus = VIRUS_SET_BOTH;
-  if (opts->resume)
-    load_state(opts, st, w->logger);
-  if (st->n_done == 0)
-    clear_group(opts, st, w->logger);
+  live_group_init(st, w->opts, name, w->scheme, w->refs, w->logger);
   return st;
-}
-
-/*
-   a file is ready to be processed if it has not been modified for the
-   minimum age, and its content is complete (for gzipped files: the gzip
-   stream is not truncated; FASTQ: the last line is complete; BAM: the
-   file ends with the BGZF end-of-file marker)
-*/
-static bool file_ready(const char *path, long min_age) {
-  struct stat st;
-  /* (an empty file is being created, e.g. by a copy) */
-  if (stat(path, &st) != 0 || st.st_size == 0 ||
-      difftime(time(NULL), st.st_mtime) < min_age)
-    return false;
-  return reads_reader_file_complete(path);
-}
-
-/* whether a file of the end of the run (LIVE_END_FILES) is in <dir> */
-static bool end_file_in(const char *dir) {
-  char *pattern = strcat_alloc(dir, "/" LIVE_END_FILES);
-  glob_t g;
-  bool found = glob(pattern, 0, NULL, &g) == 0 && g.gl_pathc > 0;
-  globfree(&g);
-  free(pattern);
-  return found;
-}
-
-/* whether the run has ended: a file LIVE_END_FILES in an input directory
-   or in its parent (e.g. the run directory of fastq_pass) */
-static bool run_ended(const options_t *opts) {
-  for (size_t i = 0; i < opts->n_inputs; i++) {
-    char *parent = strcat_alloc(opts->inputs[i], "/..");
-    bool found = end_file_in(opts->inputs[i]) || end_file_in(parent);
-    free(parent);
-    if (found)
-      return true;
-  }
-  return false;
 }
 
 /* write the tables and reports of the groups; <running>: before the end
@@ -270,7 +121,7 @@ static void set_signals(Logger *logger) {
    same) */
 static void decide_auto(live_t *w, const char *path) {
   if ((!w->platform->pending && !auto_settings_pending(w->autos)) ||
-      !file_ready(path, w->min_age))
+      !live_file_ready(path, w->min_age))
     return;
   platform_check_decide(w->platform, w->opts, w->config, w->autos, path,
                         w->logger);
@@ -327,8 +178,8 @@ static void process_file(live_t *w, live_group_t *st, const char *path,
                       w->file_counts, w->logger);
   read_outputs_close(st->output, w->logger);
   counter_merge(st->counts, w->file_counts);
-  add_done(st, path, size);
-  save_state(opts, st, w->logger);
+  live_group_add_done(st, path, size);
+  live_group_save(opts, st, w->logger);
   const char *base = strrchr(path, '/');
   char *name = strcat_alloc(st->name, ": ");
   char *label = strcat_alloc(name, base == NULL ? path : base + 1);
@@ -347,16 +198,16 @@ static void scan_group(live_t *w, const input_group_t *group) {
   for (size_t i = 0; i < group->n_files && !live_stop; i++) {
     const char *path = group->files[i];
     decide_auto(w, path);
-    if (is_done(st, path)) {
-      check_size(st, path, w->logger);
+    if (live_group_is_done(st, path)) {
+      live_group_check_size(st, path, w->logger);
       continue;
     }
-    /* the size is checked to be the same before and after file_ready():
+    /* the size is checked to be the same before and after live_file_ready():
        otherwise data were appended while checking that the content is
        complete; the size is that of the content processed (see
-       check_size()) */
-    long size = path_size(path);
-    if (!file_ready(path, w->min_age) || path_size(path) != size) {
+       live_group_check_size()) */
+    long size = live_file_size(path);
+    if (!live_file_ready(path, w->min_age) || live_file_size(path) != size) {
       w->n_incomplete += w->ended;
       continue;
     }
@@ -370,7 +221,7 @@ static bool scan(live_t *w) {
   /* the end of the run is checked before the scan, so that the files
      written before it are processed; then they are complete: no minimum
      age */
-  w->ended = run_ended(opts);
+  w->ended = live_run_ended(opts);
   w->min_age = w->ended ? 0 : opts->live_min_age;
   size_t n_groups;
   input_group_t *groups = input_groups_new(opts->inputs, opts->n_inputs,
@@ -399,17 +250,8 @@ static void log_end(const live_t *w) {
 }
 
 static void delete_groups(live_group_t *groups, size_t n_groups) {
-  for (size_t i = 0; i < n_groups; i++) {
-    for (size_t j = 0; j < groups[i].n_done; j++)
-      free(groups[i].done[j]);
-    free(groups[i].done);
-    kh_destroy(strsize, groups[i].done_set);
-    counter_delete(groups[i].counts);
-    read_outputs_delete(groups[i].output);
-    free(groups[i].allowed);
-    free(groups[i].chosen);
-    free(groups[i].name);
-  }
+  for (size_t i = 0; i < n_groups; i++)
+    live_group_free(groups + i);
   free(groups);
 }
 
@@ -423,22 +265,6 @@ static void live_sleep(double seconds) {
     nanosleep(&ts, NULL);
     seconds -= step;
   }
-}
-
-/* the first file of the input directories which is ready (newly
-   allocated), NULL if none */
-static char* first_ready_file(const options_t *opts, long min_age,
-    Logger *logger) {
-  size_t n_groups;
-  input_group_t *groups = input_groups_new(opts->inputs, opts->n_inputs,
-      &n_groups, true, false, logger);
-  char *path = NULL;
-  for (size_t g = 0; g < n_groups && path == NULL; g++)
-    for (size_t i = 0; i < groups[g].n_files && path == NULL; i++)
-      if (file_ready(groups[g].files[i], min_age))
-        path = xstrdup(groups[g].files[i]);
-  input_groups_delete(groups, n_groups);
-  return path;
 }
 
 /* with -p auto the platform, and with -s auto the scheme: decided from
@@ -460,8 +286,8 @@ static void decide_from_first_file(options_t *opts,
           choice->pending ? "choose the primer scheme (-s auto)" : "");
   time_t start = time(NULL);
   while (!live_stop) {
-    bool ended = run_ended(opts);
-    char *path = first_ready_file(opts, ended ? 0 : opts->live_min_age,
+    bool ended = live_run_ended(opts);
+    char *path = live_first_ready_file(opts, ended ? 0 : opts->live_min_age,
                                   logger);
     if (path != NULL) {
       platform_check_decide(platform, opts, config, autos, path, logger);
