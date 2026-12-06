@@ -93,6 +93,7 @@ the flucut built from this repository and writes the build it ran to
 |---|---|
 | `nextclade_dataset` | Nextclade's H5 HA dataset (`tools/nextclade_datasets/`) |
 | `vadr_models` | VADR's influenza models 1.6.3-2 (`tools/vadr_models/`) |
+| `avian_flu` | the Nextstrain avian-flu repository, commit 5822ec0 (`tools/avian-flu/`) |
 | `irma` | IRMA 1.4.0 |
 
 ## pipeline (settings of sample-runner)

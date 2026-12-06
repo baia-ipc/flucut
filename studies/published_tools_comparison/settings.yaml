@@ -1,0 +1,60 @@
+# What is compared: the consensus, the markers and where each tool reads
+# them.
+
+# The dataset columns that give the folders of one sample: flucut's
+# output (with flucut_summary.json) and the IRMA run whose consensus is
+# read (amended_consensus/<run>_<n>.fa, n the segment number).
+columns:
+  flucut: flucut_dir
+  irma: irma_dir
+
+segments: {1: PB2, 2: PB1, 3: PA, 4: HA, 5: NP, 6: NA, 7: MP, 8: NS}
+
+# flucut's call of a marker from the reads counts as reported with one of
+# these verdicts; "too few reads" is not reported (and is counted apart)
+reported_verdicts: [firm, confirm]
+too_few_reads: too few reads
+
+# flucut's reader applied to the same consensus: the rows of the
+# dataset's resource consensus_markers with this pair; a value counts as
+# read when its status is this and it holds no X or bracket
+consensus:
+  pair: trimming
+  status: ok
+
+# A tool warns of a frameshift before a position when it reports the
+# start of a frameshift in that protein at most this many nucleotides
+# after the codon of the position.
+frameshift_margin_nt: 20
+
+# Markers read at one position or a few. flumut: protein:residue of
+# FluMut's database (its HA1 numbering is that of H3); nextclade: the
+# gene and the residues of its translation (counted from the first
+# residue of the coding sequence; 238-240 are H3 226-228).
+markers:
+  PB2-627: {flumut: ["PB2:627"]}
+  PB2-701: {flumut: ["PB2:701"]}
+  PA-38: {flumut: ["PA:38"]}
+  NA-275: {flumut: ["NA:275"]}
+  M2-31: {flumut: ["M2:31"]}
+  HA-226-228:
+    flumut: ["HA1:226", "HA1:227", "HA1:228"]
+    nextclade: {gene: HA, residues: [238, 239, 240]}
+
+# Markers read as a truncation of a protein, against the truncation check
+# of FluMut. tail: flucut's value is the tail of the protein; it is
+# truncated when shorter than min_tail residues before the stop.
+# length: the value is the length of the protein; truncated when shorter
+# than the reference value.
+truncation_markers:
+  NS1-tail: {protein: NS1, rule: tail, min_tail: 4}
+  PB1-F2: {protein: PB1-F2, rule: length}
+
+# The haemagglutinin cleavage site. The tool avian-flu of the dataset is a
+# clone of the Nextstrain repository; the script reads an alignment of
+# the haemagglutinin to this reference. flucut's reader of the consensus
+# gives the marker named here.
+cleavage:
+  marker: HA-cleavage
+  script: scripts/annotate-ha-cleavage-site.py
+  reference: config/h5nx/reference_h5nx_ha.gb

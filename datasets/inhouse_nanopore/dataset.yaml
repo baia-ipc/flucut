@@ -61,6 +61,9 @@ tools:
   # Nextclade's H5 HA dataset and VADR's influenza models
   nextclade_dataset: tools/nextclade_datasets/iav-h5-ha-all-clades_2026-04-14--11-55-23Z
   vadr_models: tools/vadr_models/vadr-models-flu-1.6.3-2
+  # the Nextstrain avian-flu repository (its cleavage-site script and the
+  # H5 reference of its alignment)
+  avian_flu: tools/avian-flu
 # the settings of eval-tools/sample-runner, which processes these
 # samples (flucut, IRMA before and after, the mapping check, the site,
 # the whole-genome consensus changes)

@@ -1,0 +1,84 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+title: flucut against published tools
+tiles:
+- label: samples
+  table: results/samples.tsv
+  value: count
+- label: readings in agreement, flucut from the reads
+  table: results/agreement.tsv
+  value: ratio:agree:compared
+  where: subset=all,flucut_source=reads
+- label: readings in agreement, samples without a frameshift warning
+  table: results/agreement.tsv
+  value: ratio:agree:compared
+  where: subset=no_frameshift,flucut_source=reads
+- label: samples called multibasic by flucut that the script calls absent
+  table: results/cleavage_tally.tsv
+  value: sum:samples
+  where: comparison=flucut_vs_script,first=multibasic,second=absent
+bar:
+  table: results/samples.tsv
+  column: flucut_subtype
+  label: the subtype flucut names, by sample
+sections:
+- title: Markers at the same position
+  text: flucut against FluMut and Nextclade, marker by marker
+  tables:
+  - results/agreement.tsv
+  - results/differences.tsv
+  - results/marker_residues.tsv
+  - results/coverage.tsv
+  table_captions:
+    results/agreement.tsv: Samples by how flucut's reading of a marker compares with a tool's at the same position. One row is one tool, marker, flucut reading (from the reads, or its reader applied to the consensus) and subset of the samples (all, without or with a frameshift warning of the tool before the position); the columns count agree, disagree, only flucut, only the tool and neither reading, the samples for which the tool gave no result, and the samples flucut reported too few reads for.
+    results/differences.tsv: Every reading that differs. One row is one sample, tool, marker and flucut reading, with the residues of both and whether the tool warns of a frameshift in the protein before the position.
+    results/marker_residues.tsv: The residues read at each marker. One row is one sample and marker, with flucut's value from the reads and from the consensus, and the residues FluMut and Nextclade read at the same position.
+    results/coverage.tsv: The markers of flucut each tool is compared on. One row is one marker; a dash means that the tool is not compared on it.
+  plots:
+  - table: results/agreement.tsv
+    x: label
+    y: [agree, disagree, only_flucut, only_tool, neither]
+    where: subset=all
+    title: samples by agreement, all samples
+    caption: Samples by how flucut's reading of a marker compares with a tool's at the same position. Each bar group is one tool, marker and flucut reading.
+  - table: results/agreement.tsv
+    x: label
+    y: [agree, disagree, only_flucut, only_tool, neither]
+    where: subset=no_frameshift
+    title: samples by agreement, without a frameshift warning
+    caption: The same, on the samples for which the tool warns of no frameshift in the protein before the position.
+- title: Cleavage site
+  text: flucut's reading of the haemagglutinin cleavage site against the cleavage-site script and Nextclade
+  tables:
+  - results/cleavage_tally.tsv
+  - results/cleavage_comparison.tsv
+  table_captions:
+    results/cleavage_tally.tsv: Samples by the calls of two methods. One row is one comparison and one pair of calls (flucut multibasic or monobasic, the script's furin site present, absent or missing data, Nextclade's polybasic flag yes or no).
+    results/cleavage_comparison.tsv: The calls at the cleavage site of each sample, with the site the script and Nextclade read.
+  plots:
+  - table: results/cleavage_tally.tsv
+    x: label
+    y: [samples]
+    where: comparison=flucut_vs_script
+    title: flucut against the script
+    caption: Samples by flucut's reading of the cleavage site and the script's call on the aligned haemagglutinin.
+  - table: results/cleavage_tally.tsv
+    x: label
+    y: [samples]
+    where: comparison=flucut_vs_nextclade
+    title: flucut against Nextclade
+    caption: Samples by flucut's reading of the cleavage site and Nextclade's polybasic flag.
+- title: Truncations
+  text: NS1-tail and PB1-F2 against FluMut's truncation check
+  tables:
+  - results/truncation_summary.tsv
+  - results/truncation_markers.tsv
+  table_captions:
+    results/truncation_summary.tsv: Samples by flucut's reading of a truncation marker and FluMut's truncation check. One row is one marker, whether flucut reported it, its reading and FluMut's reading; same_length tells for PB1-F2 whether both stop at the same residue.
+    results/truncation_markers.tsv: The readings of each sample, with the stops and frameshifts FluMut reports in the protein.
+- title: Samples and tools
+  tables:
+  - results/samples.tsv
+  - results/versions.tsv
+  table_captions:
+    results/samples.tsv: The samples compared. One row is one sample, with its key in the tools' files, the subtype flucut names and the segments the IRMA run has.
+    results/versions.tsv: The tools, their versions and databases.

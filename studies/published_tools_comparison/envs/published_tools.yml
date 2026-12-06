@@ -1,0 +1,18 @@
+# The published tools of the evaluation published_tools_comparison: create
+# it with
+#   mamba env create -p <flucut>/.conda/published_tools -f envs/published_tools.yml
+# (run.sh looks for it there, or at PUBLISHED_TOOLS_ENV). These tools
+# change their calls between versions: the versions are pinned, and the
+# exact packages of each run are written into its results/.
+name: published_tools
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - flumut=1.0.0
+  - nextclade=3.30.0
+  - augur=34.3.0
+  - mafft=7.526
+  - pandas
+  - biopython
