@@ -84,6 +84,47 @@ static bool find_anchor(const anchor_t *anchor, const char *read,
   return anchor_find(anchor, read, len, max_error_rate, hit);
 }
 
+/*
+   Find the second anchor of a span marker in the read, which carries
+   the first one at <hit>.
+
+   It is looked for as the first one is. A read which does not carry it
+   there is searched once more, with more errors allowed
+   (MARKER_SPAN_ERROR_RATE), between MARKER_SPAN_NEAREST and
+   MARKER_SPAN_FARTHEST of the distance between the two anchors in the
+   reference, counted from the match of the first one and in the
+   orientation that match gives: so a sample whose own peptide differs
+   from that of every reference by more than the usual errors is still
+   read. The place is what tells such a match from a chance one, so the
+   rest of the read is not searched that way.
+*/
+static bool find_anchor2(const marker_reference_t *site, const char *read,
+    size_t len, const marker_breaks_t *breaks, double max_error_rate,
+    const anchor_hit_t *hit, anchor_hit_t *hit2) {
+  if (find_anchor(&site->anchor2, read, len, breaks, max_error_rate, hit2))
+    return true;
+  long distance = site->anchor2.ref_pos - site->anchor.ref_pos;
+  long alen = (long)site->anchor2.len;
+  if (distance <= 0)
+    return false;
+  double rate = max_error_rate;
+  if (rate < MARKER_SPAN_ERROR_RATE)
+    rate = MARKER_SPAN_ERROR_RATE;
+  long nearest = (long)(MARKER_SPAN_NEAREST * (double)distance);
+  long farthest = (long)(MARKER_SPAN_FARTHEST * (double)distance);
+  /* the stretch of the read the match lies in: after the first match in
+     a read which runs along the reference, before it in one which runs
+     the other way, where the stretch between the two anchors runs
+     backwards */
+  if (hit->reverse)
+    return anchor_find_within(&site->anchor2, read, len, 0, -1,
+                              hit->end - farthest - alen + 1,
+                              hit->end - nearest, rate, hit2);
+  return anchor_find_within(&site->anchor2, read, len, hit->start + nearest,
+                            hit->start + farthest + alen - 1, 0, -1, rate,
+                            hit2);
+}
+
 /* whether the anchor matched, and the window beside it was read, on a
    contiguous stretch of the read */
 static bool window_whole(const anchor_hit_t *hit, size_t len,
@@ -153,8 +194,7 @@ static void read_marker(const marker_reference_t *site,
   if (def->kind == MARKER_SPAN) {
     anchor_hit_t hit2;
     if (!placed(breaks, site->anchor2.ref_pos) ||
-        !find_anchor(&site->anchor2, read, len, breaks, max_error_rate,
-                     &hit2))
+        !find_anchor2(site, read, len, breaks, max_error_rate, &hit, &hit2))
       return;
     long span = span_of(&hit, &hit2);
     if (span < 0 ||
