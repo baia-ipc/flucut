@@ -19,8 +19,9 @@ from loguru import logger
 from .amplicons import Params
 from .origins import COVER_CLASSES
 from .analysis import init_worker, process_batch
-from .kept_alignments import make_alignments, open_alignments, reusable
-from .mapping import read_groups, start_minimap2
+from .kept_alignments import (complete_record, make_alignments,
+                              open_alignments, reusable)
+from .mapping import mapping_command, minimap2_running, read_groups
 from .offtarget import cluster_offtarget
 from .primers import OLIGOS
 from .reference_choice import read_choice
@@ -104,22 +105,27 @@ def _analyse(config: Config, references: list[Reference], params: Params,
     offtarget: list = []
     workers = max(1, config.threads)
     slots = threading.Semaphore(4 * workers)
-    gzip = subprocess.Popen(["gzip", "-c", "-3"], stdin=subprocess.PIPE,
-                            stdout=open(rows_path, "wb"), text=True)
-    gzip.stdin.write(HEADER)
-    with multiprocessing.Pool(workers, init_worker,
-                              (references, params)) as pool:
-        results = pool.imap(process_batch, _batches(sam, slots))
-        for result in results:
-            slots.release()
-            counts.update(result.counts)
-            measured.add(result.coverage)
-            offtarget.extend(result.offtarget[:OFFTARGET_PER_BATCH])
-            gzip.stdin.write("".join(result.rows))
-            if counts["reads"] % 200000 < BATCH_READS:
-                logger.info(f"{counts['reads']} reads analysed")
-    gzip.stdin.close()
-    gzip.wait()
+    with open(rows_path, "wb") as rows_file:
+        gzip = subprocess.Popen(["gzip", "-c", "-3"], stdin=subprocess.PIPE,
+                                stdout=rows_file, text=True)
+        try:
+            gzip.stdin.write(HEADER)
+            with multiprocessing.Pool(workers, init_worker,
+                                      (references, params)) as pool:
+                results = pool.imap(process_batch, _batches(sam, slots))
+                for result in results:
+                    slots.release()
+                    counts.update(result.counts)
+                    measured.add(result.coverage)
+                    offtarget.extend(result.offtarget[:OFFTARGET_PER_BATCH])
+                    gzip.stdin.write("".join(result.rows))
+                    if counts["reads"] % 200000 < BATCH_READS:
+                        logger.info(f"{counts['reads']} reads analysed")
+        finally:
+            gzip.stdin.close()
+            failed = gzip.wait() != 0
+    if failed:
+        raise RuntimeError(f"gzip failed writing {rows_path}")
     return counts, measured, offtarget
 
 
@@ -130,11 +136,11 @@ def _map_and_analyse(config: Config, references: list[Reference],
     with tempfile.TemporaryDirectory() as tmp:
         ref_path = os.path.join(tmp, "references.fasta")
         write_fasta(ref_path, [(r.name, r.seq) for r in references])
-        mapper = start_minimap2(config.minimap2, ref_path, config.reads,
-                                config.threads)
-        out = _analyse(config, references, params, mapper.stdout, rows_path)
-        if mapper.wait() != 0:
-            raise RuntimeError("minimap2 failed")
+        command = mapping_command(config.minimap2, ref_path, config.reads,
+                                  config.threads)
+        with minimap2_running(command) as mapper:
+            out = _analyse(config, references, params, mapper.stdout,
+                           rows_path)
     return out
 
 
@@ -170,6 +176,7 @@ def align(config: Config) -> None:
     if reusable(config.alignments, config.minimap2, config.reads,
                 config.references):
         logger.info(f"alignments kept in {config.alignments} reused")
+        complete_record(config.alignments, config.reads)
         return
     logger.info(f"mapping the reads into {config.alignments}")
     make_alignments(config.minimap2, config.references, config.reads,

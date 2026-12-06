@@ -8,7 +8,9 @@ interval, all 0-based and half-open.
 
 import re
 import subprocess
+import tempfile
 from bisect import bisect_right
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import IO, Iterator
 
@@ -110,15 +112,37 @@ def parse_record(line: str) -> tuple[str, Alignment | None, str]:
     return fields[0], aln, seq
 
 
-def start_minimap2(minimap2: str, reference_fasta: str, reads: list[str],
-                   threads: int) -> subprocess.Popen:
-    """Map the reads; the SAM records are read from the standard output
-    of the process returned."""
-    command = [minimap2, *MINIMAP2_OPTIONS, "-t", str(threads),
-               reference_fasta, *reads]
-    return subprocess.Popen(command, stdout=subprocess.PIPE,
-                            stderr=subprocess.DEVNULL, text=True,
-                            bufsize=1 << 20)
+def mapping_command(minimap2: str, reference_fasta: str, reads: list[str],
+                    threads: int) -> list[str]:
+    """The command which maps the reads to the references."""
+    return [minimap2, *MINIMAP2_OPTIONS, "-t", str(threads),
+            reference_fasta, *reads]
+
+
+@contextmanager
+def minimap2_running(command: list[str]
+                     ) -> Iterator[subprocess.Popen]:
+    """Run minimap2 (`command`); its SAM records are read from the
+    standard output of the process yielded. If the code inside raises,
+    the process is killed and the exception is kept; if the process
+    fails, the error holds what it wrote to its standard error."""
+    with tempfile.TemporaryFile() as log:
+        proc = subprocess.Popen(command, stdout=subprocess.PIPE,
+                                stderr=log, text=True, bufsize=1 << 20)
+        try:
+            yield proc
+        except BaseException:
+            proc.kill()
+            proc.wait()
+            proc.stdout.close()
+            raise
+        proc.stdout.close()
+        status = proc.wait()
+        if status != 0:
+            log.seek(0)
+            message = log.read().decode(errors="replace").strip()
+            raise RuntimeError(f"minimap2 failed (exit status {status}): "
+                               f"{message[-2000:]}")
 
 
 def read_groups(sam: IO[str]) -> Iterator[tuple[str, list[str]]]:

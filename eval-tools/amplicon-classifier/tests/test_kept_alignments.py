@@ -91,3 +91,59 @@ def test_choice_of_references_writes_its_record(tmp_path, sample):
     assert [r["name"] for r in record["references"]] == ["seg1", "seg4"]
     assert not record["adapted"] and \
         all(r["adapted_bases"] == 0 for r in record["references"])
+
+
+@pytest.fixture
+def kept_directory(tmp_path):
+    """Kept alignments (the files are dummies) made for a reads file and
+    references; minimap2 is a script which gives its version."""
+    minimap2 = tmp_path / "minimap2"
+    minimap2.write_text("#!/bin/sh\necho 2.28\n")
+    minimap2.chmod(0o755)
+    genome = tmp_path / "genome.fasta"
+    genome.write_text(">seg\nACGT\n")
+    reads = tmp_path / "reads.fastq"
+    reads.write_text("@r\nACGTACGT\n+\nIIIIIIII\n" * 100000)
+    directory = tmp_path / "kept"
+    directory.mkdir()
+    (directory / kept.SAM).write_text("dummy")
+    record = kept.mapping_record(str(minimap2), [str(reads)], str(genome))
+    kept._write_record(str(directory), record)
+    return str(minimap2), str(genome), str(reads), str(directory)
+
+
+def test_replaced_reads_of_the_same_size_are_not_reused(kept_directory):
+    minimap2, genome, reads, directory = kept_directory
+    assert kept.reusable(directory, minimap2, [reads], genome)
+    with open(reads, "rb") as handle:
+        text = handle.read()
+    # a change at the start, and one at the end, of a file of equal size
+    for changed in (b"@x" + text[2:], text[:-2] + b"X\n"):
+        with open(reads, "wb") as handle:
+            handle.write(changed)
+        assert len(changed) == len(text)
+        assert not kept.reusable(directory, minimap2, [reads], genome)
+        with open(reads, "wb") as handle:
+            handle.write(text)
+        assert kept.reusable(directory, minimap2, [reads], genome)
+
+
+def test_alignments_made_without_the_hash_of_the_reads_are_reused(
+        kept_directory):
+    minimap2, genome, reads, directory = kept_directory
+    record_path = os.path.join(directory, kept.RECORD)
+    with open(record_path) as handle:
+        record = json.load(handle)
+    for one in record["reads"]:
+        del one["edges_md5"]
+    with open(record_path, "w") as handle:
+        json.dump(record, handle)
+    # matched on path and size; the hash is added for the next run
+    assert kept.reusable(directory, minimap2, [reads], genome)
+    kept.complete_record(directory, [reads])
+    with open(record_path) as handle:
+        assert "edges_md5" in json.load(handle)["reads"][0]
+    assert kept.reusable(directory, minimap2, [reads], genome)
+    with open(reads, "ab") as handle:       # a different size
+        handle.write(b"@r\nA\n+\nI\n")
+    assert not kept.reusable(directory, minimap2, [reads], genome)

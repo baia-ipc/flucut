@@ -114,12 +114,12 @@ summary.
 The directory of `--alignments` holds `alignments.bam` (minimap2's
 records in its own order, those of each read together), the
 `references.fasta` they were mapped to and `alignments.json` (minimap2's
-version and options, the reads by path and size, the references by
-MD5). They are used only while all of these are unchanged; otherwise
-the reads are mapped again. Files are written under a temporary name
-and renamed when complete, and the record last, so several machines can
-share the directory. BAM needs samtools; without it they are kept as
-`alignments.sam.gz`. For example, nanopore reads take about 0.9 GB of
+version and options, the reads by path, size and a hash of their first
+and last megabyte, the references by MD5). They are used only while all
+of these are unchanged; otherwise the reads are mapped again. Files are
+written under a temporary name and renamed when complete, and the
+record last, so several machines can share the directory. BAM needs
+samtools; without it they are kept as `alignments.sam.gz`. For example, nanopore reads take about 0.9 GB of
 BAM per million reads.
 
 ## The codon at a site: `site-codon`

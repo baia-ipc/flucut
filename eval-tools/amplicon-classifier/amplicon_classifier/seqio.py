@@ -37,30 +37,34 @@ def write_fasta(path: str, records: list[tuple[str, str]]) -> None:
                  for title, seq in records), path, "fasta-2line")
 
 
-def fastq_lines(path: str) -> tuple[Iterator[str], subprocess.Popen | None]:
+def fastq_lines(path: str) -> tuple[IO[str], subprocess.Popen | None]:
     """The lines of a FASTQ file, decompressed by gzip if needed.
 
-    Returns the iterator and the gzip process (None for a plain file),
-    which the caller waits for after reading.
+    Returns the file to read (iterate over it) and the gzip process
+    (None for a plain file); the caller closes the file and waits for
+    the process after reading.
     """
     if str(path).endswith(".gz"):
         proc = subprocess.Popen(["gzip", "-cd", str(path)],
                                 stdout=subprocess.PIPE, text=True)
-        return iter(proc.stdout), proc
-    return iter(open(path)), None
+        return proc.stdout, proc
+    return open(path), None
 
 
 def fastq_records(path: str) -> Iterator[tuple[str, str]]:
     """The (title, sequence) pairs of a FASTQ file; the title is the
     header line without its leading '@'."""
     lines, proc = fastq_lines(path)
-    for i, line in enumerate(lines):
-        if i % 4 == 0:
-            title = line[1:].rstrip("\n")
-        elif i % 4 == 1:
-            yield title, line.rstrip("\n")
-    if proc is not None:
-        proc.wait()
+    try:
+        for i, line in enumerate(lines):
+            if i % 4 == 0:
+                title = line[1:].rstrip("\n")
+            elif i % 4 == 1:
+                yield title, line.rstrip("\n")
+    finally:
+        lines.close()
+        if proc is not None:
+            proc.wait()
 
 
 def read_name(title: str) -> str:

@@ -35,6 +35,8 @@ def cover_class(category: str, reverse: bool) -> str:
     if category in _STRANDED_KIND:
         return _STRANDED_KIND[category] + ("-" if reverse else "+")
     return "no_primer" if category == "fragment" else category
+
+
 STATE_LABELS = {"complete": "complete", "partial": "partial",
                 "low": "low depth", "missing": "not found"}
 STATE_STATUS = {"complete": "ok", "partial": "warn", "low": "bad",

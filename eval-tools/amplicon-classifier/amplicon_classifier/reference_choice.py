@@ -17,10 +17,11 @@ import os
 import re
 import subprocess
 import tempfile
+from contextlib import closing
 
 import numpy as np
 
-from .mapping import SENSITIVE, parse_record
+from .mapping import SENSITIVE, minimap2_running, parse_record
 from .references import Reference, load_references
 from .seqio import fastq_records, write_fasta
 from .subtype import subtype_of
@@ -76,11 +77,12 @@ def write_read_sample(reads: list[str], path: str, n_reads: int) -> int:
     count = 0
     with open(path, "w") as out:
         for fastq in reads:
-            for title, seq in fastq_records(fastq):
-                out.write(f">r{count}\n{seq}\n")
-                count += 1
-                if count >= n_reads:
-                    return count
+            with closing(fastq_records(fastq)) as records:
+                for title, seq in records:
+                    out.write(f">r{count}\n{seq}\n")
+                    count += 1
+                    if count >= n_reads:
+                        return count
     return count
 
 
@@ -175,26 +177,25 @@ def _adapt_once(chosen: list[Reference], sample_path: str, minimap2: str,
     with tempfile.TemporaryDirectory() as tmp:
         ref_path = os.path.join(tmp, "references.fasta")
         write_fasta(ref_path, [(r.name, r.seq) for r in chosen])
-        proc = subprocess.Popen(
-            [minimap2, "-a", *SENSITIVE, "-t", str(threads), ref_path,
-             sample_path], stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL, text=True)
-        for line in proc.stdout:
-            if line[0] == "@":
-                continue
-            _, aln, seq = parse_record(line)
-            if aln is None:
-                continue
-            codes = _BASE_INDEX[np.frombuffer(seq.encode(), dtype=np.uint8)]
-            table = counts[aln.ref]
-            first, last = aln.qs + ADAPT_SKIP, aln.qe - ADAPT_SKIP
-            for q, r, n in zip(aln.bq, aln.br, aln.bl):
-                skip = max(0, first - q)
-                n = min(n, last - q)
-                if skip < n:
-                    np.add.at(table, (np.arange(r + skip, r + n),
-                                      codes[q + skip:q + n]), 1)
-        proc.wait()
+        command = [minimap2, "-a", *SENSITIVE, "-t", str(threads), ref_path,
+                   sample_path]
+        with minimap2_running(command) as proc:
+            for line in proc.stdout:
+                if line[0] == "@":
+                    continue
+                _, aln, seq = parse_record(line)
+                if aln is None:
+                    continue
+                codes = _BASE_INDEX[np.frombuffer(seq.encode(),
+                                                  dtype=np.uint8)]
+                table = counts[aln.ref]
+                first, last = aln.qs + ADAPT_SKIP, aln.qe - ADAPT_SKIP
+                for q, r, n in zip(aln.bq, aln.br, aln.bl):
+                    skip = max(0, first - q)
+                    n = min(n, last - q)
+                    if skip < n:
+                        np.add.at(table, (np.arange(r + skip, r + n),
+                                          codes[q + skip:q + n]), 1)
     adapted = []
     for ref in chosen:
         table = counts[ref.name][:, :4]
