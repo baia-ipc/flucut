@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "alloc.h"
+#include "cleavage-site.h"
 #include "marker-counts.h"
 #include "marker-read.h"
 #include "markers-test.h"
@@ -411,6 +412,65 @@ static void test_sibling_references(void) {
   reference_index_delete(ix);
 }
 
+/* --- the cleavage site on the HA references of a sample --- */
+
+/* HA: a head, the site (8 codons, multibasic in the first reference and
+   monobasic in the second) and the fusion peptide GLFGAIAG in codons
+   which differ in every third base between the two */
+#define HA_HEAD "ATGGATGTTAATCCTACTCTTCTTTTTCTTAAAGTT"
+#define HA_SITE_HP "CGTGAACGTCGTCGTAAAAAACGT"   /* RERRRKKR */
+#define HA_SITE_LP "CCTCAAATTGAAACTCGTGGTCGT"   /* PQIETRGR */
+#define HA_FUSION_1 "GGTCTTTTTGGTGCTATTGCTGGT"
+#define HA_FUSION_2 "GGCCTCTTCGGCGCCATCGCCGGC"
+#define HA_TAIL "TTTATTGAAAATGGTTGGGAAGGTATGGTTGATGGTTGGTAT"
+
+static void test_cleavage_references(void) {
+  /* the second HA reference is the one chosen, though the first comes
+     first; the third is an HA reference without the fusion peptide */
+  const char *seqs[4] = {
+    HA_HEAD HA_SITE_LP HA_FUSION_2 HA_TAIL,
+    HA_HEAD HA_SITE_HP HA_FUSION_1 HA_TAIL,
+    HA_HEAD HA_SITE_HP HA_TAIL,
+    PB2_627E};
+  const char *ha = "Influenza A virus (A/test/2020(H5N1)) segment 4 "
+                   "hemagglutinin (HA) gene, complete cds";
+  fasta_record_t recs[4];
+  for (size_t i = 0; i < 4; i++)
+    recs[i] = (fasta_record_t){(char *)"ref", (char *)(i < 3 ? ha : DESCS[0]),
+                               (char *)seqs[i], strlen(seqs[i])};
+  fasta_t fa = {recs, 4};
+  reference_index_t *ix = reference_index_new(&fa);
+  cleavage_anchors_t *anchors = cleavage_anchors_new(&fa, ix, NULL);
+  test_assert(anchors != NULL);
+  const bool chosen_refs[4] = {false, true, false, false};
+  const cleavage_reference_t *chosen =
+      cleavage_anchors_chosen(anchors, NULL, chosen_refs);
+  test_assert(chosen != NULL);
+  /* the reads are compared with the site of the chosen reference */
+  test_eq_str(chosen->aa, "RERRRKKR");
+  /* a read on the first reference is searched with its own anchor,
+     which the anchor of the chosen reference would not find */
+  const cleavage_reference_t *site =
+      cleavage_anchors_of_read(anchors, chosen, 0);
+  test_assert(site != NULL && site != chosen);
+  anchor_hit_t hit;
+  test_assert(!anchor_find(&chosen->anchor, seqs[0], strlen(seqs[0]), 0.2,
+                           &hit));
+  test_assert(anchor_find(&site->anchor, seqs[0], strlen(seqs[0]), 0.2,
+                          &hit));
+  char window[CLEAVAGE_SITE_NT + 1];
+  test_assert(anchor_bases_before(&hit, seqs[0], strlen(seqs[0]),
+                                  CLEAVAGE_SITE_NT, window));
+  test_eq_str(window, HA_SITE_LP);
+  /* one on the HA reference without an anchor, or not placed: the
+     anchor of the chosen reference; one on another segment: none */
+  test_assert(cleavage_anchors_of_read(anchors, chosen, 2) == chosen);
+  test_assert(cleavage_anchors_of_read(anchors, chosen, -1) == chosen);
+  test_assert(cleavage_anchors_of_read(anchors, chosen, 3) == NULL);
+  cleavage_anchors_delete(anchors);
+  reference_index_delete(ix);
+}
+
 /* --- merged, saved and loaded --- */
 
 static void test_save_load(void) {
@@ -484,6 +544,7 @@ void markers_test(void) {
   test_anchors();
   test_reads();
   test_sibling_references();
+  test_cleavage_references();
   test_save_load();
   test_overflow();
 }

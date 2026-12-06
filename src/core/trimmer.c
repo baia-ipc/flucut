@@ -28,7 +28,8 @@ struct trimmer_t {
   reference_set_t *refs;
   adapters_t *adapters;
   strbuf_t title;
-  /* the cleavage site of the HA reference of the sample being trimmed
+  /* the cleavage site of the HA reference chosen for the sample being
+     trimmed, which the reads are compared with
      (NULL: not read), set by trimmer_restrict_references() */
   const cleavage_reference_t *cleavage;
   /* the anchors of the markers of the sample being trimmed, one per
@@ -49,7 +50,7 @@ trimmer_t* trimmer_new(const trimmer_config_t *config) {
       chimera_finder_new(config->scheme, config->max_errors,
                          config->window) : NULL;
   /* every reference allowed until a sample restricts them */
-  self->cleavage = cleavage_anchors_chosen(config->cleavage, NULL);
+  self->cleavage = cleavage_anchors_chosen(config->cleavage, NULL, NULL);
   if (config->read_markers)
     marker_anchors_chosen(config->markers, NULL, NULL, self->markers);
   self->refs = NULL;
@@ -85,7 +86,8 @@ void trimmer_restrict_references(trimmer_t *self,
   const bool *allowed = reference_selection_allowed(selection);
   const bool *chosen = reference_selection_chosen(selection);
   amplicon_analyzer_restrict_references(self->analyzer, selection);
-  self->cleavage = cleavage_anchors_chosen(self->config->cleavage, allowed);
+  self->cleavage = cleavage_anchors_chosen(self->config->cleavage, allowed,
+                                           chosen);
   if (self->config->read_markers)
     marker_anchors_chosen(self->config->markers, allowed, chosen,
                           self->markers);
@@ -253,27 +255,37 @@ static size_t piece_bounds(const amplicon_t *a, long cut, long *bounds) {
    - reads of whole amplicons (Nanopore) reach the site only when they
      are full templates, as the internally primed ones begin just after
      it and the genomes with an internal deletion have removed it; they
-     are located on a reference, so only those on the HA reference of
-     the sample are searched;
+     are located on a reference, so only those on an HA reference of
+     the sample are searched, each with the anchor of the HA reference
+     it lies on (that of the sample's reference where its own has none);
    - a read of a fragment (Illumina) which covers the site carries no
      primer, so it has no category and is not located at all: every read
-     is searched, and the anchor itself says which ones cover the site.
+     is searched with the anchor of the sample's reference, and the
+     anchor itself says which ones cover the site.
+
+   Every read is compared with the site of the HA reference chosen for
+   the sample, whichever reference it lies on.
 */
 static void read_cleavage_site(trimmer_t *self, const char *seq, size_t len,
     const read_cover_t *cover, size_t category, counter_t *counts) {
   if (self->cleavage == NULL)
     return;
-  if (!self->config->illumina &&
-      !(cover->located && cover->ref == self->cleavage->anchor.ref &&
-        category == READ_CATEGORY_FULL))
-    return;
+  const cleavage_reference_t *site = self->cleavage;
+  if (!self->config->illumina) {
+    if (!cover->located || category != READ_CATEGORY_FULL)
+      return;
+    site = cleavage_anchors_of_read(self->config->cleavage, self->cleavage,
+                                    (long)cover->ref);
+    if (site == NULL)
+      return;
+  }
   counter_set_cleavage_reference(counts, self->cleavage->aa,
                                  self->cleavage->fusion);
   counter_add_cleavage_searched(counts);
   /* one search of the anchor per read; the site and the control
      windows are then read from either side of the match */
   anchor_hit_t hit;
-  if (!anchor_find(&self->cleavage->anchor, seq, len,
+  if (!anchor_find(&site->anchor, seq, len,
                    self->config->probe_error_rate, &hit))
     return;
   char window[CLEAVAGE_SITE_NT + 1];

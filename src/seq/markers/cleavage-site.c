@@ -48,6 +48,7 @@ struct cleavage_anchors_t {
   size_t n_found;
   /* one per reference; the anchor is found only for the HA ones */
   cleavage_reference_t *refs;
+  bool *ha;                  /* by reference: whether it is of the HA */
 };
 
 cleavage_anchors_t* cleavage_anchors_new(const fasta_t *references,
@@ -58,9 +59,11 @@ cleavage_anchors_t* cleavage_anchors_new(const fasta_t *references,
   XCALLOC(self, 1, sizeof(cleavage_anchors_t));
   self->n_refs = references->n_records;
   XCALLOC(self->refs, self->n_refs, sizeof(cleavage_reference_t));
+  XCALLOC(self->ha, self->n_refs, sizeof(bool));
   for (size_t r = 0; r < self->n_refs; r++) {
     if (reference_index_segment(index, r) != HA_SEGMENT)
       continue;
+    self->ha[r] = true;
     const fasta_record_t *rec = references->records + r;
     cleavage_reference_t *cr = self->refs + r;
     /* what the anchor is worth in this reference, reported and not
@@ -116,13 +119,27 @@ cleavage_anchors_t* cleavage_anchors_new(const fasta_t *references,
 }
 
 const cleavage_reference_t* cleavage_anchors_chosen(
-    const cleavage_anchors_t *self, const bool *allowed) {
+    const cleavage_anchors_t *self, const bool *allowed, const bool *chosen) {
   if (self == NULL)
     return NULL;
+  /* the reference chosen for the HA first */
+  for (size_t r = 0; r < self->n_refs && chosen != NULL; r++)
+    if (self->refs[r].anchor.found && chosen[r])
+      return self->refs + r;
   for (size_t r = 0; r < self->n_refs; r++)
     if (self->refs[r].anchor.found && (allowed == NULL || allowed[r]))
       return self->refs + r;
   return NULL;
+}
+
+const cleavage_reference_t* cleavage_anchors_of_read(
+    const cleavage_anchors_t *self, const cleavage_reference_t *chosen,
+    long ref) {
+  if (self == NULL || ref < 0)
+    return chosen;
+  if ((size_t)ref >= self->n_refs || !self->ha[ref])
+    return NULL;
+  return self->refs[ref].anchor.found ? self->refs + ref : chosen;
 }
 
 size_t cleavage_anchors_n(const cleavage_anchors_t *self) {
@@ -133,5 +150,6 @@ void cleavage_anchors_delete(cleavage_anchors_t *self) {
   if (self == NULL)
     return;
   free(self->refs);
+  free(self->ha);
   free(self);
 }

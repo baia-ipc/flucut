@@ -80,13 +80,21 @@ What reaches the site differs between the platforms:
   end. The internally primed reads begin just after the site, because
   the Uni12-like site lies a few bases after it, and the genomes with an
   internal deletion have removed that part of the segment. flucut
-  therefore reads the site from the **full templates** located on the HA
+  therefore reads the site from the **full templates** located on an HA
   reference of the sample (not from the reads internally primed at
-  their 3' end, which end with the primer's bases).
+  their 3' end, which end with the primer's bases). A sample can keep
+  several HA references as close as the chosen one, and its reads are
+  spread over them: each read is searched with the anchor of the HA
+  reference it lies on, or with that of the chosen reference when its
+  own has no anchor.
 * with ``-p illumina``, a read is a fragment of an amplicon. A fragment
   which covers the site carries no primer, so it has no category and is
-  not located at all. flucut therefore searches **every read**, and the
-  anchor itself says which ones cover the site.
+  not located at all. flucut therefore searches **every read** with the
+  anchor of the chosen HA reference, and the anchor itself says which
+  ones cover the site.
+* with either platform, every read is compared with the site of the HA
+  reference chosen for the sample, the one its HA row in the report
+  names.
 
 How far to trust it
 -------------------

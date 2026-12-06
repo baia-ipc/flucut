@@ -104,14 +104,28 @@ cleavage_anchors_t* cleavage_anchors_new(const fasta_t *references,
     const reference_index_t *index, Logger *logger);
 
 /*
-   The anchor to use for a sample, among the references <allowed> (NULL:
-   all of them; see auto_settings_choose_references()): the first HA
-   reference allowed which has one, or NULL. With the references of
-   several subtypes, the HA references allowed for a sample are of one
-   subtype, so this is the anchor of the subtype of that sample.
+   The site of reference to use for a sample, among the references
+   <allowed> (NULL: all of them; see auto_settings_choose_references()):
+   that of the HA reference <chosen> for the sample (NULL: none chosen)
+   if it has one, else that of the first HA reference allowed which has
+   one, or NULL. The reads are compared with the site of this reference;
+   each read is searched with the anchor of the HA reference it is
+   placed on (see cleavage_anchors_of_read()).
 */
 const cleavage_reference_t* cleavage_anchors_chosen(
-    const cleavage_anchors_t *self, const bool *allowed);
+    const cleavage_anchors_t *self, const bool *allowed, const bool *chosen);
+
+/*
+   The site whose anchor a read placed on the reference <ref> (-1: not
+   placed) is searched with: that of its own reference if it is an HA
+   reference with an anchor; <chosen> (the site of the sample, see
+   cleavage_anchors_chosen()) if it is an HA reference without one, or
+   the read is not placed; NULL, meaning the read is not searched, if
+   its reference is not of the HA.
+*/
+const cleavage_reference_t* cleavage_anchors_of_read(
+    const cleavage_anchors_t *self, const cleavage_reference_t *chosen,
+    long ref);
 
 /* How many of the references have an anchor */
 size_t cleavage_anchors_n(const cleavage_anchors_t *self);
