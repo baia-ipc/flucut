@@ -20,6 +20,7 @@
 #include <string.h>
 #include <unistd.h>
 #include "alloc.h"
+#include "auto-references.h"
 #include "auto-settings.h"
 #include "banner.h"
 #include "builtin-references.h"

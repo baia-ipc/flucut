@@ -23,7 +23,7 @@
 #include "end-origin-test.h"
 #include "end-three-prime-test.h"
 #include "anchor-site.h"
-#include "auto-settings.h"
+#include "auto-settings-test.h"
 #include "platform-check.h"
 #include "qc-flags.h"
 #include "qc-summary.h"

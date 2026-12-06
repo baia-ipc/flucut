@@ -13,6 +13,7 @@
 #include <unistd.h>
 #include "khash.h"
 #include "alloc.h"
+#include "auto-references.h"
 #include "counter.h"
 #include "file.h"
 #include "group-state.h"

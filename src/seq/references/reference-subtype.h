@@ -5,7 +5,7 @@
    influenza A its subtype (the H<n>N<n> of the description), for
    influenza B its lineage, where the description names it. The
    references of a group are those a sample of it is classified against
-   (see auto-settings.h), and the subtype of a sample is reported from
+   (see auto-references.h), and the subtype of a sample is reported from
    them.
 */
 

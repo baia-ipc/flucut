@@ -658,7 +658,7 @@ between two of them (CONTINUOUS, A4), and
 the row of the segment in the reports sums them on the positions of the
 chosen reference (D3, *The sample, segment by segment*).
 
-> **Source:** `src/core/auto-settings.c`
+> **Source:** `src/core/auto-references.c`, `src/core/reference-decision.c`
 
 When a segment has several references (e.g. one per subtype, as in the
 built-in set), a readset is classified against those closest to its
@@ -808,7 +808,7 @@ The decision (lines 15–36) takes *O*(*M*) time, once per stage.
 
 ### Reads of a second HA or NA subtype
 
-> **Source:** `src/analysis/subtype-reads.c`; called from `src/core/auto-settings.c`
+> **Source:** `src/analysis/subtype-reads.c`; called from `src/core/auto-references.c`
 
 The votes of a segment can be split between two references for two
 reasons, which the votes alone do not separate: one virus lying between
