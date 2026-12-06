@@ -34,6 +34,52 @@ static void flank_costs_at(const amplicon_analyzer_t *self,
                        hit->reverse, cost);
 }
 
+/* the <n> bases of the genome beyond the place <hit>, moved by <shift>
+   bases away from the template, as the primer reads (on the strand of
+   the probe, the base next to the place last) into <out>; false if they
+   reach beyond the reference */
+static bool genome_beyond(const amplicon_analyzer_t *self,
+    const reference_hit_t *hit, long shift, long n, char *out) {
+  const fasta_record_t *ref =
+      reference_set_fasta(self->refs)->records + hit->ref_index;
+  /* on the plus strand: before the place, or after it for a probe of
+     the minus strand */
+  long first = hit->reverse ? hit->ref_start + 1 + shift :
+                              hit->ref_start - shift - n;
+  if (first < 0 || first + n > (long)ref->seq_len)
+    return false;
+  if (hit->reverse)
+    reverse_complement(ref->seq + first, (size_t)n, out);
+  else
+    memcpy(out, ref->seq + first, (size_t)n);
+  out[n] = '\0';
+  return true;
+}
+
+/* the most bases of the PLACE_LIKE_BASES of the genome beyond the place
+   <hit> which are those beyond the terminus <terminus> (the conserved
+   terminus, which the primer copies), the place moved by up to
+   PLACE_LIKE_SHIFT bases either way */
+static long place_like_terminus(const amplicon_analyzer_t *self,
+    const reference_hit_t *hit, long terminus) {
+  reference_hit_t at_terminus = *hit;
+  at_terminus.ref_start = terminus;
+  char want[PLACE_LIKE_BASES + 1], genome[PLACE_LIKE_BASES + 1];
+  if (!genome_beyond(self, &at_terminus, 0, PLACE_LIKE_BASES, want))
+    return PLACE_LIKE_BASES;
+  long best = 0;
+  for (long shift = -PLACE_LIKE_SHIFT; shift <= PLACE_LIKE_SHIFT; shift++) {
+    if (!genome_beyond(self, hit, shift, PLACE_LIKE_BASES, genome))
+      continue;
+    long same = 0;
+    for (long i = 0; i < PLACE_LIKE_BASES; i++)
+      same += genome[i] == want[i];
+    if (same > best)
+      best = same;
+  }
+  return best;
+}
+
 /* the length of the flank at the terminus beside the primer (see
    end-three-prime.h), of the costs <cost> of the first 0 to <len> bases
    of the probe at the terminus */
@@ -61,33 +107,16 @@ end_origin_t end_three_prime_beside_primer(const amplicon_analyzer_t *self,
   flank_costs_at(self, probe, n, hit, terminus, cost);
   flank_costs_at(self, probe, n, hit, hit->ref_start, place);
   long flank = terminus_flank(n, cost);
-  if (flank >= FLANK_MIN && place[flank] - cost[flank] >= FLANK_MARGIN) {
+  if (flank < FLANK_MIN)
+    return ORIGIN_INTERNAL;
+  long fewer = place[flank] - cost[flank];
+  if (fewer >= FLANK_MARGIN ||
+      (fewer >= 1 &&
+       place_like_terminus(self, hit, terminus) < PLACE_LIKE_MIN)) {
     hit->ref_start = terminus;
     return ORIGIN_TERMINAL;
   }
   return ORIGIN_INTERNAL;
-}
-
-/* the <n> bases of the genome beyond the place <hit>, moved by <shift>
-   bases away from the template, as the primer reads (on the strand of
-   the probe, the base next to the place last) into <out>; false if they
-   reach beyond the reference */
-static bool genome_beyond(const amplicon_analyzer_t *self,
-    const reference_hit_t *hit, long shift, long n, char *out) {
-  const fasta_record_t *ref =
-      reference_set_fasta(self->refs)->records + hit->ref_index;
-  /* on the plus strand: before the place, or after it for a probe of
-     the minus strand */
-  long first = hit->reverse ? hit->ref_start + 1 + shift :
-                              hit->ref_start - shift - n;
-  if (first < 0 || first + n > (long)ref->seq_len)
-    return false;
-  if (hit->reverse)
-    reverse_complement(ref->seq + first, (size_t)n, out);
-  else
-    memcpy(out, ref->seq + first, (size_t)n);
-  out[n] = '\0';
-  return true;
 }
 
 bool end_three_prime_genome_further(const amplicon_analyzer_t *self,

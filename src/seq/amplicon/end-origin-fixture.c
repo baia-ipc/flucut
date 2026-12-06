@@ -43,6 +43,13 @@ void fixture_init(fixture_t *f, Logger *logger) {
   memcpy(f->interior + PRIMED_3, "CCTT", 4);
   memcpy(f->interior + PRIMED_3_NEAR, "CCTT", 4);
   memcpy(f->interior + PRIMED_3_BESIDE, "CCTT", 4);
+  /* after PRIMED_3_UNLIKE bases, a place the primer of the right end can
+     prime (3 of the 4 bases of its 3' end) whose genome is not like the
+     terminus, after the last 5 bases of the template but one */
+  memcpy(f->interior + PRIMED_3_UNLIKE, "CCTACAAA", 8);
+  memcpy(f->interior + PRIMED_3_UNLIKE - 5, f->interior + INTERIOR - 5, 5);
+  f->interior[PRIMED_3_UNLIKE - 3] =
+      f->interior[PRIMED_3_UNLIKE - 3] == 'A' ? 'C' : 'A';
   memcpy(f->interior + SITE, RC_UNI12, strlen(RC_UNI12));
   memcpy(f->interior + SITE_12, UNI12_ERROR, strlen(UNI12_ERROR));
   memcpy(f->interior + SITE_ERRORS, RC_UNI12_ERRORS,

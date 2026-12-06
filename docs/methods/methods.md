@@ -1728,8 +1728,14 @@ terminus than from the template at the place found makes the end
 TERMINAL, and the hit is moved to the terminus: the bases beside the
 primer of a read with an internal deletion are the template at the
 terminus, while those of a true site of internal priming are the
-template at the site. Otherwise the place stands; one difference does
-not decide, as it can be an error of the read. The test follows the one
+template at the site. One difference fewer is enough where fewer than
+4 of the 8 bases of the genome beyond the place found (the place
+shifted by up to 3 bases either way) equal the 8 bases beyond the
+terminus, the conserved terminus which the primer copies: the primer
+could hardly have primed there, while a deletion read can keep only
+four to ten bases of the terminus, next to a far breakpoint whose bases
+are those of the terminus but one. Otherwise the place stands; one
+difference does not decide, as it can be an error of the read. The test follows the one
 above, for an end located by its probe and for one located from inside the read.
 
 Both probes are read from the primer into the template. Without

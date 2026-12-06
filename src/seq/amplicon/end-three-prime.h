@@ -19,7 +19,17 @@
    from the terminus than from the template at the place found (one
    read error alone does not decide), the end is terminal, and the read
    is cut at its junction as any read with an internal deletion
-   (junction.h). Otherwise the place found stands. An end whose bases
+   (junction.h). One difference fewer is enough where the primer could
+   hardly have primed at the place: where fewer than PLACE_LIKE_MIN of
+   the PLACE_LIKE_BASES bases of the genome beyond the place are those
+   beyond the terminus (the conserved terminus, which the primer
+   copies), the place moved by up to PLACE_LIKE_SHIFT bases either way.
+   A deletion read often keeps only four to ten bases of the terminus,
+   and the bases at its far breakpoint can be those at the terminus but
+   one, so that the place found fits them nearly as well; a true site of
+   internal priming is a place the primer anneals to. Where the
+   reference does not carry the terminus, the margin stays
+   FLANK_MARGIN. Otherwise the place found stands. An end whose bases
    fit neither is not left unlocated: the references differ from a
    sample by more than the errors of a read in places, so the bases of
    a true internal end can differ from the reference at its place.
@@ -107,6 +117,9 @@
 #define FLANK_MAX 12
 #define FLANK_DIFFERENCE_COST 3
 #define FLANK_MARGIN 2
+#define PLACE_LIKE_BASES 8
+#define PLACE_LIKE_SHIFT 3
+#define PLACE_LIKE_MIN 4
 #define FURTHER_WINDOW 16
 #define FURTHER_SLACK 20
 #define FURTHER_MAX_EDITS 2

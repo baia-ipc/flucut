@@ -331,9 +331,16 @@ each base 1 and each difference 3 less. If it has at least 4 bases and
 at least two differences fewer from the terminus than from the template
 at the place found, the end is terminal, and the read is cut at its
 junction (a deletion read when 80 template bases or more are missing).
-Otherwise the place stands. Deciding by which of the two fits better,
-by more than one difference, keeps a true internal end with a
-sequencing error beside its primer. Bases that fit neither do not make
+Deciding by which of the two fits better, by more than one difference,
+keeps a true internal end with a sequencing error beside its primer.
+One difference fewer is enough where the primer could hardly have
+primed at the place found: where fewer than 4 of the 8 bases of the
+genome beyond the place (the place moved by up to 3 bases either way)
+are those beyond the terminus, that is the conserved terminus the
+primer copies. A deletion read often keeps only four to ten bases of
+the terminus, and the bases at its far breakpoint can be those of the
+terminus but one; a true site of internal priming is a place the
+primer anneals to. Otherwise the place stands. Bases that fit neither do not make
 the end unlocated: the sample can differ from the built-in reference by
 more than the errors of a read, so the bases of a true internal end may
 not match the reference at its place.

@@ -194,6 +194,27 @@ static void test_terminus_beside_primer(fixture_t *f) {
   test_assert(r->right.origin == ORIGIN_INTERNAL);
 }
 
+/* a read with an internal deletion which keeps the last 5 bases of the
+   template next to its 3' primer, its far flank at PRIMED_3_UNLIKE,
+   where the 5 bases before the place are those but one: the bases fit
+   the terminus by one difference fewer than the place found, which is
+   enough as the genome beyond the place, though the primer can prime
+   there, is not like the terminus (end-three-prime.h); the end is
+   terminal. With the 5 bases of the place, it is internal */
+static void test_terminus_one_difference(fixture_t *f) {
+  char read[INTERIOR + 128];
+  snprintf(read, sizeof(read), "%s%.*s%.5s%s", UNI12, PRIMED_3_UNLIKE - 105,
+           f->interior + 100, f->interior + INTERIOR - 5, RC_UNI13);
+  const amplicon_t *r = run(f, read);
+  test_assert(r->right.found && r->right.ref.mapped);
+  test_assert(r->right.origin == ORIGIN_TERMINAL);
+  test_eq_long(r->right.ref.ref_start, 12 + INTERIOR - 1);
+  snprintf(read, sizeof(read), "%s%.*s%s", UNI12, PRIMED_3_UNLIKE - 100,
+           f->interior + 100, RC_UNI13);
+  r = run(f, read);
+  test_assert(r->right.found && r->right.origin == ORIGIN_INTERNAL);
+}
+
 /* a read which runs on past the facing site of SITE_ERRORS after seven
    bases which are not the genome (an insertion of the sample, errors of
    the read): the 18 bases of the genome further on show that the read
@@ -218,6 +239,7 @@ void end_three_prime_test(void) {
   test_junction_next_to_primer(&f);
   test_long_flank_next_to_primer(&f);
   test_terminus_beside_primer(&f);
+  test_terminus_one_difference(&f);
   test_genome_further_on(&f);
   fixture_free(&f);
   delete_logger(logger);
