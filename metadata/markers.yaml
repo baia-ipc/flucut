@@ -186,12 +186,12 @@
   protein: NS1
   segment: 8
   kind: to_stop
-  anchor: "[DN]G[RG]P[SP]LPP"
+  anchor: "[DN]G[RG]P[SP]..[PS]"
   offset: 0
   window: 48
   flag: no
   positions: the C-terminus of NS1
-  numbering: the residues before the stop codon after the conserved GxPxLPP peptide
+  numbering: the residues before the stop codon after the conserved peptide (D or N)G(R or G)P, as DGRPPLPP or NGRPPFTP
   meaning: the last four residues are the PDZ-binding motif, and a stop before them is the truncated C-terminus of the viruses circulating in humans
 
 - marker: PB1-F2
