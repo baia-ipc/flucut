@@ -8,6 +8,7 @@
 #include "html-template.h"
 #include "numutils.h"
 #include "platform-check.h"
+#include "scheme-choice-text.h"
 #include "segments.h"
 
 /* the rows of the table of the settings (html-report-*.html), embedded by

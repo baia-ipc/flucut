@@ -57,7 +57,7 @@
 #include "reference-test.h"
 #include "report.h"
 #include "scheme.h"
-#include "scheme-choice.h"
+#include "scheme-choice-test.h"
 #include "segments.h"
 #include "subtype-reads.h"
 #include "terminus-matches.h"

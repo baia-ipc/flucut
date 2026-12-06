@@ -11,6 +11,7 @@
 #include "json-reads.h"
 #include "json-report.h"
 #include "platform-check.h"
+#include "scheme-choice-text.h"
 #include "json-sample.h"
 #include "json-writer.h"
 #include "qc-summary.h"

@@ -176,22 +176,17 @@ void scheme_choice_judge(scheme_choice_t *self);
 void scheme_choice_decide(scheme_choice_t *self, scheme_t *scheme,
     virus_set_t virus, long window, const char *file, Logger *logger);
 
-/* The name of an outcome, and of the state of an end (for the JSON
-   summary) */
-const char* scheme_choice_outcome_name(scheme_choice_outcome_t outcome);
-const char* scheme_choice_end_state_name(scheme_end_state_t state);
+/* The built-in schemes of influenza A whose primers share a tail at each
+   end, and their tails, collected in <self> (done once, by
+   scheme_choice_judge(); exposed for the tests) */
+void scheme_choice_collect_schemes(scheme_choice_t *self, Logger *logger);
 
-/* What an outcome means, as text (for the log and the HTML report) */
-const char* scheme_choice_outcome_text(scheme_choice_outcome_t outcome);
-
-/* What the reads say about the end <e> (0: left, 1: right), as text */
-void scheme_choice_end_text(const scheme_choice_t *self, size_t e,
-    char *buf, size_t size);
+/* The errors of the tail <tail> (length <m>) aligned to the bases of
+   <seq> which end at <to> (exclusive); exposed for the tests */
+long scheme_choice_tail_errors(const char *tail, size_t m, const char *seq,
+    size_t to);
 
 /* Free the memory */
 void scheme_choice_free(scheme_choice_t *self);
-
-/* Unit tests */
-void scheme_choice_test(void);
 
 #endif
