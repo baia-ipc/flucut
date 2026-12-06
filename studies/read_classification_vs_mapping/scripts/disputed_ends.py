@@ -36,6 +36,7 @@ Writes <out_dir>/disputed.tsv.gz, a row for each disputed end, and
 <out_dir>/verdicts.tsv, the counts of what the reads said.
 """
 
+import csv
 import gzip
 import json
 import os
@@ -218,7 +219,6 @@ def sample_job(job: tuple) -> tuple:
 def jobs(refs_path: str, samples_path: str, take: int):
   """The samples of the run, from the table the run recorded: it names
   the folders the stored outputs are in."""
-  import csv
   flucut_refs = load_flucut_refs(refs_path)
   with open(samples_path) as handle:
     rows = list(csv.DictReader(handle, delimiter="\t"))
