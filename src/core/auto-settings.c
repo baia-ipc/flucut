@@ -668,6 +668,14 @@ void auto_settings_test(void) {
                                                  7, allowed), 0);
     test_assert(allowed[0] && allowed[1] && !allowed[2]);
     test_assert(allowed[3] && !allowed[4]);
+    /* of the two kept in segment 4, the first is the one chosen; none
+       is chosen in the segment of one reference */
+    bool chosen[7];
+    test_eq_size(auto_settings_decide_chosen(segment, NULL, share, 7,
+                                             allowed, chosen), 0);
+    test_assert(chosen[0] && !chosen[1] && !chosen[2]);
+    test_assert(chosen[3] && !chosen[4]);
+    test_assert(!chosen[5] && !chosen[6]);
   }
   /* the votes of the references of a subtype are counted together:
      segment 4 has four references of the subtype 0 and one of the
