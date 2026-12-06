@@ -9,7 +9,8 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 
 import disputed_ends  # noqa: E402
-from amplicon_classifier.table import TableEnd, TableRead, TableUnit  # noqa: E402
+from amplicon_classifier.table import (  # noqa: E402
+    TableEnd, TableRead, TableUnit)
 
 RNG = random.Random(1)
 RECORD = "".join(RNG.choice("ACGT") for _ in range(300))
