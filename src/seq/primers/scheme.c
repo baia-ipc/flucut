@@ -182,19 +182,20 @@ scheme_t* scheme_new_builtin(const char *name, Logger *logger) {
   XMALLOC(self->right, sizeof(primer_t) * (n_right > 0 ? n_right : 1));
   self->n_left = load_primers(parts, n_parts, false, self->left);
   /* the primers of the right end, reverse-complemented: their sequences
-     are stored one after the other in right_seqs */
+     are stored one after the other in right_seqs, each followed by its
+     terminating null character */
   primer_t *forward;
   XMALLOC(forward, sizeof(primer_t) * (n_right > 0 ? n_right : 1));
   self->n_right = load_primers(parts, n_parts, true, forward);
   size_t total = 0;
   for (size_t i = 0; i < self->n_right; i++)
-    total += forward[i].seq_len;
+    total += forward[i].seq_len + 1;
   XMALLOC(self->right_seqs, total > 0 ? total : 1);
   size_t offset = 0;
   for (size_t i = 0; i < self->n_right; i++) {
     primers_reverse(forward + i, self->right_seqs + offset,
                     self->right + i);
-    offset += forward[i].seq_len;
+    offset += forward[i].seq_len + 1;
   }
   free(forward);
   return self;
