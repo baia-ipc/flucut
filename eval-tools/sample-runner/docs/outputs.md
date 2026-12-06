@@ -10,7 +10,7 @@ so the paths the outputs record are relative to it
 | step | runs | done when this exists |
 |---|---|---|
 | `raw_reads` | joins the raw reads into one file (removed when no step needs it any more) | `S/reads/N.fastq.gz` |
-| `flucut` | flucut on the raw reads | `S/flucut/flucut_summary.json`, finished |
+| `flucut` | flucut on the raw reads; first writes `S/flucut/flucut_build.json`, the build that runs | `S/flucut/flucut_summary.json`, finished |
 | `irma_no_flucut` | IRMA on the raw reads | `S/irma/N_IRMA/` |
 | `irma_flucut` | IRMA on the reads flucut wrote | `S/irma/N_flucut_IRMA/` |
 | `references` | `choose-references`: one reference per segment for this sample, from the reference set | `S/alignments/references.json` |

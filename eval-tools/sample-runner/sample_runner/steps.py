@@ -176,7 +176,8 @@ class Sample:
             Step("raw_reads", join_cmd, self._log("raw_reads"),
                  self.raw2 or self.raw, _exists),
             Step("flucut",
-                 f"mkdir -p {self.flucut_dir} && {TIME} {s.flucut} "
+                 f"mkdir -p {self.flucut_dir} && {s.flucut_record(self.flucut_dir)} && "
+                 f"{TIME} {s.flucut} "
                  f"{options}-j {s.threads['flucut']} -o {self.flucut_dir} "
                  f"-L {self.flucut_dir}/flucut.log {self.raw} {self.raw2}",
                  self._log("flucut"), self.flucut_summary, _flucut_finished),

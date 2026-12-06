@@ -28,6 +28,16 @@ def build_of(command: str) -> str:
   return parts[0] if parts else program
 
 
+def flucut_build(flucut_dir: str, command: str) -> str:
+  """The build that made the flucut output: from flucut_build.json, which
+  sample-runner writes beside the summary, else from the command."""
+  path = os.path.join(flucut_dir, "flucut_build.json")
+  if os.path.exists(path):
+    with open(path) as handle:
+      return json.load(handle)["build"]
+  return build_of(command)
+
+
 def provenance(row: dict, s: dict) -> dict:
   """Builds, and whether the flucut summary on disk still holds the
   numbers the classification was compared with."""
@@ -41,7 +51,7 @@ def provenance(row: dict, s: dict) -> dict:
           "classifier_version": s["version"],
           "classifier_written": s["updated"],
           "flucut_build_on_disk":
-              build_of(on_disk["command"]),
+              flucut_build(row["flucut_dir"], on_disk["command"]),
           "flucut_written": on_disk["updated"],
           "flucut_counts_same_as_compared": "yes" if same else "no",
           "error_rate_estimate":

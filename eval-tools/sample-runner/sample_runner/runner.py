@@ -18,6 +18,7 @@ from collections import deque
 from loguru import logger
 
 from sample_runner.locks import FREE, HOST, claim, local_steps, release
+from sample_runner.flucut_build import require_built
 from sample_runner.settings import load_settings
 from sample_runner.steps import (STEP_NAMES, Sample, steps_to_do,
                                  write_irma_config)
@@ -105,6 +106,7 @@ def run_samples(dataset: str, outdir: str, jobs: int, only: list[str],
         sys.exit(f"no step {', '.join(unknown)} (steps: "
                  f"{', '.join(STEP_NAMES)})")
     settings = load_settings(dataset)
+    require_built(settings.flucut, settings.dataset)
     # the steps run in the directory holding <outdir>, the programs of
     # the environment of this Python first in PATH
     outdir = os.path.abspath(outdir)

@@ -29,8 +29,16 @@ pair, `deletion_reads`, besides `trimming` (see
 
 | name | what |
 |---|---|
-| `flucut` | the flucut program to run (a pinned build, to reproduce a run) |
+| `flucut` | optional: the flucut program to run. Default: the one built from this repository (`bin/flucut`, made by `make`); name a program to run another build, for example to reproduce a run |
 | `irma` | the IRMA program |
+
+Without `flucut`, sample-runner stops with `flucut is not built: run make
+in <repository>, or name a program under tools: flucut` when the program
+is missing. Either way, the flucut step writes `flucut/flucut_build.json`
+beside the summary of each sample: the build (`flucut-<commit>`, with
+`-dirty` when the sources differ from the commit or are newer than the
+program; for a named program, its `flucut-<commit>` directory or its
+path), the program, its `--version` and a checksum.
 
 ## The settings (`pipeline:`)
 
@@ -69,11 +77,9 @@ ATA (I):
 
     tools:
       irma: /home/virology/users/jurre/software/irma-v1.4.0/flu-amd/IRMA
-      flucut: ../../tools/flucut-d26b9b1/bin/flucut
     pipeline:
       irma_module: FLU-minion
       irma_tmpdir: /dev/shm
-      markers_commit: f08cebf34e2ed0e472d0a97d8e44166c6888e2e9
       threads: {flucut: 8, irma: 6, classifier: 8}
       site:
         reference: references/h5_reference.fasta

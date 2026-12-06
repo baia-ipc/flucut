@@ -2,6 +2,7 @@
 read, from the dataset file, the settings and the outputs at build
 time."""
 
+import json
 import os
 import platform
 import subprocess
@@ -35,16 +36,32 @@ def irma_version(first):
           f"{values.get('PARAM_FILE_VERSION', '')}")
 
 
+def flucut_version(first, ds, done):
+  """flucut's version and build: from the record the flucut step of
+  sample-runner wrote beside the first sample's output (flucut_build.json),
+  else from the program the dataset names."""
+  path = os.path.join(first.get("flucut_dir") or "", "flucut_build.json")
+  if os.path.exists(path):
+    with open(path) as handle:
+      record = json.load(handle)
+    commit = record.get("commit")
+    return (f"{record.get('version', 'flucut')}, build {record['build']}"
+            + (f" (commit {commit})" if commit else ""))
+  if "flucut" in (ds.meta.get("tools") or {}):
+    return (f"{_run([ds.get('tools.flucut'), '--version'])}, "
+            f"commit {done.get('flucut_commit', 'not given')}")
+  return ""
+
+
 def versions(first):
   """The tools of the samples' processing, as the dataset names them."""
   ds = ctx.dataset()
-  tools = ds.meta.get("tools") or {}
   done = ds.meta.get("processed_with") or {}
   pipeline = ds.meta.get("pipeline") or {}
   out = {}
-  if "flucut" in tools:
-    out["flucut"] = (f"{_run([ds.get('tools.flucut'), '--version'])}, "
-                     f"commit {done.get('flucut_commit', 'not given')}")
+  flucut = flucut_version(first, ds, done)
+  if flucut:
+    out["flucut"] = flucut
   out["IRMA"] = irma_version(first)
   out["markers"] = (f"the table of flucut, metadata/markers.yaml of "
                     f"the repository at "

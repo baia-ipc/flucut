@@ -82,7 +82,7 @@ sys.path[:0] = [HERE, os.path.join(HERE, "..", "amplicon-classifier")]
 from amplicon_classifier.cli import set_logger  # noqa: E402
 from sample_runner import __version__  # noqa: E402
 from sample_runner.dataset import DatasetError  # noqa: E402
-from sample_runner.settings import REPOSITORY  # noqa: E402
+from sample_runner.flucut_build import REPOSITORY  # noqa: E402
 
 
 def on_hosts(hosts: str, argv: list[str]) -> None:

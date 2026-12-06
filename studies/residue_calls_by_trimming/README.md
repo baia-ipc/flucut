@@ -69,8 +69,8 @@ log of the step.
 | `resources.classifier_reference_panel` | the references of the classifier's mapping, to place the residue on each sample's reference |
 | `resources.run_reports` | optional: the folder with the combined flucut reports of the runs, `<run>/flucut_batch/flucut_report.html` and `flucut_dashboard.html` |
 | `pipeline.site` | the residue read (as sample-runner reads it): `gene`, `residue`, `motif`, `codons` and `primed_codon`, `record` |
-| `processed_with.flucut_commit` | the flucut commit of the outputs |
-| `pipeline.markers_commit` | the commit of this repository whose `metadata/markers.yaml` the genome-wide section uses |
+| `processed_with.flucut_commit` | optional: the flucut commit of the outputs; the methods show the build from `flucut/flucut_build.json` of the first sample when it exists |
+| `pipeline.markers_commit` | optional: the commit of this repository whose `metadata/markers.yaml` the genome-wide section uses (default `HEAD`) |
 
 ## Settings
 

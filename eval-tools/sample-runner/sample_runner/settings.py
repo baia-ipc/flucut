@@ -7,7 +7,9 @@ are processed. Paths are absolute
 or relative to the directory of dataset.yaml.
 
   tools:
-    flucut: /path/to/flucut          # the flucut build to run
+    flucut: /path/to/flucut          # optional: a pinned flucut program
+                                     # (default: bin/flucut of this
+                                     # repository, as built by make)
     irma: /path/to/IRMA
   pipeline:
     irma_module: FLU-minion          # default FLU-minion
@@ -36,10 +38,11 @@ from dataclasses import dataclass, field
 
 from sample_runner.codon_site import SiteSpec
 from sample_runner.dataset import Dataset, DatasetError
+from sample_runner.flucut_build import (describe_build, program_of,
+                                        record_command)
 
 PACKAGE = os.path.dirname(os.path.abspath(__file__))
 EVAL_TOOLS = os.path.dirname(os.path.dirname(PACKAGE))
-REPOSITORY = os.path.dirname(EVAL_TOOLS)
 
 THREADS = {"flucut": 8, "irma": 6, "classifier": 8}
 
@@ -56,6 +59,14 @@ class Settings:
     markers_commit: str = "HEAD"
     threads: dict = field(default_factory=lambda: dict(THREADS))
     site: SiteSpec | None = None
+    _build: dict | None = None
+
+    def flucut_record(self, directory: str) -> str:
+        """A shell command writing the record of the flucut build (found
+        once) to <directory>/flucut_build.json."""
+        if self._build is None:
+            self._build = describe_build(self.flucut, self.dataset)
+        return record_command(self._build, directory)
 
 
 def _site(ds: Dataset, given: dict | None) -> SiteSpec | None:
@@ -83,7 +94,7 @@ def load_settings(path: str) -> Settings:
     ds.require(["reads_source", "reads_1"])
     given = ds.meta.get("pipeline") or {}
     return Settings(
-        dataset=ds, flucut=ds.tool("flucut"),
+        dataset=ds, flucut=program_of(ds),
         irma=ds.tool("irma"),
         irma_module=str(given.get("irma_module", "FLU-minion")),
         irma_tmpdir=str(given.get("irma_tmpdir", "/dev/shm")),

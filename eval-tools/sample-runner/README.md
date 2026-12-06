@@ -20,7 +20,9 @@ directory.
     conda activate sample-runner
 
 This provides minimap2, samtools and the Python packages. flucut and
-IRMA are not part of it: the dataset file names the programs to run.
+IRMA are not part of it: IRMA is named in the dataset file. flucut is the
+one built from this repository (`make`, giving `bin/flucut`) unless the
+dataset file names another program.
 The environment of the evaluations (`code/studies`, `make env`) runs
 it too.
 
@@ -33,7 +35,6 @@ A dataset file names the samples, the programs and the settings
     name: my_runs
     samples: samples.tsv        # sample, reads_source, reads_1
     tools:
-      flucut: /opt/flucut/bin/flucut
       irma: /opt/irma/IRMA
 
 Process every sample, then collect the tables:

@@ -5,6 +5,7 @@ import os
 import pytest
 
 from sample_runner.dataset import Dataset, DatasetError
+from sample_runner import flucut_build
 from sample_runner.settings import THREADS, load_settings
 
 
@@ -44,3 +45,40 @@ def test_a_site_needs_its_residue(dataset):
         handle.write(text)
     with pytest.raises(DatasetError, match="residue"):
         load_settings(dataset)
+
+
+def without_flucut(dataset):
+    text = open(dataset).read().replace("  flucut: bin/flucut\n", "")
+    with open(dataset, "w") as handle:
+        handle.write(text)
+
+
+def test_flucut_defaults_to_the_one_built_here(dataset):
+    without_flucut(dataset)
+    s = load_settings(dataset)
+    here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__)))))
+    assert s.flucut == os.path.join(here, "bin", "flucut")
+    assert flucut_build.REPOSITORY == here
+
+
+def test_a_named_flucut_wins(dataset):
+    s = load_settings(dataset)
+    assert s.flucut == os.path.join(os.path.dirname(dataset), "bin",
+                                    "flucut")
+
+
+def test_flucut_not_built_is_said(dataset, tmp_path, monkeypatch):
+    without_flucut(dataset)
+    monkeypatch.setattr(flucut_build, "REPOSITORY", str(tmp_path / "repo"))
+    s = load_settings(dataset)
+    with pytest.raises(DatasetError, match="flucut is not built: run make "
+                                           "in .*repo, or name a program"):
+        flucut_build.require_built(s.flucut, s.dataset)
+
+
+def test_a_named_flucut_is_not_checked_for_the_build(dataset, tmp_path,
+                                                     monkeypatch):
+    monkeypatch.setattr(flucut_build, "REPOSITORY", str(tmp_path / "repo"))
+    s = load_settings(dataset)
+    flucut_build.require_built(s.flucut, s.dataset)

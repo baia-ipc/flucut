@@ -102,6 +102,13 @@ def test_build_of():
   assert sample_table.build_of("/usr/bin/flucut x") == "/usr/bin/flucut"
 
 
+def test_flucut_build_from_its_record(tmp_path):
+  cmd = "/code/bin/flucut -o out x.fastq"
+  assert sample_table.flucut_build(str(tmp_path), cmd) == "/code/bin/flucut"
+  (tmp_path / "flucut_build.json").write_text('{"build": "flucut-1a2b3c4"}')
+  assert sample_table.flucut_build(str(tmp_path), cmd) == "flucut-1a2b3c4"
+
+
 def test_runs_and_subsets(tmp_path, monkeypatch):
   (tmp_path / "dataset.yaml").write_text("name: t\nsamples: samples.tsv\n")
   (tmp_path / "samples.tsv").write_text(

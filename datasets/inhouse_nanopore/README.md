@@ -82,8 +82,10 @@ isolate), `sheet_residue` the one the sample sheet gives.
 | `flucut_subtypes` | the subtype flucut names for each sample, from a run of its own on the reads (`results/studies/residue_calls_by_trimming/inhouse_nanopore/results/summary/`) |
 | `consensus_readings` | how the IRMA consensus of each sample reads at the haemagglutinin cleavage site, with the reading frames of HA1 and HA2, the motif taken from the reads and how far the consensus departs from them there (`results/studies/consensus_site_vs_reads/inhouse_nanopore/results/samples.tsv`) |
 
-`processed_with` gives the flucut commit of the outputs in the
-per-sample directories.
+`processed_with`, where given, names the flucut commit of the outputs in
+the per-sample directories. Without `tools: flucut`, sample-runner runs
+the flucut built from this repository and writes the build it ran to
+`flucut/flucut_build.json` of each sample.
 
 ## Tools
 
@@ -92,14 +94,13 @@ per-sample directories.
 | `nextclade_dataset` | Nextclade's H5 HA dataset (`tools/nextclade_datasets/`) |
 | `vadr_models` | VADR's influenza models 1.6.3-2 (`tools/vadr_models/`) |
 | `irma` | IRMA 1.4.0 |
-| `flucut` | the flucut build the samples were processed with (`tools/flucut-9fa07bf/bin/flucut`) |
 
 ## pipeline (settings of sample-runner)
 
 IRMA's module FLU-minion working in `/dev/shm`; each sample's
 references chosen from flucut's current reference set, as the public
-records are; flucut's markers
-at commit f08cebf; and the site read in every IRMA run: the codon of HA
+records are; flucut's markers (`metadata/markers.yaml` at `HEAD`); and
+the site read in every IRMA run: the codon of HA
 residue 351 of the H5 reference QB222559.1
 (`references/h5_reference.fasta`), motif 346-352 (GLFGAIA), where the
 Uni12 primer anneals at CDS 1047-1058 and writes AAA (K) for ATA (I).
