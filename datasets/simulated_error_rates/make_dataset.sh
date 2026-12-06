@@ -30,6 +30,10 @@ simulate() {  # <sample> <options>...
       "$root/$readsets/$sample" "$@" > /dev/null
 }
 mkdir -p "$root/$readsets"
+# samples.tsv is written to a temporary file and moved over at the end, so
+# that a failed simulation leaves the table as it was
+tmp=$(mktemp "$here/samples.tsv.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
 {
   echo -e "sample\terror_rate\tjoined_share\treads_1\ttruth"
   for rate in 0.01 0.02 0.04 0.08 0.12; do
@@ -40,4 +44,6 @@ mkdir -p "$root/$readsets"
   simulate joined_error_0.04 --error-rate 0.04 --joined-share 0.05
   echo -e "joined_error_0.04\t0.04\t0.05\t"\
 "$readsets/joined_error_0.04/reads.fastq.gz\t$readsets/joined_error_0.04"
-} > "$here/samples.tsv"
+} > "$tmp"
+chmod 644 "$tmp"
+mv "$tmp" "$here/samples.tsv"

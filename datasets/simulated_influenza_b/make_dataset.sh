@@ -31,10 +31,14 @@ SEEDS="1 2 3 4 5"
 mkdir -p "$genomes" "$root/$readsets"
 read-simulation make-genome-set --virus b "$here/genomes.tsv" "$genomes"
 
+# samples.tsv is written to a temporary file and moved over at the end, so
+# that a failed simulation leaves the table as it was
 samples=$here/samples.tsv
+tmp=$(mktemp "$samples.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
 echo -e "sample\tgenome\tstrain\tlineage\terror_rate\t"\
 "wrong_pair_share\tseed\treads_1\ttruth" \
-  > "$samples"
+  > "$tmp"
 tail -n +2 "$here/genomes.tsv" |
   while IFS=$'\t' read -r genome strain lineage _; do
     for rate in $ERROR_RATES; do
@@ -53,4 +57,6 @@ tail -n +2 "$here/genomes.tsv" |
         done
       done
     done
-  done >> "$samples"
+  done >> "$tmp"
+chmod 644 "$tmp"
+mv "$tmp" "$samples"
