@@ -23,6 +23,7 @@
 #include "end-origin-test.h"
 #include "end-three-prime-test.h"
 #include "anchor-site.h"
+#include "auto-references-test.h"
 #include "auto-settings-test.h"
 #include "platform-check.h"
 #include "qc-flags.h"
@@ -70,6 +71,9 @@ static const char *tmpdir = NULL;
 
 static void run_input_groups_test(void) { input_groups_test(tmpdir); }
 static void run_read_outputs_test(void) { read_outputs_test(tmpdir); }
+static void run_auto_references_test(void) {
+  auto_references_test(tmpdir);
+}
 
 /* a new directory for the temporary files, in $TMPDIR or /tmp (so that
    several runs do not use the same files); <path>: its path */
@@ -152,6 +156,8 @@ static test_group_t test_groups[] = {
    cleavage_counts_test, false},
   {'A', "the search of the adapters", adapters_test, false},
   {'u', "the automatic settings", auto_settings_test, false},
+  {'y', "the choice of the references from the reads",
+   run_auto_references_test, false},
   {'W', "the platform read from the reads", platform_check_test, false},
   {'x', "the choice of the primer scheme from the reads",
    scheme_choice_test, false},

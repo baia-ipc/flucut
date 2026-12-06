@@ -3,6 +3,7 @@
 #include <assert.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 #include "alloc.h"
 #include "auto-references.h"
 #include "fastq-reader.h"
@@ -17,7 +18,7 @@
    as several references match them, are counted in <ambiguous>, by the
    segment <segment> of the reference found; the votes of the read are
    added to <agreement> and, by the HA or NA subtype <number> of the
-   references, to <subtype_reads> */
+   references, to <subtype_reads> (unless NULL) */
 static void vote(reference_set_t *refs, const int *segment,
     const int *number, const char *seq, size_t len, size_t *votes,
     size_t *ambiguous, read_agreement_t *agreement,
@@ -44,8 +45,9 @@ static void vote(reference_set_t *refs, const int *segment,
     }
   }
   read_agreement_add(agreement, segment, read_votes, n_read_votes);
-  subtype_reads_add(subtype_reads, segment, number, read_votes,
-                    n_read_votes);
+  if (subtype_reads != NULL)
+    subtype_reads_add(subtype_reads, segment, number, read_votes,
+                      n_read_votes);
 }
 
 virus_set_t auto_settings_reference_types(const trimmer_config_t *config,
@@ -75,16 +77,18 @@ static const char* segment_description(const fasta_t *fa,
   return NULL;
 }
 
-/* report the references chosen for <file> */
+/* report the references chosen for <file>, from the <votes> of the
+   first <n_reads> of each segment */
 static void log_references(const trimmer_config_t *config, const char *file,
     const int *segment, const int *subtype, const size_t *votes,
     const size_t *ambiguous, const bool *allowed, const bool *chosen_refs,
-    size_t n_reads, Logger *logger) {
+    const size_t *n_reads, Logger *logger) {
   const fasta_t *fa = reference_index_fasta(config->index);
   int common = auto_settings_common_subtype(segment, subtype, votes,
                                             fa->n_records);
   for (int s = 1; s <= SEGMENTS_N; s++) {
     size_t n_refs, total, n_allowed = 0, chosen = SIZE_MAX;
+    bool decided = false;
     size_t best = reference_segment_best(segment, votes, fa->n_records, s,
                                          &n_refs, &total);
     if (n_refs < 2)
@@ -93,6 +97,7 @@ static void log_references(const trimmer_config_t *config, const char *file,
       if (segment[i] == s && allowed[i]) {
         if (chosen == SIZE_MAX || chosen_refs[i])
           chosen = i;
+        decided = decided || chosen_refs[i];
         n_allowed++;
       }
     }
@@ -103,11 +108,11 @@ static void log_references(const trimmer_config_t *config, const char *file,
       if (segment[i] == s)
         lprintf(logger, LOG_DEBUG, "votes of %s for %s: %s %zu\n", name,
                 file, fa->records[i].name, votes[i]);
-    if (n_allowed == n_refs) {
+    if (!decided) {
       lprintf(logger, LOG_INFO, "reference of %s for %s: not chosen, too "
               "few probes (%zu) in the first %zu reads (%zu more match "
               "several references): all %zu are used\n", name, file, total,
-              n_reads, ambiguous[s], n_refs);
+              n_reads[s], ambiguous[s], n_refs);
       continue;
     }
     /* how it was chosen: by the votes of its subtype in this segment,
@@ -137,7 +142,7 @@ static void log_references(const trimmer_config_t *config, const char *file,
     lprintf(logger, LOG_INFO, "reference of %s for %s: %s (%zu of %zu "
             "probes of the first %zu reads%s; %zu more match several "
             "references)%s%s\n", name, file, fa->records[chosen].name,
-            votes[chosen], total, n_reads, subtype_votes, ambiguous[s],
+            votes[chosen], total, n_reads[s], subtype_votes, ambiguous[s],
             how, others);
   }
 }
@@ -219,7 +224,12 @@ bool* auto_settings_choose_references(const trimmer_config_t *config,
   reads_reader_t *reader = reads_reader_new(file, logger);
   fastq_batch_t batch;
   fastq_batch_init(&batch);
-  size_t n = 0, undecided = 0;
+  /* the first reads; then, if a segment has no clear lead, more reads
+     for the segments without one: the clear segments keep the votes of
+     the first reads (in <first>) */
+  size_t n = 0, *first = NULL, first_ambiguous[SEGMENTS_N + 1];
+  size_t first_n = 0;
+  bool clear[SEGMENTS_N + 1];
   const size_t stages[] = {AUTO_REFERENCE_READS, AUTO_REFERENCE_MORE_READS};
   for (size_t stage = 0; stage < 2; stage++) {
     size_t got = 0;
@@ -228,38 +238,67 @@ bool* auto_settings_choose_references(const trimmer_config_t *config,
                                           stages[stage] - n)) > 0) {
       for (size_t i = 0; i < got; i++) {
         const fastq_record_t *rec = batch.records + i;
+        /* (the reads of each subtype: in the first reads only) */
         vote(refs, segment, number, batch.data.s + rec->seq_from,
-             rec->seq_len, votes, ambiguous, &agreement, &of_subtypes);
+             rec->seq_len, votes, ambiguous, &agreement,
+             stage == 0 ? &of_subtypes : NULL);
       }
       n += got;
     }
-    undecided = auto_settings_decide_chosen(segment, subtype, votes,
-                                            n_refs, allowed, chosen_refs);
-    /* decided, or no more reads */
-    if (undecided == 0 || n < stages[stage])
+    /* every segment clear, or no more reads */
+    if (stage > 0 || n < stages[stage] ||
+        auto_settings_clear_segments(segment, subtype, votes, n_refs,
+                                     clear) == 0)
       break;
+    XMALLOC(first, sizeof(size_t) * n_refs);
+    memcpy(first, votes, sizeof(size_t) * n_refs);
+    memcpy(first_ambiguous, ambiguous, sizeof(first_ambiguous));
+    first_n = n;
   }
   fastq_batch_free(&batch);
   reads_reader_delete(reader);
   reference_set_delete(refs);
+  /* the votes the choice is made from, and the reads they come from, by
+     segment */
+  size_t *decision, segment_reads[SEGMENTS_N + 1];
+  XMALLOC(decision, sizeof(size_t) * n_refs);
+  memcpy(decision, votes, sizeof(size_t) * n_refs);
+  for (int s = 0; s <= SEGMENTS_N; s++)
+    segment_reads[s] = n;
+  if (first != NULL) {
+    auto_settings_keep_clear_votes(segment, n_refs, clear, first, decision);
+    for (int s = 1; s <= SEGMENTS_N; s++) {
+      if (clear[s]) {
+        ambiguous[s] = first_ambiguous[s];
+        segment_reads[s] = first_n;
+      }
+    }
+    free(first);
+  }
+  auto_settings_decide_chosen(segment, subtype, decision, n_refs, allowed,
+                              chosen_refs);
   if (types != NULL)
     *types = votes_virus(fa, votes, n_refs);
-  log_references(config, file, segment, subtype, votes, ambiguous, allowed,
-                 chosen_refs, n, logger);
+  log_references(config, file, segment, subtype, decision, ambiguous,
+                 allowed, chosen_refs, segment_reads, logger);
+  free(decision);
   read_agreement_log(&agreement, fa, segment, votes, file, logger);
   read_agreement_free(&agreement);
   subtype_reads_log(&of_subtypes, file, logger);
   if (subtype_reads != NULL)
     *subtype_reads = of_subtypes;
   free(number);
-  bool all = true;
+  /* (nothing to restrict without a reference chosen; with one, the
+     references are restricted even if every one of them is kept, so
+     that the reports name the chosen one) */
+  bool any = false;
   for (size_t i = 0; i < n_refs; i++)
-    if (!allowed[i])
-      all = false;
+    if (chosen_refs[i])
+      any = true;
   free(votes);
   free(segment);
   free(subtype);
-  if (all) {
+  if (!any) {
     free(allowed);
     free(chosen_refs);
     return NULL;

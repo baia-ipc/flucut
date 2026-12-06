@@ -3,6 +3,7 @@
 #include "auto-settings-test.h"
 #include "auto-settings.h"
 #include "reference-decision.h"
+#include "segments.h"
 #include "test.h"
 
 void auto_settings_test(void) {
@@ -185,6 +186,21 @@ void auto_settings_test(void) {
     test_eq_size(auto_settings_decide_references(segment, unknown, follow,
                                                  12, allowed), 1);
     test_assert(allowed[6] && allowed[7] && allowed[8]);
+  }
+  /* the segments without a clear lead, and the votes of the clear ones
+     kept from the first reads: segment 4 is clear, segment 7 is not,
+     segment 1 has one reference */
+  {
+    const int segment[] = {4, 4, 7, 7, 1};
+    const size_t first[] = {90, 5, 30, 30, 9};
+    bool clear[SEGMENTS_N + 1];
+    test_eq_size(auto_settings_clear_segments(segment, NULL, first, 5,
+                                              clear), 1);
+    test_assert(clear[4] && !clear[7] && !clear[1] && !clear[6]);
+    size_t votes[] = {90, 400, 30, 300, 50};
+    auto_settings_keep_clear_votes(segment, 5, clear, first, votes);
+    test_assert(votes[0] == 90 && votes[1] == 5);
+    test_assert(votes[2] == 30 && votes[3] == 300 && votes[4] == 50);
   }
   test_eq(auto_settings_max_errors(0.01), AUTO_MAX_ERRORS_LOW, double,
           "%g");

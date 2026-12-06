@@ -651,8 +651,10 @@ and the NA, of its subtype), are kept with it; a segment with too few
 votes which follows the clear ones keeps all the references of their
 subtype (lines 35–36). A sample far from every reference of a segment
 splits its votes among several of them, each close to its reads in
-other places, and its probes are placed on any of them. If a segment has too few votes, the count is
-extended once, to up to 20,000 reads (lines 7–8). The kept references
+other places, and its probes are placed on any of them. If a segment is
+not clear in the first 2000 reads, the count is extended once, to up to
+20,000 reads, for the segments not clear: the clear segments keep the
+votes of the first 2000 reads (lines 6–8, 14 and 23). The kept references
 of a segment count as one segment afterwards: a read is not split
 between two of them (CONTINUOUS, A4), and
 the row of the segment in the reports sums them on the positions of the
@@ -681,16 +683,16 @@ CLOSEST_REFERENCES(file)
  3  if undecided_segments ≠ ∅
  4      votes = [0, 0, 0, ...] // for each R in refs
  5      n = 0 // reads used
- 6      too_few = 1 // segments with too few votes (init to 1 so first stage runs)
+ 6      unclear = 1; done = ∅ // segments not clear (1: the first stage runs); segments clear in the first stage
  7      for each limit in ⟨2000, 20000⟩
- 8          if too_few > 0 and n < n_reads(file)
+ 8          if unclear > 0 and n < n_reads(file)
  9              while n < min(limit, n_reads(file))
 10                  INC(n); r = nth read in file
 11                  for j = 1 to 8 // probes evenly spaced along the read
 12                      o = ⌊ (length(r) − P) · (2j − 1) / 16 ⌋
 13                      hr = LOCATE_SEEDED(r[o + 1:o + P]) // finds where probe lies in ref (→ A10)
                         // hr.ambiguous = another reference matches as well
-14                      INC(votes[hr.ref]) if hr ≠ NIL and not hr.ambiguous
+14                      INC(votes[hr.ref]) if hr ≠ NIL and not hr.ambiguous and segment(hr.ref) ∉ done
 15              // the subtype of a segment: the votes of its references counted together
                 clear = ∅
 16              for each segment s in undecided_segments
@@ -707,7 +709,7 @@ CLOSEST_REFERENCES(file)
                 n_clear = [0, 0, 0, ...] // for each subtype
 21              INC(n_clear[lead[s]]) for each s in clear
 22              common = argmax(n_clear) if clear ≠ ∅ else NIL // at a tie: most votes
-23              too_few = 0
+23              unclear = |undecided_segments \ clear|; done = clear
 24              for each segment s in undecided_segments
 25                  if s in clear
 26                      allowed[s] = {pick[s]}
@@ -720,7 +722,7 @@ CLOSEST_REFERENCES(file)
 31                          allowed[s] = {follow} // as the clear segments
 32                      elseif lead_votes ≥ 20
 33                          allowed[s] = {pick[s]} // no clear lead: the leading reference
-34                      else INC(too_few); continue // s keeps all its references
+34                      else continue // s keeps all its references
                     // c: the reference chosen; the references as close are kept with it
                     // pool: lead[s] in the HA and the NA, common after a follow with
                     // lead_votes < 20, any subtype otherwise
@@ -743,7 +745,7 @@ few. For the other segments, with too few votes any of their references
 is possible, so the one of the common subtype is taken. Without a clear lead it takes the one of the
 common subtype only if that reference is a close contender (at least
 half the votes of the leading one); otherwise the reference with most
-votes is used: more reads would not change the shares, and keeping
+votes is used (after the reads up to 20,000): keeping
 all references of such a segment makes a run 45–60% slower (measured
 on two samples in which four segments had no clear lead) and scatters
 the reads over references. References without a known subtype (a
@@ -895,8 +897,9 @@ HA and 42 for the NA in each cell):
 | 32,000 reads, scarce NA | HA | 48 | 48 | 48 | 48 | 9 |
 | | NA | 41 | 20 | 0 | 0 | 0 |
 
-A sample of 3200 and one of 32,000 reads give the same, as the first
-2000 reads are counted in both; a minor strain at 1% has two or three
+flucut counts the first 2000 reads; the series with 20,000 counted
+shows the rule at a larger count. A sample of 3200 and one of 32,000
+reads give the same, as the first 2000 reads are counted in both; a minor strain at 1% has two or three
 reads of the HA among them, fewer than the 3 required in most samples.
 With 20,000 reads counted, 2% is always seen and 1% rarely, as it lies
 at the share threshold. In 104 sequenced samples (37 Nanopore runs, the
@@ -907,8 +910,8 @@ Limits. Two viruses of the same subtype are not told apart. The other
 six segments are not looked at: with the per-reference form of the
 statistic, their excess in samples of one strain is as large as in
 mixes (`studies/subtype_reads`). The reads are those the references are
-chosen from, the first 2000 of the first file of a sample (20,000 if a
-segment has too few votes), so the smallest fraction seen depends on
+chosen from, the first 2000 of the first file of a sample (also where
+a segment reads on to choose its reference), so the smallest fraction seen depends on
 how many reads of the HA and of the NA that file begins with. The
 probes of a short read overlap, and those of a read from a stretch
 where its virus is closer to another subtype vote alike: the

@@ -426,7 +426,7 @@ the closest references of each segment avoids scattering the reads and inflating
 internal priming.
 
 The choice is made from the first 2000 reads of the first file of the
-barcode. Eight probes are taken along each read and located in the
+barcode (a segment without a clear lead in them reads on, see below). Eight probes are taken along each read and located in the
 references. A probe votes for the reference it is located in, unless a reference of
 another segment or subtype matches it as well: such a probe tells
 nothing, and does not vote. Several references of one segment and
@@ -449,7 +449,10 @@ reference with most votes leads.
 A segment is clear if its leader (the subtype with most votes in the
 HA and the NA, the reference with most votes elsewhere) has at least 20
 votes and at least 60% of the votes of the segment; its reference with
-most votes is chosen. The other segments follow the clear ones where they can: a
+most votes is chosen. A segment which is not clear in the first 2000
+reads is decided on more of them: the votes of the reads up to the first
+20,000 are counted for it, while the clear segments keep the choice of
+the first 2000 reads. The segments still not clear follow the clear ones where they can: a
 segment with too few votes takes the reference of the subtype chosen in
 most clear segments, and so does a segment without a clear lead, if
 that reference has at least half the votes of the leading one. The HA
@@ -459,9 +462,8 @@ closest to references of another subtype, e.g. an H5N1 with internal
 genes of low pathogenic viruses), so they are chosen by their own reads
 only.
 Otherwise a segment without a clear lead takes its leading reference
-(in the HA and the NA, the one with most votes of the leading subtype),
-and for a segment with too few votes the reads up to 20,000
-are used as well; if it still has too few, it keeps all its references.
+(in the HA and the NA, the one with most votes of the leading subtype);
+a segment with too few votes keeps all its references.
 
 The references as close to the reads as the chosen one are kept with
 it: those with at least half its votes (in the HA and the NA, of its
@@ -561,7 +563,8 @@ What it does not see:
   subtypes, so the probes of a read of one virus are already divided
   among them. They are not reported;
 - anything beyond the reads counted: the first 2000 reads of the first
-  file of the sample (up to 20,000 if a segment has too few votes), so
+  file of the sample (also where a segment reads on to choose its
+  reference), so
   that a file with few reads of the HA or of the NA says little;
 - samples classified against references of one subtype only (``-r``
   with one reference per segment): there is nothing to count.

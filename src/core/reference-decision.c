@@ -216,8 +216,7 @@ size_t auto_settings_decide_chosen(const int *segment, const int *subtype,
     bool few = false;
     if (!clear) {
       /* as the clear segments, if possible; otherwise the reference of
-         the leading subtype, as more reads would not change the
-         shares; with too few votes there is no choice */
+         the leading subtype; with too few votes there is no choice */
       size_t follow = follow_common(segment, subtype, votes, n, s, best,
                                     common);
       if (follow != SIZE_MAX) {
@@ -239,6 +238,29 @@ size_t auto_settings_decide_chosen(const int *segment, const int *subtype,
       chosen_refs[chosen] = true;
   }
   return undecided;
+}
+
+size_t auto_settings_clear_segments(const int *segment,
+    const int *subtype, const size_t *votes, size_t n, bool *clear) {
+  size_t unclear = 0;
+  clear[0] = false;
+  for (int s = 1; s <= SEGMENTS_N; s++) {
+    int lead;
+    size_t lead_votes, total;
+    clear[s] = false;
+    if (reference_segment_choice(segment, subtype, votes, n, s, &lead,
+                                 &lead_votes, &total, clear + s) !=
+        SIZE_MAX && !clear[s])
+      unclear++;
+  }
+  return unclear;
+}
+
+void auto_settings_keep_clear_votes(const int *segment, size_t n,
+    const bool *clear, const size_t *first, size_t *votes) {
+  for (size_t i = 0; i < n; i++)
+    if (segment[i] > 0 && segment[i] <= SEGMENTS_N && clear[segment[i]])
+      votes[i] = first[i];
 }
 
 bool auto_settings_close(size_t ref_votes, size_t chosen_votes) {

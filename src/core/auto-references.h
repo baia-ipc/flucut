@@ -15,8 +15,8 @@
 #include "trimmer.h"
 #include "virus.h"
 
-/* the reads used at first, and in all if a segment has too few votes in
-   them; the probes taken from each read (see
+/* the reads used at first, and in all for a segment without a clear
+   lead in them; the probes taken from each read (see
    auto_settings_choose_references) */
 #define AUTO_REFERENCE_READS 2000
 #define AUTO_REFERENCE_MORE_READS 20000
@@ -58,14 +58,16 @@
    The HA and the NA never follow: they make the subtype, which the
    other segments do not tell (the internal genes of a reassortant are
    often closest to references of another subtype).
-   Where this does not apply (the HA and the NA, no clear segment,
-   references without a subtype, the reference of the common subtype is
-   not close), a
-   segment without a clear lead takes its reference with most votes
-   (the sample is about as close to other references, and more reads
-   would not change that), and for a segment with too few votes the
-   reads up to AUTO_REFERENCE_MORE_READS are used as well; if it still
-   has too few, it keeps all its references.
+   A segment which is not clear in the first AUTO_REFERENCE_READS reads
+   is decided on the reads up to AUTO_REFERENCE_MORE_READS: their votes
+   are counted for it, while the clear segments keep the votes of the
+   first reads (and so their choice). The rules above then apply to the
+   votes of each segment.
+   Where they do not (the HA and the NA, no clear segment, references
+   without a subtype, the reference of the common subtype is not close),
+   a segment without a clear lead takes its reference with most votes
+   (the sample is about as close to other references), and a segment
+   with too few votes keeps all its references.
 
    The references as close to the reads as the chosen one are kept
    with it: those with at least AUTO_REFERENCE_CLOSE_SHARE of its votes
@@ -83,8 +85,8 @@
    (see amplicon_analyzer_restrict_virus).
 
    <subtype_reads>, unless NULL, is set to the reads of each HA and NA
-   subtype among the reads used (subtype-reads.h), as those of one
-   sample.
+   subtype among the first AUTO_REFERENCE_READS reads (subtype-reads.h),
+   as those of one sample.
 
    <chosen>, unless NULL, is set to a new array (to be freed by the
    caller; NULL where NULL is returned) with a value for each reference:
