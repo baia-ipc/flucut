@@ -186,11 +186,12 @@ const cleavage_counts_t* counter_cleavage(const counter_t *self);
 
 /*
    Read the markers of <chosen> out of the <len> bases of <read> and
-   count them (marker-read.h); <ref>: the reference the read was located
-   on, negative where it was not; <breaks>: where the read does not
-   follow its reference (marker-read.h)
+   count them (marker-read.h), with the anchors of its reference in
+   <anchors>; <ref>: the reference the read was located on, negative
+   where it was not; <breaks>: where the read does not follow its
+   reference (marker-read.h)
 */
-void counter_add_markers(counter_t *self,
+void counter_add_markers(counter_t *self, const marker_anchors_t *anchors,
     const marker_reference_t *const *chosen, long ref,
     const marker_breaks_t *breaks, const char *read, size_t len,
     double max_error_rate);

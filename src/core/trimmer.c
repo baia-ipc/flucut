@@ -51,7 +51,7 @@ trimmer_t* trimmer_new(const trimmer_config_t *config) {
   /* every reference allowed until a sample restricts them */
   self->cleavage = cleavage_anchors_chosen(config->cleavage, NULL);
   if (config->read_markers)
-    marker_anchors_chosen(config->markers, NULL, self->markers);
+    marker_anchors_chosen(config->markers, NULL, NULL, self->markers);
   self->refs = NULL;
   if (config->references != NULL) {
     assert(config->index != NULL);
@@ -83,10 +83,12 @@ void trimmer_restrict_virus(trimmer_t *self, virus_set_t types) {
 void trimmer_restrict_references(trimmer_t *self,
     const reference_selection_t *selection) {
   const bool *allowed = reference_selection_allowed(selection);
+  const bool *chosen = reference_selection_chosen(selection);
   amplicon_analyzer_restrict_references(self->analyzer, selection);
   self->cleavage = cleavage_anchors_chosen(self->config->cleavage, allowed);
   if (self->config->read_markers)
-    marker_anchors_chosen(self->config->markers, allowed, self->markers);
+    marker_anchors_chosen(self->config->markers, allowed, chosen,
+                          self->markers);
 }
 
 void trimmer_delete(trimmer_t *self) {
@@ -357,7 +359,7 @@ static void trim_part(trimmer_t *self, const fastq_batch_t *batch,
             (marker_span_t){cover.from, cover.to - 1};
       }
     }
-    counter_add_markers(counts, self->markers,
+    counter_add_markers(counts, self->config->markers, self->markers,
                         cover.located ? (long)cover.ref : -1, &breaks,
                         seq, len, self->config->probe_error_rate);
   }

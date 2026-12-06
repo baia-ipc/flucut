@@ -461,6 +461,12 @@ keeps all the references of their subtype. A sample far from every
 reference of a segment (e.g. a laboratory strain decades older than
 the references) splits its votes among several of them, each close to
 its reads in other places, and its probes are placed on any of them.
+The kept references of a segment count as one segment: two probes of a
+read on two of them are taken as one stretch of the segment when their
+distance agrees (so the read is not split between them), the markers
+are counted with the chosen reference (:doc:`markers`), and the row of
+the segment in the reports sums the reads of all of them, on the
+positions of the chosen reference.
 The messages (``-v``) give the reference chosen for each segment, with
 its votes, how it was chosen and how many references are kept with it, and how often the probes of one read
 all vote for the same reference, with the number expected if each probe

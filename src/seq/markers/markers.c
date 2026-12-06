@@ -95,6 +95,7 @@ struct marker_anchors_t {
   size_t n_found;
   /* one row of MARKER_N_MARKERS per reference */
   marker_reference_t *refs;
+  int *segment;            /* by reference: its segment (-1: none) */
 };
 
 static marker_reference_t* row(const marker_anchors_t *self, size_t ref) {
@@ -245,6 +246,7 @@ static bool anchors_of(marker_reference_t *out, size_t marker, size_t r,
     *why = "the window of the reference gives no value";
     return false;
   }
+
   out->found = true;
   return true;
 }
@@ -258,6 +260,7 @@ marker_anchors_t* marker_anchors_new(const fasta_t *references,
   self->n_refs = references->n_records;
   XCALLOC(self->refs, self->n_refs * MARKER_N_MARKERS,
           sizeof(marker_reference_t));
+  XCALLOC(self->segment, self->n_refs, sizeof(int));
   size_t longest = 0;
   for (size_t r = 0; r < self->n_refs; r++)
     if (references->records[r].seq_len > longest)
@@ -267,6 +270,7 @@ marker_anchors_t* marker_anchors_new(const fasta_t *references,
   for (size_t r = 0; r < self->n_refs; r++) {
     const fasta_record_t *rec = references->records + r;
     int segment = reference_index_segment(index, r);
+    self->segment[r] = segment;
     marker_reference_t *refs = row(self, r);
     for (size_t m = 0; m < MARKER_N_MARKERS; m++) {
       if (segment < 0 || (size_t)segment != marker_def(m)->segment)
@@ -292,6 +296,7 @@ void marker_anchors_delete(marker_anchors_t *self) {
   if (self == NULL)
     return;
   free(self->refs);
+  free(self->segment);
   free(self);
 }
 
@@ -299,19 +304,42 @@ size_t marker_anchors_n(const marker_anchors_t *self) {
   return self == NULL ? 0 : self->n_found;
 }
 
-void marker_anchors_chosen(const marker_anchors_t *self, const bool *allowed,
+/* fill the empty slots of <out> with the anchors of the reference <r> */
+static void take_anchors(const marker_anchors_t *self, size_t r,
     const marker_reference_t **out) {
+  const marker_reference_t *refs = row(self, r);
+  for (size_t m = 0; m < MARKER_N_MARKERS; m++)
+    if (out[m] == NULL && refs[m].found)
+      out[m] = refs + m;
+}
+
+void marker_anchors_chosen(const marker_anchors_t *self, const bool *allowed,
+    const bool *chosen, const marker_reference_t **out) {
   assert(out != NULL);
   for (size_t m = 0; m < MARKER_N_MARKERS; m++)
     out[m] = NULL;
   if (self == NULL)
     return;
-  for (size_t r = 0; r < self->n_refs; r++) {
-    if (allowed != NULL && !allowed[r])
-      continue;
-    const marker_reference_t *refs = row(self, r);
-    for (size_t m = 0; m < MARKER_N_MARKERS; m++)
-      if (out[m] == NULL && refs[m].found)
-        out[m] = refs + m;
-  }
+  /* the references chosen for their segments first */
+  for (size_t r = 0; r < self->n_refs && chosen != NULL; r++)
+    if (chosen[r])
+      take_anchors(self, r, out);
+  for (size_t r = 0; r < self->n_refs; r++)
+    if (allowed == NULL || allowed[r])
+      take_anchors(self, r, out);
+}
+
+const marker_reference_t* marker_anchors_of(const marker_anchors_t *self,
+    size_t ref, size_t marker) {
+  if (self == NULL || ref >= self->n_refs || marker >= MARKER_N_MARKERS)
+    return NULL;
+  const marker_reference_t *site = row(self, ref) + marker;
+  return site->found ? site : NULL;
+}
+
+bool marker_anchors_on_segment(const marker_anchors_t *self, size_t ref,
+    size_t marker) {
+  return self != NULL && ref < self->n_refs && marker < MARKER_N_MARKERS &&
+         self->segment[ref] >= 0 &&
+         (size_t)self->segment[ref] == marker_def(marker)->segment;
 }

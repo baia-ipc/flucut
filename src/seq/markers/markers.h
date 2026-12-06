@@ -173,17 +173,29 @@ marker_anchors_t* marker_anchors_new(const fasta_t *references,
     const reference_index_t *index, double max_error_rate, Logger *logger);
 
 /*
-   The anchors to use for a sample, among the references <allowed>
-   (NULL: all of them, see auto_settings_choose_references()): <out>,
-   which must have room for MARKER_N_MARKERS pointers, is filled with
-   the anchors of the first allowed reference of the segment of each
-   marker which has them, or NULL where there is none. With the
-   references of several subtypes, the references allowed for a sample
-   are the closest to it (one per segment, or a few as close), so these
-   are the anchors of a reference close to that sample.
+   The anchors of reference to use for a sample, among the references
+   <allowed> (NULL: all of them, see auto_settings_choose_references()):
+   <out>, which must have room for MARKER_N_MARKERS pointers, is filled
+   with the anchors of the reference <chosen> for the segment of each
+   marker (NULL: none chosen) where it has them, else with those of the
+   first allowed reference of that segment which has them, or NULL
+   where there is none. The value and the anchor residues of the
+   reference reported for the marker are those of <out>; each read is
+   searched with the anchors of the reference it is placed on (see
+   marker_anchors_of()).
 */
 void marker_anchors_chosen(const marker_anchors_t *self, const bool *allowed,
-    const marker_reference_t **out);
+    const bool *chosen, const marker_reference_t **out);
+
+/* The anchors of <marker> in the reference <ref>, NULL if it has none
+   (or <self> is NULL) */
+const marker_reference_t* marker_anchors_of(const marker_anchors_t *self,
+    size_t ref, size_t marker);
+
+/* Whether the reference <ref> is of the segment of <marker> (false if
+   <self> is NULL) */
+bool marker_anchors_on_segment(const marker_anchors_t *self, size_t ref,
+    size_t marker);
 
 /* How many (reference, marker) pairs have an anchor */
 size_t marker_anchors_n(const marker_anchors_t *self);

@@ -123,12 +123,16 @@ static bool anchor_agrees(const char *read_aa, const char *reference_aa) {
   return false;
 }
 
-/* read one marker out of a read */
-static void read_marker(const marker_reference_t *site, size_t marker,
-    const char *read, size_t len, const marker_breaks_t *breaks,
-    double max_error_rate, marker_counts_t *counts) {
+/* read one marker out of a read, with the anchors <site> of the
+   reference it is placed on; <reported>: the anchors of the reference
+   reported for the marker */
+static void read_marker(const marker_reference_t *site,
+    const marker_reference_t *reported, size_t marker, const char *read,
+    size_t len, const marker_breaks_t *breaks, double max_error_rate,
+    marker_counts_t *counts) {
   const marker_def_t *def = marker_def(marker);
-  marker_counts_set_reference(counts, marker, site->value, site->anchor_aa);
+  marker_counts_set_reference(counts, marker, reported->value,
+                              reported->anchor_aa);
   marker_counts_searched(counts, marker);
   if (!placed(breaks, site->anchor.ref_pos))
     return;
@@ -166,6 +170,7 @@ static void read_marker(const marker_reference_t *site, size_t marker,
                                 : (long)anchor_hit_len(&hit) + def->offset;
   if (!window_whole(&hit, len, breaks, offset, def->window))
     return;
+
   bool got = def->offset < 0 ?
       anchor_bases_window(&hit, read, len, def->offset, def->window, nt) :
       anchor_bases_after(&hit, read, len, (size_t)def->offset, def->window,
@@ -176,7 +181,8 @@ static void read_marker(const marker_reference_t *site, size_t marker,
     marker_counts_add(counts, marker, value);
 }
 
-void marker_read_sites(const marker_reference_t *const *chosen, long ref,
+void marker_read_sites(const marker_anchors_t *anchors,
+    const marker_reference_t *const *chosen, long ref,
     const marker_breaks_t *breaks, const char *read, size_t len,
     double max_error_rate, marker_counts_t *counts) {
   assert(chosen != NULL);
@@ -187,8 +193,23 @@ void marker_read_sites(const marker_reference_t *const *chosen, long ref,
   for (size_t m = 0; m < MARKER_N_MARKERS; m++) {
     if (chosen[m] == NULL)
       continue;
-    if (ref >= 0 && (size_t)ref != chosen[m]->anchor.ref)
+    /* (the anchors of the reference of the read, at its own positions:
+       the references of a segment differ in length) */
+    const marker_reference_t *site = ref < 0 ? chosen[m] :
+        marker_anchors_of(anchors, (size_t)ref, m);
+    if (site != NULL) {
+      read_marker(site, chosen[m], m, read, len, breaks, max_error_rate,
+                  counts);
       continue;
-    read_marker(chosen[m], m, read, len, breaks, max_error_rate, counts);
+    }
+    /* a reference of the segment without the anchors: the read is
+       searched with those reported, as a read not located (its own
+       positions do not say where they lie) */
+    if (marker_anchors_on_segment(anchors, (size_t)ref, m)) {
+      marker_breaks_t whole = *breaks;
+      whole.n_covered = 0;
+      read_marker(chosen[m], chosen[m], m, read, len, &whole,
+                  max_error_rate, counts);
+    }
   }
 }

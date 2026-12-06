@@ -115,7 +115,7 @@ static void test_anchors(void) {
   /* the three markers whose anchors are in these three references */
   test_eq_size(marker_anchors_n(anchors), 3);
   const marker_reference_t *chosen[MARKER_N_MARKERS];
-  marker_anchors_chosen(anchors, NULL, chosen);
+  marker_anchors_chosen(anchors, NULL, NULL, chosen);
   test_assert(chosen[MARKER_PB2_627] != NULL);
   test_assert(chosen[MARKER_NS1_TAIL] != NULL);
   test_assert(chosen[MARKER_NA_STALK] != NULL);
@@ -130,7 +130,7 @@ static void test_anchors(void) {
   test_eq_str(chosen[MARKER_NA_STALK]->value, "54");
   /* only the references allowed are used */
   bool allowed[N_SEQS] = { false, true, true };
-  marker_anchors_chosen(anchors, allowed, chosen);
+  marker_anchors_chosen(anchors, allowed, NULL, chosen);
   test_assert(chosen[MARKER_PB2_627] == NULL);
   test_assert(chosen[MARKER_NS1_TAIL] != NULL);
   marker_anchors_delete(anchors);
@@ -143,7 +143,8 @@ static void test_anchors(void) {
 
 /* count <n> reads of <seq>, and of its reverse complement, located on
    the reference <ref>, with the junction <junction> (-1: none) */
-static void read_n_at(const marker_reference_t *const *chosen, long ref,
+static void read_n_at(const marker_anchors_t *anchors,
+    const marker_reference_t *const *chosen, long ref,
     long junction, const char *seq, size_t n, marker_counts_t *counts) {
   char rc[512];
   size_t len = strlen(seq);
@@ -151,14 +152,15 @@ static void read_n_at(const marker_reference_t *const *chosen, long ref,
                             .n_cuts = junction < 0 ? 0 : 1};
   reverse_complement(seq, len, rc);
   for (size_t i = 0; i < n; i++) {
-    marker_read_sites(chosen, ref, &breaks, seq, len, 0.2, counts);
-    marker_read_sites(chosen, ref, &breaks, rc, len, 0.2, counts);
+    marker_read_sites(anchors, chosen, ref, &breaks, seq, len, 0.2, counts);
+    marker_read_sites(anchors, chosen, ref, &breaks, rc, len, 0.2, counts);
   }
 }
 
-static void read_n(const marker_reference_t *const *chosen, long ref,
+static void read_n(const marker_anchors_t *anchors,
+    const marker_reference_t *const *chosen, long ref,
     const char *seq, size_t n, marker_counts_t *counts) {
-  read_n_at(chosen, ref, -1, seq, n, counts);
+  read_n_at(anchors, chosen, ref, -1, seq, n, counts);
 }
 
 static void test_reads(void) {
@@ -166,13 +168,13 @@ static void test_reads(void) {
   reference_index_t *ix = reference_index_new(fa);
   marker_anchors_t *anchors = marker_anchors_new(fa, ix, 0.2, NULL);
   const marker_reference_t *chosen[MARKER_N_MARKERS];
-  marker_anchors_chosen(anchors, NULL, chosen);
+  marker_anchors_chosen(anchors, NULL, NULL, chosen);
   marker_counts_t c;
   marker_counts_clear(&c);
   /* 45 reads carrying the residue of the reference and 5 carrying the
      other one, each read in both orientations */
-  read_n(chosen, 0, PB2_627E, 45, &c);
-  read_n(chosen, 0, PB2_627K, 5, &c);
+  read_n(anchors, chosen, 0, PB2_627E, 45, &c);
+  read_n(anchors, chosen, 0, PB2_627K, 5, &c);
   test_eq_size(marker_counts_reads(&c, MARKER_PB2_627), 100);
   marker_result_t r;
   marker_result_of(&c, MARKER_PB2_627, &r);
@@ -205,12 +207,12 @@ static void test_reads(void) {
   /* a read located on another reference is not searched for a marker
      of this one */
   marker_counts_clear(&c);
-  read_n(chosen, 2, PB2_627E, 10, &c);
+  read_n(anchors, chosen, 2, PB2_627E, 10, &c);
   marker_result_of(&c, MARKER_PB2_627, &r);
   test_eq_size(r.searched, 0);
   /* a read which is not located is searched for every marker */
   marker_counts_clear(&c);
-  read_n(chosen, -1, PB2_627E, 5, &c);
+  read_n(anchors, chosen, -1, PB2_627E, 5, &c);
   marker_result_of(&c, MARKER_PB2_627, &r);
   test_eq_size(r.searched, 10);
   test_eq_size(r.reads, 10);
@@ -255,7 +257,8 @@ static void test_reads(void) {
   long at = (long)strlen(PB2_HEAD) + 3;   /* the first base of the anchor */
   marker_breaks_t at_anchor = {.cuts = &at, .n_cuts = 1};
   for (size_t i = 0; i < 30; i++)
-    marker_read_sites(chosen, 0, &at_anchor, PB2_627E, pb2_len, 0.2, &c);
+    marker_read_sites(anchors, chosen, 0, &at_anchor, PB2_627E, pb2_len,
+                      0.2, &c);
   marker_result_of(&c, MARKER_PB2_627, &r);
   test_eq_size(r.searched, 30);
   /* the window lies before the junction and the anchor after it: no
@@ -267,7 +270,7 @@ static void test_reads(void) {
   long past = (long)pb2_len;
   marker_breaks_t beyond = {.cuts = &past, .n_cuts = 1};
   for (size_t i = 0; i < 30; i++)
-    marker_read_sites(chosen, 0, &beyond, PB2_627E, pb2_len, 0.2, &c);
+    marker_read_sites(anchors, chosen, 0, &beyond, PB2_627E, pb2_len, 0.2, &c);
   marker_result_of(&c, MARKER_PB2_627, &r);
   test_eq_size(r.reads, 30);
   test_eq_str(r.value, "E");
@@ -279,7 +282,7 @@ static void test_reads(void) {
   marker_span_t primer = {at_primer, at_primer + 2};
   marker_breaks_t inside = {.blocked = &primer, .n_blocked = 1};
   for (size_t i = 0; i < 30; i++)
-    marker_read_sites(chosen, 0, &inside, PB2_627E, pb2_len, 0.2, &c);
+    marker_read_sites(anchors, chosen, 0, &inside, PB2_627E, pb2_len, 0.2, &c);
   marker_result_of(&c, MARKER_PB2_627, &r);
   test_eq_size(r.searched, 30);
   test_eq_size(r.reads, 0);
@@ -306,15 +309,15 @@ static void test_reads(void) {
   marker_breaks_t located_rc = located;
   located_rc.read_from = (long)pos - kept - (long)pb2_len;
   marker_counts_clear(&c);
-  marker_read_sites(chosen, 0, &located, longread, pos, 0.2, &c);
-  marker_read_sites(chosen, 0, &located_rc, longrc, pos, 0.2, &c);
+  marker_read_sites(anchors, chosen, 0, &located, longread, pos, 0.2, &c);
+  marker_read_sites(anchors, chosen, 0, &located_rc, longrc, pos, 0.2, &c);
   marker_result_of(&c, MARKER_PB2_627, &r);
   test_eq_size(r.value_reads, 2);
   test_eq_str(r.value, "E");
   /* not located: the whole read is searched, and the first copy read */
   marker_breaks_t unplaced = {.n_covered = 0};
   marker_counts_clear(&c);
-  marker_read_sites(chosen, 0, &unplaced, longread, pos, 0.2, &c);
+  marker_read_sites(anchors, chosen, 0, &unplaced, longread, pos, 0.2, &c);
   marker_result_of(&c, MARKER_PB2_627, &r);
   test_eq_size(r.reads, 1);
   test_eq_str(r.value, "K");
@@ -323,19 +326,19 @@ static void test_reads(void) {
   marker_breaks_t misplaced = located;
   misplaced.read_from = 200;
   marker_counts_clear(&c);
-  marker_read_sites(chosen, 0, &misplaced, longread, pos, 0.2, &c);
+  marker_read_sites(anchors, chosen, 0, &misplaced, longread, pos, 0.2, &c);
   marker_result_of(&c, MARKER_PB2_627, &r);
   test_eq_size(r.reads, 1);
 
   /* the C-terminus of a protein, and the length of a stretch, read in
      both orientations */
   marker_counts_clear(&c);
-  read_n(chosen, 1, NS1_SEQ, 20, &c);
+  read_n(anchors, chosen, 1, NS1_SEQ, 20, &c);
   marker_result_of(&c, MARKER_NS1_TAIL, &r);
   test_eq_str(r.value, "EKK*");
   test_eq_size(r.reads, 40);
   marker_counts_clear(&c);
-  read_n(chosen, 2, NA_SEQ, 20, &c);
+  read_n(anchors, chosen, 2, NA_SEQ, 20, &c);
   marker_result_of(&c, MARKER_NA_STALK, &r);
   test_eq_str(r.value, "54");
   test_eq_size(r.reads, 40);
@@ -345,6 +348,67 @@ static void test_reads(void) {
   reference_index_delete(ix);
   free(fa->records);
   free(fa);
+}
+
+/* --- a segment kept as several references --- */
+
+/* the reads of a sample are placed on any of the references kept for a
+   segment: a read on another one than the reference reported is read
+   with the anchors of its own reference, at its own positions (here 150
+   bases farther, beyond the slack of the placement), and gives the
+   residue of the sample against the reference reported; a read on a
+   reference of the segment without the anchor is read as one not
+   located */
+static void test_sibling_references(void) {
+  static char shifted[512], broken[512];
+  char prefix[151];
+  for (size_t i = 0; i < 150; i++)
+    prefix[i] = "ACGT"[(i * 7 + i / 5) % 4];
+  prefix[150] = '\0';
+  snprintf(shifted, sizeof(shifted), "%s%s", prefix, PB2_627K);
+  /* (no QSRMQFSS: the anchor is not in it) */
+  snprintf(broken, sizeof(broken), "%s%s%s", PB2_HEAD "GAA",
+           "GCTGCTGCTGCTGCTGCTGCTGCT", PB2_TAIL);
+  const char *seqs[3] = {PB2_627E, shifted, broken};
+  fasta_record_t recs[3];
+  for (size_t i = 0; i < 3; i++)
+    recs[i] = (fasta_record_t){(char *)"ref", (char *)DESCS[0],
+                               (char *)seqs[i], strlen(seqs[i])};
+  fasta_t fa = {recs, 3};
+  reference_index_t *ix = reference_index_new(&fa);
+  marker_anchors_t *anchors = marker_anchors_new(&fa, ix, 0.2, NULL);
+  const bool chosen_refs[3] = {true, false, false};
+  const marker_reference_t *chosen[MARKER_N_MARKERS];
+  marker_anchors_chosen(anchors, NULL, chosen_refs, chosen);
+  test_assert(chosen[MARKER_PB2_627] == marker_anchors_of(anchors, 0,
+                                                          MARKER_PB2_627));
+  test_assert(marker_anchors_of(anchors, 1, MARKER_PB2_627) != NULL);
+  test_assert(marker_anchors_of(anchors, 2, MARKER_PB2_627) == NULL);
+  /* a read carrying E, placed on the second reference */
+  size_t len = strlen(PB2_627E);
+  marker_span_t on_shifted = {150, 150 + (long)len - 1};
+  marker_breaks_t breaks = {.covered = &on_shifted, .n_covered = 1,
+                            .read_from = 0};
+  marker_counts_t c;
+  marker_counts_clear(&c);
+  for (size_t i = 0; i < 20; i++)
+    marker_read_sites(anchors, chosen, 1, &breaks, PB2_627E, len, 0.2, &c);
+  marker_result_t r;
+  marker_result_of(&c, MARKER_PB2_627, &r);
+  test_eq_size(r.searched, 20);
+  test_eq_size(r.reads, 20);
+  test_eq_str(r.value, "E");
+  test_eq_str(r.reference_value, "E");
+  /* on the third one, which has no anchor */
+  marker_span_t on_broken = {0, (long)len - 1};
+  breaks.covered = &on_broken;
+  marker_counts_clear(&c);
+  for (size_t i = 0; i < 20; i++)
+    marker_read_sites(anchors, chosen, 2, &breaks, PB2_627E, len, 0.2, &c);
+  marker_result_of(&c, MARKER_PB2_627, &r);
+  test_eq_size(r.reads, 20);
+  marker_anchors_delete(anchors);
+  reference_index_delete(ix);
 }
 
 /* --- merged, saved and loaded --- */
@@ -419,6 +483,7 @@ void markers_test(void) {
   test_values();
   test_anchors();
   test_reads();
+  test_sibling_references();
   test_save_load();
   test_overflow();
 }

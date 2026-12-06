@@ -615,12 +615,12 @@ const subtype_reads_t* counter_subtype_reads(const counter_t *self) {
   return &self->subtype_reads;
 }
 
-void counter_add_markers(counter_t *self,
+void counter_add_markers(counter_t *self, const marker_anchors_t *anchors,
     const marker_reference_t *const *chosen, long ref,
     const marker_breaks_t *breaks, const char *read, size_t len,
     double max_error_rate) {
   assert(self != NULL);
-  marker_read_sites(chosen, ref, breaks, read, len, max_error_rate,
+  marker_read_sites(anchors, chosen, ref, breaks, read, len, max_error_rate,
                     &self->markers);
 }
 

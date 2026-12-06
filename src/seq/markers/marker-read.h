@@ -4,9 +4,10 @@
    Reading the markers (markers.h) out of one read.
 
    Which reads are read is left to the caller: a read located on a
-   reference, of either platform, is read for the markers of that
-   reference only, and near where the read covers them; one placed on
-   no segment is not read.
+   reference, of either platform, is read for the markers of the
+   segment of that reference only, with the anchors of that reference
+   and near where the read covers them; one placed on no segment is not
+   read.
 */
 
 #ifndef MARKER_READ_H
@@ -20,12 +21,18 @@
    Read the markers of <chosen> (MARKER_N_MARKERS anchors, NULL where
    the sample has none, see marker_anchors_chosen()) out of the <len>
    bases of <read>, with at most <max_error_rate> of its length as
-   errors in an anchor, and count them in <counts>.
+   errors in an anchor, and count them in <counts>. The reference
+   residues reported are those of <chosen>.
 
-   <ref>: the reference the read was located on, so that only the
-   markers taken from it are looked for; negative where the read was
-   not located (flucut does not read such a read; the tests do), and
-   then every marker is.
+   <ref>: the reference the read was located on. Only the markers of
+   its segment are looked for, with the anchors of that reference in
+   <anchors> (marker_anchors_of()): the reads of a sample are placed on
+   any of the references kept for its segment, and the positions of an
+   anchor differ between them. A read whose reference, of the segment,
+   has no anchor for a marker is read with those of <chosen>, in the
+   whole read, as a read not located. Negative where the read was not
+   located (flucut does not read such a read; the tests do): then
+   every marker of <chosen> is, with its anchors.
 
    <breaks>: where the read does not follow its reference. A marker is
    read only from a stretch which has none of them, because the bases
@@ -76,7 +83,8 @@ typedef struct {
   long read_from;
 } marker_breaks_t;
 
-void marker_read_sites(const marker_reference_t *const *chosen, long ref,
+void marker_read_sites(const marker_anchors_t *anchors,
+    const marker_reference_t *const *chosen, long ref,
     const marker_breaks_t *breaks, const char *read, size_t len,
     double max_error_rate, marker_counts_t *counts);
 

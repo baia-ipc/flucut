@@ -356,9 +356,16 @@ Which reads are read
 ....................
 
 A read of a whole amplicon (Nanopore) is located on a reference, so only
-the markers of that reference are looked for in it, and each anchor
-first near where the read's place on the reference puts it (the whole
-read is searched only if it is not found there). A Nanopore read placed
+the markers of that reference's segment are looked for in it, and each
+anchor first near where the read's place on the reference puts it (the
+whole read is searched only if it is not found there). A segment can
+keep several references close to the sample (see *The built-in
+references* in :doc:`internal_priming`), and its reads are placed on any of
+them: a read is searched with the anchors of the reference it lies on,
+and its value is counted with the reference chosen for the segment, so
+that the reads of all the kept references add up to one count. If the
+read's reference lacks an anchor of the marker, the whole read is
+searched with the anchors of the chosen reference. A Nanopore read placed
 on no segment gives no marker, as it gives no cleavage site: what it is
 a read of is not known. A read of a fragment (Illumina) which covers a
 marker usually carries no primer and is not located at all: every marker
