@@ -355,9 +355,40 @@ static void test_two_references(void) {
   delete_logger(logger);
 }
 
+/* the reads of the HA placed on references of two subtypes: the row of
+   the HA sums those of the subtype of its reference only */
+static void test_two_subtypes(void) {
+  Logger *logger = new_logger(stderr, LOG_ERROR);
+  scheme_t *sc = scheme_new_builtin("mbt", logger);
+  static char seq[1001];
+  memset(seq, 'A', 1000);
+  char *h5 = (char *)"Influenza A virus (A/test/2020(H5N1)) segment 4 "
+                     "hemagglutinin (HA) gene, complete cds";
+  char *h9 = (char *)"Influenza A virus (A/test/2020(H9N2)) segment 4 "
+                     "hemagglutinin (HA) gene, complete cds";
+  fasta_record_t recs[3] = {{"ha1", h5, seq, 1000}, {"ha2", h5, seq, 1000},
+                            {"ha3", h9, seq, 1000}};
+  fasta_t refs = {recs, 3};
+  counter_t *c = counter_new(sc, &refs);
+  add_full_reads(c, 0, 30);
+  add_full_reads(c, 1, 25);
+  add_full_reads(c, 2, 10);
+  qc_summary_t qc;
+  qc_summary(&refs, c, 0, &qc);
+  const qc_segment_t *ha = qc.segments + 4;
+  test_assert(ha->found);
+  test_eq_size(ha->ref, 0);
+  test_eq_size(ha->n_refs, 2);
+  test_eq_size(ha->complete, 55);
+  counter_delete(c);
+  scheme_delete(sc);
+  delete_logger(logger);
+}
+
 void qc_summary_test(void) {
   chosen_references_test();
   test_two_references();
+  test_two_subtypes();
   char subtype[QC_SUBTYPE_SIZE];
   qc_subtype(VIRUS_A, "H5N1", "H5N1", subtype);
   test_eq_str(subtype, "H5N1");
