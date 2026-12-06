@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "alloc.h"
+#include "counter-add.h"
 #include "logger.h"
 #include "report.h"
 #include "segments.h"

@@ -7,6 +7,8 @@
 #include "alloc.h"
 #include "counter-test.h"
 #include "counter.h"
+#include "counter-save.h"
+#include "counter-add.h"
 #include "logger.h"
 #include "test.h"
 

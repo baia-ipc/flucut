@@ -8,6 +8,7 @@
 #include "amplicon.h"
 #include "chimera.h"
 #include "counter.h"
+#include "counter-add.h"
 #include "fastq-reader.h"
 #include "fastq-writer.h"
 #include "lengths.h"

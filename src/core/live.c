@@ -15,6 +15,7 @@
 #include "alloc.h"
 #include "auto-references.h"
 #include "counter.h"
+#include "counter-add.h"
 #include "file.h"
 #include "group-state.h"
 #include "input-groups.h"

@@ -2478,7 +2478,7 @@ after its position with most reads (lines 12–13), and lists the sites,
 the most used first (line 17). Two primers at one place give two sites,
 each with its own reads.
 
-> **Source:** `count_end` in `src/analysis/counter.c`; `add_sites` in
+> **Source:** `count_end` in `src/analysis/counter-add.c`; `add_sites` in
 > `src/reports/report.c`
 
 ![Starts of internally primed reads, clustered into sites](figures/sites.svg)
@@ -2545,7 +2545,7 @@ internally primed amplicons and of genomes with a deletion are (lines
 instead: the bins with at least 2% of the amplicons that are higher than
 their neighbours (lines 3–5).
 
-> **Source:** `count_length` in `src/analysis/counter.c`; `src/analysis/lengths.c`
+> **Source:** `count_length` in `src/analysis/counter-add.c`; `src/analysis/lengths.c`
 
 ![Histogram of the lengths of the complete amplicons of a segment](figures/lengths.svg)
 
@@ -2637,7 +2637,7 @@ by strand (lines 48–50). An internal priming site shows in the coverage
 plot as a step in the depth of the internal category, up at the 5′ end
 and down at the 3′ end.
 
-> **Source:** `count_cover` in `src/analysis/counter.c`
+> **Source:** `count_cover` in `src/analysis/counter-add.c`
 
 ![Spans of reads by origin and the depth they give](figures/coverage.svg)
 
@@ -3994,7 +3994,7 @@ inside and adapters (lines 8–12), the origin and the primer of each end
 sites, lengths and coverage profiles (lines 16–18). Line 19 counts the
 reads the references place on a segment.
 
-> **Source:** `src/analysis/counter.c`
+> **Source:** `src/analysis/counter.c`, `src/analysis/counter-add.c`
 
 > **Called from:** FLUCUT_RUN (A1)
 
@@ -4266,7 +4266,7 @@ clipped to the reference (lines 1–2), by adding 1 where it begins and 1
 where it ends (lines 4–5): the depth is later a prefix sum, and no read
 needs to be stored.
 
-> **Source:** `count_cover`, `add_span` in `src/analysis/counter.c`
+> **Source:** `count_cover`, `add_span` in `src/analysis/counter-add.c`
 
 > **Called from:** COVER (A17)
 

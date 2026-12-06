@@ -6,6 +6,7 @@
 #include <string.h>
 #include <unistd.h>
 #include "alloc.h"
+#include "counter-save.h"
 #include "file.h"
 #include "group-state.h"
 #include "report.h"

@@ -490,7 +490,7 @@ In the code
    * - ``src/core/trimmer.c``
      - which reads are read, per platform, and the junction of a read
        with an internal deletion
-   * - ``src/analysis/counter.c``
+   * - ``src/analysis/counter.c``, ``src/analysis/counter-save.c``
      - the values of a group of input files, merged over the threads and
        saved for ``--resume``
    * - ``src/reports/json/json-markers.c``,

@@ -470,6 +470,6 @@ In the code
      - the motifs counted over the reads of a sample, and what they say
    * - ``src/core/trimmer.c``
      - which reads are read, per platform (``read_cleavage_site()``)
-   * - ``src/analysis/counter.c``
+   * - ``src/analysis/counter.c``, ``src/analysis/counter-save.c``
      - the motifs of a group of input files, merged over the threads and
        saved for ``--resume``

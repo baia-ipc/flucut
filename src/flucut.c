@@ -26,6 +26,7 @@
 #include "builtin-references.h"
 #include "markers.h"
 #include "counter.h"
+#include "counter-add.h"
 #include "fasta.h"
 #include "file.h"
 #include "group-state.h"
