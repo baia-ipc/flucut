@@ -63,26 +63,6 @@ typedef struct {
    not from an alignment (read-cover.h) */
 #define MARKER_PLACEMENT_SLACK 100
 
-/*
-   The second anchor of a span marker, in a read which carries the first
-   one but not the second within the errors allowed, is looked for once
-   more where the reference puts it: between these shares of the
-   distance between the two anchors in the reference, counted from the
-   match of the first anchor, and with these errors as a share of its
-   length. A sample whose own peptide differs from that of every
-   reference by more than the usual errors is read that way; the
-   position is what keeps a match of so many errors from being a chance
-   one, so the wider search is made nowhere else in the read.
-
-   The window accepts a stretch a quarter shorter or a quarter longer
-   than the one of the reference, which covers the deletions a stalk
-   carries (60 bases of 429 in the neuraminidase of poultry-adapted
-   viruses) together with the indels of a long read.
-*/
-#define MARKER_SPAN_NEAREST 0.75
-#define MARKER_SPAN_FARTHEST 1.25
-#define MARKER_SPAN_ERROR_RATE 0.33
-
 typedef struct {
   const long *cuts;                /* in the read */
   size_t n_cuts;

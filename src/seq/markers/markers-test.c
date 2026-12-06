@@ -317,35 +317,6 @@ static void test_reads(void) {
   test_eq_size(r.reads, 40);
   test_assert(!r.differs_from_reference);
 
-  /* the second anchor of a span marker (NA-stalk is the only one of
-     the table) in a sample whose own peptide differs from that of the
-     reference in seven of the 24 bases: more than the errors a read is
-     searched with, so the anchor is found only where the reference
-     puts it, which is where the stretch between the two anchors is
-     between three quarters and five quarters of the one of the
-     reference */
-  marker_counts_clear(&c);
-  read_n(anchors, chosen, 2, NA_SHORTER_STALK, 20, &c);
-  marker_result_of(&c, MARKER_NA_STALK, &r);
-  test_eq_str(r.value, "42");
-  test_eq_size(r.reads, 40);
-  test_assert(r.differs_from_reference);
-  /* the same anchor nearer to the first one than any stalk reaches: a
-     match there is not the anchor, and is not taken */
-  marker_counts_clear(&c);
-  read_n(anchors, chosen, 2, NA_ANCHOR_TOO_NEAR, 20, &c);
-  marker_result_of(&c, MARKER_NA_STALK, &r);
-  test_eq_size(r.searched, 40);
-  test_eq_size(r.reads, 0);
-  /* a read without the first anchor: nothing says where the second one
-     should lie, and the read gives no value */
-  marker_counts_clear(&c);
-  read_n(anchors, chosen, 2, NA_NO_FIRST_ANCHOR, 20, &c);
-  marker_result_of(&c, MARKER_NA_STALK, &r);
-  test_eq_size(r.searched, 40);
-  test_eq_size(r.reads, 0);
-  test_eq_size(r.anchor_reads, 0);
-
   marker_anchors_delete(anchors);
   reference_index_delete(ix);
   free(fa->records);
