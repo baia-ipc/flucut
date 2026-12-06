@@ -7,8 +7,8 @@ description: >-
 virus: A
 samples: samples.tsv
 resources:
-  # the ways the reads were trimmed (the arms of trimmings_dir)
-  trimmings: trimmings.tsv
+  # the seven ways the reads were trimmed (the arms)
+  trimmings: code/datasets/public_h5n1_runs/trimmings.tsv
   # the two forms of the Uni12 primer, which primes the 5' (left) end of
   # every amplicon of these runs
   left_primer: references/public_h5n1_runs/uni12.fasta

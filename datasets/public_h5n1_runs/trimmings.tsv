@@ -1,0 +1,8 @@
+arm	program	references	options
+flucut	flucut	builtin_references	default options
+flucut-r-off	flucut		-r off
+flucut-isolate	flucut	isolate	-r (the eight records of the isolate)
+flucut-references	flucut	complete_genome	-r (the complete genome QB222556-QB222563)
+cutadapt	cutadapt		-j 4 -e 0.2 --revcomp -n 2 -m 1 -g AGCRAAAGCAGG -a CCTTGTTTCTACTGATCACGCGT
+bbduk	bbduk		ref=primers k=12 mink=8 hdist=2 rcomp=t; ktrim=l restrictleft=100, then ktrim=r restrictright=100 minlen=1
+irma-core	irma-core		trimmer -P primers --p-kmer-length 12 --p-fuzzy --p-restrict 120
