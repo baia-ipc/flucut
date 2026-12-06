@@ -20,6 +20,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from figures import BLUE, GREY, INK, ORANGE, save
+from site_distribution import FAR_LABEL, NEAR, NEAR_LABEL
 from studylib.tables import read_frame
 
 def style(axis) -> None:
@@ -38,8 +39,7 @@ def site_panels(left, right, results: str, letters: str = "AB") -> None:
 
   # (A) the measure of site_agreement.tsv, by distance class
   big = listed[listed.reads_mapping >= 50]
-  for name, colour in (("beyond 60 bases", BLUE),
-                       ("within 60 bases of the terminus", ORANGE)):
+  for name, colour in ((FAR_LABEL, BLUE), (NEAR_LABEL, ORANGE)):
     part = big[big.place == name]
     ratio = np.sort((part.reads_flucut / part.reads_mapping).clip(
         1e-3, 10))
@@ -62,8 +62,8 @@ def site_panels(left, right, results: str, letters: str = "AB") -> None:
   # (B) read by read
   big = sites[sites.ends_mapping >= 50]
   for name, colour, part in (
-          ("beyond 60 bases", BLUE, big[big.mapping_distance > 60]),
-          ("within 60 bases", ORANGE, big[big.mapping_distance <= 60])):
+          (FAR_LABEL, BLUE, big[big.mapping_distance > NEAR]),
+          (NEAR_LABEL, ORANGE, big[big.mapping_distance <= NEAR])):
     right.scatter(part.ends_mapping, part.found_share * 100, s=6,
                   color=colour, alpha=0.4, linewidths=0,
                   label=f"{name} ({len(part):,} sites)")
