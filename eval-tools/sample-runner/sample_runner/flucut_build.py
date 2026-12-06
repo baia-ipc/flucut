@@ -64,8 +64,10 @@ def _newest(paths: tuple) -> float:
     newest = 0.0
     for name in paths:
         top = os.path.join(REPOSITORY, name)
-        walk = [(top, [], [""])] if os.path.isfile(top) else os.walk(top)
-        for here, _, files in walk:
+        if os.path.isfile(top):
+            newest = max(newest, os.path.getmtime(top))
+            continue
+        for here, _, files in os.walk(top):
             for f in files:
                 newest = max(newest, os.path.getmtime(os.path.join(here, f)))
     return newest

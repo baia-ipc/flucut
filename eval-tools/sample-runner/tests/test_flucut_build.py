@@ -51,6 +51,22 @@ def test_default_build_names_the_commit(dataset, tmp_path, monkeypatch):
     assert record["version"] == "flucut 9" and len(record["sha256"]) == 16
 
 
+def test_a_file_among_the_build_inputs_is_checked(dataset, tmp_path,
+                                                  monkeypatch):
+    repo, program = small_repository(tmp_path)
+    (repo / "Makefile").write_text("all:\n")
+    git(repo, "add", "Makefile")
+    git(repo, "commit", "-q", "-m", "y")
+    monkeypatch.setattr(flucut_build, "REPOSITORY", str(repo))
+    ds = default_dataset(dataset)
+    os.utime(repo / "src" / "a.c", (1, 1))
+    os.utime(repo / "Makefile", (1, 1))
+    assert flucut_build.describe_build(str(program), ds)["dirty"] is False
+    os.utime(repo / "Makefile", None)
+    os.utime(program, (1, 1))
+    assert flucut_build.describe_build(str(program), ds)["dirty"] is True
+
+
 def test_changed_sources_make_the_build_dirty(dataset, tmp_path,
                                               monkeypatch):
     repo, program = small_repository(tmp_path)
