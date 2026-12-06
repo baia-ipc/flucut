@@ -72,7 +72,7 @@ isolate), `sheet_residue` the one the sample sheet gives.
 | name | content |
 |---|---|
 | `reference_panel` | flucut's built-in influenza A reference set (`references/inhouse_nanopore/segment_references/`) |
-| `posthoc_reference_panel` | the reference set flucut-posthoc mapped the reads to (`references/inhouse_nanopore/segment_references/`), in whose coordinates its deletion junctions are given |
+| `classifier_reference_panel` | the 40-record influenza A set the deletion junctions are given on (`references/inhouse_nanopore/segment_references/`) |
 | `consensus_changes` | the consensus positions that differ between raw reads and flucut (`trimming`) and between all reads and full templates only (`deletion_reads`), one row per position, with the markers whose window holds it; residues numbered on `flu-a-references-v1.fasta` (H5 HA on QB222559.1, from its Met, so that the primed residue is 351) (`results/processing/sample-runner/raw/inhouse_nanopore/tables/`) |
 | `consensus_markers` | flucut's marker calls on the consensus of each arm of the same pairs (same directory) |
 | `internal_sites`, `recurrent_sites` | the internal priming sites the mapping finds in each sample, and merged over the samples (`results/studies/read_classification_vs_mapping/inhouse_nanopore/results/`) |
@@ -144,9 +144,8 @@ per HA and NA subtype (md5 `7ec2891b7e1b6c9e1ed1dc2e3a293780`), as
 flucut wrote it to its cache. The consensus of each sample is compared
 with it (`code/studies/subtype_reads`).
 
-`flu-a-references-v1.fasta` (resource `posthoc_reference_panel`):
-the 40-record influenza A set flucut-posthoc of commit `21ed02a`
-mapped the reads of these samples to (md5
-`c2a3481e20a8fab2b9ae6b1ca3626581`), copied from flucut's cache. The
-deletion junctions in `posthoc_summary.json` are given in its
-coordinates (`code/studies/consensus_site_vs_reads`).
+`flu-a-references-v1.fasta` (resource `classifier_reference_panel`):
+a 40-record influenza A set (md5 `c2a3481e20a8fab2b9ae6b1ca3626581`),
+copied from flucut's cache. The deletion junctions are given in its
+coordinates (`code/studies/consensus_site_vs_reads`); the studies look
+a sample's reference up in it by name to place HA residue 351.

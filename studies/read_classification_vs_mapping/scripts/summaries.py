@@ -56,9 +56,8 @@ def sample_rows() -> list[dict]:
 
 def step_dir(row: dict, step: str) -> str:
   """The output of a step of sample-runner (classifier, predictions,
-  irma_comparison): the folder the dataset names in <step>_dir, else
-  <step>/ in the sample folder processed_dir."""
-  return row.get(f"{step}_dir") or os.path.join(row["processed_dir"], step)
+  irma_comparison): the folder the dataset names in <step>_dir."""
+  return row[f"{step}_dir"]
 
 
 def classifier_dir(row: dict) -> str:

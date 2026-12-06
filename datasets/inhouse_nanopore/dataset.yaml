@@ -10,7 +10,10 @@ resources:
   # flucut's built-in influenza A reference set of November 2026 (136
   # records, four per HA and NA subtype), as written to its cache
   reference_panel: references/inhouse_nanopore/segment_references/flu-a-references-v3.fasta
-  # the reference set the classifier maps the reads to
+  # the records the deletion junctions and the references chosen for each
+  # sample are looked up in, by name, to place HA residue 351 and the
+  # junction stretches (residue_calls_by_trimming,
+  # consensus_by_deletion_handling)
   classifier_reference_panel: references/inhouse_nanopore/segment_references/flu-a-references-v1.fasta
   # the consensus positions that differ between the arms of each pair
   # (trimming: raw reads against flucut; deletion_reads: all reads

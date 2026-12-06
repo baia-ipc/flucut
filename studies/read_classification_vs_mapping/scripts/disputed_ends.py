@@ -225,8 +225,7 @@ def jobs(refs_path: str, samples_path: str, take: int):
   for n, row in enumerate(rows):
     if take and n >= take:
       return
-    folder = row.get("classifier_dir") or os.path.join(
-        row["processed_dir"], "classifier")
+    folder = row["classifier_dir"]
     flucut_dir = row["flucut_dir"]
     found = [f for f in sorted(os.listdir(flucut_dir))
              if f.endswith(".fastq.gz")] if os.path.isdir(flucut_dir) \

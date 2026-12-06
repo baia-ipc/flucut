@@ -42,8 +42,7 @@ outputs. The bootstrap seed is fixed (`scripts/end_call_tables.py`).
 |---|---|
 | `sample` | required |
 | `flucut_dir` | required: flucut's output (the trimmed reads, whose titles carry flucut's calls, and `flucut_summary.json`) |
-| `classifier_dir`, `predictions_dir`, `irma_comparison_dir` | the outputs of sample-runner: `classifier_summary.json` and `reads.tsv.gz`, `predictions_summary.json` and, for the IRMA tables, `irma_summary.json`; merged by `predictions_eval.summary.merge()` |
-| `processed_dir` | instead of the three above: the sample folder of sample-runner holding `classifier/`, `predictions/` and `irma_comparison/` |
+| `classifier_dir`, `predictions_dir`, `irma_comparison_dir` | required: the outputs of sample-runner: `classifier_summary.json` and `reads.tsv.gz`, `predictions_summary.json` and, for the IRMA tables, `irma_summary.json`; merged by `predictions_eval.summary.merge()` |
 | `run` | the sequencing run: the bootstrap resamples runs (a sample without one is a run of its own) |
 | `irma_untrimmed_dir` | IRMA on the raw reads: the consensus the probes at missed sites are read from |
 | `label` | the short name of the sample in tables and figures |

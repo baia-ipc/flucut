@@ -28,16 +28,16 @@
 #   provenance  the builds and settings behind the stored outputs
 #
 # The dataset gives, per sample: sample, flucut_dir, the outputs of
-# sample-runner (classifier_dir, predictions_dir, irma_comparison_dir, or
-# processed_dir, the sample folder holding classifier/, predictions/ and
-# irma_comparison/) and, optionally, irma_untrimmed_dir (the probes at
-# missed sites), label, role, host, reads_source and subset.
+# sample-runner (classifier_dir, predictions_dir, irma_comparison_dir)
+# and, optionally, irma_untrimmed_dir (the probes at missed sites),
+# label, role, host, reads_source and subset.
 
 source "$(dirname "$0")/../lib/study.sh"
 STEPS=(summaries end_calls check disputed precision manuscript provenance)
 
 study_requirements() {
-  dataset_require sample,flucut_dir
+  dataset_require \
+    sample,flucut_dir,classifier_dir,predictions_dir,irma_comparison_dir
 }
 
 scripts() { cd "$STUDY_DIR/scripts"; }

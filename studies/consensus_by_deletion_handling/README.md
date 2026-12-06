@@ -70,8 +70,7 @@ subset of `simulated_nanopore_di_mixtures` and runs these steps.
 |---|---|
 | `sample`, `reads_1` | required: the raw reads (a FASTQ file or a directory of them) |
 | `flucut_options` | options of flucut for the sample |
-| `classifier_dir` | amplicon-classifier's output on the raw reads of the sample (arm E takes the classes of the reads from it); without it, `correct` runs amplicon-classifier on `reads_1` |
-| `processed_dir` | the sample folder of sample-runner: the deletion junctions of its `classifier/` place the differences relative to a junction |
+| `classifier_dir` | amplicon-classifier's output on the raw reads of the sample (arm E takes the classes of the reads from it, and its deletion junctions place the differences relative to a junction); without it, `correct` runs amplicon-classifier on `reads_1` |
 | `subtype`, `chemistry` | written into the tables; the full-template depth is also given for each chemistry |
 | `genome`, `mixture`, `variant` | simulated samples: the genome, the % of reads from the DI genome, and `none`, `di` or `di2` |
 | `flucut_classes_dir`, `flucut_deletions_cut_dir` | flucut's outputs made elsewhere (reads by class; reads with the deletion reads cut): read, not made |
