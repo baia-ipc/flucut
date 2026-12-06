@@ -15,8 +15,8 @@ reads are not stored: a row of `samples.tsv` says how to simulate them
 | `dataset.yaml` | the dataset file |
 | `samples.tsv` | 1488 samples: four series of 372 |
 | `genomes.tsv` | the 17 genomes: `genome` (name), `subtype`, `strain`, `accessions` (segments 1 to 8), `fasta`, `why` it was chosen |
-| `genomes/` | the genomes (eight segments, each with both conserved termini) |
-| `references/flu-a-references-v3.fasta` | the reference set flucut is given (`-r`): its built-in influenza A set of November 2026, 136 records, four per HA and NA subtype (md5 `7ec2891b7e1b6c9e1ed1dc2e3a293780`) |
+| `references/simulated_mixed_strains/genomes/` | the genomes (eight segments, each with both conserved termini), in the data tree |
+| `references/simulated_mixed_strains/segment_references/flu-a-references-v3.fasta` | the reference set flucut is given (`-r`): its built-in influenza A set of November 2026, 136 records, four per HA and NA subtype (md5 `7ec2891b7e1b6c9e1ed1dc2e3a293780`), in the data tree |
 | `make_samples.py` | writes `samples.tsv`: the design below |
 
 ## The design
@@ -47,11 +47,11 @@ The genomes are those of
 was chosen is in `genomes.tsv`), downloaded from NCBI on 2026-11-27
 with
 
-    python3 -I code/benchmark/simulation/fetch_genomes.py \
+    read-simulation make-genome-set \
         code/benchmark/reference_choice/reference_choice_genomes.tsv genomes
 
-The reads of a sample are simulated by
-`code/benchmark/simulation/simulate.py` (`--shuffle --first-site`) and a
-mix is joined by `mix_reads.py` (see `code/studies/subtype_reads`).
+The reads of a sample are simulated by `read-simulation simulate`
+(`--shuffle --first-site`) and a mix is joined by `read-simulation mix`
+(see `code/studies/subtype_reads`).
 These are modelling choices: one or two viruses per sample, no
 contamination and no barcode crosstalk.

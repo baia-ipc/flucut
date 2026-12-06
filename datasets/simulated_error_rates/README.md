@@ -20,20 +20,21 @@ still split them.
 `samples.tsv`: `sample`, `error_rate`, `joined_share`, `reads_1`, `truth`.
 Both paths are read from the root of the data tree: `reads_1` is
 `datasets/simulated_error_rates/readsets/<sample>/reads.fastq.gz`, `truth`
-the directory `datasets/simulated_error_rates/readsets/<sample>` (with
-`truth.tsv.gz`, `genome.fasta`, `site.tsv`).
+the directory `datasets/simulated_error_rates/readsets/<sample>`. The
+directory holds the files of `read-simulation simulate`: `reads.fastq.gz`,
+`truth.tsv.gz`, `ends.tsv.gz`, `sites.tsv` and `genome.fasta`.
 
 ## Where it comes from
 
-The genome (`references/simulated_error_rates/genomes/genome.fasta`,
-downloaded from NCBI on 2026-11-27 by `eval-tools/read-simulation/make-genome.sh`) is the
-internal genes of A/Puerto Rico/8/1934 (H1N1) with the HA of
+The genome (`references/simulated_error_rates/genomes/genome.fasta`) is
+downloaded from NCBI by `eval-tools/read-simulation/make-genome.sh`. It
+is the internal genes of A/Puerto Rico/8/1934 (H1N1) with the HA of
 A/chicken/Cambodia/X0815302/2013 (H5N1), which carries the Uni12-like
-internal priming site; `eval-tools/read-simulation/docs/genome.md` says why. It is the genome of `simulated_primer_schemes` too.
+internal priming site; `eval-tools/read-simulation/docs/genome.md` says
+why. It is the genome of `simulated_primer_schemes` too.
 
-The reads were simulated on 2026-11-27 for the trimmer benchmark
-(`code/datasets/simulated_error_rates/`) with
-`read-simulation simulate` and its default seed (1):
+The reads are simulated with `read-simulation simulate` and its default
+seed (1):
 
     read-simulation simulate genome.fasta \
         readsets/error_<rate> --error-rate <rate>
@@ -41,7 +42,4 @@ The reads were simulated on 2026-11-27 for the trimmer benchmark
         readsets/joined_error_0.04 --error-rate 0.04 --joined-share 0.05
 
 `make_dataset.sh [<data root>]` makes the dataset (genome, reads and
-`samples.tsv`) in the data tree. Run on 2026-11-29 with the scripts of
-commit `25806d28`, given the genome above, it gave the same reads, truth
-and sites, base for base, and the same `samples.tsv` (the download of
-the genome was not repeated).
+`samples.tsv`) in the data tree; what is already there is not made again.

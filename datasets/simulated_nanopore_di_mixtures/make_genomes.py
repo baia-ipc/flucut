@@ -29,7 +29,7 @@ For each influenza A genome:
           longer flank.
 
 Writes <outdir>/<id>.{full,di,di2}.fasta (headers "<name> segment <n>",
-as benchmark/simulation/simulate.py of flucut needs) and
+as read-simulation simulate needs) and
 <outdir>/genomes.tsv: per
 genome the segment, the deleted stretch and the second deletion (1-based,
 inclusive, on the full segment), the substitutions (1-based position on

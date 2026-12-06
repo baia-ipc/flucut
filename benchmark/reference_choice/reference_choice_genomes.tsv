@@ -3,7 +3,7 @@
 # built-in reference set. Accessions: segments 1 to 8 (PB2, PB1, PA, HA,
 # NP, NA, M, NS), GenBank/RefSeq nucleotide. All 8 records start with
 # the Uni12 terminus and end with the Uni13 terminus (at most one
-# mismatch each), which fetch_genomes.py checks.
+# mismatch each), which `read-simulation make-genome-set` checks.
 label	strain	subtype	accessions	why
 pr8_h1n1	A/Puerto Rico/8/1934	H1N1	NC_002023.1,NC_002021.1,NC_002022.1,NC_002017.1,NC_002019.1,NC_002018.1,NC_002016.1,NC_002020.1	human H1N1 of 1934: far from the H1N1pdm09 reference in every segment
 ny04_h3n2	A/New York/392/2004	H3N2	NC_007373.1,NC_007372.1,NC_007371.1,NC_007366.1,NC_007369.1,NC_007368.1,NC_007367.1,NC_007370.1	human H3N2, the lineage of the H3N2 reference 22 years earlier

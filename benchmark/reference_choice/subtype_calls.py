@@ -80,9 +80,10 @@ def reference_subtypes(path):
 
 def run_flucut(program, reads, references, outdir):
   """flucut on the reads against the references; its sample summary."""
-  done = subprocess.run([program, "--chimeras", "keep", "-j", "1", "-r", references,
-                         "-o", outdir, reads], stdout=subprocess.DEVNULL,
-                        stderr=subprocess.PIPE, text=True)
+  done = subprocess.run([program, "--chimeras", "keep", "-j", "1",
+                         "-r", references, "-o", outdir, reads],
+                        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                        text=True)
   if done.returncode != 0:
     sys.exit("flucut failed on %s:\n%s" % (reads, done.stderr[-2000:]))
   with open(os.path.join(outdir, "flucut_summary.json")) as handle:

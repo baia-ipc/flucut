@@ -1,7 +1,7 @@
 name: simulated_primer_schemes
 description: >-
   Nanopore-like reads of one influenza A genome, simulated as amplicons of
-  each primer scheme (benchmark/simulation/simulate.py --scheme-a <scheme>
+  each primer scheme (read-simulation simulate --scheme-a <scheme>
   --shuffle), with the origin of every base known.
 virus: A
 samples: samples.tsv

@@ -6,8 +6,7 @@ description: >-
   native barcoding adapters, no flanks.
 virus: A
 # one row per set of reads: the genome, the kind of reads, the options of
-# benchmark/simulation/simulate.py (the seeds are settings of the
-# evaluation)
+# read-simulation simulate (the seeds are settings of the evaluation)
 samples: samples.tsv
 resources:
   genomes: genomes.tsv

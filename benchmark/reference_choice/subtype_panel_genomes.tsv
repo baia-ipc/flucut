@@ -10,7 +10,7 @@
 # references of its subtype. Accessions: segments 1 to 8 (PB2, PB1,
 # PA, HA, NP, NA, M, NS), GenBank/RefSeq nucleotide; all of them begin
 # with the Uni12 terminus and end with the Uni13 terminus, which
-# fetch_genomes.py checks.
+# `read-simulation make-genome-set` checks.
 label	strain	subtype	accessions	why
 h1n1	HA of swine/Netherlands/12/85	H1N1	NC_002023.1,NC_002021.1,NC_002022.1,AF091317.1,NC_002019.1,MW132333.1,NC_002016.1,NC_002020.1	H1 of swine netherlands 1985, N1 of elephant seal california 2019
 h2n2	HA of Anas platyrhynchos/Belgium/11127/2016	H2N2	NC_002023.1,NC_002021.1,NC_002022.1,MT406897.1,NC_002019.1,MF872827.1,NC_002016.1,NC_002020.1	H2 of anas platyrhynchos belgium 2016, N2 of swine spain 2016

@@ -39,39 +39,45 @@ flank), as many deletion reads of real samples carry.
 
 ```bash
 cd datasets/simulated_nanopore_di_mixtures
-P=../dipscan_simulated_mixtures
-python make_genomes.py \
-    $P/publication/dipscan_analysis/pasteur-cnrvir-dipscan_analysis-97bdf63/simulations/data/consensus \
-    $P/deletions.tsv genomes
-python make_samples.py genomes/genomes.tsv 3000 19 0 10 20 30 40 50 60 70 80 90 \
-    > samples.tsv      # then the columns reads_1 and read_truth_path added
-./make_reads.sh <flucut repository>/benchmark/simulation python 4
+R=<data root>
+G=$R/references/simulated_nanopore_di_mixtures/genomes
+D=$R/literature/dipscan/dipscan_analysis/pasteur-cnrvir-dipscan_analysis-97bdf63
+python make_genomes.py $D/simulations/data/consensus \
+    ../dipscan_simulated_mixtures/deletions.tsv $G
+python make_samples.py $G/genomes.tsv 3000 19 0 10 20 30 40 50 60 70 80 90 \
+    > samples.tsv
+./make_reads.sh 4
 ```
 
-`make_reads.sh` simulates with `benchmark/simulation/simulate.py` of
-flucut the whole amplicons of the segment with the deletion, with the
-Uni12 and Uni13 primers (`--first-site`): the reads of the full genome
-and those of the DI genome apart, each with its own seed, then mixes them
-(`mix_reads.py`). The read errors are the simulator's (substitutions,
-insertions and deletions at a rate drawn for each read, mean 4%), with
-random flanking bases and some reads broken or starting inside a primer:
-modelling choices, not measured properties of a run. The reads were made
-on 28 Nov 2026 with the simulator of flucut commit 1e359860; that of
-commit 492d92c2 gives the same reads and truth, byte for byte (checked on
-sample `202503268_50_di2`).
+`make_reads.sh` simulates with `read-simulation simulate` (in
+`eval-tools/read-simulation`) the whole amplicons of the segment with the
+deletion, with the Uni12 and Uni13 primers (`--first-site`): the reads of
+the full genome and those of the DI genome apart, each with its own seed,
+then mixes them (`read-simulation mix`). The read errors are the
+simulator's (substitutions, insertions and deletions at a rate drawn for
+each read, mean 4%), with random flanking bases and some reads broken or
+starting inside a primer: modelling choices, not measured properties of a
+run.
 
 ## Files
+
+In the code repository (`datasets/simulated_nanopore_di_mixtures/`):
 
 | path | what it is |
 |---|---|
 | `dataset.yaml` | the dataset file |
 | `samples.tsv` | one row per sample |
-| `genomes/<id>.full.fasta` | the full genome (the truth), 8 segments |
-| `genomes/<id>.di.fasta`, `<id>.di2.fasta` | the DI genome, without and with the second deletion |
-| `genomes/genomes.tsv` | per genome: segment, deleted stretch, second deletion (1-based, inclusive, on the full segment), substitutions (position, base of the full genome, base of the DI genome) |
-| `reads/<sample>.fastq.gz` | the reads |
-| `read_truth/<sample>.tsv.gz` | where each read comes from, written by `mix_reads.py` |
-| `make_genomes.py`, `make_samples.py`, `make_reads.sh` | the scripts that made them |
+| `make_genomes.py`, `make_samples.py`, `make_reads.sh` | the scripts that make them |
+
+In the data tree:
+
+| path | what it is |
+|---|---|
+| `references/simulated_nanopore_di_mixtures/genomes/<id>.full.fasta` | the full genome (the truth), 8 segments |
+| `references/simulated_nanopore_di_mixtures/genomes/<id>.di.fasta`, `<id>.di2.fasta` | the DI genome, without and with the second deletion |
+| `references/simulated_nanopore_di_mixtures/genomes/genomes.tsv` | per genome: segment, deleted stretch, second deletion (1-based, inclusive, on the full segment), substitutions (position, base of the full genome, base of the DI genome) |
+| `datasets/simulated_nanopore_di_mixtures/readsets/<sample>/reads.fastq.gz` | the reads |
+| `datasets/simulated_nanopore_di_mixtures/readsets/<sample>/truth.tsv.gz` | where each read comes from, written by `read-simulation mix` |
 
 ## samples.tsv
 
@@ -87,6 +93,4 @@ sample `202503268_50_di2`).
 | `reads_1`, `read_truth_path` | the files |
 
 A subset of the samples is a dataset of its own: copy `dataset.yaml`,
-keep the header and the rows wanted of `samples.tsv`, and write the
-paths of `genomes/`, `reads/` and `read_truth/` as absolute paths (or
-relative to the new dataset file).
+keep the header and the rows wanted of `samples.tsv`.
