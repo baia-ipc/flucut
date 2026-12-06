@@ -29,6 +29,7 @@
    bases left between two primers, or after an adapter, are not a read of
    a segment */
 #define OPTIONS_DEFAULT_MIN_LENGTH 50
+#define OPTIONS_DEFAULT_THREADS 4
 #define OPTIONS_MAX_THREADS 256
 /* --platform: the settings of each platform (see the help): the window
    of the Illumina reads (in which the primer is at the read start, the
