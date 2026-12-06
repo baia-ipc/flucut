@@ -392,7 +392,7 @@ subtype, from NCBI) must lie within 3% of a reference of their segment,
 and complete segments are added, the one covering the most records
 first, until none covers any more. The records are listed in
 ``metadata/references.yaml``; to renew them, run the script again and
-replace the groups ``recent-*``. It is not shipped with the
+replace the groups ``published2023-*``. It is not shipped with the
 program; it is downloaded from NCBI on the first run that needs it and
 cached (under ``$XDG_CACHE_HOME/flucut`` or ``~/.cache/flucut``), so later
 runs do not download it again. If it cannot be downloaded (no network, no

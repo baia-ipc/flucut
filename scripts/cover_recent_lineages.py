@@ -204,7 +204,7 @@ def select(args):
         log("%s %s: %d public records, %d added, %d left uncovered" %
             (subtype, segment, len(pub), len(chosen), left))
         added += [pub[i][0].split()[0] for i in chosen]
-      print("- group: recent-%s" % subtype)
+      print("- group: published2023-%s" % subtype)
       print("  accessions: %s" % " ".join(added))
 
 
