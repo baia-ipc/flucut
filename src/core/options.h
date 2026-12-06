@@ -15,7 +15,7 @@
 #include "virus.h"
 
 #define PROGRAM_NAME "flucut"
-#define VERSION "0.1"
+#define VERSION "0.7"
 
 /* defaults of the options which are not defaults of a module */
 #define OPTIONS_DEFAULT_OUTDIR "flucut-output"
