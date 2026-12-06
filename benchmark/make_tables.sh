@@ -1,5 +1,5 @@
 #!/bin/bash
-# The result tables (tables/*.tsv), from the outputs of run_simulated.sh,
+# The result tables (tables/*.tsv), from the outputs of the simulated runs,
 # run_timings.sh and run_public.sh.
 set -euo pipefail
 cd "$(dirname "$0")"

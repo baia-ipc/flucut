@@ -13,3 +13,6 @@ docs/manual/_build/
 docs/methods/_build/
 # figures of the methods: the PDF copies are drawn at each build
 docs/methods/figures/*.pdf
+
+# state of an interrupted flucut run
+.flucut-state/
