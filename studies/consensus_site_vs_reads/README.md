@@ -58,7 +58,7 @@ dataset columns copied into the per-sample table.
 | `sample` | required |
 | one column per arm (`settings.yaml`, `arms`) | an IRMA output directory; by default `irma_dir` (all reads) and `irma_full_templates_dir` (the full templates only) |
 | `flucut_classes_dir` | the reads flucut wrote by class (`--by-category`: `*.full.fastq.gz`, `*.internal_5p.*`, ...), with flucut's `summary.tsv` |
-| `processed_dir` | the sample folder of sample-runner: its `classifier/` gives the deletion junctions (`classifier_summary.json`) and the references they are given on (`references.fasta`) |
+| `classifier_dir` | the output of the amplicon classifier: `classifier_summary.json` gives the deletion junctions and `references.fasta` the references they are given on |
 | `run`, `barcode`, `chemistry`, `subtype` | copied into the per-sample table (`settings.yaml`, `sample_columns`); chemistry colours the figures |
 
 ## Results

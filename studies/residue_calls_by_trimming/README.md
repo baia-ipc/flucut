@@ -53,12 +53,13 @@ code/studies/residue_calls_by_trimming/run.sh \
 | `sample` | `<run>/<barcode>`, also the folders of the sample's logs |
 | `run`, `barcode`, `host`, `selection`, `reads_source`, `reads_1` | the sample and its reads (`reads_source` names how they were demultiplexed) |
 | `role` | `artefact` or `control`: the group of the sample, which the outcomes depend on |
-| `processed_dir` | the sample folder of sample-runner: `flucut/flucut_summary.json`, `classifier/classifier_summary.json`, `predictions/predictions_summary.json` (merged with the classifier's by `predictions_eval.summary.merge`), `irma_comparison/irma_summary.json`, `site/` and `consensus/` |
+| `flucut_dir` | flucut's output: `flucut_summary.json` (and `flucut_build.json`, where the methods show the build) |
+| `classifier_dir`, `predictions_dir` | the classifier's `classifier_summary.json`, and `predictions_summary.json` (merged with the classifier's by `predictions_eval.summary.merge`) |
+| `irma_comparison_dir` | `irma_summary.json`, the depths of the two IRMA runs |
+| `site_dir`, `consensus_dir` | sample-runner's site table, `<gene>_site.tsv`, and the whole-genome tables of the consensus (`segments.tsv`, ...) |
 | `irma_dir`, `irma_untrimmed_dir`, `log_dir` | IRMA on the trimmed and on the raw reads, and the logs (`<step>.log` with GNU time) |
 
-The tables of sample-runner's site and whole-genome steps are read from
-`site/<gene>_site.tsv` and `consensus/` of `processed_dir`. A sample with a step missing is left out and named in the
-log of the step.
+A sample with a step missing is left out and named in the log of the step.
 
 `dataset.yaml`:
 

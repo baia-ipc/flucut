@@ -52,6 +52,10 @@ resources:
   # per sample: reads, influenza reads, chemistry and the read-end
   # measures of read_classification_vs_mapping
   mapping_samples: results/studies/read_classification_vs_mapping/inhouse_nanopore/results/samples.tsv
+  # the internal priming site of Uni12 in the H5 haemagglutinin
+  # (priming_site_codon): its reference and where the primer anneals
+  site_reference: references/inhouse_nanopore/segment_references/h5_reference.fasta
+  priming_site: references/inhouse_nanopore/priming_site/priming_site.yaml
   # the proportions, the model and the tests the manuscript reports on
   # these samples, defined on the tables above (outcome_statistics)
   reported_statistics: code/datasets/inhouse_nanopore/reported_statistics.yaml

@@ -121,7 +121,8 @@ evaluation's README says which it needs:
 | `protocol`, `primer_scheme` | the amplification protocol, and its scheme as flucut names it |
 | `flucut_options` | options of flucut for this sample (e.g. `-p illumina`) |
 | `truth` | simulated reads: the directory of `read-simulation simulate` |
-| `processed_dir`, `flucut_dir`, `irma_dir`, `irma_untrimmed_dir`, `log_dir` | the outputs of a processed sample: sample-runner's sample folder (with `classifier/`, `predictions/`, `irma_comparison/`), and the folders of flucut and IRMA in it |
+| `flucut_dir`, `irma_dir`, `irma_untrimmed_dir`, `log_dir` | flucut's output for the sample, IRMA on the reads flucut wrote and on the raw reads, and the logs of the steps |
+| `classifier_dir`, `predictions_dir`, `irma_comparison_dir`, `site_dir`, `consensus_dir` | the outputs of the later steps of a processed sample: the classifier's summary, the predictions summary, the comparison of the two IRMA runs, the site table and the whole-genome consensus tables |
 | `irma_full_templates_dir`, `flucut_classes_dir` | IRMA on the full templates only; flucut's reads written by class (`--by-category`) |
 | `isolate_path` | the GenBank records of the sample's isolate |
 | `trimmings_dir` | the reads, mappings and IRMA runs of each way the sample was trimmed |

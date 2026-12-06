@@ -42,12 +42,13 @@ from `pipeline:` (below).
 | `host` | `human` where the sheet says so, otherwise empty (avian) |
 | `selection` | why the sample is in the set |
 | `reads_source`, `reads_1` | where the raw reads are (a FASTQ file or a directory of them) |
+| `platform` | `nanopore` for every sample |
 | `flucut_dir` | flucut's output: trimmed reads, `flucut_summary.json` |
 | `posthoc_dir` | flucut-posthoc's output: `posthoc_summary.json`, `reads.tsv.gz` |
 | `irma_dir` | IRMA on the reads written by flucut |
 | `irma_untrimmed_dir` | IRMA on the raw reads (for six samples, a run of the laboratory's made before this processing, copied into the per-sample directory) |
 | `alignments_dir` | the references chosen for the sample (`references.fasta`, `references.json`) and minimap2's alignments of the raw reads to them (`alignments.bam`, `alignments.json`), made by sample-runner's steps `references` and `alignments`; amplicon-classifier reads them instead of mapping again |
-| `log_dir` | the logs of each processing step, with GNU time |
+| `log_dir` | the logs of each processing step, with GNU time (`results/processing/sample-runner/raw/inhouse_nanopore/logs/<run>/<barcode>/`) |
 | `subset` | `ten samples of the timed run` for the ten samples first processed to measure the processing time (summarised apart) |
 | `subtype` | the subtype in the isolate names of the sample sheet (`isolates.tsv`), joined with `+` where a barcode's isolates differ |
 | `full_templates_differences_path` | the positions where IRMA on all of flucut's reads (`irma_dir`) and on its full templates only (`irma_full_templates_dir`) differ, classified by `consensus_by_deletion_handling` (`.../results/<run>/<barcode>/comparison/differences.tsv`); sample-runner takes them as its `deletion_reads` pair |
@@ -75,6 +76,7 @@ isolate), `sheet_residue` the one the sample sheet gives.
 | `consensus_changes` | the consensus positions that differ between raw reads and flucut (`trimming`) and between all reads and full templates only (`deletion_reads`), one row per position, with the markers whose window holds it; residues numbered on `flu-a-references-v1.fasta` (H5 HA on QB222559.1, from its Met, so that the primed residue is 351) (`results/processing/sample-runner/raw/inhouse_nanopore/tables/`) |
 | `consensus_markers` | flucut's marker calls on the consensus of each arm of the same pairs (same directory) |
 | `internal_sites`, `recurrent_sites` | the internal priming sites the mapping finds in each sample, and merged over the samples (`results/studies/read_classification_vs_mapping/inhouse_nanopore/results/`) |
+| `site_reference`, `priming_site` | the H5 reference holding the Uni12 priming site (HA residue 351) and the site's coordinates, primer and codons (`references/inhouse_nanopore/priming_site/priming_site.yaml`) (`priming_site_codon`) |
 | `deletion_junctions` | the deletion junctions of each sample and the junctions of each read (`results/studies/deletion_junction_features/inhouse_nanopore/results/by_sample/`) |
 | `deletion_junction_table` | the same junctions in one table, at least 2 reads each (`results/studies/deletion_junction_features/inhouse_nanopore/results/junctions.tsv.gz`) |
 | `consensus_differences` | one row per position where the consensus of all reads (arm A) and that of the full templates only (arm B) differ, with the allele counts of both and the test of the minority-allele shift (`results/studies/consensus_by_deletion_handling/inhouse_nanopore/report/tables/differences.tsv`) |

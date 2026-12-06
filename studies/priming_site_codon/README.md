@@ -50,8 +50,8 @@ when its step is run again.
 | column | |
 |---|---|
 | `sample`, `platform` | the run, and `nanopore` or `illumina` (the minimap2 preset of the settings) |
-| `reads_1` | the reads as sequenced; `reads_2` for the second reads of a pair |
-| `flucut_dir` | flucut's output: the trimmed reads, named as the files of `reads_1` and `reads_2` |
+| `reads_1` | the reads as sequenced: a FASTQ file, or a directory of them; `reads_2` for the second reads of a pair |
+| `flucut_dir` | flucut's output: the trimmed reads, named as the files of `reads_1` and `reads_2`, or, where `reads_1` is a directory, its one or two FASTQ files |
 | `irma_untrimmed_dir`, `irma_dir` | IRMA on the untrimmed reads and on the reads flucut wrote |
 | other columns | written beside each run as the setting `labels` says |
 

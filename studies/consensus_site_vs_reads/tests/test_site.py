@@ -104,3 +104,10 @@ def test_junction_rows_is_called_with_its_own_arguments():
            if isinstance(c, ast.Call)
            and getattr(c.func, "id", "") == "junction_rows"]
   assert calls and all(len(c.args) == n for c in calls)
+
+
+def test_junctions_come_from_the_classifier_directory(tmp_path):
+  import sample_consensus as sc
+  conf = {"junctions": {"min_reads": 2}}
+  empty = {"classifier_dir": str(tmp_path)}
+  assert sc.junction_rows("s", empty, None, None, 10, conf) == []

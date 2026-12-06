@@ -15,9 +15,11 @@ the study takes, besides the samples table:
                                    codons, primed_codon, record)
   processed_with                   the flucut commits of the outputs
 
-Each sample's outputs are those of its row: flucut_dir (flucut's own
-output), irma_dir (IRMA on the trimmed reads) and irma_untrimmed_dir
-(IRMA on the raw reads).
+Each sample's outputs are the directories of its row: flucut_dir
+(flucut's own output), classifier_dir, predictions_dir,
+irma_comparison_dir, site_dir and consensus_dir (the steps after it),
+irma_dir (IRMA on the trimmed reads) and irma_untrimmed_dir (IRMA on the
+raw reads), and log_dir (the logs).
 """
 
 import functools
@@ -70,37 +72,29 @@ def residues():
   return tuple(str(Seq(c).translate()) for c in codons())
 
 
-def sample_dir(row):
-  """the sample folder of sample-runner"""
-  return row["processed_dir"]
-
-
 def site_table_path(row):
   gene = site_spec()["gene"].lower()
-  return os.path.join(sample_dir(row), "site", f"{gene}_site.tsv")
+  return os.path.join(row["site_dir"], f"{gene}_site.tsv")
 
 
 def consensus_dir(row):
-  return os.path.join(sample_dir(row), "consensus")
+  return row["consensus_dir"]
 
 
 def classifier_summary_path(row):
-  return os.path.join(sample_dir(row), "classifier",
-                      "classifier_summary.json")
+  return os.path.join(row["classifier_dir"], "classifier_summary.json")
 
 
 def predictions_summary_path(row):
-  return os.path.join(sample_dir(row), "predictions",
-                      "predictions_summary.json")
+  return os.path.join(row["predictions_dir"], "predictions_summary.json")
 
 
 def irma_summary_path(row):
-  return os.path.join(sample_dir(row), "irma_comparison",
-                      "irma_summary.json")
+  return os.path.join(row["irma_comparison_dir"], "irma_summary.json")
 
 
 def flucut_summary_path(row):
-  return os.path.join(sample_dir(row), "flucut", "flucut_summary.json")
+  return os.path.join(row["flucut_dir"], "flucut_summary.json")
 
 
 def log_path(row, step):

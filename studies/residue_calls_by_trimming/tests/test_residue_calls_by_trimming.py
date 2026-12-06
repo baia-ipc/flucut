@@ -134,8 +134,9 @@ def dataset(tmp_path, monkeypatch):
   study_context.dataset.cache_clear()
   study_context.settings.cache_clear()
   header = ["sample", "run", "barcode", "role", "host", "selection",
-            "reads_source", "reads_1", "processed_dir",
-            "irma_dir", "irma_untrimmed_dir", "log_dir"]
+            "reads_source", "reads_1", "flucut_dir", "classifier_dir",
+            "predictions_dir", "irma_comparison_dir", "site_dir",
+            "consensus_dir", "irma_dir", "irma_untrimmed_dir", "log_dir"]
   samples = []
   for name, role in (("run1/barcode01", "artefact"),
                      ("run1/barcode02", "control")):
@@ -160,8 +161,10 @@ def dataset(tmp_path, monkeypatch):
                   f"{0 if aa == 'K' else 1}\t30\t100")
     (base / "site" / "ha_site.tsv").write_text("\n".join(rows) + "\n")
     samples.append([name, "run1", name[-9:], role, "", "sel", "src",
-                    "reads.fq", str(base),
-                    str(base / "irma/a"),
+                    "reads.fq", str(base / "flucut"),
+                    str(base / "classifier"), str(base / "predictions"),
+                    str(base / "irma_comparison"), str(base / "site"),
+                    str(base / "consensus"), str(base / "irma/a"),
                     str(base / "irma/b"), str(tmp_path / "logs" / name)])
   irma = tmp_path / "out" / "run1/barcode01" / "irma_comparison"
   irma.mkdir()

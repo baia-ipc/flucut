@@ -93,7 +93,7 @@ def junction_rows(sid, sample, run, site, start, conf):
   """The deletion junctions of the classifier, placed on the consensus of
   the first arm. A junction whose two sides lie on either side of the
   site comes from a genome that has lost the site."""
-  classifier = os.path.join(sample["processed_dir"], "classifier")
+  classifier = sample["classifier_dir"]
   summary = os.path.join(classifier, "classifier_summary.json")
   panel = os.path.join(classifier, "references.fasta")
   if start is None or not os.path.exists(summary) \

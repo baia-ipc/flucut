@@ -18,8 +18,9 @@
 #            reports it links to, to send it
 #
 # The dataset gives, per sample: sample, run, barcode, role, host,
-# selection, reads_source, reads_1, processed_dir (the sample folder of
-# sample-runner), irma_dir, irma_untrimmed_dir, log_dir; the resources
+# selection, reads_source, reads_1, flucut_dir, classifier_dir,
+# predictions_dir, irma_comparison_dir, site_dir, consensus_dir, irma_dir,
+# irma_untrimmed_dir, log_dir; the resources
 # sample_sheet_manifest, sample_sheet_skipped, classifier_reference_panel
 # (and, optional, run_reports); pipeline.site and processed_with.
 
@@ -28,7 +29,8 @@ STEPS=(collect report bundle)
 
 study_requirements() {
   local columns=sample,run,barcode,role,host,selection,reads_source,reads_1
-  columns+=,processed_dir,irma_dir,irma_untrimmed_dir,log_dir
+  columns+=,flucut_dir,classifier_dir,predictions_dir,irma_comparison_dir
+  columns+=,site_dir,consensus_dir,irma_dir,irma_untrimmed_dir,log_dir
   dataset_require "$columns" \
     sample_sheet_manifest,sample_sheet_skipped,classifier_reference_panel
 }
