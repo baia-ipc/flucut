@@ -33,6 +33,8 @@ from Bio import SeqIO
 
 from irma_coords import (classifier_references, find_irma_file,
                          ref_to_irma_map)
+from site_places import (FAR_ITEM, FAR_LABEL, require_far_sites,
+                         require_rows)
 
 WINDOW = (-15, 25)       # the change's position minus the site's
 # the haemagglutinin positions around the residue 351 primer site: on the
@@ -126,7 +128,7 @@ def summary(sites, mapped, no_segment, unmapped, changes, near) -> list:
   ha = mapped[mapped["gene"] == "HA"]
   ref_pos = ha["position"].astype(int)
   irma_pos = ha["irma_pos"].astype(float)
-  far = near[(near["site_place"] == "beyond 60 bases") &
+  far = near[(near["site_place"] == FAR_LABEL) &
              (pd.to_numeric(near["reads_end"], errors="coerce")
               >= MIN_END_READS)] if len(near) else near
   return [
@@ -136,7 +138,7 @@ def summary(sites, mapped, no_segment, unmapped, changes, near) -> list:
     ("sites_3p_off_the_alignment", unmapped),
     ("changes_trimming", len(changes)),
     ("changes_at_a_3p_site", len(near)),
-    ("changes_at_a_site_beyond_60_bases_with_end_reads", len(far)),
+    (f"changes_at_a_site_{FAR_ITEM}_with_end_reads", len(far)),
     ("ha_sites_near_i351k_reference", int(ref_pos.between(*I351_REF).sum())),
     ("ha_sites_near_i351k_consensus",
      int((irma_pos.notna() & irma_pos.between(*I351_IRMA)).sum())),
@@ -150,6 +152,8 @@ def main(samples, sites_path, changes_path, out_dir) -> None:
   classifier_dirs = dict(zip(samples_df["sample"], samples_df["classifier_dir"]))
   sites = read_table(sites_path)
   sites = sites[sites["end"] == "3'"]
+  require_rows(sites, "3' sites in the table of listed sites")
+  require_far_sites(sites)
   changes = read_table(changes_path)
   changes = changes[changes["pair"] == "trimming"].copy()
   changes["pos_before_num"] = pd.to_numeric(changes["pos_before"],
@@ -157,7 +161,12 @@ def main(samples, sites_path, changes_path, out_dir) -> None:
   mapped, no_segment, unmapped = map_sites(sites, irma_dirs, classifier_dirs)
   mapped.to_csv(os.path.join(out_dir, "sites_3p_mapped.tsv"), sep="\t",
                 index=False)
+  require_rows(mapped[mapped["irma_pos"].notna()],
+               "3' site placed on a consensus",
+               "no site of the table matches an IRMA segment of the samples")
   near = overlapping_changes(changes, mapped)
+  require_rows(near, "consensus change within the window of a 3' site",
+               "the join of the trimming changes and the sites is empty")
   near.to_csv(os.path.join(out_dir, "consensus_changes_near_3p_sites.tsv"),
               sep="\t", index=False)
   items = summary(sites, mapped, no_segment, unmapped, changes, near)

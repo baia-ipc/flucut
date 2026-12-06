@@ -5,8 +5,8 @@ internal priming sites: the reads that end at a site with a primer
 against the reads that span it, in the untrimmed IRMA alignment of each
 sample, with the primer's fit to the template and the share of soft-clips.
 
-A site is recurrent when it lies beyond 60 bases of the terminus and is
-found in at least MIN_SAMPLES samples or has at least MIN_READS reads.
+A site is recurrent when it lies beyond the terminal window (the places of
+site_places.py) and is found in at least MIN_SAMPLES samples or has at least MIN_READS reads.
 The five samples with most reads at each site are examined.
 
 Usage:
@@ -33,11 +33,11 @@ from Bio import SeqIO
 from irma_coords import (classifier_references, find_irma_file,
                          ref_to_irma_map)
 from pileup_calls import irma_call, mismatch_profile, primers_of
+from site_places import require_far_sites, require_rows
 
 MIN_SAMPLES = 50
 MIN_READS = 1000
 SAMPLES_PER_SITE = 5
-FAR = "beyond 60 bases"
 # the reads that end at a site (right end within END_WINDOW of it, with a
 # primer) and those that span it (start before, end after)
 END_WINDOW = 5
@@ -49,7 +49,9 @@ SITE_KEY = ["gene", "reference", "site_position"]
 
 def recurrent_sites(sites: pd.DataFrame):
   """The far 3' sites of all samples and the recurrent ones among them."""
-  far = sites[(sites["end"] == "3'") & (sites["place"] == FAR)].copy()
+  three = sites[sites["end"] == "3'"]
+  require_rows(three, "3' sites in the table of listed sites")
+  far = require_far_sites(three).copy()
   g = far.groupby(SITE_KEY).agg(
     samples=("sample_id", "nunique"),
     reads_mapping=("reads_mapping", "sum"),

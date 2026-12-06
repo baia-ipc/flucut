@@ -14,7 +14,7 @@ a dataset processed with and without flucut:
   the consensus (`consensus_changes_by_trimming`) that lie between 15
   bases before and 25 bases after a site, the footprint of the primer with
   a margin, with the reads that start, end and cross there;
-- **the recurrent sites**: the sites beyond 60 bases of the terminus found
+- **the recurrent sites**: the sites beyond the terminal window found
   in at least 50 samples or in at least 1,000 reads. At each, in the
   untrimmed IRMA alignment of the five samples with most reads, the base
   counts over 14 positions from the site of the reads that end there with
@@ -55,6 +55,16 @@ sequences are read from the summary). The resources:
   arms of each pair (`pair` `trimming` is used).
 
 Tables are read with the segment name `NA` kept as text.
+
+The near and far places of a site are not typed here: the terminal window
+(10 bases) and the labels of the `place` column (`within 10 bases of the
+terminus`, `beyond 10 bases`) are those of
+`read_classification_vs_mapping/scripts/site_distribution.py`, imported by
+`scripts/site_places.py`, and the output item
+`changes_at_a_site_beyond_10_bases_with_end_reads` is named from the same
+window. A run stops with a message when no 3' site has the far label, when
+no site is placed on a consensus, or when no consensus change lies at a
+site.
 
 ## Results
 

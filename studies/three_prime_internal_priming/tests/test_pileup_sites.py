@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 
 import pileup_calls  # noqa: E402
 import pileup_sites  # noqa: E402
+from site_places import FAR_LABEL, NEAR_LABEL  # noqa: E402
 
 
 def test_irma_call():
@@ -36,11 +37,11 @@ def test_primers_of(tmp_path):
 
 
 def test_recurrent_sites():
-  rows = [("S%d" % i, "HA", "r", "3'", 100, 100, "beyond 60 bases", 10, 8)
+  rows = [("S%d" % i, "HA", "r", "3'", 100, 100, FAR_LABEL, 10, 8)
           for i in range(50)]
-  rows += [("S1", "PB2", "q", "3'", 50, 50, "beyond 60 bases", 2000, 1),
-           ("S1", "NP", "p", "3'", 70, 70, "beyond 60 bases", 20, 1),
-           ("S1", "NA", "o", "3'", 5, 5, "within 60 bases", 5000, 1)]
+  rows += [("S1", "PB2", "q", "3'", 50, 50, FAR_LABEL, 2000, 1),
+           ("S1", "NP", "p", "3'", 70, 70, FAR_LABEL, 20, 1),
+           ("S1", "NA", "o", "3'", 5, 5, NEAR_LABEL, 5000, 1)]
   sites = pd.DataFrame(rows, columns=[
     "sample_id", "gene", "reference", "end", "position", "site_position",
     "place", "reads_mapping", "reads_flucut"])
