@@ -6,7 +6,7 @@ from amplicon_classifier.unmapped import classify_unmapped
 from amplicon_classifier.seqio import revcomp
 from amplicon_classifier.ends import CLIP_SLACK, MIN_PRIMER
 from amplicon_classifier.flucut_classes import TERMINAL_WINDOW
-from amplicon_classifier.primers import PRIMER_LEN
+from amplicon_classifier.primers import PRIMER_LEN, READ_END
 
 FLANK = random_seq(30, 20)
 
@@ -365,6 +365,39 @@ def test_3_prime_read_ending_at_genome_like_the_primer(reference, params):
         aln = exact_alignment(ref, read, 30, 0, 300)
         (unit,), _, _ = units_of(ref, params, [aln])
         assert unit.right.call == call
+
+
+def test_3_prime_genome_like_end_beside_another_alignment(reference,
+                                                         params):
+    # a read which carries the genome like the primer at the end of an
+    # alignment has no primer there, as any end; beside another
+    # alignment of the read (a rearranged read) it is undetermined
+    site = "CCTTGTTTCTAAA"
+    ref = with_site(reference, 300, site)
+    read = FLANK + ref.seq[:300] + site + ref.seq[100:200]
+    first = exact_alignment(ref, read, 30, 0, 300)
+    second = exact_alignment(ref, read, 30 + 300 + len(site), 100, 100)
+    (unit, _), _, _ = units_of(ref, params, [first, second])
+    assert unit.right.call == "undetermined"
+    (unit,), _, _ = units_of(ref, params, [exact_alignment(
+        ref, FLANK + ref.seq[:300] + site + FLANK, 30, 0, 300)])
+    assert unit.right.call == "no primer"
+
+
+def test_primer_far_before_an_alignment_is_searched_in_the_read_end(
+        reference, params):
+    # a primer-like stretch before the alignment, with other bases
+    # between: within the last READ_END bases of the read it leaves the
+    # end undetermined (the mapping cannot say where the end lies);
+    # farther in the read it is a chance match and the end has no primer
+    for at, call in ((20, "undetermined"),
+                     (READ_END + PRIMER_LEN, "no primer"),
+                     (READ_END + 2 * PRIMER_LEN, "no primer")):
+        before = random_seq(at, 5) + UNI12 + random_seq(80, 6)
+        read = before + reference.seq[300:]
+        aln = exact_alignment(reference, read, len(before), 300, 300)
+        (unit,), _, _ = units_of(reference, params, [aln])
+        assert unit.left.call == call, at
 
 
 def test_3_prime_uni13_searched_before_uni12(reference, params):

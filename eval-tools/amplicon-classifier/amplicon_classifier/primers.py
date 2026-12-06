@@ -52,6 +52,11 @@ OLIGOS = (Oligo("Uni12", "AGCRAAAGCAGG", "12",
                 ("RGGAAAGGAACC", "RGACACGGGAAA", "RCAAGGACGGAA")),
           Oligo("Uni13", "AGTAGAAACAAGG", "13",
                 ("TAACAAGGGAAGA", "GGCAAAGAAATGA", "GGAAATACGGAAA")))
+
+# the primer of a read end is searched in this many bases of the end
+# of the read (adapters and barcodes come before it), whether the end
+# is aligned or not
+READ_END = 100
 PRIMER_LEN = max(len(o.seq) for o in OLIGOS)
 
 

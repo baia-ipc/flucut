@@ -18,8 +18,8 @@ from typing import Callable
 import edlib
 
 from .flucut_classes import TERMINAL_WINDOW, UNDETERMINED, place_of_distance
-from .primers import (EQUALITIES, MAX_ERRORS, PRIMER_LEN, Hit, Oligo,
-                      distance, find)
+from .primers import (EQUALITIES, MAX_ERRORS, PRIMER_LEN, READ_END, Hit,
+                      Oligo, distance, find)
 
 # template bases the aligner may leave unaligned next to the primer;
 # a primer farther from the alignment has its template not aligned
@@ -183,8 +183,8 @@ def _near_primer(seq: str, first: int, last: int, q0: int,
 
 
 def _internal_three_prime(seq: str, near: Hit, pos: int, ref_seq: str,
-                          terminus: int, q0: int, place: Callable[[int], int]
-                          ) -> EndCall:
+                          terminus: int, q0: int, place: Callable[[int], int],
+                          lo: int, at_read_end: bool) -> EndCall:
     """The call of a 3' end whose primer `near` lies inside the segment,
     at `pos` (see docs/method.md, classes 2 to 5)."""
     q = near.end
@@ -199,9 +199,11 @@ def _internal_three_prime(seq: str, near: Hit, pos: int, ref_seq: str,
     closer = primer_or_genome(seq[near.start:near.end], ref_seq, pos,
                               near.oligo)
     if closer < 0:
-        # a read which ends at genome reading like the primer
+        # a read which ends at genome reading like the primer: an end
+        # without a primer, judged as any other (see _without_primer)
         start = place(q0)
-        return EndCall(None, None, start, q0, start - terminus)
+        origin = _without_primer(q0 - lo, start - terminus, at_read_end)
+        return EndCall(None, origin, start, q0, start - terminus)
     if closer == 0 or not primer_end_site(ref_seq, pos, near.oligo):
         # a primer as close to the genome as to the primer, or at a
         # reference unlike its 3' end: the mapping cannot tell
@@ -220,12 +222,13 @@ def _covered_terminus(seq: str, q0: int, covered: int, terminus: int,
 
 def _far_primer(seq: str, lo: int, q0: int, oligo: Oligo,
                 facing: Oligo | None) -> Hit | None:
-    """A primer in the read bases free of other alignments, farther from
-    the alignment than CLIP_SLACK (at the 3' end Uni13, else Uni12)."""
+    """A primer in the last READ_END bases of the read, in those free of
+    other alignments and farther from the alignment than CLIP_SLACK (at
+    the 3' end Uni13, else Uni12)."""
+    hi = min(q0 - CLIP_SLACK, READ_END + PRIMER_LEN)
     if facing is None:
-        return find(seq, lo, q0 - CLIP_SLACK)
-    return find(seq, lo, q0 - CLIP_SLACK, (oligo,)) or \
-        find(seq, lo, q0 - CLIP_SLACK, (facing,))
+        return find(seq, lo, hi)
+    return find(seq, lo, hi, (oligo,)) or find(seq, lo, hi, (facing,))
 
 
 def _terminal_flank(far: Hit, flank: str, ref_seq: str, terminus: int,
@@ -279,7 +282,7 @@ def call_end(seq: str, lo: int, q0: int, place: Callable[[int], int],
         origin = place_of_distance(at - terminus)
         if three_prime and origin == "internal":
             return _internal_three_prime(seq, hit, at, ref_seq, terminus,
-                                         q0, place)
+                                         q0, place, lo, at_read_end)
         return EndCall(hit, origin, at, hit.end, at - terminus)
     far = _far_primer(seq, lo, q0, oligo, facing) if at_read_end else None
     if far is not None:

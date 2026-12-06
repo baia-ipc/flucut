@@ -79,7 +79,9 @@ the end is terminal (at the 3′ end only after Uni13) and the amplicon
 lacks the reference between them and the alignment (a deletion when at
 least 80 bases), otherwise the end is *undetermined*: when the read
 beside a primer does not align, the mapping cannot say where the end
-lies, so it gives no verdict.
+lies, so it gives no verdict. A primer before an alignment is looked for
+only in the last 100 bases of the read (as in a read without alignment),
+so that a chance match far from the end does not count.
 
 **The 5′ end.** The primer is the one of the two with the fewest edits,
 at most 2. At a terminus the primer is the terminus itself, so an
@@ -110,7 +112,8 @@ terminus; Uni12 with at most 2 edits inside the segment. An end is:
    place or 1 base off);
 4. *without a primer* when no primer is found within these limits, or
    the read's stretch has fewer edits from the reference than from the
-   primer: the read ends at genome which reads like the primer;
+   primer: the read ends at genome which reads like the primer. Both
+   cases follow the rules of both ends below;
 5. *undetermined* when the read's stretch is as close to the reference
    as to the primer, or the reference does not match the primer's 3′
    end, or by the rules of both ends below.

@@ -6,7 +6,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from .primers import N_CONTROLS, PRIMER_LEN, Hit, find
+from .primers import N_CONTROLS, PRIMER_LEN, READ_END, Hit, find
 from .references import Reference
 from .seqio import revcomp
 
@@ -18,9 +18,6 @@ if TYPE_CHECKING:
 # nearer to it than to the reference of any other segment), as flucut
 # decides it (read-cover.c)
 SEGMENT_LENGTH_SLACK = 80
-# the primer of a read without an alignment is searched in this many
-# bases at each of its ends (adapters and barcodes come before it)
-READ_END = 100
 
 
 
