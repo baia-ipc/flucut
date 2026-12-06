@@ -4413,7 +4413,7 @@ constant of the source code that holds each.
 | `ADAPTERS_ERROR_RATE` | adapter error allowance | 20% of fixed bases |
 | `--probe-len` | probe length | 32 (minimum 16) |
 | `--probe-errors` (`20%`) | most errors in a probe match | 20% of its length |
-| `--terminal-window` | terminal window | 60 |
+| `--terminal-window` | terminal window | 10 |
 | `REFERENCE_KMER_LEN`, `REFERENCE_MAX_KMER_OCC` | k-mer length, most occurrences | 10, 4096 |
 | `AUTO_REFERENCE_READS`, `AUTO_REFERENCE_MORE_READS` | reads used to choose the references | 2000, then up to 20,000 |
 | `AUTO_REFERENCE_PROBES` | probes per read for that choice | 8 |
