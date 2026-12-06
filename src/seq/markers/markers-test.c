@@ -7,45 +7,17 @@
 #include "cleavage-site.h"
 #include "marker-counts.h"
 #include "marker-read.h"
+#include "markers-counts-test.h"
+#include "markers-references-test.h"
+#include "markers-test-data.h"
 #include "markers-test.h"
 #include "markers.h"
 #include "reference-index.h"
 #include "sequtil.h"
 #include "test.h"
 
-/* the synthetic references of the tests: the anchor of a marker in a
-   little sequence of its segment, with what the marker reads beside it.
-   The codons are the plainest ones of each residue */
-
-/* PB2: MDVNPTLLFLKV, then 627 (E), then the anchor QSRMQFSS, LTV and a
-   tail */
-#define PB2_HEAD "ATGGATGTTAATCCTACTCTTCTTTTTCTTAAAGTT"
-#define PB2_ANCHOR "CAATCTCGTATGCAATTTTCTTCT"
-#define PB2_TAIL "CTTACTGTTAATGCTCCTAATTATAAAAAACTTTCTATGAATTCT"
-#define PB2_627E PB2_HEAD "GAA" PB2_ANCHOR PB2_TAIL
-#define PB2_627K PB2_HEAD "AAA" PB2_ANCHOR PB2_TAIL
-
-/* NS1: the anchor DGRPSLPP and the C-terminus EKK* after it */
-#define NS1_ANCHOR "GATGGTCGTCCTTCTCTTCCTCCT"
-#define NS1_SEQ PB2_HEAD NS1_ANCHOR "GAAAAAAAATAA" \
-                "GCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCT"
-
-/* NA: the anchor at its start, a stalk of ten residues and the second
-   anchor HSNGTVKDR in the head */
-#define NA_START "ATGAATCCTAATCAAAAAATTACT"
-#define NA_STALK "GTTTCTCTTACTATTGCTACTATTTGTTTT"
-#define NA_HEAD "CATTCTAATGGTACTGTTAAAGATCGT"
-#define NA_SEQ NA_START NA_STALK NA_HEAD "GCTGCTGCTGCTGCT"
-
 static const char *const SEQS[] = { PB2_627E, NS1_SEQ, NA_SEQ };
-static const char *const DESCS[] = {
-  "Influenza A virus (A/test/2020(H5N1)) segment 1 polymerase PB2 (PB2) "
-  "gene, complete cds",
-  "Influenza A virus (A/test/2020(H5N1)) segment 8 nonstructural protein "
-  "(NS) gene, complete cds",
-  "Influenza A virus (A/test/2020(H5N1)) segment 6 neuraminidase (NA) "
-  "gene, complete cds",
-};
+static const char *const DESCS[] = {DESC_PB2, DESC_NS, DESC_NA};
 #define N_SEQS (sizeof(SEQS) / sizeof(SEQS[0]))
 
 static fasta_t* test_fasta(void) {
@@ -351,207 +323,11 @@ static void test_reads(void) {
   free(fa);
 }
 
-/* --- a segment kept as several references --- */
-
-/* the reads of a sample are placed on any of the references kept for a
-   segment: a read on another one than the reference reported is read
-   with the anchors of its own reference, at its own positions (here 150
-   bases farther, beyond the slack of the placement), and gives the
-   residue of the sample against the reference reported; a read on a
-   reference of the segment without the anchor is read as one not
-   located */
-static void test_sibling_references(void) {
-  static char shifted[512], broken[512];
-  char prefix[151];
-  for (size_t i = 0; i < 150; i++)
-    prefix[i] = "ACGT"[(i * 7 + i / 5) % 4];
-  prefix[150] = '\0';
-  snprintf(shifted, sizeof(shifted), "%s%s", prefix, PB2_627K);
-  /* (no QSRMQFSS: the anchor is not in it) */
-  snprintf(broken, sizeof(broken), "%s%s%s", PB2_HEAD "GAA",
-           "GCTGCTGCTGCTGCTGCTGCTGCT", PB2_TAIL);
-  const char *seqs[3] = {PB2_627E, shifted, broken};
-  fasta_record_t recs[3];
-  for (size_t i = 0; i < 3; i++)
-    recs[i] = (fasta_record_t){(char *)"ref", (char *)DESCS[0],
-                               (char *)seqs[i], strlen(seqs[i])};
-  fasta_t fa = {recs, 3};
-  reference_index_t *ix = reference_index_new(&fa);
-  marker_anchors_t *anchors = marker_anchors_new(&fa, ix, 0.2, NULL);
-  const bool chosen_refs[3] = {true, false, false};
-  const marker_reference_t *chosen[MARKER_N_MARKERS];
-  marker_anchors_chosen(anchors, NULL, chosen_refs, chosen);
-  test_assert(chosen[MARKER_PB2_627] == marker_anchors_of(anchors, 0,
-                                                          MARKER_PB2_627));
-  test_assert(marker_anchors_of(anchors, 1, MARKER_PB2_627) != NULL);
-  test_assert(marker_anchors_of(anchors, 2, MARKER_PB2_627) == NULL);
-  /* the reference chosen for the segment comes before the first one
-     allowed */
-  const bool second_refs[3] = {false, true, false};
-  const marker_reference_t *second[MARKER_N_MARKERS];
-  marker_anchors_chosen(anchors, NULL, second_refs, second);
-  test_assert(second[MARKER_PB2_627] == marker_anchors_of(anchors, 1,
-                                                          MARKER_PB2_627));
-  /* a read carrying E, placed on the second reference */
-  size_t len = strlen(PB2_627E);
-  marker_span_t on_shifted = {150, 150 + (long)len - 1};
-  marker_breaks_t breaks = {.covered = &on_shifted, .n_covered = 1,
-                            .read_from = 0};
-  marker_counts_t c;
-  marker_counts_clear(&c);
-  for (size_t i = 0; i < 20; i++)
-    marker_read_sites(anchors, chosen, 1, &breaks, PB2_627E, len, 0.2, &c);
-  marker_result_t r;
-  marker_result_of(&c, MARKER_PB2_627, &r);
-  test_eq_size(r.searched, 20);
-  test_eq_size(r.reads, 20);
-  test_eq_str(r.value, "E");
-  test_eq_str(r.reference_value, "E");
-  /* on the third one, which has no anchor */
-  marker_span_t on_broken = {0, (long)len - 1};
-  breaks.covered = &on_broken;
-  marker_counts_clear(&c);
-  for (size_t i = 0; i < 20; i++)
-    marker_read_sites(anchors, chosen, 2, &breaks, PB2_627E, len, 0.2, &c);
-  marker_result_of(&c, MARKER_PB2_627, &r);
-  test_eq_size(r.reads, 20);
-  marker_anchors_delete(anchors);
-  reference_index_delete(ix);
-}
-
-/* --- the cleavage site on the HA references of a sample --- */
-
-/* HA: a head, the site (8 codons, multibasic in the first reference and
-   monobasic in the second) and the fusion peptide GLFGAIAG in codons
-   which differ in every third base between the two */
-#define HA_HEAD "ATGGATGTTAATCCTACTCTTCTTTTTCTTAAAGTT"
-#define HA_SITE_HP "CGTGAACGTCGTCGTAAAAAACGT"   /* RERRRKKR */
-#define HA_SITE_LP "CCTCAAATTGAAACTCGTGGTCGT"   /* PQIETRGR */
-#define HA_FUSION_1 "GGTCTTTTTGGTGCTATTGCTGGT"
-#define HA_FUSION_2 "GGCCTCTTCGGCGCCATCGCCGGC"
-#define HA_TAIL "TTTATTGAAAATGGTTGGGAAGGTATGGTTGATGGTTGGTAT"
-
-static void test_cleavage_references(void) {
-  /* the second HA reference is the one chosen, though the first comes
-     first; the third is an HA reference without the fusion peptide */
-  const char *seqs[4] = {
-    HA_HEAD HA_SITE_LP HA_FUSION_2 HA_TAIL,
-    HA_HEAD HA_SITE_HP HA_FUSION_1 HA_TAIL,
-    HA_HEAD HA_SITE_HP HA_TAIL,
-    PB2_627E};
-  const char *ha = "Influenza A virus (A/test/2020(H5N1)) segment 4 "
-                   "hemagglutinin (HA) gene, complete cds";
-  fasta_record_t recs[4];
-  for (size_t i = 0; i < 4; i++)
-    recs[i] = (fasta_record_t){(char *)"ref", (char *)(i < 3 ? ha : DESCS[0]),
-                               (char *)seqs[i], strlen(seqs[i])};
-  fasta_t fa = {recs, 4};
-  reference_index_t *ix = reference_index_new(&fa);
-  cleavage_anchors_t *anchors = cleavage_anchors_new(&fa, ix, NULL);
-  test_assert(anchors != NULL);
-  const bool chosen_refs[4] = {false, true, false, false};
-  const cleavage_reference_t *chosen =
-      cleavage_anchors_chosen(anchors, NULL, chosen_refs);
-  test_assert(chosen != NULL);
-  /* the reads are compared with the site of the chosen reference */
-  test_eq_str(chosen->aa, "RERRRKKR");
-  /* a read on the first reference is searched with its own anchor,
-     which the anchor of the chosen reference would not find */
-  const cleavage_reference_t *site =
-      cleavage_anchors_of_read(anchors, chosen, 0);
-  test_assert(site != NULL && site != chosen);
-  anchor_hit_t hit;
-  test_assert(!anchor_find(&chosen->anchor, seqs[0], strlen(seqs[0]), 0.2,
-                           &hit));
-  test_assert(anchor_find(&site->anchor, seqs[0], strlen(seqs[0]), 0.2,
-                          &hit));
-  char window[CLEAVAGE_SITE_NT + 1];
-  test_assert(anchor_bases_before(&hit, seqs[0], strlen(seqs[0]),
-                                  CLEAVAGE_SITE_NT, window));
-  test_eq_str(window, HA_SITE_LP);
-  /* one on the HA reference without an anchor, or not placed: the
-     anchor of the chosen reference; one on another segment: none */
-  test_assert(cleavage_anchors_of_read(anchors, chosen, 2) == chosen);
-  test_assert(cleavage_anchors_of_read(anchors, chosen, -1) == chosen);
-  test_assert(cleavage_anchors_of_read(anchors, chosen, 3) == NULL);
-  cleavage_anchors_delete(anchors);
-  reference_index_delete(ix);
-}
-
-/* --- merged, saved and loaded --- */
-
-static void test_save_load(void) {
-  marker_counts_t a, b;
-  marker_counts_clear(&a);
-  marker_counts_clear(&b);
-  marker_counts_set_reference(&a, MARKER_PB2_627, "E", "QSRMQFSS");
-  for (size_t i = 0; i < 30; i++) {
-    marker_counts_searched(&a, MARKER_PB2_627);
-    marker_counts_add(&a, MARKER_PB2_627, i < 25 ? "E" : "K");
-    marker_counts_add_anchor(&a, MARKER_PB2_627, "QSRMQFSS");
-  }
-  for (size_t i = 0; i < 10; i++) {
-    marker_counts_searched(&b, MARKER_PB2_627);
-    marker_counts_add(&b, MARKER_PB2_627, "E");
-    marker_counts_add_anchor(&b, MARKER_PB2_627, "QSRMQFSS");
-  }
-  marker_counts_merge(&a, &b);
-  marker_result_t r;
-  marker_result_of(&a, MARKER_PB2_627, &r);
-  test_eq_size(r.reads, 40);
-  test_eq_size(r.value_reads, 35);
-
-  /* saved and read back: the same counts */
-  char *buf = NULL;
-  size_t size = 0;
-  FILE *file = open_memstream(&buf, &size);
-  marker_counts_save(&a, file);
-  fclose(file);
-  marker_counts_t loaded;
-  marker_counts_clear(&loaded);
-  for (char *line = strtok(buf, "\n"); line != NULL;
-       line = strtok(NULL, "\n"))
-    test_assert(marker_counts_load_line(&loaded, line));
-  marker_result_t r2;
-  marker_result_of(&loaded, MARKER_PB2_627, &r2);
-  test_eq_size(r2.searched, r.searched);
-  test_eq_size(r2.reads, r.reads);
-  test_eq_size(r2.value_reads, r.value_reads);
-  test_eq_str(r2.value, r.value);
-  test_eq_str(r2.reference_value, "E");
-  test_assert(r2.anchor_support > 0.99);
-  /* a line of another kind is not one of these */
-  char other[] = "cleavage-reads 10 0";
-  test_assert(!marker_counts_load_line(&loaded, other));
-  free(buf);
-}
-
-/* the reads whose value finds no slot are counted as reads, which can
-   only lower the share reported */
-static void test_overflow(void) {
-  marker_counts_t c;
-  marker_counts_clear(&c);
-  char value[MARKER_VALUE_MAX + 1];
-  for (size_t i = 0; i < MARKER_VALUES + 50; i++) {
-    marker_counts_searched(&c, MARKER_PB1_F2);
-    snprintf(value, sizeof(value), "%zu", i);
-    marker_counts_add(&c, MARKER_PB1_F2, value);
-  }
-  for (size_t i = 0; i < 100; i++)
-    marker_counts_add(&c, MARKER_PB1_F2, "90");
-  marker_result_t r;
-  marker_result_of(&c, MARKER_PB1_F2, &r);
-  test_eq_size(r.distinct, MARKER_VALUES);
-  test_eq_size(r.reads, MARKER_VALUES + 150);
-  test_eq_str(r.value, "90");
-}
 
 void markers_test(void) {
   test_values();
   test_anchors();
   test_reads();
-  test_sibling_references();
-  test_cleavage_references();
-  test_save_load();
-  test_overflow();
+  markers_references_test();
+  markers_counts_test();
 }
