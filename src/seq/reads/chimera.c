@@ -10,7 +10,6 @@
 #include "junction.h"
 #include "primers.h"
 #include "terminus-matches.h"
-#include "test.h"
 
 struct chimera_finder_t {
   terminus_matches_t *termini;
@@ -88,12 +87,32 @@ static bool is_continuous(const reference_hit_t *a,
 }
 
 /*
+   The number of the <n> bases of the outer side of a match (of
+   <match_len> bases) which continues_reference() compares, when the
+   reference has <left> bases from the anchor outwards: only those
+   <left>, if they still hold a whole probe (<probe>) beyond the match.
+   A read which runs through the match to the end of its segment goes on
+   with the primer of that end and its tail, which no reference holds:
+   the bases past the end of the reference tell nothing about whether
+   the read follows it. With less than a probe beyond the match, the
+   bases of the reference are too few to tell another amplicon from the
+   segment (e.g. a match at the terminus of the segment, followed by
+   another amplicon), and all <n> are compared.
+*/
+static long compared_len(long n, long left, long match_len, long probe) {
+  return n > left && left - match_len >= probe ? left : n;
+}
+
+/*
    Whether the bases on the other side of the match <m> continue the
    reference of <inner> (the probe of the amplicon side, which mapped):
    they are aligned to that reference, from where the probe lies,
    outwards across the match (CHIMERA_OUTER_PROBES probes of them, the
    bases of the match included, which belong to the segment if the read
    runs through them). The read then runs through the match.
+
+   Where the reference ends before those bases, only the bases it has
+   are compared (compared_len()).
 
    The alignment tolerates the differences of a sample from its
    reference and the errors of a read (CHIMERA_MAX_DIFFERENCE), which a
@@ -129,7 +148,14 @@ static bool continues_reference(chimera_finder_t *self, const char *seq,
              inner->ref_start + probe;
     backwards = inner->reverse;
   }
-  long n = to - from;
+  long ref_len = (long)reference_set_fasta(self->refs)->
+      records[inner->ref_index].seq_len;
+  long left = backwards ? anchor + 1 : ref_len - anchor;
+  long n = compared_len(to - from, left, match_len, probe);
+  if (m->start)
+    from = to - n;
+  else
+    to = from + n;
   if (n < REFERENCE_MIN_PROBE_LEN)
     return false;   /* too few bases to tell */
   const char *plus = seq + from;
@@ -282,173 +308,4 @@ size_t chimera_finder_run(chimera_finder_t *self, const char *seq,
   if (parts[n - 1].to < parts[n - 1].from)
     n--;
   return n;
-}
-
-/* --- unit tests --- */
-
-/* split <read> and check the parts (<n> pairs of from and to) */
-static void check_parts(chimera_finder_t *f, const char *read, size_t n,
-    const long *expected) {
-  chimera_part_t parts[CHIMERA_MAX_PARTS];
-  test_eq_size(chimera_finder_run(f, read, strlen(read), parts), n);
-  for (size_t i = 0; i < n; i++) {
-    test_eq_long(parts[i].from, expected[2 * i]);
-    test_eq_long(parts[i].to, expected[2 * i + 1]);
-  }
-}
-
-void chimera_test(void) {
-  Logger *logger = new_logger(stderr, LOG_ERROR);
-  scheme_t *sc = scheme_new_builtin(SCHEME_DEFAULT, logger);
-  enum { BODY = 200, SEG = 2 * BODY + 12 };
-  const char *uni12 = "AGCAAAAGCAGG";
-  const char *site = "AGCTATAGCAGG";      /* a site similar to Uni12 */
-  const char *end13 = "CCTTGTTTCTACT";    /* rc of Uni13 */
-  const char *start13 = "AGTAGAAACAAGG";  /* Uni13 */
-  const char *gap = "ACGTTGCAACGTTGCAACGT";
-  unsigned long state = 11;
-  char a[BODY + 1], b[BODY + 1], other[BODY + 1], rc_a[BODY + 1];
-  test_random_dna_seq(a, BODY, &state);
-  test_random_dna_seq(b, BODY, &state);
-  test_random_dna_seq(other, BODY, &state);
-  primers_reverse_complement(a, BODY, rc_a);
-  rc_a[BODY] = '\0';
-  /* the segment: two halves around the site */
-  char segment[SEG + 1];
-  snprintf(segment, sizeof(segment), "%s%s%s", a, site, b);
-  fasta_record_t rec = {"s", "", segment, SEG};
-  fasta_t fa = {&rec, 1};
-  reference_index_t *ix = reference_index_new(&fa);
-  reference_set_t *rs = reference_set_new(ix, 32, 0.2);
-  chimera_finder_t *f = chimera_finder_new(sc, 0.2, 100);
-  char read[1024];
-  long whole[2] = {0, 0};
-
-  /* one amplicon: not split */
-  snprintf(read, sizeof(read), "%s%s%s", uni12, a, end13);
-  whole[1] = (long)strlen(read) - 1;
-  check_parts(f, read, 1, whole);
-
-  /* two amplicons: cut after the end of the first and before the start
-     of the second, on either strand */
-  snprintf(read, sizeof(read), "%s%s%s%s%s%s", uni12, a, end13, gap,
-           uni12, b);
-  long two[4] = {0, 12 + BODY + 13 - 1, 12 + BODY + 13 + 20,
-                 (long)strlen(read) - 1};
-  check_parts(f, read, 2, two);
-  snprintf(read, sizeof(read), "%s%s%s%s%s%s", uni12, a, end13, gap,
-           start13, b);
-  two[3] = (long)strlen(read) - 1;
-  check_parts(f, read, 2, two);
-
-  /* a primer inside a read, without the end of an amplicon before it:
-     a junction only with references */
-  snprintf(read, sizeof(read), "%s%s%s%s", uni12, other, uni12, b);
-  whole[1] = (long)strlen(read) - 1;
-  check_parts(f, read, 1, whole);
-  chimera_finder_use_references(f, rs);
-  long single[4] = {0, 12 + BODY - 1, 12 + BODY, (long)strlen(read) - 1};
-  check_parts(f, read, 2, single);
-
-  /* the end of an amplicon on the other strand, then other bases */
-  snprintf(read, sizeof(read), "%s%s%s", rc_a, "CCTGCTTTTGCT", other);
-  long after[4] = {0, BODY + 12 - 1, BODY + 12, (long)strlen(read) - 1};
-  check_parts(f, read, 2, after);
-
-  /* the read runs through the site of the segment: not split */
-  snprintf(read, sizeof(read), "%s%s", uni12, segment);
-  whole[1] = (long)strlen(read) - 1;
-  check_parts(f, read, 1, whole);
-
-  /* the same, the bases before the site differing from the reference:
-     those further away still tell that the read runs through it */
-  memcpy(read + 12 + BODY - 24, "ACGTACGTACGTACGTACGTACGT", 24);
-  check_parts(f, read, 1, whole);
-
-  /* a read of a complete amplicon which runs through the site, of a
-     sample far from the reference: a probe of the bases before the site
-     is not located (one base in four differs), while the bases still
-     fit the reference there, and the read is not split */
-  snprintf(read, sizeof(read), "%s%s", uni12, segment);
-  whole[1] = (long)strlen(read) - 1;
-  for (long i = 12; i < 12 + BODY; i += 4)
-    read[i] = read[i] == 'A' ? 'C' : 'A';
-  check_parts(f, read, 1, whole);
-
-  /* a read with an internal deletion whose junction holds the site:
-     the bases before it lie farther from those after it on the
-     reference, in the same order, so the read is one template */
-  snprintf(read, sizeof(read), "%s%.100s%s%s", uni12, a, site, b + 100);
-  whole[1] = (long)strlen(read) - 1;
-  check_parts(f, read, 1, whole);
-
-  /* a pair at the start of a read: the bases before it are no amplicon
-     (the primer of the read end is one of the two matches) */
-  snprintf(read, sizeof(read), "%.8s%s%s%s", other, end13, uni12, b);
-  whole[1] = (long)strlen(read) - 1;
-  check_parts(f, read, 1, whole);
-
-  /* the start of an amplicon with a tailed primer (the reverse
-     complement of the right end): cut before the tail, which goes with
-     its primer */
-  char rc_b[BODY + 1];
-  primers_reverse_complement(b, BODY, rc_b);
-  rc_b[BODY] = '\0';
-  snprintf(read, sizeof(read), "%s%s%s%s", uni12, other,
-           "ACGCGTGATCAGTAGAAACAAGG", rc_b);
-  long tailed[4] = {0, 12 + BODY - 1, 12 + BODY, (long)strlen(read) - 1};
-  check_parts(f, read, 2, tailed);
-
-  /* a match just after the primer of the start of the read: the few
-     bases before it do not tell where the read comes from */
-  snprintf(read, sizeof(read), "%s%.8s%s%s", uni12, a, "CCTGCTTTTGCT",
-           other);
-  whole[1] = (long)strlen(read) - 1;
-  check_parts(f, read, 1, whole);
-
-  /* a pair with errors: two matches next to each other by chance are
-     common with more than CHIMERA_MAX_PAIR_ERRORS errors together */
-  chimera_finder_t *loose = chimera_finder_new(sc, 0.3, 100);
-  snprintf(read, sizeof(read), "%s%s%s%s%s%s", uni12, other,
-           "CCTTCTTTCTACT", gap, "AGCAAATGCAGG", other);
-  long noisy[4] = {0, 12 + BODY + 13 - 1, 12 + BODY + 13 + 20,
-                   (long)strlen(read) - 1};
-  check_parts(loose, read, 2, noisy);
-  snprintf(read, sizeof(read), "%s%s%s%s%s%s", uni12, other,
-           "CCTTCTTACTACT", gap, "AGCTAATGCAGG", other);
-  whole[1] = (long)strlen(read) - 1;
-  check_parts(loose, read, 1, whole);
-  chimera_finder_delete(loose);
-
-  /* a pair in a read which runs through it (a segment which holds the
-     two matches): not split with references, which tell */
-  enum { SEG2 = 2 * BODY + 13 + 20 + 12 };
-  char segment2[SEG2 + 1];
-  snprintf(segment2, sizeof(segment2), "%s%s%s%s%s", a, end13, gap, uni12,
-           b);
-  fasta_record_t rec2 = {"t", "", segment2, SEG2};
-  fasta_t fa2 = {&rec2, 1};
-  reference_index_t *ix2 = reference_index_new(&fa2);
-  reference_set_t *rs2 = reference_set_new(ix2, 32, 0.2);
-  chimera_finder_t *f2 = chimera_finder_new(sc, 0.2, 100);
-  snprintf(read, sizeof(read), "%s%s", uni12, segment2);
-  long through[4] = {0, 12 + BODY + 13 - 1, 12 + BODY + 13 + 20,
-                     (long)strlen(read) - 1};
-  check_parts(f2, read, 2, through);
-  chimera_finder_use_references(f2, rs2);
-  whole[1] = (long)strlen(read) - 1;
-  check_parts(f2, read, 1, whole);
-  chimera_finder_delete(f2);
-  reference_set_delete(rs2);
-  reference_index_delete(ix2);
-
-  /* an empty read */
-  chimera_part_t parts[CHIMERA_MAX_PARTS];
-  test_eq_size(chimera_finder_run(f, "", 0, parts), 0);
-
-  chimera_finder_delete(f);
-  reference_set_delete(rs);
-  reference_index_delete(ix);
-  scheme_delete(sc);
-  delete_logger(logger);
 }

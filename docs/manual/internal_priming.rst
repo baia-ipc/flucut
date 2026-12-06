@@ -73,7 +73,10 @@ This is told by aligning the bases next to the site to the reference,
 and not only by searching them in the references: in a sample far from
 every reference, or in a noisy read, those bases are often not found at
 all, which says nothing about where the read stops, while the alignment
-still shows that they continue the segment. A primer of the same end
+still shows that they continue the segment. Near the end of a segment
+only the bases that the reference has are aligned: a read that runs
+through a site there to the end of the segment goes on with the primer
+of that end and its tail, which no reference holds. A primer of the same end
 found at both ends of a read (two amplicons joined without a primer
 between them) is removed at both ends.
 

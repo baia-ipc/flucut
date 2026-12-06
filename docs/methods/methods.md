@@ -946,6 +946,19 @@ read stops: aligned to the reference where the amplicon side lies, the
 bases of the sample still fit it, while the bases of another amplicon do
 not.
 
+The alignment compares only the bases that the reference has (lines
+7–9 of CONTINUES_REFERENCE). A segment can carry a primer-like site
+close to its end, e.g. the site like Uni12 at position 840 of the NS,
+a few tens of bases before the end of the segment. A read that runs
+through such a site to the end of the segment goes on with the primer
+of that end and its tail, which no reference holds. Aligned over the whole 3P bases, those bases would make
+the read look as if it stopped following the segment at the site, and
+the read would be cut there. The limit applies only when the reference
+still has a whole probe of bases beyond the match. With fewer, e.g. at a
+match of the terminus itself, the bases of the reference are too few to
+tell the segment from another amplicon joined there, and all 3P bases
+are compared.
+
 > **Source:** `src/seq/search/terminus-matches.c`, `src/seq/reads/chimera.c`
 
 The patterns searched are the conserved terminus of each primer of the
@@ -1050,9 +1063,13 @@ CONTINUES_REFERENCE(read, m, inner)
  4  else
  5      a = m.start; b = min(length(read), a + 3P + (m.end − m.start + 1))
  6      anchor = inner.pos + P if inner.strand == "+" else inner.pos − P
- 7  x = read[a:b], reverse-complemented if inner.strand == "−"
- 8  return FALSE if length(x) < 16 // too few bases to tell
- 9  return FLANK_DIFFERENCES(x, inner.ref, anchor) ≤ 40% · length(x) // → A13
+ 7  left = number of bases of inner.ref from anchor outwards
+ 8  // only those the reference has, if they hold a whole probe beyond m
+    if b − a + 1 > left and left − (m.end − m.start + 1) ≥ P
+ 9      if m.kind == START then a = b − left + 1 else b = a + left − 1
+10  x = read[a:b], reverse-complemented if inner.strand == "−"
+11  return FALSE if length(x) < 16 // too few bases to tell
+12  return FLANK_DIFFERENCES(x, inner.ref, anchor) ≤ 40% · length(x) // → A13
 ```
 
 ```

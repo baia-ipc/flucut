@@ -30,6 +30,7 @@
 #include "read-metadata.h"
 #include "read-stats.h"
 #include "chimera.h"
+#include "chimera-test.h"
 #include "cleavage-counts-test.h"
 #include "codons.h"
 #include "counter.h"

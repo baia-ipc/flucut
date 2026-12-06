@@ -63,7 +63,11 @@
      to that reference from the probe outwards, and at most
      CHIMERA_MAX_DIFFERENCE of them differ. A sample far from every
      reference, or a noisy read, still fits its reference this way,
-     while the bases of another amplicon do not. The alignment is what
+     while the bases of another amplicon do not. Near the end of the
+     reference only the bases it has are aligned, if a whole probe of
+     them lies beyond the match: a read which runs through the match to
+     the end of its segment goes on with a primer and its tail, which
+     no reference holds. The alignment is what
      tells a complete amplicon which runs through an internal
      priming site of its segment, as the probes of such a read are
      often not located at all;
@@ -160,8 +164,5 @@ size_t chimera_finder_run(chimera_finder_t *self, const char *seq,
 
 /* Delete a finder (NULL is accepted) */
 void chimera_finder_delete(chimera_finder_t *self);
-
-/* Unit tests */
-void chimera_test(void);
 
 #endif
