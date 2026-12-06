@@ -94,8 +94,10 @@ in the output directory (``.flucut-state/<sample>.flucut-files``,
 ``.flucut-state/<sample>.flucut-counts``) after each file. With
 ``--resume``, a live run started again with the same output directory
 skips the files already trimmed, and continues the outputs and the counts: e.g. after a
-restart of the computer. Without ``--resume``, the outputs of each
-sample are written again from the beginning.
+restart of the computer. The references of a sample are still chosen
+from its first file, the one trimmed before the interruption. Without
+``--resume``, the outputs of each sample are written again from the
+beginning.
 
 The outputs of a live run are the same as those of a normal run on the
 files of the end of the run (``tests/test-live.sh`` checks it, also

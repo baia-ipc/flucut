@@ -5,10 +5,12 @@
 # directory while flucut is running, as by MinKNOW (including a file
 # written in two parts, and a barcode directory created later); the
 # outputs and the tables must be the same as those of a normal run on the
-# final input. Then: --resume with a new file, restart without --resume,
-# interruption with SIGINT, end of the run (final summary of MinKNOW),
-# -e auto, -s auto and -p auto with no file at the start, a file created
-# empty, a file for each category of reads (--by-category).
+# final input. Then: --resume with a new file (also one whose reads differ
+# from those of the first file, which chose the references), restart
+# without --resume, interruption with SIGINT, end of the run (final
+# summary of MinKNOW), -e auto, -s auto and -p auto with no file at the
+# start, a file created empty, a file for each category of reads
+# (--by-category).
 #
 # Usage: tests/test-live.sh <flucut command> [<prefix command>]
 #
@@ -132,6 +134,30 @@ done
 [ -z "$(find $TMP/out -name '*.tmp')" ] || \
   fail "resume: temporary files left"
 echo "[OK] live: resume"
+
+# 2b. resume with references chosen from the first file of a group: the
+#     first file has the reads of one HA subtype, the file added after
+#     resuming those of another; the outputs and the subtype reads are
+#     those of a run on both files, which chooses the references from the
+#     first one
+REFS=testdata/ref-ha-two-subtypes.fasta
+SUB=$TMP/subtypes
+mkdir -p $SUB/barcode01
+cp testdata/reads.fastq $SUB/barcode01/a.fastq
+$PREFIX $FLUCUT -o $TMP/sub -r $REFS --live --timeout 1s --min-age 0 $SUB \
+  2> $TMP/sub.err || fail "resume, references: error: $(cat $TMP/sub.err)"
+tail -n 16 testdata/reads-two-subtypes.fastq > $SUB/barcode01/b.fastq
+$PREFIX $FLUCUT -o $TMP/sub -r $REFS --live --timeout 1s --min-age 0 \
+  --resume $SUB 2> $TMP/sub.err || \
+  fail "resume, references: error: $(cat $TMP/sub.err)"
+$FLUCUT -o $TMP/subwhole -r $REFS $SUB 2> /dev/null
+compare $TMP/sub $TMP/subwhole
+subtype_lines() { grep -A 3 -e '"subtype_reads"' $1/flucut_summary.json; }
+[ -n "$(subtype_lines $TMP/subwhole)" ] || \
+  fail "resume, references: no subtype reads in the summary"
+[ "$(subtype_lines $TMP/sub)" = "$(subtype_lines $TMP/subwhole)" ] || \
+  fail "resume, references: the subtype reads differ from those of a run"
+echo "[OK] live: resume, references of the first file"
 
 # 3. without --resume, the outputs are written again from the beginning
 $PREFIX $FLUCUT -o $TMP/out --live --timeout 1s --min-age 0 $RUN \

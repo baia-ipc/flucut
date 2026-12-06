@@ -138,6 +138,31 @@ static worker_t* get_workers(live_t *w) {
   return w->workers;
 }
 
+/* the references of a group, chosen from its first file: with --resume,
+   the first file processed before resuming (the counts loaded already
+   have its subtype reads and chosen references), as in the run which was
+   not interrupted, unless it cannot be read now; <path>, the file being
+   processed, is the first of a group processed from the beginning */
+static void choose_group_references(live_t *w, live_group_t *st,
+    const char *path) {
+  bool resumed = st->n_done > 0;
+  const char *first = resumed ? st->done[0] : path;
+  if (resumed && access(first, R_OK) != 0) {
+    lprintf(w->logger, LOG_WARN, "%s: the first file of the group, %s, "
+            "cannot be read: the references are chosen from %s\n",
+            st->name, first, path);
+    first = path;
+  }
+  subtype_reads_t subtype_reads;
+  st->allowed = auto_settings_choose_references(w->config, first,
+      &st->virus, &subtype_reads, &st->chosen, w->logger);
+  if (!resumed) {
+    counter_set_subtype_reads(st->counts, &subtype_reads);
+    counter_add_chosen_references(st->counts, st->chosen);
+  }
+  st->references_chosen = true;
+}
+
 /* process a new file <path> of size <size> of a group, appending to its
    output, and save its state, the tables and the reports */
 static void process_file(live_t *w, live_group_t *st, const char *path,
@@ -155,16 +180,8 @@ static void process_file(live_t *w, live_group_t *st, const char *path,
      reference of each segment closest to it (chosen from its first
      file; the workers are shared, so the restriction is set for each
      file by its group) */
-  if (!st->references_chosen) {
-    subtype_reads_t subtype_reads;
-    st->allowed = auto_settings_choose_references(w->config, path,
-        &st->virus, &subtype_reads, &st->chosen, w->logger);
-    counter_set_subtype_reads(st->counts, &subtype_reads);
-    /* (counts loaded with --resume already have them) */
-    if (st->n_done == 0)
-      counter_add_chosen_references(st->counts, st->chosen);
-    st->references_chosen = true;
-  }
+  if (!st->references_chosen)
+    choose_group_references(w, st, path);
   /* (built once for the workers, which share it) */
   reference_selection_t *previous = w->selection;
   w->selection = reference_selection_new(w->refs, st->allowed, st->chosen);
