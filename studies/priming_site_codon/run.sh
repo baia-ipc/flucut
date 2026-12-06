@@ -61,11 +61,12 @@ trimmed_reads() {
   fi
 }
 
-# map_one <sample> <read set> <preset> <reads ...>: work/counts/
+# map_one <sample> <read set> <preset> <reads ...>: work/counts/ (a
+# sample name with a / is written with _)
 map_one() {
   local sample=$1 set=$2 preset=$3 out
   shift 3
-  out=$OUT/work/counts/$sample.$set.tsv
+  out=$OUT/work/counts/${sample//\//_}.$set.tsv
   "$SITE_CODON" -r "$REFERENCE" --codon "$CODON" --site "$SITE" \
     --window "$(settings_get primed_window)" \
     --flank "$(settings_get spanning_flank)" --preset "$preset" \
@@ -78,6 +79,7 @@ map_one() {
 step_map() {
   local sample platform r1 r2 fdir preset
   local -a reads
+  local counts
   scripts
   mkdir -p "$OUT/work/counts"
   SITE_CODON=$REPO/eval-tools/amplicon-classifier/site-codon
@@ -97,9 +99,9 @@ step_map() {
     echo -e "sample\tread_set\tclass\tcodon\tstrand\treads"
     while read -r sample; do
       for set in untrimmed trimmed; do
-        [ -s "$OUT/work/counts/$sample.$set.tsv" ] ||
-          die "no counts for $sample $set (see logs/map.log)"
-        tail -n +2 "$OUT/work/counts/$sample.$set.tsv"
+        counts=$OUT/work/counts/${sample//\//_}.$set.tsv
+        [ -s "$counts" ] || die "no counts for $sample $set (see logs/map.log)"
+        tail -n +2 "$counts"
       done
     done < <(dataset_samples sample)
   } > "$OUT/results/site_reads.tsv"
