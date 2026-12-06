@@ -100,10 +100,10 @@ Reads of each HA and NA subtype (`sample.subtype_reads`): an object with
 the keys `ha` and `na`, each an object or `null`; `null` as a whole
 where nothing was counted (influenza B, references without subtypes or
 with one reference per segment, and `all` in a run of several samples,
-whose subtypes may differ). The counts are those of the first 2000
-reads of its first file, from which the references of the sample are
-chosen (a segment without a clear lead in them reads on to choose its
-reference; those reads are not counted here).
+whose subtypes may differ). The counts are those of the reads from
+which the references of the sample were chosen: the first 2000 reads of
+its first file (up to 20,000 if a segment has too few probes located
+in them).
 
 | key | type | description |
 |---|---|---|

@@ -65,20 +65,6 @@ size_t auto_settings_decide_references(const int *segment,
 size_t auto_settings_decide_chosen(const int *segment, const int *subtype,
     const size_t *votes, size_t n, bool *allowed, bool *chosen);
 
-/* Whether the lead of each segment (<clear>, with a value for each
-   segment, 1 to SEGMENTS_N, and 0) is clear, from the <votes> of the <n>
-   references (see reference_segment_choice()); false in a segment with
-   fewer than two references. Returns the number of segments with
-   several references whose lead is not clear (too few votes, or too
-   small a share of them). */
-size_t auto_settings_clear_segments(const int *segment,
-    const int *subtype, const size_t *votes, size_t n, bool *clear);
-/* Set the <votes> of the references of each segment <clear> (as from
-   auto_settings_clear_segments()) to their votes in <first>: a segment
-   clear in the first reads is decided by them alone, while the other
-   segments read more */
-void auto_settings_keep_clear_votes(const int *segment, size_t n,
-    const bool *clear, const size_t *first, size_t *votes);
 /*
    The common subtype of the clear segments (see
    auto_settings_choose_references()), -1 if there is none

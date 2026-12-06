@@ -76,8 +76,8 @@ enum { SUBTYPE_READS_HA, SUBTYPE_READS_NA, SUBTYPE_READS_N_SEGMENTS };
    (0.4 to 0.7% of the reads counted).
 
    Their smallest share of the reads with several voting probes: it
-   keeps the rule the same if more reads are counted (20,000 instead of
-   the first 2000, see auto-references.h), where that background alone
+   keeps the rule the same when more reads are counted (up to 20,000
+   instead of 2000, see auto-references.h), where that background alone
    gives more than 3 reads.
 */
 #define SUBTYPE_READS_MIN_EXCESS 2.5
