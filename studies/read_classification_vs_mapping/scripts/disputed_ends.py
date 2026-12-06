@@ -16,10 +16,11 @@ primer is already gone: the first and the last bases of a part are the
 template the amplicon reached at its two ends. The ends of the two
 methods are paired by their place in the read (as end_calls.py pairs
 them), the probe of each taken from that end of the part, and named by
-the side the mapping gives it. An end is terminal when the probe stops
-at most the terminal window of the mapping (counted from the conserved
-terminus, flucut's rule) from the end of a reference record, the bases of
-the terminus the record carries left aside.
+the side the mapping gives it. A part shorter than the probe cannot be
+judged: its ends are counted as not placed. An end is terminal when the
+probe stops at most the terminal window of the mapping (counted from the
+conserved terminus, flucut's rule) from the end of a reference record,
+the bases of the terminus the record carries left aside.
 
 Nothing is mapped again and flucut is not run again.
 
@@ -133,6 +134,36 @@ def where_it_reaches(probe: str, reference: str, t12: int, t13: int):
   return best
 
 
+NOT_PLACED = "not placed"
+
+
+def probe_of(sequence: str, at: int) -> str:
+  """The bases of the part at its start (`at` 0, read towards the start)
+  or at its end, so that the last base of the probe is the end of the
+  part."""
+  return other_strand(sequence[:PROBE]) if at == 0 else sequence[-PROBE:]
+
+
+def place_on_references(out: dict, probe: str, mapping_ref: str,
+                        flucut_ref: str, termini: dict, sequences: dict):
+  """Locate <probe> on the record each method chose and say what its
+  bases do there; an end without a probe (a part shorter than PROBE) is
+  not placed. Adds on_mapping_reference and on_flucut_reference."""
+  for which, ref in (("mapping", mapping_ref), ("flucut", flucut_ref)):
+    text = sequences[which].get(ref)
+    if not probe:
+      out["on_" + which + "_reference"] = NOT_PLACED
+    elif not text:
+      out["on_" + which + "_reference"] = "no reference"
+    else:
+      found = where_it_reaches(probe, text, *termini[which])
+      if found is None:
+        out["on_" + which + "_reference"] = "not found"
+      else:
+        out["on_" + which + "_reference"] = place_of_distance(found[0])
+        out[which + "_beyond"] = found[0]
+
+
 def sample_job(job: tuple) -> tuple:
   sid, folder, reads_path, refs, window, flucut_fasta, mapping_fasta = job
   with open(os.path.join(folder, "classifier_summary.json")) as handle:
@@ -141,18 +172,20 @@ def sample_job(job: tuple) -> tuple:
                               r["terminus_13_bases"], r["gene"])
                   for r in summary["references"]}
   flucut_seq = read_fasta(flucut_fasta)
-  mapping_seq = flucut_seq if mapping_fasta == flucut_fasta \
-      else read_fasta(mapping_fasta)
+  sequences = {"flucut": flucut_seq,
+               "mapping": flucut_seq if mapping_fasta == flucut_fasta
+               else read_fasta(mapping_fasta)}
 
   parts = parts_with_sequence(reads_path)
   bad: Counter = Counter()
   rows_out, counts = [], Counter()
   for read in read_table(os.path.join(folder, "reads.tsv.gz")):
     got = parts.get(read.name)
-    if got is None or read.unmapped or len(got) != len(read.units):
+    # the same reads and parts as end_calls.py compares
+    if got is None or read.unmapped or len(got) != len(read.layout):
       continue
-    for (tags, sequence), unit in zip(got, read.units):
-      if unit.reference not in mapping_refs or len(sequence) < PROBE:
+    for (tags, sequence), unit in zip(got, read.layout):
+      if unit is None:
         continue
       length, t12, t13, gene = mapping_refs[unit.reference]
       part = parse_part("0\t" + "\t".join(f"{k}:Z:{v}"
@@ -165,33 +198,20 @@ def sample_job(job: tuple) -> tuple:
         if {f_call, m_call} != {"terminal", "internal"}:
           continue
         end = SIDE_NAMES[pair.side]
-        # the end of the part at which this end lies, read towards it
-        probe = other_strand(sequence[:PROBE]) if at == 0 \
-            else sequence[-PROBE:]
+        probe = probe_of(sequence, at) if len(sequence) >= PROBE else ""
         out = {"sample_id": sid, "read": read.name, "end": end,
                "segment": gene, "flucut": f_call, "flucut_distance": f_d,
                "flucut_reference": f_ref, "flucut_position": f_pos,
                "mapping": m_call, "mapping_distance": m_d,
                "mapping_reference": unit.reference, "mapping_position": m_pos,
                "probe": probe}
-        for which, sequences, ref, termini in (
-                ("mapping", mapping_seq, unit.reference, (t12, t13)),
-                ("flucut", flucut_seq, f_ref, refs.get(f_ref, (0, 0, 0))[1:])):
-          text = sequences.get(ref)
-          if not text:
-            out["on_" + which + "_reference"] = "no reference"
-            continue
-          found = where_it_reaches(probe, text, *termini)
-          if found is None:
-            out["on_" + which + "_reference"] = "not found"
-            continue
-          out["on_" + which + "_reference"] = place_of_distance(
-              found[0])
-          out[which + "_beyond"] = found[0]
+        place_on_references(
+            out, probe, unit.reference, f_ref,
+            {"mapping": (t12, t13), "flucut": refs.get(f_ref, (0, 0, 0))[1:]},
+            sequences)
         rows_out.append(out)
-        counts[(end, f_call, m_call,
-                out.get("on_mapping_reference", "?"),
-                out.get("on_flucut_reference", "?"))] += 1
+        counts[(end, f_call, m_call, out["on_mapping_reference"],
+                out["on_flucut_reference"])] += 1
   return sid, rows_out, counts
 
 

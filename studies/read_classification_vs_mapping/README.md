@@ -196,7 +196,10 @@ as for the end calls) it takes the bases the read itself carries at that
 end of the part, the primer already removed by flucut, and locates them
 with edlib on both references: an end whose bases stop at most the
 terminal window from the terminus of the segment is terminal, one whose
-bases stop farther inside is internal. It writes
+bases stop farther inside is internal. A part shorter than the probe
+(45 bases) cannot be judged and its ends count as not placed, so the
+counts of `verdicts.tsv` add up to the ends the two methods call
+differently. It writes
 `results/disputed_ends/` (step `disputed`); `verdicts.tsv` gives the
 counts of the panel of disputed ends in the manuscript's figure of the
 classification.
