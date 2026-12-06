@@ -158,7 +158,8 @@ bool reference_anchor_find(reference_anchor_t *self, const char *seq,
     }
   }
   free(seen);
-  if (best < REFERENCE_ANCHOR_MIN_PIECES)
+  if (best < REFERENCE_ANCHOR_MIN_PIECES ||
+      (double)best < REFERENCE_ANCHOR_MIN_SHARE * (double)n_pieces)
     return false;
   /* the pieces nearest to each end give its place */
   const vote_t *first = self->votes + best_i, *last = first;
@@ -175,9 +176,10 @@ bool reference_anchor_find(reference_anchor_t *self, const char *seq,
 
 /* a template of 300 bases from position 200 of a reference, one base in
    twelve changed, is anchored there, on either strand; a random one is
-   not */
+   not, nor one of 640 bases of which only four pieces, collinear, are of
+   the reference (fewer than REFERENCE_ANCHOR_MIN_SHARE of its pieces) */
 void reference_anchor_test(void) {
-  enum { LEN = 1000, FROM = 200, N = 300 };
+  enum { LEN = 1000, FROM = 200, N = 300, LONG = 640 };
   unsigned long state = 7;
   char ref[LEN + 1], template[N + 1], rc[N + 1];
   test_random_dna_seq(ref, LEN, &state);
@@ -204,6 +206,13 @@ void reference_anchor_test(void) {
   test_eq_long(end.ref_start, FROM);
   test_random_dna_seq(template, N, &state);
   test_assert(!reference_anchor_find(anchor, template, N, &start, &end));
+  char few[LONG + 1];
+  test_random_dna_seq(few, LONG, &state);
+  for (size_t p = 0; p < 4; p++)
+    memcpy(few + p * 5 * REFERENCE_ANCHOR_PIECE,
+           ref + FROM + p * 5 * REFERENCE_ANCHOR_PIECE,
+           REFERENCE_ANCHOR_PIECE);
+  test_assert(!reference_anchor_find(anchor, few, LONG, &start, &end));
   reference_anchor_delete(anchor);
   reference_set_delete(rs);
   reference_index_delete(ix);

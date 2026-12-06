@@ -19,6 +19,7 @@
 #include "amplicon.h"
 #include "amplicon-test.h"
 #include "amplicon-locate-test.h"
+#include "amplicon-anchor-test.h"
 #include "end-origin-test.h"
 #include "end-three-prime-test.h"
 #include "anchor-site.h"
@@ -121,6 +122,8 @@ static test_group_t test_groups[] = {
    false},
   {'j', "the junction of a read whose ends lie on two references",
    amplicon_locate_test, false},
+  {'N', "the ends of a read located by its anchor in the references",
+   amplicon_anchor_test, false},
   {'r', "the location of the reads in the references", reference_test,
    false},
   {'P', "the placement of a read on the references", placement_test,

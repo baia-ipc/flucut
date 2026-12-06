@@ -2250,10 +2250,14 @@ distance from the terminus); and a template at most twice as long as a
 probe is placed by the other end and its length alone. If neither end is
 known, the template is anchored as a whole (`src/seq/references/reference-anchor.c`):
 its pieces of 32 bases vote, by their shared 10-mers, for where it begins
-in each reference and strand; if at least three pieces agree within
-16 bases plus 5% of the template, the probe of each end is searched
-there as above. A template too short for three pieces is placed by its
-two end probes alone (`locate_at_terminus()` in
+in each reference and strand; if at least three pieces, and at least
+half of all its pieces, agree within 16 bases plus 5% of the template,
+the probe of each end is searched there as above. A read of a subtype
+absent from the references (an H9 HA in an H5N1 sample, about 60%
+identical to the H5 HA) shares only a few pieces with the reference of
+the sample, where the two are conserved, and is not anchored. A
+template too short for three pieces is placed by its two end probes
+alone (`locate_at_terminus()` in
 `src/seq/amplicon/amplicon-inner.c`): the probe of one end with a primer
 is searched at the terminus of each reference considered (within 8
 bases), where a complete amplicon puts it, and the probe of the other
@@ -2262,7 +2266,10 @@ both with up to 35% errors; of all references and of the two ways (left
 end or right end at its terminus), the pair with the fewest errors in
 all is taken. It places the short amplicons primed inside a segment
 near its start in a sample which differs from every reference there
-by about a quarter of its bases.
+by about a quarter of its bases. A longer template which is not
+anchored is left without a location: the termini of a segment are
+conserved across subtypes, and its two end probes alone would place a
+read of another subtype on the reference of the sample.
 
 **Running time and memory.**
 

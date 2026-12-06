@@ -16,9 +16,13 @@
    imply, on each strand of each reference. The anchor is the start with
    the votes of the most pieces, within REFERENCE_ANCHOR_BAND bases plus
    REFERENCE_ANCHOR_BAND_SHARE of the template (the indels of a read), if
-   at least REFERENCE_ANCHOR_MIN_PIECES pieces vote for it: a chance
-   match of one probe is not enough. A piece whose k-mers give more than
-   REFERENCE_ANCHOR_MAX_PLACES places (low complexity) does not vote.
+   at least REFERENCE_ANCHOR_MIN_PIECES pieces, and at least a share
+   REFERENCE_ANCHOR_MIN_SHARE of all of them, vote for it: a chance
+   match of one probe is not enough, nor a few pieces of a read of
+   another subtype (e.g. an H9 HA, about 60% identical to an H5 HA,
+   whose pieces vote for the H5 HA where the two are conserved). A piece
+   whose k-mers give more than REFERENCE_ANCHOR_MAX_PLACES places (low
+   complexity) does not vote.
 
    The anchor gives places, not locations: the probe of each end is then
    searched there, with a higher error rate than a probe searched alone
@@ -34,6 +38,9 @@
 
 #define REFERENCE_ANCHOR_PIECE 32
 #define REFERENCE_ANCHOR_MIN_PIECES 3
+#ifndef REFERENCE_ANCHOR_MIN_SHARE
+#define REFERENCE_ANCHOR_MIN_SHARE 0.5
+#endif
 #define REFERENCE_ANCHOR_BAND 16
 #define REFERENCE_ANCHOR_BAND_SHARE 0.05
 #define REFERENCE_ANCHOR_MAX_PLACES 64

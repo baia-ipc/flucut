@@ -339,8 +339,8 @@ static long locate_pair_at_terminus(amplicon_analyzer_t *self,
   return best;
 }
 
-/* the ends of the template (<n> bases at <template>) of a read neither of
-   whose ends was located, by its probes or by an anchor: one end with a
+/* the ends of the template (<n> bases at <template>, too short for an
+   anchor) of a read neither of whose ends was located: one end with a
    primer at the terminus of a reference, the other where the template
    ends (see locate_pair_at_terminus()); of the two ways (the left or
    the right end at its terminus), the one with fewer errors. A short
@@ -412,7 +412,12 @@ void amplicon_locate_inner_ends(amplicon_analyzer_t *self, const char *seq,
     a->left.inner.mapped = a->right.inner.mapped = false;
     if (a->left.found || a->right.found)
       locate_by_anchor(self, template, n, minus, a);
-    if (!a->left.inner.mapped && !a->right.inner.mapped)
+    /* (a longer template not anchored is not of the references: the
+       termini of a segment are conserved across subtypes, and its two
+       end probes alone would place a read of a subtype absent from the
+       references, e.g. an H9 HA in an H5N1 sample, on the H5 HA) */
+    if (!a->left.inner.mapped && !a->right.inner.mapped &&
+        n < REFERENCE_ANCHOR_MIN_PIECES * REFERENCE_ANCHOR_PIECE)
       locate_at_terminus(self, template, n, minus, a);
   }
 }

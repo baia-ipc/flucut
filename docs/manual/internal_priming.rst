@@ -140,8 +140,13 @@ origin from where it lies according to the rest of the read:
 #. if neither end of the read is located, the template is anchored in
    the references as a whole: it is cut into pieces of 32 bases, the
    10-mers of each piece shared with a reference say where the template
-   would begin, and if at least three pieces agree (within 16 bases plus
-   5% of the template), the probe of each end is searched there as in 2;
+   would begin, and if at least three pieces, and at least half of all
+   its pieces, agree (within 16 bases plus 5% of the template), the
+   probe of each end is searched there as in 2. A read of a subtype
+   absent from the references (e.g. an H9 HA in an H5N1 sample, about
+   60% identical to the H5 HA) shares only a few pieces with the
+   reference of the sample, where the two are conserved, and is not
+   anchored;
 #. if the template is too short for three pieces (an amplicon primed
    inside a segment near its start, of a sample which differs much from
    every reference there), the probe of one end with a primer is
@@ -151,7 +156,11 @@ origin from where it lies according to the rest of the read:
    35% errors; the pair with the fewest errors in all is taken, of the
    two ways (the left end or the right end at its terminus). Two probes
    which agree with the length of the template, one of them at a
-   terminus, leave little room for a chance match.
+   terminus, leave little room for a chance match. A longer template
+   which is not anchored is not located this way: the termini of a
+   segment are conserved across subtypes, and its two end probes alone
+   would place a read of another subtype on the reference of the
+   sample.
 
 Such an end has the origin of that position, but its whole primer is
 removed, as at an end not located (its terminus is not kept).
