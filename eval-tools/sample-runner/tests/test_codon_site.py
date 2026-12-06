@@ -1,6 +1,7 @@
 """One codon located in a consensus, and the shares of the codons."""
 
-from sample_runner.codon_site import SiteSpec, fractions, locate
+from sample_runner.codon_site import (SiteSpec, depth_table, fractions,
+                                      locate)
 
 # a coding sequence of 8 codons; the residue read is the 4th (ATA, I)
 CDS = "ATG" "GGC" "CTG" "ATA" "GCC" "TTC" "GGA" "TAA"
@@ -27,3 +28,12 @@ def test_fractions_and_origin():
         "fraction_K": 0.6, "fraction_I": 0.4, "primer_fraction": 0.6,
         "origin": "primer"}
     assert fractions({"reads_at_codon": 0}, SPEC) == {}
+
+
+def test_depth_table_keeps_the_segment_name_na(tmp_path):
+    (tmp_path / "tables").mkdir()
+    (tmp_path / "tables" / "A_NA-coverage.txt").write_text(
+        "Reference_Name\tPosition\tCoverage Depth\nNA\t1\t10\nNA\t2\t\n")
+    table = depth_table(str(tmp_path), "A_NA")
+    assert list(table["Reference_Name"]) == ["NA", "NA"]
+    assert table["Coverage Depth"].isna().tolist() == [False, True]

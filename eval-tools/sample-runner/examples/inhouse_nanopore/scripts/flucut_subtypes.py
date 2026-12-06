@@ -106,7 +106,8 @@ def name_sample(task: tuple) -> dict:
 def name_samples(summary_dir: str, flucut: str, references: str,
                  chosen: str, workdir: str, jobs: int, threads: int,
                  out: str) -> None:
-    samples = pd.read_csv(f"{summary_dir}/samples.tsv", sep="\t", dtype=str)
+    samples = pd.read_csv(f"{summary_dir}/samples.tsv", sep="\t", dtype=str,
+                          keep_default_na=False)
     if chosen:
         samples = samples[samples.sample_id.isin(chosen.split(","))]
     version = flucut_version(flucut)

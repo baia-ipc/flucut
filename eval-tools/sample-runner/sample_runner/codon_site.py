@@ -144,7 +144,9 @@ def depth_table(irma_dir: str, contig: str) -> pd.DataFrame | None:
     path = os.path.join(irma_dir, "tables", f"{contig}-coverage.txt")
     if not os.path.exists(path):
         return None
-    return pd.read_csv(path, sep="\t")
+    # keep_default_na=False: the segment name NA is not a missing value
+    return pd.read_csv(path, sep="\t", keep_default_na=False,
+                       na_values=[""])
 
 
 def gene_contigs(irma_dir: str, spec: SiteSpec) -> list[str]:

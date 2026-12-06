@@ -55,7 +55,7 @@ def set_logger(verbose: bool, quiet: bool) -> None:
 def run_inputs(manifest: str) -> dict:
     """run folder -> read sources of its analysed barcodes (a barcode
     directory of fastq_pass, or a Porechop per-barcode file)."""
-    m = pd.read_csv(manifest, sep="\t", dtype=str).fillna("")
+    m = pd.read_csv(manifest, sep="\t", dtype=str, keep_default_na=False)
     m = m[m.selected == "yes"].drop_duplicates("sample_id")
     runs = {}
     for run, part in m.groupby("run_dir"):
