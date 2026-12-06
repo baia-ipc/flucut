@@ -17,30 +17,31 @@ still split them.
 | `error_0.12` | 12% | none |
 | `joined_error_0.04` | 4% | 5% of the reads (`--joined-share 0.05`) |
 
-`samples.tsv`: `sample`, `error_rate`, `joined_share`, `reads_1`, `truth`
-(the directory of the simulation: `reads.fastq.gz`, `truth.tsv.gz`,
-`genome.fasta`, `site.tsv`).
+`samples.tsv`: `sample`, `error_rate`, `joined_share`, `reads_1`, `truth`.
+Both paths are read from the root of the data tree: `reads_1` is
+`datasets/simulated_error_rates/readsets/<sample>/reads.fastq.gz`, `truth`
+the directory `datasets/simulated_error_rates/readsets/<sample>` (with
+`truth.tsv.gz`, `genome.fasta`, `site.tsv`).
 
 ## Where it comes from
 
-The genome (`genome/genome.fasta`, downloaded from NCBI on 2026-11-27 by
-`benchmark/simulation/make-genome.sh` of the flucut repository) is the
+The genome (`references/simulated_error_rates/genomes/genome.fasta`,
+downloaded from NCBI on 2026-11-27 by `eval-tools/read-simulation/make-genome.sh`) is the
 internal genes of A/Puerto Rico/8/1934 (H1N1) with the HA of
 A/chicken/Cambodia/X0815302/2013 (H5N1), which carries the Uni12-like
-internal priming site; `benchmark/simulation/README.md` of the repository
-says why. It is the genome of `simulated_primer_schemes` too.
+internal priming site; `eval-tools/read-simulation/docs/genome.md` says why. It is the genome of `simulated_primer_schemes` too.
 
 The reads were simulated on 2026-11-27 for the trimmer benchmark
 (`code/datasets/simulated_error_rates/`) with
-`benchmark/simulation/simulate.py` and its default seed (1):
+`read-simulation simulate` and its default seed (1):
 
-    python3 -I benchmark/simulation/simulate.py genome/genome.fasta \
-        reads/error_<rate> --error-rate <rate>
-    python3 -I benchmark/simulation/simulate.py genome/genome.fasta \
-        reads/joined_error_0.04 --error-rate 0.04 --joined-share 0.05
+    read-simulation simulate genome.fasta \
+        readsets/error_<rate> --error-rate <rate>
+    read-simulation simulate genome.fasta \
+        readsets/joined_error_0.04 --error-rate 0.04 --joined-share 0.05
 
-`make_dataset.sh <flucut repository> [<output dir>]` makes the dataset
-(genome, reads and `samples.tsv`). Run on 2026-11-29 with the scripts of
+`make_dataset.sh [<data root>]` makes the dataset (genome, reads and
+`samples.tsv`) in the data tree. Run on 2026-11-29 with the scripts of
 commit `25806d28`, given the genome above, it gave the same reads, truth
 and sites, base for base, and the same `samples.tsv` (the download of
 the genome was not repeated).

@@ -20,4 +20,5 @@ the origin of every base known (`truth.tsv.gz`):
 
 `samples.tsv`: `sample`, `protocol` (the scheme simulated), `primer_scheme`
 (the scheme flucut should choose; `untailed` for primers without tails),
-`reads_1`, `truth` (the directory of the simulation).
+`reads_1`, `truth` (both read from the root of the data tree; `truth`
+is the directory of the simulation, `datasets/simulated_primer_schemes/readsets/<sample>`).
