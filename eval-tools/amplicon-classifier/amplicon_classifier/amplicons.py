@@ -182,36 +182,51 @@ def _make_unit(chain: list[Alignment], ref: Reference,
     first, last = chain[0], chain[-1]
     left, right = _ends(first, last, ref, others, p)
     unit = Unit(ref, first.reverse, [], left, right, len(first.seq))
-    # between two aligned pieces, the bases of the reference without a
-    # counterpart in the read are a deletion; a stretch present in both
-    # which did not align is template, and counted as covered
-    prev_q = prev_r = None
-    for aln in chain:
-        for qs, qe, rs, re in aln.pieces(p.min_deletion):
-            if prev_r is not None and qs < prev_q and \
-                    rs - prev_r >= p.min_deletion:
-                # bases of the read which fit both flanks of a deletion
-                # were aligned to both: they are counted once, with the
-                # second flank
-                start, end = unit.blocks[-1]
-                prev_r = max(start, end - (prev_q - qs))
-                unit.blocks[-1] = (start, prev_r)
-            if prev_r is None:
-                unit.blocks.append((rs, re))
-            elif (rs - prev_r) - max(0, qs - prev_q) >= p.min_deletion:
-                unit.deletions.append((prev_r, rs))
-                unit.blocks.append((rs, re))
-                if aln.bq[0] != qs:      # a deletion inside the alignment
-                    unit.errors -= rs - prev_r
-            else:
-                unit.blocks[-1] = (unit.blocks[-1][0],
-                                   max(re, unit.blocks[-1][1]))
-            prev_q, prev_r = qe, max(re, prev_r or re)
-        unit.aligned += sum(aln.bl)
-        unit.errors += aln.mismatches
+    _add_blocks(unit, chain, p.min_deletion)
     unit.errors = max(0, unit.errors)
     _add_flanks(unit, p.min_deletion)
     return unit
+
+
+def _add_blocks(unit: Unit, chain: list[Alignment], min_deletion: int
+                ) -> None:
+    """The covered blocks and the deletions of a unit, and its aligned
+    bases and errors, from the pieces of its alignments."""
+    prev_q = prev_r = None
+    for aln in chain:
+        for piece in aln.pieces(min_deletion):
+            prev_q, prev_r = _add_piece(unit, aln, piece, prev_q, prev_r,
+                                        min_deletion)
+        unit.aligned += sum(aln.bl)
+        unit.errors += aln.mismatches
+
+
+def _add_piece(unit: Unit, aln: Alignment, piece: tuple[int, int, int, int],
+               prev_q: int | None, prev_r: int | None, min_deletion: int
+               ) -> tuple[int, int]:
+    """Add a piece (qs, qe, rs, re) of `aln` to the blocks of the unit,
+    after the piece which ended at `prev_q` of the read and `prev_r` of
+    the reference; returns where this one ends. Between two aligned
+    pieces, the bases of the reference without a counterpart in the read
+    are a deletion; a stretch present in both which did not align is
+    template, and counted as covered."""
+    qs, qe, rs, re = piece
+    if prev_r is not None and qs < prev_q and rs - prev_r >= min_deletion:
+        # bases of the read which fit both flanks of a deletion were
+        # aligned to both: they are counted once, with the second flank
+        start, end = unit.blocks[-1]
+        prev_r = max(start, end - (prev_q - qs))
+        unit.blocks[-1] = (start, prev_r)
+    if prev_r is None:
+        unit.blocks.append((rs, re))
+    elif (rs - prev_r) - max(0, qs - prev_q) >= min_deletion:
+        unit.deletions.append((prev_r, rs))
+        unit.blocks.append((rs, re))
+        if aln.bq[0] != qs:      # a deletion inside the alignment
+            unit.errors -= rs - prev_r
+    else:
+        unit.blocks[-1] = (unit.blocks[-1][0], max(re, unit.blocks[-1][1]))
+    return qe, max(re, prev_r or re)
 
 
 def _add_flanks(unit: Unit, min_deletion: int) -> None:

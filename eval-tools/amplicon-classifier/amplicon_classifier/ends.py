@@ -209,6 +209,50 @@ def _internal_three_prime(seq: str, near: Hit, pos: int, ref_seq: str,
     return EndCall(near, "internal", pos, q, pos - terminus)
 
 
+def _covered_terminus(seq: str, q0: int, covered: int, terminus: int,
+                      oligo: Oligo) -> EndCall:
+    """The call of an end whose alignment covers `covered` bases of the
+    conserved terminus: they are the primer, whole or cut short."""
+    q = q0 + covered
+    errors = distance(oligo.seq[-covered:], seq[q0:q])
+    return EndCall(Hit(oligo, q0, q, errors), "terminal", terminus, q, 0)
+
+
+def _far_primer(seq: str, lo: int, q0: int, oligo: Oligo,
+                facing: Oligo | None) -> Hit | None:
+    """A primer in the read bases free of other alignments, farther from
+    the alignment than CLIP_SLACK (at the 3' end Uni13, else Uni12)."""
+    if facing is None:
+        return find(seq, lo, q0 - CLIP_SLACK)
+    return find(seq, lo, q0 - CLIP_SLACK, (oligo,)) or \
+        find(seq, lo, q0 - CLIP_SLACK, (facing,))
+
+
+def _terminal_flank(far: Hit, flank: str, ref_seq: str, terminus: int,
+                    primer_of_terminus: bool) -> EndCall | None:
+    """The call of an end whose primer `far` lies beyond the alignment,
+    with the read bases `flank` between them: terminal if they are the
+    template beside the terminus (with at most FLANK_MAX_DIFF of their
+    bases different) and the primer may be that of a terminus; else
+    None."""
+    diff, span = flank_differences(flank, ref_seq, terminus)
+    if primer_of_terminus and diff <= FLANK_MAX_DIFF * len(flank):
+        return EndCall(far, "terminal", terminus, far.end, 0, span)
+    return None
+
+
+def _without_primer(before: int, distance_in: int, at_read_end: bool
+                    ) -> str | None:
+    """UNDETERMINED where a primer may lie without being found: beside
+    another alignment of the read, with `before` read bases before the
+    alignment where a primer cut short may lie, or `distance_in` bases
+    from the terminus within the terminal window; else None."""
+    if not at_read_end or MIN_PRIMER <= before < PRIMER_LEN or \
+            distance_in <= TERMINAL_WINDOW:
+        return UNDETERMINED
+    return None
+
+
 def call_end(seq: str, lo: int, q0: int, place: Callable[[int], int],
              ref_seq: str, terminus: int, oligo: Oligo, at_read_end: bool,
              facing: Oligo | None = None) -> EndCall:
@@ -226,45 +270,30 @@ def call_end(seq: str, lo: int, q0: int, place: Callable[[int], int],
     pos = place(q0)
     covered = terminus - pos
     if near is None and covered >= MIN_PRIMER:
-        # the alignment covers the terminus: that is the primer, whole
-        # or cut short
-        q = q0 + covered
-        errors = distance(oligo.seq[-covered:], seq[q0:q])
-        return EndCall(Hit(oligo, q0, q, errors), "terminal", terminus, q, 0)
+        return _covered_terminus(seq, q0, covered, terminus, oligo)
     if near is None and three_prime:
         near = _near_primer(seq, *window, q0, place, terminus, oligo,
                             facing, late=True)
     if near is not None:
-        hit, pos = near
-        origin = place_of_distance(pos - terminus)
+        hit, at = near
+        origin = place_of_distance(at - terminus)
         if three_prime and origin == "internal":
-            return _internal_three_prime(seq, hit, pos, ref_seq, terminus,
+            return _internal_three_prime(seq, hit, at, ref_seq, terminus,
                                          q0, place)
-        return EndCall(hit, origin, pos, hit.end, pos - terminus)
-    far = None
-    if at_read_end and three_prime:
-        far = find(seq, lo, q0 - CLIP_SLACK, (oligo,)) or \
-            find(seq, lo, q0 - CLIP_SLACK, (facing,))
-    elif at_read_end:
-        far = find(seq, lo, q0 - CLIP_SLACK)
+        return EndCall(hit, origin, at, hit.end, at - terminus)
+    far = _far_primer(seq, lo, q0, oligo, facing) if at_read_end else None
     if far is not None:
         # the bases between the primer and the alignment: the template
         # beside the terminus (a deletion read; at the 3' end only after
         # Uni13, Uni12 being no primer of a terminus there); else the
         # mapping does not say where the end lies
-        flank = seq[far.end:q0]
-        diff, span = flank_differences(flank, ref_seq, terminus)
-        if diff <= FLANK_MAX_DIFF * len(flank) and \
-                (not three_prime or far.oligo == oligo):
-            return EndCall(far, "terminal", terminus, far.end, 0, span)
-        return EndCall(far, UNDETERMINED, pos, q0, pos - terminus)
+        call = _terminal_flank(far, seq[far.end:q0], ref_seq, terminus,
+                               not three_prime or far.oligo == oligo)
+        return call or EndCall(far, UNDETERMINED, pos, q0, pos - terminus)
     # no primer: beside another alignment of the read (a rearranged
     # read), where a primer cut short may lie, or at the terminus with
     # fewer terminus bases than a primer cut short keeps, the end is
     # undetermined
-    before = q0 - lo + max(0, covered)
-    origin = None
-    if not at_read_end or MIN_PRIMER <= before < PRIMER_LEN or \
-            pos - terminus <= TERMINAL_WINDOW:
-        origin = UNDETERMINED
+    origin = _without_primer(q0 - lo + max(0, covered), pos - terminus,
+                             at_read_end)
     return EndCall(None, origin, pos, q0, pos - terminus)
