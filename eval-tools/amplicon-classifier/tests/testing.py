@@ -40,6 +40,19 @@ def exact_alignment(ref: Reference, read: str, qs: int, rs: int, n: int,
                      [qs], [rs], [n])
 
 
+def block_alignment(ref: Reference, read: str,
+                    blocks: list[tuple[int, int, int]], mismatches: int = 0,
+                    reverse: bool = False) -> Alignment:
+    """An alignment of `read` to `ref` made of blocks (read start,
+    reference start, length) with the given edit distance: for reads
+    which differ from the reference (a mismatch, an inserted base)."""
+    qs, rs, _ = blocks[0]
+    qb, rb, nb = blocks[-1]
+    return Alignment(ref.name, reverse, rs, rb + nb, qs, qb + nb, read,
+                     mismatches, [b[0] for b in blocks],
+                     [b[1] for b in blocks], [b[2] for b in blocks])
+
+
 def classified_read(name: str, alignments: list[Alignment],
                     references: dict[str, Reference], params: Params
                     ) -> TableRead:
@@ -55,5 +68,6 @@ def classified_read(name: str, alignments: list[Alignment],
     return read_from_rows(result.rows)
 
 
-__all__ = ["UNI12", "UNI13_RC", "random_seq", "exact_alignment", "revcomp",
-           "make_params", "make_reference", "classified_read"]
+__all__ = ["UNI12", "UNI13_RC", "random_seq", "exact_alignment",
+           "block_alignment", "revcomp", "make_params", "make_reference",
+           "classified_read"]

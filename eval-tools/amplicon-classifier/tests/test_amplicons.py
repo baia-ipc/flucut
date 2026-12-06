@@ -256,6 +256,8 @@ def test_few_bases_before_the_alignment_are_undetermined(reference, params):
     # them a primer: a primer cut short may be there
     for before, call in ((MIN_PRIMER, "undetermined"),
                          (MIN_PRIMER - 1, "no primer"),
+                         (PRIMER_LEN - 2, "undetermined"),
+                         (PRIMER_LEN - 1, "undetermined"),
                          (PRIMER_LEN, "no primer")):
         read = random_seq(before, 3) + reference.seq[300:]
         aln = exact_alignment(reference, read, before, 300, 300)

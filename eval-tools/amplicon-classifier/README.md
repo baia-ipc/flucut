@@ -31,9 +31,9 @@ together.
     mamba env create -f environment.yml
     conda activate amplicon-classifier
 
-This provides minimap2, samtools and the Python packages (edlib, numpy, docopt,
-loguru, pytest). The environment of irma-before-after runs all three
-packages.
+This provides minimap2, samtools and the Python packages (edlib, numpy,
+biopython, docopt, loguru, pytest). The environment of
+irma-before-after runs all three packages.
 
 ## Quick start
 
@@ -48,8 +48,8 @@ that it downloads the set), then classify against them:
 Open `classifier/sample1/classifier_report.html`. A sample of a million
 reads takes about two minutes with 32 threads.
 
-To classify the same reads again later (other rules, a new version)
-without mapping them again, keep the alignments:
+To classify the same reads again later without mapping them again, keep
+the alignments:
 
     ./amplicon-classifier -j 16 -r refs/sample1.fasta \
         --alignments alignments/sample1 -o classifier/sample1 \

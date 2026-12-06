@@ -54,8 +54,9 @@ IRMA in [irma-before-after](../../irma-before-after/README.md).
 
 ## Method
 
-Consecutive alignments of a read on the same segment and strand, in
-order and with no primer in the read between them, form one amplicon;
+Consecutive alignments of a read on the same reference record and
+strand, in order and with no primer in the read between them, form one
+amplicon (two records of one segment are never joined);
 an amplicon whose alignment lacks at least 80 bases of the reference
 has an internal deletion. The place of each end is its first aligned
 template base: terminal when it lies at most 10 bases inside the
@@ -76,8 +77,9 @@ are aligned on their own to the template beside the terminus (whole
 read stretch, free end on the reference): with at most 40% differences
 the end is terminal (at the 3′ end only after Uni13) and the amplicon
 lacks the reference between them and the alignment (a deletion when at
-least 80 bases), otherwise the end is *undetermined*: when the read beside a primer does not align, the
-mapping cannot say where the end lies, so it gives no verdict.
+least 80 bases), otherwise the end is *undetermined*: when the read
+beside a primer does not align, the mapping cannot say where the end
+lies, so it gives no verdict.
 
 **The 5′ end.** The primer is the one of the two with the fewest edits,
 at most 2. At a terminus the primer is the terminus itself, so an
@@ -113,7 +115,7 @@ terminus; Uni12 with at most 2 edits inside the segment. An end is:
    as to the primer, or the reference does not match the primer's 3′
    end, or by the rules of both ends below.
 
-**Both ends.** An end without a primer is *undetermined* when 6 to 11
+**Both ends.** An end without a primer is *undetermined* when 6 to 12
 read bases lie before its alignment, where a primer cut short may lie,
 when its alignment reaches the terminal window with fewer terminus
 bases left, where a primer may have been trimmed, or when another
@@ -130,7 +132,7 @@ Alignments of fewer than 30 bases are ignored.
 The constants were chosen on three simulated samples (H1N1 and H3N2,
 R9 and R10 error profiles, 200,000 reads each), where the errors of the
 classifier against the truth can be counted (the flank threshold on
-real deletion reads, which the simulation lacks), and then fixed:
+real deletion reads, which the simulation lacks); they are fixed values:
 
 | constant | value | chosen because |
 |---|---|---|
