@@ -46,7 +46,13 @@
      through it (below). The read is cut on the outer side of the
      primer of the match: a primer with a tail is searched around its
      terminus, so that the tail goes with its primer. The amplicon side
-     must hold a whole probe.
+     must hold a whole probe. A match is not cut either when the next
+     match outwards, within <window> bases, is of the same kind (the end
+     of an amplicon after it, the start of one before it), a primer of
+     the right end (the 3' end of the amplicon) and has fewer errors: a
+     site of the segment similar to a primer near its 3' end is then
+     left to the trimming of that end, whose primer search chooses the
+     better primer. The 5' ends are not concerned.
 
    Without references only the pairs are found. A match which runs on in
    the same segment on both sides is template, and is left alone.

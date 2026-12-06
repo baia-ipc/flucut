@@ -30,6 +30,7 @@ typedef struct {
   size_t len;
   long max_errors;
   bool start;          /* the start of an amplicon (else the end of one) */
+  bool right;          /* the terminus of a primer of the right end */
   pattern_scan_t *scan;
   /* the primers with a tail which have this terminus: it is their
      suffix at the start of an amplicon, their prefix at the end of one */
@@ -68,10 +69,11 @@ static char* copy_seq(const char *seq, size_t len) {
 
 /* the pattern <seq> (length <len>), added unless it is already there */
 static pattern_t* add_pattern(terminus_matches_t *self, const char *seq,
-    size_t len, bool start, double max_errors) {
+    size_t len, bool start, bool right, double max_errors) {
   for (size_t i = 0; i < self->n_patterns; i++) {
     pattern_t *p = self->patterns + i;
-    if (p->start == start && p->len == len && memcmp(p->seq, seq, len) == 0)
+    if (p->start == start && p->right == right && p->len == len &&
+        memcmp(p->seq, seq, len) == 0)
       return p;
   }
   pattern_t *p = self->patterns + self->n_patterns++;
@@ -83,6 +85,7 @@ static pattern_t* add_pattern(terminus_matches_t *self, const char *seq,
   if (p->max_errors >= (long)len)
     p->max_errors = (long)len - 1;
   p->start = start;
+  p->right = right;
   p->scan = pattern_scan_new(seq, len);
   XMALLOC(p->primers, sizeof(oligo_t) * self->max_primers);
   p->n_primers = 0;
@@ -119,11 +122,11 @@ static void add_terminus(terminus_matches_t *self, const primer_t *p,
   primers_reverse_complement(p->seq, p->seq_len, rc);
   primers_reverse_complement(terminus, p->terminus_len, rc_terminus);
   pattern_t *forward = add_pattern(self, terminus, p->terminus_len, start,
-                                   max_errors);
+                                   !start, max_errors);
   add_primer(forward, p->seq, p->seq_len, max_errors);
   forward->types |= VIRUS_SET_OF(p->virus);
   pattern_t *reverse = add_pattern(self, rc_terminus, p->terminus_len,
-                                   !start, max_errors);
+                                   !start, !start, max_errors);
   add_primer(reverse, rc, p->seq_len, max_errors);
   reverse->types |= VIRUS_SET_OF(p->virus);
   free(rc);
@@ -201,6 +204,7 @@ static void pattern_matches(terminus_matches_t *self, size_t index,
     m->n_errors = found[i].n_errors;
     m->pattern = index;
     m->start = p->start;
+    m->right = p->right;
   }
 }
 
@@ -266,21 +270,22 @@ void terminus_matches_test(void) {
 
   /* the four forms, in the order of the read: the start of an amplicon
      (Uni12), the end of one (the reverse complement of Uni13), then the
-     same on the other strand */
+     same on the other strand; Uni13 is the 3' end of the amplicon on
+     either strand */
   snprintf(read, sizeof(read), "%s%s%s%s%s%s%s%s", "AGCGAAAGCAGG", filler,
            "CCTTGTTTCTACT", filler, "AGTAGAAACAAGG", filler,
            "CCTGCTTTTGCT", filler);
   test_eq_size(terminus_matches_find(tm, read, strlen(read), m), 4);
   test_eq_long(m[0].from, 0);
   test_eq_long(m[0].to, 11);
-  test_assert(m[0].start);
+  test_assert(m[0].start && !m[0].right);
   test_eq_long(m[1].from, 44);
   test_eq_long(m[1].to, 56);
-  test_assert(!m[1].start);
+  test_assert(!m[1].start && m[1].right);
   test_eq_long(m[2].from, 89);
-  test_assert(m[2].start);
+  test_assert(m[2].start && m[2].right);
   test_eq_long(m[3].from, 134);
-  test_assert(!m[3].start);
+  test_assert(!m[3].start && !m[3].right);
   test_eq_long(m[3].n_errors, 0);
 
   /* two errors are found, three are not, whatever is allowed in a

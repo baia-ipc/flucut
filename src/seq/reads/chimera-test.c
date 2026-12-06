@@ -80,6 +80,65 @@ static void test_end_of_reference(const scheme_t *sc) {
   reference_index_delete(ix);
 }
 
+/* a site similar to a primer 30 bases before the 3' end of a segment,
+   in reads which go on with another amplicon: not cut at the site when
+   the primer of the 3' end follows with fewer errors, on either strand;
+   cut there when that primer has as many errors, and at a site near
+   the 5' end, which a better primer of that end does not prevent */
+static void test_better_primer_outside(const scheme_t *sc) {
+  enum { BODY = 200, NEAR = 30, SEG = BODY + 12 + NEAR };
+  const char *uni12 = "AGCAAAAGCAGG";
+  const char *site = "AGCTATAGCAGG";     /* Uni12 with two errors */
+  const char *rc_site = "CCTGCTATAGCT";
+  const char *end13 = "CCTTGTTTCTACT";   /* rc of Uni13 */
+  const char *end13_2 = "CCTTGTATCTAGT"; /* the same with two errors */
+  unsigned long state = 37;
+  char a[BODY + 1], c[NEAR + 1], other[BODY + 1];
+  test_random_dna_seq(a, BODY, &state);
+  test_random_dna_seq(c, NEAR, &state);
+  test_random_dna_seq(other, BODY, &state);
+  /* a segment with the site near its 3' end, one with it near its 5'
+     end */
+  char seg3[SEG + 1], seg5[SEG + 1];
+  snprintf(seg3, sizeof(seg3), "%s%s%s", a, rc_site, c);
+  snprintf(seg5, sizeof(seg5), "%s%s%s", c, site, a);
+  fasta_record_t recs[2] = {{"s3", "", seg3, SEG}, {"s5", "", seg5, SEG}};
+  fasta_t fa = {recs, 2};
+  reference_index_t *ix = reference_index_new(&fa);
+  reference_set_t *rs = reference_set_new(ix, 32, 0.2);
+  chimera_finder_t *f = chimera_finder_new(sc, 0.2, 100);
+  chimera_finder_use_references(f, rs);
+  char read[1024], rc_read[1024];
+
+  /* the primer of the 3' end without errors: cut after it only */
+  snprintf(read, sizeof(read), "%s%s%s%s", uni12, seg3, end13, other);
+  size_t len = strlen(read);
+  long after_end[4] = {0, 12 + SEG + 13 - 1, 12 + SEG + 13, (long)len - 1};
+  check_parts(f, read, 2, after_end);
+  primers_reverse_complement(read, len, rc_read);
+  rc_read[len] = '\0';
+  long before_start[4] = {0, BODY - 1, BODY, (long)len - 1};
+  check_parts(f, rc_read, 2, before_start);
+
+  /* the same primer with as many errors as the site: cut at the site */
+  snprintf(read, sizeof(read), "%s%s%s%s", uni12, seg3, end13_2, other);
+  len = strlen(read);
+  chimera_part_t parts[CHIMERA_MAX_PARTS];
+  test_assert(chimera_finder_run(f, read, len, parts) >= 2);
+  test_eq_long(parts[0].to, 12 + BODY + 12 - 1);
+
+  /* a site near the 5' end, Uni12 before it: cut at both */
+  snprintf(read, sizeof(read), "%s%s%s%s", other, uni12, seg5, end13);
+  len = strlen(read);
+  long three[6] = {0, BODY - 1, BODY, BODY + 12 + NEAR - 1,
+                   BODY + 12 + NEAR, (long)len - 1};
+  check_parts(f, read, 3, three);
+
+  chimera_finder_delete(f);
+  reference_set_delete(rs);
+  reference_index_delete(ix);
+}
+
 void chimera_test(void) {
   Logger *logger = new_logger(stderr, LOG_ERROR);
   scheme_t *sc = scheme_new_builtin(SCHEME_DEFAULT, logger);
@@ -226,6 +285,7 @@ void chimera_test(void) {
   reference_index_delete(ix2);
 
   test_end_of_reference(sc);
+  test_better_primer_outside(sc);
 
   /* an empty read */
   chimera_part_t parts[CHIMERA_MAX_PARTS];

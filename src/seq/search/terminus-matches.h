@@ -43,6 +43,8 @@ typedef struct {
   long n_errors;
   size_t pattern;      /* the terminus matched (for this module) */
   bool start;          /* the start of an amplicon (else the end of one) */
+  bool right;          /* the terminus of a primer of the right end: the
+                          3' end of the amplicon, whichever its strand */
 } terminus_match_t;
 
 typedef struct terminus_matches_t terminus_matches_t;

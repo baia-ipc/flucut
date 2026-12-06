@@ -959,6 +959,26 @@ match of the terminus itself, the bases of the reference are too few to
 tell the segment from another amplicon joined there, and all 3P bases
 are compared.
 
+A lone match is not cut either when the next match outwards is a
+better primer of the 3' end of the amplicon (BETTER_3P_OUTSIDE; SPLIT
+line 18): a match of the same kind (an END after an END, a START before
+a START), from a primer of the right end, with fewer errors, within *W*
+bases. The read then keeps both, and the trimming of that end chooses
+between them: its primer search finds the better primer. A site of the
+segment can resemble a primer of the other end within 2 errors, a few
+tens of bases before the 3' terminus, e.g. the NS 3' UTR of some
+samples reads CTGGTTTCGCT, close to the reverse complement of Uni12.
+When the reference has fewer than a probe of bases past such a site,
+the read looks as if it stopped there, and a read that goes on with
+another amplicon or a long tail would be cut at the site, leaving the
+true primer of the 3' end in a scrap part and the end called internal.
+The rule requires fewer errors in the outer match: without that
+condition, true terminal ends are lost at the sites where the primer of
+the end itself has the most errors. Only the 3' end is concerned: at
+the 5' end a lone match is cut whatever the matches outside it. The flag *right* of a match
+says whether its terminus is that of a primer of the right end, which
+is the 3' end of the amplicon on either strand of the read.
+
 > **Source:** `src/seq/search/terminus-matches.c`, `src/seq/reads/chimera.c`
 
 The patterns searched are the conserved terminus of each primer of the
@@ -998,7 +1018,7 @@ SPLIT(read)
                 append (begin, m.end) to parts
 16              begin = next.start
 17          INC(i) // next is not looked at again
-18      elseif refs ≠ NIL
+18      elseif refs ≠ NIL and not BETTER_3P_OUTSIDE(M, i)
 19          if m.kind == START and m.start > W + 1 and STOPS_HERE(read, m)
 20              b = PRIMER_BOUND(read, m) // the tail goes with its primer
 21              append (begin, b − 1) to parts
@@ -1010,6 +1030,17 @@ SPLIT(read)
 27      INC(i)
 28  append (begin, n) to parts
 29  return parts without its empty intervals
+```
+
+```
+BETTER_3P_OUTSIDE(M, i)
+   // the next match outwards is a better primer of the 3' end, within W bases
+1  m = M[i]
+2  o = M[i − 1] if m.kind == START else M[i + 1] // NIL past either end of M
+3  if o == NIL or o.kind ≠ m.kind or not o.right or o.errors ≥ m.errors
+4      return FALSE
+5  gap = m.start − o.end − 1 if m.kind == START else o.start − m.end − 1
+6  return gap ≤ W
 ```
 
 ```

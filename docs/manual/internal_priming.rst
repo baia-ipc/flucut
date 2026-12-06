@@ -61,7 +61,11 @@ cases:
   stops following the segment: the bases on one side of it are located
   in a reference, and those on the other side neither continue that
   reference across the primer nor are found next to them. The read is
-  cut on the outer side of the primer, tail included.
+  cut on the outer side of the primer, tail included. It is not cut if
+  a primer of the 3' end with fewer errors follows further out, within
+  the window (``-w``, default 100 bases): a site of the segment that
+  resembles a primer a few tens of bases before its 3' end is then left
+  to the trimming of that end, which keeps the better primer.
 
 The primers are searched inside a read by their conserved termini (12
 and 13 bases), with the errors allowed in a primer (``-e``) but at most

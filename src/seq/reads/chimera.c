@@ -277,6 +277,24 @@ static bool cut_single(chimera_finder_t *self, const char *seq, size_t len,
          cut(parts, n, bound, bound + 1);
 }
 
+/* whether the single match <i> of <matches> (<n> of them) is left to
+   the trimming of the 3' end of its amplicon: the next match outwards
+   is of the same kind, a primer of the right end, has fewer errors and
+   lies within the window. A site of the segment similar to a primer
+   near the 3' end then does not cut the read, and the primer search of
+   that end chooses between the two */
+static bool better_three_prime_outside(const chimera_finder_t *self,
+    const terminus_match_t *matches, size_t n, size_t i) {
+  const terminus_match_t *m = matches + i;
+  const terminus_match_t *o = m->start ? (i > 0 ? m - 1 : NULL) :
+                              (i + 1 < n ? m + 1 : NULL);
+  if (o == NULL || o->start != m->start || !o->right ||
+      o->n_errors >= m->n_errors)
+    return false;
+  long gap = m->start ? m->from - o->to - 1 : o->from - m->to - 1;
+  return gap <= self->window;
+}
+
 size_t chimera_finder_run(chimera_finder_t *self, const char *seq,
     size_t len, chimera_part_t *parts) {
   assert(self != NULL);
@@ -298,7 +316,8 @@ size_t chimera_finder_run(chimera_finder_t *self, const char *seq,
       if (self->refs == NULL || !runs_through(self, seq, len, m, m + 1))
         ok = cut(parts, &n, m->to, m[1].from);
       i++;
-    } else if (self->refs != NULL) {
+    } else if (self->refs != NULL &&
+               !better_three_prime_outside(self, matches, n_matches, i)) {
       ok = cut_single(self, seq, len, m, parts, &n);
     }
     if (!ok)
