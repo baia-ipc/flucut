@@ -5,6 +5,7 @@ positions to the consensus's."""
 import glob
 import os
 
+from Bio import SeqIO
 from Bio.Align import PairwiseAligner
 
 # the IRMA file prefix of each gene (the matrix protein is MP)
@@ -12,6 +13,12 @@ IRMA_PREFIX = {
   "PB2": "A_PB2", "PB1": "A_PB1", "PA": "A_PA", "HA": "A_HA",
   "NP": "A_NP", "NA": "A_NA", "M": "A_MP", "NS": "A_NS",
 }
+
+
+def classifier_references(classifier_dir: str) -> dict:
+  """The records the classifier mapped the sample's reads to, by id."""
+  path = os.path.join(classifier_dir, "references.fasta")
+  return {r.id: str(r.seq).upper() for r in SeqIO.parse(path, "fasta")}
 
 
 def make_aligner() -> PairwiseAligner:

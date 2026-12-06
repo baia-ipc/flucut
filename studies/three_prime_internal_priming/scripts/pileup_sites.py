@@ -10,12 +10,11 @@ found in at least MIN_SAMPLES samples or has at least MIN_READS reads.
 The five samples with most reads at each site are examined.
 
 Usage:
-    pileup_sites.py [-j <workers>] <samples.tsv> <listed_sites.tsv>
-                    <references.fasta> <out_dir>
+    pileup_sites.py [-j <workers>] <samples.tsv> <listed_sites.tsv> <out_dir>
 
 Input: samples.tsv has the columns sample, irma_untrimmed_dir and
-processed_dir (the classifier's reads.tsv.gz and classifier_summary.json
-are in processed_dir/classifier/).
+classifier_dir (the classifier's reads.tsv.gz, classifier_summary.json
+and references.fasta, on which the sites lie).
 Output (<out_dir>): recurrent_3p_pileups.tsv (counts per position),
 recurrent_3p_site_samples.tsv (one row per site and sample) and
 recurrent_3p_sites_summary.tsv (one row per recurrent site).
@@ -31,7 +30,8 @@ import pandas as pd
 import pysam
 from Bio import SeqIO
 
-from irma_coords import find_irma_file, ref_to_irma_map
+from irma_coords import (classifier_references, find_irma_file,
+                         ref_to_irma_map)
 from pileup_calls import irma_call, mismatch_profile, primers_of
 
 MIN_SAMPLES = 50
@@ -171,8 +171,9 @@ def compare_columns(pos, end_counts, thr_counts):
 
 
 def process_sample(args: tuple) -> tuple[list, list, list]:
-  sid, site_list, row, refs = args
-  classifier = os.path.join(row["processed_dir"], "classifier")
+  sid, site_list, row = args
+  classifier = row["classifier_dir"]
+  refs = classifier_references(classifier)
   summary_path = os.path.join(classifier, "classifier_summary.json")
   with open(summary_path) as f:
     summary = json.load(f)
@@ -259,14 +260,13 @@ def summary_table(sel, ss_df, primer_info) -> pd.DataFrame:
   return pd.DataFrame(rows)
 
 
-def main(samples, sites_path, fasta, out_dir, workers=4) -> None:
+def main(samples, sites_path, out_dir, workers=4) -> None:
   os.makedirs(out_dir, exist_ok=True)
-  refs = {r.id: str(r.seq).upper() for r in SeqIO.parse(fasta, "fasta")}
   samples_df = pd.read_csv(samples, sep="\t", keep_default_na=False)
   rows = {r["sample"]: r.to_dict() for _, r in samples_df.iterrows()}
   sites = pd.read_csv(sites_path, sep="\t", keep_default_na=False)
   far, sel = recurrent_sites(sites)
-  tasks = [(sid, slist, rows[sid], refs) for sid, slist in
+  tasks = [(sid, slist, rows[sid]) for sid, slist in
            sorted(targets_by_sample(far, sel).items())]
   print(f"{len(sel)} recurrent sites; {len(tasks)} samples", flush=True)
   pileup_rows, site_sample_rows = [], []
@@ -292,7 +292,7 @@ def main(samples, sites_path, fasta, out_dir, workers=4) -> None:
 if __name__ == "__main__":
   ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
   ap.add_argument("-j", "--workers", type=int, default=4)
-  for name in ("samples", "sites", "fasta", "out_dir"):
+  for name in ("samples", "sites", "out_dir"):
     ap.add_argument(name)
   a = ap.parse_args()
-  main(a.samples, a.sites, a.fasta, a.out_dir, a.workers)
+  main(a.samples, a.sites, a.out_dir, a.workers)

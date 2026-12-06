@@ -5,7 +5,8 @@ consensus without trimming, and the consensus changes of trimming that
 lie at a site.
 
 Each 3' site of listed_sites.tsv is on the coordinates of the reference
-the classifier mapped to; its position is carried to the consensus of the
+the classifier mapped the sample's reads to (the references.fasta of
+the sample's classifier_dir); its position is carried to the consensus of the
 sample's untrimmed IRMA run by aligning the two sequences. A consensus
 change of the trimming pair overlaps a site when its position lies
 between 15 bases before and 25 after the site (the footprint of the
@@ -13,9 +14,10 @@ primer, with a margin).
 
 Usage:
     map_sites.py <samples.tsv> <listed_sites.tsv> <consensus_changes.tsv>
-                 <references.fasta> <out_dir>
+                 <out_dir>
 
-Input: samples.tsv has the columns sample and irma_untrimmed_dir;
+Input: samples.tsv has the columns sample, irma_untrimmed_dir and
+classifier_dir;
 consensus_changes.tsv has the columns of the IRMA before/after
 comparison (pair, pos_before, verdict, cause, reads_*).
 Output (<out_dir>): sites_3p_mapped.tsv (the 3' sites with irma_pos),
@@ -29,7 +31,8 @@ import os
 import pandas as pd
 from Bio import SeqIO
 
-from irma_coords import find_irma_file, ref_to_irma_map
+from irma_coords import (classifier_references, find_irma_file,
+                         ref_to_irma_map)
 
 WINDOW = (-15, 25)       # the change's position minus the site's
 # the haemagglutinin positions around the residue 351 primer site: on the
@@ -55,10 +58,10 @@ def site_irma_pos(cmap: dict, pos: int) -> int | None:
   return None
 
 
-def map_sites(sites: pd.DataFrame, irma_dirs: dict, refs: dict):
+def map_sites(sites: pd.DataFrame, irma_dirs: dict, classifier_dirs: dict):
   """The sites with their irma_pos; the number without an IRMA segment
   and without a position."""
-  maps = {}
+  maps, refs = {}, {}
   rows = []
   no_segment = unmapped = 0
   for _, row in sites.iterrows():
@@ -66,11 +69,13 @@ def map_sites(sites: pd.DataFrame, irma_dirs: dict, refs: dict):
     if key not in maps:
       irma_dir = irma_dirs.get(key[0], "")
       fasta = find_irma_file(irma_dir, key[2], "fasta") if irma_dir else None
-      if not fasta or key[1] not in refs:
+      if key[0] not in refs:
+        refs[key[0]] = classifier_references(classifier_dirs[key[0]])
+      if not fasta or key[1] not in refs[key[0]]:
         maps[key] = None
       else:
         rec = next(SeqIO.parse(fasta, "fasta"))
-        maps[key] = ref_to_irma_map(refs[key[1]], str(rec.seq).upper())
+        maps[key] = ref_to_irma_map(refs[key[0]][key[1]], str(rec.seq).upper())
     if maps[key] is None:
       no_segment += 1
       irma_pos = None
@@ -138,18 +143,18 @@ def summary(sites, mapped, no_segment, unmapped, changes, near) -> list:
   ]
 
 
-def main(samples, sites_path, changes_path, fasta, out_dir) -> None:
+def main(samples, sites_path, changes_path, out_dir) -> None:
   os.makedirs(out_dir, exist_ok=True)
-  refs = {r.id: str(r.seq).upper() for r in SeqIO.parse(fasta, "fasta")}
   samples_df = read_table(samples)
   irma_dirs = dict(zip(samples_df["sample"], samples_df["irma_untrimmed_dir"]))
+  classifier_dirs = dict(zip(samples_df["sample"], samples_df["classifier_dir"]))
   sites = read_table(sites_path)
   sites = sites[sites["end"] == "3'"]
   changes = read_table(changes_path)
   changes = changes[changes["pair"] == "trimming"].copy()
   changes["pos_before_num"] = pd.to_numeric(changes["pos_before"],
                                             errors="coerce")
-  mapped, no_segment, unmapped = map_sites(sites, irma_dirs, refs)
+  mapped, no_segment, unmapped = map_sites(sites, irma_dirs, classifier_dirs)
   mapped.to_csv(os.path.join(out_dir, "sites_3p_mapped.tsv"), sep="\t",
                 index=False)
   near = overlapping_changes(changes, mapped)
@@ -164,7 +169,7 @@ def main(samples, sites_path, changes_path, fasta, out_dir) -> None:
 
 if __name__ == "__main__":
   ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-  for name in ("samples", "sites", "changes", "fasta", "out_dir"):
+  for name in ("samples", "sites", "changes", "out_dir"):
     ap.add_argument(name)
   a = ap.parse_args()
-  main(a.samples, a.sites, a.changes, a.fasta, a.out_dir)
+  main(a.samples, a.sites, a.changes, a.out_dir)

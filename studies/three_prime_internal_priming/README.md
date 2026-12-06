@@ -44,16 +44,15 @@ left (see `eval-tools/sample-runner`).
 
 `samples.tsv`: `sample`, `irma_untrimmed_dir` (the IRMA run without
 trimming: `A_<gene>*.fasta` and `.bam` of each segment) and
-`processed_dir` (the sample's folder with `classifier/reads.tsv.gz` and
-`classifier/classifier_summary.json`). The resources:
+`classifier_dir` (the classifier's folder with `reads.tsv.gz`,
+`classifier_summary.json` and `references.fasta`, the records the reads
+were mapped to and on whose coordinates the sites lie; the primers'
+sequences are read from the summary). The resources:
 
 - `listed_sites`: the table `results/sites/listed_sites.tsv` of
   `read_classification_vs_mapping`;
 - `consensus_changes`: the consensus positions that differ between the
-  arms of each pair (`pair` `trimming` is used);
-- `classifier_reference_panel`: the references the classifier mapped to,
-  the coordinates of the sites. The primers' sequences are read from each
-  sample's `classifier_summary.json`.
+  arms of each pair (`pair` `trimming` is used).
 
 Tables are read with the segment name `NA` kept as text.
 

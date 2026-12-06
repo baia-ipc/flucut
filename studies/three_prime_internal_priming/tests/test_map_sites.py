@@ -22,9 +22,11 @@ def test_site_and_change(tmp_path):
   irma = tmp_path / "run"
   irma.mkdir()
   (irma / "A_HA_H3.fasta").write_text(f">A_HA_H3\n{CONSENSUS}\n")
-  (tmp_path / "refs.fasta").write_text(f">ref1\n{REF}\n")
+  clf = tmp_path / "classifier"
+  clf.mkdir()
+  (clf / "references.fasta").write_text(f">ref1\n{REF}\n")
   (tmp_path / "samples.tsv").write_text(
-    f"sample\tirma_untrimmed_dir\nS1\t{irma}\n")
+    f"sample\tirma_untrimmed_dir\tclassifier_dir\nS1\t{irma}\t{clf}\n")
   sites = ["sample_id", "gene", "reference", "end", "position", "from", "to",
            "primer_template_mismatches", "rank_in_sample", "reads_mapping",
            "reads_flucut", "site_position", "distance", "place"]
@@ -45,8 +47,7 @@ def test_site_and_change(tmp_path):
     tmp_path / "changes.tsv", sep="\t", index=False)
   out = tmp_path / "out"
   map_sites.main(str(tmp_path / "samples.tsv"), str(tmp_path / "sites.tsv"),
-                 str(tmp_path / "changes.tsv"), str(tmp_path / "refs.fasta"),
-                 str(out))
+                 str(tmp_path / "changes.tsv"), str(out))
   mapped = pd.read_csv(out / "sites_3p_mapped.tsv", sep="\t")
   assert len(mapped) == 1 and mapped["irma_pos"][0] == 23
   near = pd.read_csv(out / "consensus_changes_near_3p_sites.tsv", sep="\t")
