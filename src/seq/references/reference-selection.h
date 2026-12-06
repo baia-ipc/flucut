@@ -22,15 +22,21 @@
 typedef struct reference_selection_t reference_selection_t;
 
 /* The references of <fasta> which are <allowed> (one value for each
-   record, copied); <fasta> must exist as long as the selection is used.
-   NULL if <allowed> is NULL or <fasta> is NULL or empty (all references
-   are used) */
+   record, copied), and of them those <chosen> for their segment (one
+   value for each record, copied; NULL: none, see
+   auto_settings_choose_references()); <fasta> must exist as long as
+   the selection is used. NULL if <allowed> is NULL or <fasta> is NULL
+   or empty (all references are used) */
 reference_selection_t* reference_selection_new(const fasta_t *fasta,
-    const bool *allowed);
+    const bool *allowed, const bool *chosen);
 
 /* Whether each reference is used (one value for each record); NULL for
    a NULL selection */
 const bool* reference_selection_allowed(const reference_selection_t *self);
+
+/* Whether each reference is the one chosen for its segment (one value
+   for each record); NULL for a NULL selection */
+const bool* reference_selection_chosen(const reference_selection_t *self);
 
 /* The k-mer index of the references used; its sequence numbers are
    turned into those of the whole set by reference_selection_record() */

@@ -31,6 +31,8 @@ struct counter_t {
   marker_counts_t markers;
   /* the reads of each HA and NA subtype among the first reads */
   subtype_reads_t subtype_reads;
+  /* the reference chosen for each segment, of the samples counted */
+  chosen_references_t chosen;
 };
 
 /* the index in cover[r] of the start (side 0) or end (side 1) count of
@@ -77,6 +79,8 @@ counter_t* counter_new(const scheme_t *scheme, const fasta_t *references) {
     XCALLOC(self->cover, references->n_records + 1, sizeof(size_t *));
   }
   self->lengths = lengths_new(counter_n_length_groups(references));
+  chosen_references_init(&self->chosen,
+                         references == NULL ? 0 : references->n_records);
   XCALLOC(self->stats, 1, sizeof(read_stats_t));
   static const char *const stats_names[COUNTER_STATS_N_SETS] = {
     "input", "written"};
@@ -97,6 +101,7 @@ void counter_delete(counter_t *self) {
   free(self->sites);
   free(self->cover);
   lengths_delete(self->lengths);
+  chosen_references_free(&self->chosen);
   read_stats_free(self->stats);
   free(self->stats);
   free(self);
@@ -122,6 +127,7 @@ void counter_clear(counter_t *self) {
   cleavage_counts_clear(&self->cleavage);
   marker_counts_clear(&self->markers);
   subtype_reads_clear(&self->subtype_reads);
+  chosen_references_clear(&self->chosen);
 }
 
 /* the counts of the sites of the reference <r> (allocated at its first
@@ -180,6 +186,7 @@ void counter_merge(counter_t *self, const counter_t *other) {
   cleavage_counts_merge(&self->cleavage, &other->cleavage);
   marker_counts_merge(&self->markers, &other->markers);
   subtype_reads_merge(&self->subtype_reads, &other->subtype_reads);
+  chosen_references_merge(&self->chosen, &other->chosen);
   if (self->refs != NULL)
     for (size_t r = 0; r < self->refs->n_records; r++) {
       if (other->sites[r] == NULL)
@@ -334,6 +341,7 @@ void counter_save(const counter_t *self, FILE *file) {
   cleavage_counts_save(&self->cleavage, file);
   marker_counts_save(&self->markers, file);
   subtype_reads_save(&self->subtype_reads, file);
+  chosen_references_save(&self->chosen, file);
   read_stats_save(self->stats, file);
   read_metadata_save(&self->metadata, file);
   fputs("end\n", file);
@@ -408,6 +416,8 @@ static bool load_line(counter_t *self, char *line, bool *ended) {
     *ended = true;
     return true;
   }
+  if (strncmp(line, "chosen ", 7) == 0)
+    return chosen_references_load_line(&self->chosen, line);
   if (strncmp(line, "subtype", 7) == 0)
     return subtype_reads_load_line(&self->subtype_reads, line);
   if (strncmp(line, "cleavage", 8) == 0)
@@ -588,6 +598,16 @@ void counter_set_subtype_reads(counter_t *self,
     const subtype_reads_t *subtype_reads) {
   assert(self != NULL);
   self->subtype_reads = *subtype_reads;
+}
+
+void counter_add_chosen_references(counter_t *self, const bool *chosen) {
+  assert(self != NULL);
+  chosen_references_add(&self->chosen, chosen);
+}
+
+size_t counter_chosen_times(const counter_t *self, size_t ref) {
+  assert(self != NULL);
+  return chosen_references_times(&self->chosen, ref);
 }
 
 const subtype_reads_t* counter_subtype_reads(const counter_t *self) {

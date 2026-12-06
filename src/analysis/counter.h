@@ -41,6 +41,7 @@
 #include "read-metadata.h"
 #include "read-stats.h"
 #include "scheme.h"
+#include "chosen-references.h"
 #include "subtype-reads.h"
 
 /* the ends of an amplicon */
@@ -205,6 +206,12 @@ const marker_counts_t* counter_markers(const counter_t *self);
 void counter_set_subtype_reads(counter_t *self,
     const subtype_reads_t *subtype_reads);
 const subtype_reads_t* counter_subtype_reads(const counter_t *self);
+
+/* Count a sample which chose the references <chosen> for its segments
+   (a value for each reference; NULL: none, see chosen-references.h),
+   and how many samples counted chose the reference <ref> */
+void counter_add_chosen_references(counter_t *self, const bool *chosen);
+size_t counter_chosen_times(const counter_t *self, size_t ref);
 
 /* The read-statistics sets used by the trimming workflow. */
 enum { COUNTER_STATS_INPUT, COUNTER_STATS_WRITTEN, COUNTER_STATS_N_SETS };

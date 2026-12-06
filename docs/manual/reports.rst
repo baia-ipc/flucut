@@ -314,7 +314,10 @@ the balance of the amplification.
    The first segments of a sample.
 
 **Segments.** One strip for each segment (a segment without located
-reads is *not found*):
+reads is *not found*). The numbers of a segment sum the reads of all
+its references (of one subtype in the HA and the NA), on the positions
+of its reference: the one chosen for the segment, as several references
+close to the sample can be kept with it (:doc:`internal_priming`).
 
 * at the left, its state, its reference, and its numbers: median depth;
   median depth of the full templates only (the reads whose amplicon

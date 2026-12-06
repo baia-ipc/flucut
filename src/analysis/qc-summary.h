@@ -71,7 +71,13 @@ typedef enum {
 typedef struct {
   bool found;              /* reads were located in a reference of it */
   qc_segment_status_t status;
-  size_t ref;              /* the reference with the greatest depth */
+  /* the reference of the row: of the references of the segment with
+     reads, the one chosen for it (by most samples, see
+     chosen-references.h), then the one with most complete amplicons,
+     then with most bases. The other references of the segment with
+     reads are summed with it (see qc_summary()) */
+  size_t ref;
+  size_t n_refs;           /* the references summed, <ref> included */
   virus_type_t virus;      /* the type of that reference (see virus.h) */
   /* the group of that reference: the subtype for influenza A, the
      lineage for influenza B ("": not named) */
@@ -141,9 +147,21 @@ typedef struct {
 void qc_reference(const fasta_t *refs, const counter_t *c, size_t ref,
     qc_segment_t *out);
 
+/* The same for the <n> references <list> of one segment, summed on the
+   positions of <ref> (one of them): the reads of a sample are placed on
+   any of the references kept for its segment
+   (auto_settings_choose_references()), and the row of the segment
+   counts them all */
+void qc_references(const fasta_t *refs, const counter_t *c,
+    const size_t *list, size_t n, size_t ref, qc_segment_t *out);
+
 /* The summary of the counts <c> for the references <refs> (NULL: none,
-   no segment is then found); <only_segment>: the segment of a run of one
-   segment alone (1 to 8; 0: all are expected) */
+   no segment is then found). The row of a segment sums the reads of all
+   its references with reads (in the HA and the NA, those of the
+   subtype of the row's reference; of one type of influenza), on the
+   positions of the reference chosen for the segment (see <ref> above);
+   <only_segment>: the segment of a run of one segment alone (1 to 8; 0:
+   all are expected) */
 void qc_summary(const fasta_t *refs, const counter_t *c, int only_segment,
     qc_summary_t *out);
 

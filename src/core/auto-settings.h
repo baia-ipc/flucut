@@ -171,6 +171,13 @@ void auto_settings_decide(auto_settings_t *self, trimmer_config_t *config,
    subtype among the reads used (subtype-reads.h), as those of one
    sample.
 
+   <chosen>, unless NULL, is set to a new array (to be freed by the
+   caller; NULL where NULL is returned) with a value for each reference:
+   whether it is the reference chosen for its segment. Of the references
+   kept for a segment, that one is the reference of the segment in the
+   reports: its row, the reference residues of its markers and of the
+   cleavage site.
+
    Returns a new array with a value for each reference (whether it is
    considered, see reference_set_restrict), to be freed by the caller,
    or NULL if all references are considered (no segment has several
@@ -178,7 +185,7 @@ void auto_settings_decide(auto_settings_t *self, trimmer_config_t *config,
 */
 bool* auto_settings_choose_references(const trimmer_config_t *config,
     const char *file, virus_set_t *types, subtype_reads_t *subtype_reads,
-    Logger *logger);
+    bool **chosen, Logger *logger);
 
 /*
    The types of influenza of the references <allowed> (all of them if
@@ -201,6 +208,12 @@ virus_set_t auto_settings_reference_types(const trimmer_config_t *config,
 */
 size_t auto_settings_decide_references(const int *segment,
     const int *subtype, const size_t *votes, size_t n, bool *allowed);
+
+/* The same, and <chosen> (NULL: not wanted) set for each reference:
+   whether it is the one chosen for its segment (none in a segment with
+   one reference or without a choice) */
+size_t auto_settings_decide_chosen(const int *segment, const int *subtype,
+    const size_t *votes, size_t n, bool *allowed, bool *chosen);
 
 /*
    The common subtype of the clear segments (see

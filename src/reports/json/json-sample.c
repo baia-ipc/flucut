@@ -118,6 +118,7 @@ void json_sample_write(json_writer_t *w, const report_t *r,
     if (q->found) {
       fputs(", \"reference\": ", f);
       fputs_json_string(r->references->records[q->ref].name, f);
+      fprintf(f, ", \"references_summed\": %zu", q->n_refs);
       fprintf(f, ", \"length\": %zu, \"mean_depth\": %.1f, "
               "\"median_depth\": %zu, \"median_full_depth\": %zu, "
               "\"covered\": %.4f, "

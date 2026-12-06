@@ -278,10 +278,19 @@ static size_t follow_common(const int *segment, const int *subtype,
 
 size_t auto_settings_decide_references(const int *segment,
     const int *subtype, const size_t *votes, size_t n, bool *allowed) {
+  return auto_settings_decide_chosen(segment, subtype, votes, n, allowed,
+                                     NULL);
+}
+
+size_t auto_settings_decide_chosen(const int *segment, const int *subtype,
+    const size_t *votes, size_t n, bool *allowed, bool *chosen_refs) {
   size_t undecided = 0;
   int common = auto_settings_common_subtype(segment, subtype, votes, n);
-  for (size_t i = 0; i < n; i++)
+  for (size_t i = 0; i < n; i++) {
     allowed[i] = true;
+    if (chosen_refs != NULL)
+      chosen_refs[i] = false;
+  }
   for (int s = 1; s <= SEGMENTS_N; s++) {
     size_t n_refs, total;
     size_t best = segment_best(segment, votes, n, s, &n_refs, &total);
@@ -316,6 +325,8 @@ size_t auto_settings_decide_references(const int *segment,
         allowed[i] = i == chosen ||
                      ((pool < 0 || subtype[i] == pool) &&
                       (few || auto_settings_close(votes[i], votes[chosen])));
+    if (chosen_refs != NULL)
+      chosen_refs[chosen] = true;
   }
   return undecided;
 }
@@ -396,8 +407,8 @@ static const char* segment_description(const fasta_t *fa,
 /* report the references chosen for <file> */
 static void log_references(const trimmer_config_t *config, const char *file,
     const int *segment, const int *subtype, const size_t *votes,
-    const size_t *ambiguous, const bool *allowed, size_t n_reads,
-    Logger *logger) {
+    const size_t *ambiguous, const bool *allowed, const bool *chosen_refs,
+    size_t n_reads, Logger *logger) {
   const fasta_t *fa = reference_index_fasta(config->index);
   int common = auto_settings_common_subtype(segment, subtype, votes,
                                             fa->n_records);
@@ -407,10 +418,9 @@ static void log_references(const trimmer_config_t *config, const char *file,
                                &total);
     if (n_refs < 2)
       continue;
-    /* (the reference chosen: of those kept, the one with most votes) */
     for (size_t i = 0; i < fa->n_records; i++) {
       if (segment[i] == s && allowed[i]) {
-        if (chosen == SIZE_MAX || votes[i] > votes[chosen])
+        if (chosen == SIZE_MAX || chosen_refs[i])
           chosen = i;
         n_allowed++;
       }
@@ -490,7 +500,7 @@ static virus_set_t votes_virus(const fasta_t *fa, const size_t *votes,
 
 bool* auto_settings_choose_references(const trimmer_config_t *config,
     const char *file, virus_set_t *types, subtype_reads_t *subtype_reads,
-    Logger *logger) {
+    bool **chosen, Logger *logger) {
   assert(config != NULL);
   assert(file != NULL);
   /* the types of all the references, until the votes say which one the
@@ -501,6 +511,8 @@ bool* auto_settings_choose_references(const trimmer_config_t *config,
   subtype_reads_clear(&of_subtypes);
   if (subtype_reads != NULL)
     *subtype_reads = of_subtypes;
+  if (chosen != NULL)
+    *chosen = NULL;
   if (config->index == NULL)
     return NULL;
   const fasta_t *fa = reference_index_fasta(config->index);
@@ -525,9 +537,10 @@ bool* auto_settings_choose_references(const trimmer_config_t *config,
   reference_set_t *refs = reference_set_new(config->index, config->probe_len,
       config->probe_error_rate);
   size_t *votes, ambiguous[SEGMENTS_N + 1] = {0};
-  bool *allowed;
+  bool *allowed, *chosen_refs;
   XCALLOC(votes, n_refs, sizeof(size_t));
   XMALLOC(allowed, sizeof(bool) * n_refs);
+  XMALLOC(chosen_refs, sizeof(bool) * n_refs);
   read_agreement_t agreement;
   read_agreement_init(&agreement, n_refs);
   int *number = subtype_reads_numbers(fa, segment);
@@ -549,8 +562,8 @@ bool* auto_settings_choose_references(const trimmer_config_t *config,
       }
       n += got;
     }
-    undecided = auto_settings_decide_references(segment, subtype, votes,
-                                                n_refs, allowed);
+    undecided = auto_settings_decide_chosen(segment, subtype, votes,
+                                            n_refs, allowed, chosen_refs);
     /* decided, or no more reads */
     if (undecided == 0 || n < stages[stage])
       break;
@@ -560,8 +573,8 @@ bool* auto_settings_choose_references(const trimmer_config_t *config,
   reference_set_delete(refs);
   if (types != NULL)
     *types = votes_virus(fa, votes, n_refs);
-  log_references(config, file, segment, subtype, votes, ambiguous, allowed, n,
-                 logger);
+  log_references(config, file, segment, subtype, votes, ambiguous, allowed,
+                 chosen_refs, n, logger);
   read_agreement_log(&agreement, fa, segment, votes, file, logger);
   read_agreement_free(&agreement);
   subtype_reads_log(&of_subtypes, file, logger);
@@ -577,8 +590,13 @@ bool* auto_settings_choose_references(const trimmer_config_t *config,
   free(subtype);
   if (all) {
     free(allowed);
+    free(chosen_refs);
     return NULL;
   }
+  if (chosen != NULL)
+    *chosen = chosen_refs;
+  else
+    free(chosen_refs);
   return allowed;
 }
 

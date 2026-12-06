@@ -53,6 +53,8 @@ typedef struct {
      chosen yet, and whether each is considered (NULL: all) */
   bool references_chosen;
   bool *allowed;
+  /* (and whether each is the one chosen for its segment) */
+  bool *chosen;
   /* the types of influenza of those references: the primers searched
      in its reads (see auto_settings_reference_types) */
   virus_set_t virus;
@@ -179,6 +181,7 @@ static live_group_t* get_group(live_t *w, const char *name) {
   st->counts = counter_new(w->scheme, w->refs);
   st->references_chosen = false;   /* from its first file (process_file) */
   st->allowed = NULL;
+  st->chosen = NULL;
   st->virus = VIRUS_SET_BOTH;
   if (opts->resume)
     load_state(opts, st, w->logger);
@@ -302,13 +305,16 @@ static void process_file(live_t *w, live_group_t *st, const char *path,
   if (!st->references_chosen) {
     subtype_reads_t subtype_reads;
     st->allowed = auto_settings_choose_references(w->config, path,
-        &st->virus, &subtype_reads, w->logger);
+        &st->virus, &subtype_reads, &st->chosen, w->logger);
     counter_set_subtype_reads(st->counts, &subtype_reads);
+    /* (counts loaded with --resume already have them) */
+    if (st->n_done == 0)
+      counter_add_chosen_references(st->counts, st->chosen);
     st->references_chosen = true;
   }
   /* (built once for the workers, which share it) */
   reference_selection_t *previous = w->selection;
-  w->selection = reference_selection_new(w->refs, st->allowed);
+  w->selection = reference_selection_new(w->refs, st->allowed, st->chosen);
   for (size_t t = 0; t < opts->threads; t++) {
     worker_restrict_references(workers + t, w->selection);
     worker_restrict_virus(workers + t, st->virus);
@@ -399,6 +405,7 @@ static void delete_groups(live_group_t *groups, size_t n_groups) {
     counter_delete(groups[i].counts);
     read_outputs_delete(groups[i].output);
     free(groups[i].allowed);
+    free(groups[i].chosen);
     free(groups[i].name);
   }
   free(groups);

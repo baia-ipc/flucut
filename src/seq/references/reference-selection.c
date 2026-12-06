@@ -8,8 +8,10 @@
 #include "reference-selection.h"
 
 struct reference_selection_t {
-  /* whether each record is used */
+  /* whether each record is used, and whether it is the one chosen for
+     its segment */
   bool *allowed;
+  bool *chosen;
   /* the k-mers of the records used, and the record of each sequence of
      that index (<n_kept> of them) */
   kmer_index_t *kmers;
@@ -18,7 +20,7 @@ struct reference_selection_t {
 };
 
 reference_selection_t* reference_selection_new(const fasta_t *fasta,
-    const bool *allowed) {
+    const bool *allowed, const bool *chosen) {
   if (allowed == NULL || fasta == NULL || fasta->n_records == 0)
     return NULL;
   size_t n = fasta->n_records;
@@ -26,6 +28,9 @@ reference_selection_t* reference_selection_new(const fasta_t *fasta,
   XMALLOC(self, sizeof(reference_selection_t));
   XMALLOC(self->allowed, sizeof(bool) * n);
   memcpy(self->allowed, allowed, sizeof(bool) * n);
+  XCALLOC(self->chosen, n, sizeof(bool));
+  if (chosen != NULL)
+    memcpy(self->chosen, chosen, sizeof(bool) * n);
   const char **seqs;
   size_t *lens;
   XMALLOC(seqs, sizeof(char *) * n);
@@ -49,6 +54,10 @@ const bool* reference_selection_allowed(const reference_selection_t *self) {
   return self == NULL ? NULL : self->allowed;
 }
 
+const bool* reference_selection_chosen(const reference_selection_t *self) {
+  return self == NULL ? NULL : self->chosen;
+}
+
 const kmer_index_t* reference_selection_kmers(
     const reference_selection_t *self) {
   assert(self != NULL);
@@ -66,6 +75,7 @@ void reference_selection_delete(reference_selection_t *self) {
   if (self == NULL)
     return;
   free(self->allowed);
+  free(self->chosen);
   kmer_index_delete(self->kmers);
   free(self->kept);
   free(self);

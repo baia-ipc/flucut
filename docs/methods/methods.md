@@ -652,7 +652,11 @@ votes which follows the clear ones keeps all the references of their
 subtype (lines 35–36). A sample far from every reference of a segment
 splits its votes among several of them, each close to its reads in
 other places, and its probes are placed on any of them. If a segment has too few votes, the count is
-extended once, to up to 20,000 reads (lines 7–8).
+extended once, to up to 20,000 reads (lines 7–8). The kept references
+of a segment count as one segment afterwards: a read is not split
+between two of them (CONTINUOUS, A4), and
+the row of the segment in the reports sums them on the positions of the
+chosen reference (D3, *The sample, segment by segment*).
 
 > **Source:** `src/core/auto-settings.c`
 
@@ -4110,12 +4114,19 @@ report is never read.
 
 `src/analysis/qc-summary.c`. From the same counts, a summary of the sample is
 shown first in the report of each readset. For each of the eight
-segments, the reference with the greatest depth among those of the
-segment gives:
+segments, one row sums the reads of all the references of the segment
+with reads (in the HA and the NA, those of the row's subtype), each
+position of a reference counted at the position of the row's reference
+in the same proportion of the length (the references of a segment
+differ in length by a few bases). The row's reference is the one chosen
+for the segment in most input files (A3), then the
+one with most complete amplicons, then the one with most bases; the
+JSON summary gives the number of references summed
+(`references_summed`). The row gives:
 
 | measure | definition |
 |---|---|
-| reference, subtype | its accession, and the subtype (H and N numbers) named in its description |
+| reference, subtype | the accession of the row's reference, and the subtype (H and N numbers) named in its description |
 | mean depth | reads per position, over all coverage categories |
 | covered | share of its positions with at least 1 read |
 | depth ≥ 50 | share of its positions with at least 50 reads (the support FLU-minion of IRMA needs for a base of its amended consensus) |
