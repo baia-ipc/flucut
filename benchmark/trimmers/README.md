@@ -72,8 +72,10 @@ under `tools:` the programs `irma`, `irma_core` and `dorado`.
 (`configs.tsv`), the build of flucut (`flucut_commit`, or `FLUCUT`), the
 seeds and the tuning seed, the set of the main table, the error series,
 the sets and configurations of `irma_modes` and `coverage`, the timings
-(sets, copies of the reads, threads, rounds), and the words by which the
-manuscript tables name each other. Give another file with `--settings`.
+(sets, copies of the reads, threads, rounds), the release of flucut the
+manuscript tables name (`manuscript: flucut_release`; empty: the version
+flucut gave), and the words by which the manuscript tables name each
+other. Give another file with `--settings`.
 
 `configs.tsv` lists every configuration: its tool (a family of
 `trimmers.py`), its parameters or `tuned`, the kinds of reads it runs on,

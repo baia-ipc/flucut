@@ -95,3 +95,19 @@ def test_latex_helpers():
   assert manuscript_tables.joined(["a", "b", "c"]) == "a, b and c"
   assert manuscript_tables.model(
       "Intel(R) Xeon(R) Gold 6154 CPU @ 3.00GHz") == "Intel Xeon Gold 6154"
+
+
+class Release:
+  """what flucut_release reads of a study: its settings and versions"""
+
+  def __init__(self, release):
+    self.settings = {"manuscript": {"flucut_release": release}}
+
+  def v(self, item):
+    return {"flucut_version": "flucut 0.1"}.get(item, "NA")
+
+
+def test_flucut_release_from_the_settings_or_the_build():
+  assert manuscript_tables.flucut_release(Release("1.0")) == "flucut 1.0"
+  assert manuscript_tables.flucut_release(Release("")) == "flucut 0.1"
+  assert manuscript_tables.flucut_release(Release(None)) == "flucut 0.1"

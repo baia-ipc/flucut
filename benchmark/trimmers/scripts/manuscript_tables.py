@@ -337,8 +337,10 @@ def tabS09(st, out):
 
 
 def flucut_release(st):
-  """flucut 1.0: the name and the version flucut gave"""
-  return "flucut %s" % st.v("flucut_version").split()[-1]
+  """flucut 1.0: the release named in the settings (manuscript:
+  flucut_release) or, if none is given, the version flucut gave"""
+  release = st.settings["manuscript"].get("flucut_release")
+  return "flucut %s" % (release or st.v("flucut_version").split()[-1])
 
 
 VERSION_ITEMS = [("cutadapt", "cutadapt"),

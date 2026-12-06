@@ -53,6 +53,8 @@ timings:
 
 # the tables of the manuscript name the others by these words
 manuscript:
+  # the release of flucut the tables name (empty: the version flucut gave)
+  flucut_release: "1.0"
   commands_table: Table S8
   all_table: Table S9
   machine_text: Text S2
