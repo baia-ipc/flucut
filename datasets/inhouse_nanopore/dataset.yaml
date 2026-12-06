@@ -74,6 +74,11 @@ pipeline:
   # (classifier_references: <fasta> would choose them from another set)
   # and adapted to the sample's reads
   threads: {flucut: 8, irma: 6, classifier: 8}
+  # the residues of the consensus changes are numbered on the closest
+  # record of this set, whatever reference was chosen for the sample: an
+  # H5 HA on QB222559.1, as the site below, so that HA residue 351 is
+  # HA2 residue 6 in every sample
+  residue_numbering: references/inhouse_nanopore/segment_references/flu-a-references-v1.fasta
   # the codon of HA residue 351 of the H5 HA (motif GLFGAIA, 346-352);
   # the Uni12 primer anneals just before it and writes AAA (K) for ATA
   site:

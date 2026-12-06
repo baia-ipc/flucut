@@ -72,7 +72,7 @@ isolate), `sheet_residue` the one the sample sheet gives.
 |---|---|
 | `reference_panel` | flucut's built-in influenza A reference set (`references/inhouse_nanopore/segment_references/`) |
 | `posthoc_reference_panel` | the reference set flucut-posthoc mapped the reads to (`references/inhouse_nanopore/segment_references/`), in whose coordinates its deletion junctions are given |
-| `consensus_changes` | the consensus positions that differ between raw reads and flucut (`trimming`) and between all reads and full templates only (`deletion_reads`), one row per position, with the markers whose window holds it (`results/processing/sample-runner/raw/inhouse_nanopore/tables/`) |
+| `consensus_changes` | the consensus positions that differ between raw reads and flucut (`trimming`) and between all reads and full templates only (`deletion_reads`), one row per position, with the markers whose window holds it; residues numbered on `flu-a-references-v1.fasta` (H5 HA on QB222559.1, from its Met, so that the primed residue is 351) (`results/processing/sample-runner/raw/inhouse_nanopore/tables/`) |
 | `consensus_markers` | flucut's marker calls on the consensus of each arm of the same pairs (same directory) |
 | `internal_sites`, `recurrent_sites` | the internal priming sites the mapping finds in each sample, and merged over the samples (`results/studies/read_classification_vs_mapping/inhouse_nanopore/results/`) |
 | `deletion_junctions` | the deletion junctions of each sample and the junctions of each read (`results/studies/deletion_junction_features/inhouse_nanopore/results/by_sample/`) |
