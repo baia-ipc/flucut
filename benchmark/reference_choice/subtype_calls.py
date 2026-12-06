@@ -80,7 +80,7 @@ def reference_subtypes(path):
 
 def run_flucut(program, reads, references, outdir):
   """flucut on the reads against the references; its sample summary."""
-  done = subprocess.run([program, "--no-split", "-j", "1", "-r", references,
+  done = subprocess.run([program, "--chimeras", "keep", "-j", "1", "-r", references,
                          "-o", outdir, reads], stdout=subprocess.DEVNULL,
                         stderr=subprocess.PIPE, text=True)
   if done.returncode != 0:
