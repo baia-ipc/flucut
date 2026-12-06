@@ -1366,7 +1366,7 @@ errors in proportion to the part inside the read (line 10).
 PRIMER_AT_END tries first a primer that lies inside the read (line 3),
 and only if there is none one that overhangs it (line 4).
 
-> **Source:** `primer_search_end` in `src/seq/search/primer-search.c`;
+> **Source:** `primer_search_end` in `src/seq/search/primer-search-end.c`;
 > `amplicon_missing_costs`, `search_primer_end` in
 > `src/seq/amplicon/amplicon-ends.c`
 

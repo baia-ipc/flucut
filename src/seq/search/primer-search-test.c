@@ -8,6 +8,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <string.h>
+#include "primer-search-end.h"
 #include "primer-search.h"
 #include "primer-search-test.h"
 #include "primers.h"

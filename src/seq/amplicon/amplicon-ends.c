@@ -6,6 +6,7 @@
 #include "amplicon-ends.h"
 #include "internal-matches.h"
 #include "numutils.h"
+#include "primer-search-end.h"
 #include "primer-search.h"
 #include "primers.h"
 #include "scheme.h"
