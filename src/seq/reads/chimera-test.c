@@ -68,6 +68,15 @@ static void test_end_of_reference(const scheme_t *sc) {
   primers_reverse_complement(read, len, rc_read);
   rc_read[len] = '\0';
   check_parts(f, rc_read, 1, whole);
+  /* the same with a window shorter than the TAIL bases between the site
+     and the primer of the end: the primer is then not taken as the
+     better match of the 3' end (chimera.h), and only the comparison
+     with the bases the reference has keeps the read whole */
+  chimera_finder_t *narrow = chimera_finder_new(sc, 0.2, TAIL / 2);
+  chimera_finder_use_references(narrow, rs);
+  check_parts(narrow, read, 1, whole);
+  check_parts(narrow, rc_read, 1, whole);
+  chimera_finder_delete(narrow);
 
   /* the terminus, then another amplicon */
   snprintf(read, sizeof(read), "%s%s%s%s", uni12, b, end13, other);
