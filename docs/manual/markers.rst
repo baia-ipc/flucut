@@ -146,6 +146,23 @@ so the reads of the same sample which do carry the anchor still give
 their value, and the residues of the refused reads are still counted
 and shown in the report.
 
+``NA-stalk`` is not a residue but a length, and is read between two
+anchors: its value is the bases from the match of the first anchor to
+the match of the second one, in the read which carries both.
+
+The second anchor is searched as the first one is. A read which does
+not carry it within the errors allowed is searched once more where the
+reference puts it: between three quarters and five quarters of the
+distance the two anchors have in the reference, counted from the match
+of the first one, and there a third of the bases of the anchor may
+differ. A virus whose own peptide differs from that of every reference
+in six or seven of the 24 bases is read that way, with the thousands of
+reads which span its stalk. The place is what tells such a match from a
+chance one, so no other part of the read is searched with those errors;
+and the window is wide enough for the deletions a stalk carries — 60
+bases of the 429 of the reference, in the neuraminidase of
+poultry-adapted viruses — together with the indels of a long read.
+
 How much to trust a value
 -------------------------
 

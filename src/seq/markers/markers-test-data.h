@@ -31,6 +31,21 @@
 #define NA_HEAD "CATTCTAATGGTACTGTTAAAGATCGT"
 #define NA_SEQ NA_START NA_STALK NA_HEAD "GCTGCTGCTGCTGCT"
 
+/* The reads of a sample whose second anchor differs from that of the
+   reference in seven of its 24 bases, which is more than the errors a
+   read is searched with, and whose stalk is 12 bases shorter: the
+   stretch between the anchors is 42 bases instead of 54. The same
+   second anchor six bases after the first one, where no stalk reaches,
+   is a match too far from its place to be the anchor */
+#define NA_HEAD_DIFFERENT "CACTCCAACGGGACCGTCAACGAT"
+#define NA_STALK_SHORT "GTTTCTCTTACTATTGCT"
+#define NA_TAIL "CGTGCTGCTGCTGCTGCT"
+#define NA_SHORTER_STALK NA_START NA_STALK_SHORT NA_HEAD_DIFFERENT NA_TAIL
+#define NA_ANCHOR_TOO_NEAR NA_START "GTTTCT" NA_HEAD_DIFFERENT NA_TAIL
+/* the same read without the first anchor */
+#define NA_NO_FIRST_ANCHOR "GCTGCTGCTGCTGCTGCTGCTGCT" NA_STALK_SHORT \
+                           NA_HEAD_DIFFERENT NA_TAIL
+
 /* the descriptions of the references (segments 1, 8 and 6) */
 #define DESC_PB2 \
   "Influenza A virus (A/test/2020(H5N1)) segment 1 polymerase PB2 (PB2) " \
