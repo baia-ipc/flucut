@@ -9,7 +9,7 @@ virus: A
 # read-simulation simulate (the seeds are settings of the evaluation)
 samples: samples.tsv
 resources:
-  genomes: genomes.tsv
+  genomes: code/datasets/simulated_far_near_genomes/genomes.tsv
 # the programs of this machine the trimmer benchmark runs
 tools:
   irma: /home/virology/users/jurre/software/irma-v1.4.0/flu-amd/IRMA

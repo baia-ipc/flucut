@@ -11,7 +11,7 @@ resources:
   trimmings: trimmings.tsv
   # the two forms of the Uni12 primer, which primes the 5' (left) end of
   # every amplicon of these runs
-  left_primer: uni12.fasta
+  left_primer: references/public_h5n1_runs/uni12.fasta
   # flucut's built-in reference set, as the flucut arm used it
   builtin_references: references/flucut_builtin_references/flu-ab-references-v3-v1.fasta
   # a complete H5N1 genome of another isolate (GenBank QB222556-QB222563):

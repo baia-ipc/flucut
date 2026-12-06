@@ -7,5 +7,5 @@ description: >-
 virus: A
 samples: samples.tsv
 resources:
-  genomes: genomes.tsv
+  genomes: code/datasets/simulated_mixed_strains/genomes.tsv
   flucut_references: references/simulated_mixed_strains/segment_references/flu-a-references-v3.fasta

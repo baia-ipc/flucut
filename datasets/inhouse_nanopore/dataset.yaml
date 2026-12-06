@@ -54,7 +54,7 @@ resources:
   mapping_samples: results/studies/read_classification_vs_mapping/inhouse_nanopore/results/samples.tsv
   # the proportions, the model and the tests the manuscript reports on
   # these samples, defined on the tables above (outcome_statistics)
-  reported_statistics: reported_statistics.yaml
+  reported_statistics: code/datasets/inhouse_nanopore/reported_statistics.yaml
 tools:
   # IRMA 1.4.0
   irma: /home/virology/users/jurre/software/irma-v1.4.0/flu-amd/IRMA

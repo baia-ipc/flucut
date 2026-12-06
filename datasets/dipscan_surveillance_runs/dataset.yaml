@@ -12,7 +12,7 @@ resources:
   # per sample and segment: the curators' deletion flag and DIPScan's
   # published breakpoints (from DIPScan's analysis repository, written by
   # scripts/tabulate_real_samples.py)
-  labels: real_sample_segments.tsv
+  labels: code/datasets/dipscan_surveillance_runs/real_sample_segments.tsv
 tools:
   # IRMA 1.4.0, module FLU
   irma: /home/virology/users/jurre/software/irma-v1.4.0/flu-amd/IRMA

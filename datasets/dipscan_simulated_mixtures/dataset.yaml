@@ -10,7 +10,7 @@ samples: samples.tsv
 resources:
   # the simulated deletion of each genome: from DIPScan's published
   # analysis repository (Zenodo 20511607), written by make_deletions.py
-  deletions: deletions.tsv
+  deletions: code/datasets/dipscan_simulated_mixtures/deletions.tsv
 tools:
   # DIPScan, commit 2c02213, and this machine's settings for it
   dipscan: tools/dipscan/dipscan
