@@ -14,8 +14,8 @@ reads are not stored: a row of `samples.tsv` says how to simulate them
 |---|---|
 | `dataset.yaml` | the dataset file |
 | `samples.tsv` | 1488 samples: four series of 372 |
-| `genomes.tsv` | the 17 genomes: `genome` (name), `subtype`, `strain`, `accessions` (segments 1 to 8), `fasta`, `why` it was chosen |
-| `references/simulated_mixed_strains/genomes/` | the genomes (eight segments, each with both conserved termini), in the data tree |
+| `genomes.tsv` | the 17 genomes: `genome` (name), `subtype`, `strain`, `accessions` (segments 1 to 8), `fasta` (the file, relative to the resource `genome_fastas`), `why` it was chosen |
+| `references/simulated_mixed_strains/genomes/` | the genomes (eight segments, each with both conserved termini), in the data tree: the resource `genome_fastas` is `references/simulated_mixed_strains`, the directory the `fasta` column is relative to |
 | `references/simulated_mixed_strains/segment_references/flu-a-references-v3.fasta` | the reference set flucut is given (`-r`): its built-in influenza A set of November 2026, 136 records, four per HA and NA subtype (md5 `7ec2891b7e1b6c9e1ed1dc2e3a293780`), in the data tree |
 | `make_samples.py` | writes `samples.tsv`: the design below |
 

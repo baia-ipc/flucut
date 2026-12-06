@@ -79,7 +79,8 @@ Resources (`dataset.yaml`):
 
 | resource | |
 |---|---|
-| `genomes` | simulated samples: a table with `genome`, `subtype` (e.g. H5N1) and `fasta` (relative to the table) |
+| `genomes` | simulated samples: the sheet of the genomes (in the code repository), a table with `genome`, `subtype` (e.g. H5N1) and `fasta` (a file name relative to `genome_fastas`) |
+| `genome_fastas` | simulated samples: the directory of the data tree holding the files named in the `fasta` column |
 | `flucut_references` | a reference set given to flucut with `-r` |
 | `reference_panel` | the reference set the consensus is aligned to (records titled with their segment and subtype) |
 

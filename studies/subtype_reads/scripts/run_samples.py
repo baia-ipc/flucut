@@ -100,12 +100,13 @@ def run_sample(row, program, references, genomes, read_simulation, workdir):
 
 
 def genome_files(dataset):
-  """The FASTA file of each genome of the `genomes` table, by name."""
+  """The FASTA file of each genome of the `genomes` table, by name: its
+  `fasta` column names the file in the directory `genome_fastas` (the
+  data tree)."""
   if not any(simulated_samples.is_simulated(r) for r in dataset.samples):
     return {}
-  path = dataset.get("resources.genomes")
-  _, rows = read_table(path)
-  base = os.path.dirname(path)
+  _, rows = read_table(dataset.get("resources.genomes"))
+  base = dataset.get("resources.genome_fastas")
   return {r["genome"]: os.path.join(base, r["fasta"]) for r in rows}
 
 

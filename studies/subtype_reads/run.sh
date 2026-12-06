@@ -25,7 +25,7 @@
 # The dataset gives sample and either reads_1 (sequenced) or the
 # simulation of each sample (genome, minor_genome, minor_share,
 # error_rate, seed, minor_seed, mix_seed, reads_per_segment, na_reads,
-# with the resource genomes); optionally series, run, label,
+# with the resources genomes and genome_fastas); optionally series, run, label,
 # subtype, flucut_options, irma_dir, and the resources
 # flucut_references (given to flucut with -r) and reference_panel.
 
