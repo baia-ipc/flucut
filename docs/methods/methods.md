@@ -1106,10 +1106,12 @@ CONTINUES_REFERENCE(read, m, inner)
 ```
 CONTINUOUS(x, y, in_read, tolerance)
    // two located probes, x before y in the read, their first bases in_read apart
-1  if x == NIL or y == NIL or x.ref ≠ y.ref or x.strand ≠ y.strand
+1  if x == NIL or y == NIL or x.strand ≠ y.strand
 2      return FALSE
-3  in_ref = y.pos − x.pos if x.strand == "+" else x.pos − y.pos
-4  return in_ref − in_read ≥ −tolerance
+3  return FALSE if segment(x.ref) ≠ segment(y.ref)
+4  p = y.pos in the coordinates of x.ref // the same position if x.ref == y.ref
+5  in_ref = p − x.pos if x.strand == "+" else x.pos − p
+6  return in_ref − in_read ≥ −tolerance
 ```
 
 ```
@@ -1133,6 +1135,11 @@ Probes and search windows are clipped to the read; a probe shorter than
 16 bases is not located. The last line of CONTINUOUS accepts any
 *longer* distance on the reference: a read with an internal deletion is
 one template, and is not split at a junction that resembles a primer.
+Two probes on different references of one segment (the references kept
+with the chosen one) are compared after moving the position of y onto
+x's reference, as far from the template bound on its side as in its
+own reference (line 4): a read close to two references, each matching it in other
+places, is one template of the segment, not a chimera.
 
 The limits on the errors are heuristics against chance matches, chosen,
 not calibrated:

@@ -6,6 +6,7 @@
 #include <string.h>
 #include "alloc.h"
 #include "chimera.h"
+#include "reference-segment.h"
 #include "fasta.h"
 #include "junction.h"
 #include "primers.h"
@@ -70,19 +71,26 @@ static void locate(chimera_finder_t *self, const char *seq, size_t len,
 
 /*
    Whether two probes of a read, <a> and then <b>, whose first bases
-   are <in_read> bases apart, are located on the same reference and
+   are <in_read> bases apart, are located on the same segment and
    strand, at the distance they have in the read, give or take
    <tolerance>, or farther apart in the same order: the read then lacks
    bases of the reference between them (an internal deletion, see
-   amplicon.h), and is one template all the same.
+   amplicon.h), and is one template all the same. The two can lie on
+   two references of the segment, as several can be kept for a sample
+   (auto_settings_choose_references()), each probe on the one it
+   matches best: <b> is then taken to the reference of <a>
+   (reference_set_position_in()).
 */
-static bool is_continuous(const reference_hit_t *a,
-    const reference_hit_t *b, long in_read, long tolerance) {
-  if (!a->mapped || !b->mapped || a->ref_index != b->ref_index ||
-      a->reverse != b->reverse)
+static bool is_continuous(const reference_set_t *refs,
+    const reference_hit_t *a, const reference_hit_t *b, long in_read,
+    long tolerance) {
+  if (!a->mapped || !b->mapped || a->reverse != b->reverse ||
+      !reference_set_one_segment(refs, a->ref_index, b->ref_index))
     return false;
-  long in_ref = b->reverse ? a->ref_start - b->ref_start :
-                b->ref_start - a->ref_start;
+  long b_start = b->ref_index == a->ref_index ? b->ref_start :
+                 reference_set_position_in(refs, b, a->ref_index);
+  long in_ref = b->reverse ? a->ref_start - b_start :
+                b_start - a->ref_start;
   return in_ref - in_read >= -tolerance;
 }
 
@@ -208,12 +216,13 @@ static bool is_discontinuous(chimera_finder_t *self, const char *seq,
     if (m->start) {
       long from = before - (i + 1) * probe;
       locate(self, seq, len, from, from + probe, &outer);
-      continuous = is_continuous(&outer, &inner,
+      continuous = is_continuous(self->refs, &outer, &inner,
                                  after - (from > 0 ? from : 0), tolerance);
     } else {
       long from = after + i * probe;
       locate(self, seq, len, from, from + probe, &outer);
-      continuous = is_continuous(&inner, &outer, from - first, tolerance);
+      continuous = is_continuous(self->refs, &inner, &outer, from - first,
+                                 tolerance);
     }
     if (continuous)
       return false;
@@ -242,7 +251,7 @@ static bool runs_through(chimera_finder_t *self, const char *seq,
   reference_hit_t a, b;
   locate(self, seq, len, from, end->from, &a);
   locate(self, seq, len, start->to + 1, start->to + 1 + probe, &b);
-  return is_continuous(&a, &b, start->to + 1 - from,
+  return is_continuous(self->refs, &a, &b, start->to + 1 - from,
                        CHIMERA_OUTER_PROBES * CHIMERA_CONTINUITY_TOLERANCE);
 }
 

@@ -139,6 +139,41 @@ static void test_better_primer_outside(const scheme_t *sc) {
   reference_index_delete(ix);
 }
 
+/* a read which runs through a site of its segment, kept for its sample
+   as two references which each match one half of the read better (the
+   probe after the site lies on the one, those before it on the other):
+   the two halves are placed on the same segment, and the read is not
+   cut */
+static void test_two_references(const scheme_t *sc) {
+  enum { HALF = 200, LEN = 12 + 2 * HALF + 12 + 13 };
+  const char *start = "AGCAAAAGCAGG", *end = "CCTTGTTTCTACT";
+  const char *site = "AGCTATAGCAGG";
+  unsigned long state = 23;
+  char a[HALF + 1], b[HALF + 1], a2[HALF + 1], b2[HALF + 1];
+  test_random_dna_seq(a, HALF, &state);
+  test_random_dna_seq(b, HALF, &state);
+  test_random_dna_seq(a2, HALF, &state);
+  test_random_dna_seq(b2, HALF, &state);
+  char one[LEN + 1], two[LEN + 1];
+  snprintf(one, sizeof(one), "%s%s%s%s%s", start, a, site, b2, end);
+  snprintf(two, sizeof(two), "%s%s%s%s%s", start, a2, site, b, end);
+  char *desc = (char *)"Influenza A virus (A/test/2020(H5N1)) segment 1 "
+                       "polymerase PB2 (PB2) gene, complete cds";
+  fasta_record_t recs[2] = {{"one", desc, one, LEN}, {"two", desc, two, LEN}};
+  fasta_t fa = {recs, 2};
+  reference_index_t *ix = reference_index_new(&fa);
+  reference_set_t *rs = reference_set_new(ix, 32, 0.2);
+  chimera_finder_t *f = chimera_finder_new(sc, 0.2, 100);
+  chimera_finder_use_references(f, rs);
+  char read[1024];
+  snprintf(read, sizeof(read), "%s%s%s%s%s", start, a, site, b, end);
+  long whole[2] = {0, (long)strlen(read) - 1};
+  check_parts(f, read, 1, whole);
+  chimera_finder_delete(f);
+  reference_set_delete(rs);
+  reference_index_delete(ix);
+}
+
 void chimera_test(void) {
   Logger *logger = new_logger(stderr, LOG_ERROR);
   scheme_t *sc = scheme_new_builtin(SCHEME_DEFAULT, logger);
@@ -286,6 +321,7 @@ void chimera_test(void) {
 
   test_end_of_reference(sc);
   test_better_primer_outside(sc);
+  test_two_references(sc);
 
   /* an empty read */
   chimera_part_t parts[CHIMERA_MAX_PARTS];
