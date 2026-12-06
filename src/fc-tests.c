@@ -61,7 +61,7 @@
 #include "segments.h"
 #include "subtype-reads.h"
 #include "terminus-matches.h"
-#include "trimmer.h"
+#include "trimmer-test.h"
 #include "user-config.h"
 
 /* the directory for temporary files (-T; NULL: a new one, see

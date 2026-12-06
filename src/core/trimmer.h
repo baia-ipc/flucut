@@ -193,7 +193,4 @@ void trimmer_restrict_virus(trimmer_t *self, virus_set_t types);
 /* Delete (NULL is accepted) */
 void trimmer_delete(trimmer_t *self);
 
-/* Unit tests */
-void trimmer_test(void);
-
 #endif
