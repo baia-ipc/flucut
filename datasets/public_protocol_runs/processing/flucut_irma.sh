@@ -62,7 +62,7 @@ while IFS=$'\t' read -r run plat r1 r2 out irma_out; do
   mkdir -p "$(dirname "$irma_out")"
   log="$(dirname "$irma_out")/$(basename "$irma_out").irma_flucut.log"
   if [ "$plat" = nanopore ]; then
-    t="$out/$run.fastq.gz"
+    t="$out/$(basename "$r1")"
     [ -s "$t" ] || { echo "NO TRIMMED READS $run"; continue; }
     "$IRMA" FLU-minion "$t" "$irma_out" > "$log" 2>&1 &
   else
