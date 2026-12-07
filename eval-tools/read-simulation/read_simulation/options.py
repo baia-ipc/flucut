@@ -7,12 +7,10 @@ from .primers import PRIMERS, PRIMERS_A
 from .sites import MAX_MISMATCHES, MIN_DISTANCE
 
 
-def build_parser():
-  parser = argparse.ArgumentParser(
-      prog="read-simulation simulate",
-      description="Simulate amplicon reads of influenza with a truth.")
-  parser.add_argument("genome")
-  parser.add_argument("outdir")
+def add_amplicon_options(parser, internal_share):
+  """The options which decide how the amplicons of a genome are made
+  (shared by simulate and simulate-illumina); <internal_share> is the
+  default of --internal-share."""
   parser.add_argument(
       "--virus", default="a", choices=sorted(PRIMERS),
       help="the type of influenza the genome is, which chooses the "
@@ -21,13 +19,10 @@ def build_parser():
       "--scheme-a", default="uni12-mbt13", choices=sorted(PRIMERS_A),
       help="influenza A: the protocol of the primers, named as the "
            "scheme of flucut (default: uni12-mbt13)")
-  parser.add_argument("--reads-per-segment", type=int, default=400)
   parser.add_argument(
-      "--internal-share", type=float, default=0.6,
+      "--internal-share", type=float, default=internal_share,
       help="share of the HA reads started at the position of HA most "
-           "similar to the left primer (default 0.6: enough for the "
-           "artefact to reach a majority consensus when nothing is "
-           "trimmed)")
+           "similar to the left primer (default %g)" % internal_share)
   parser.add_argument(
       "--internal-5p-share", type=float, default=0.0,
       help="share of all the reads started at an internal site of the "
@@ -52,15 +47,37 @@ def build_parser():
            "<tail>:<weight>,...: a sequence, none or scheme (the tail "
            "of the primer scheme), e.g. none:0.5,CGGGTTATT:0.5 "
            "(default: the tail of the scheme)")
+  parser.add_argument(
+      "--broken-share", type=float, default=0.05,
+      help="share of the amplicons broken in the middle (default 0.05)")
+  parser.add_argument(
+      "--first-site", action="store_true",
+      help="if several positions of HA are equally similar to the "
+           "primer, use the first for --internal-share (default: stop, "
+           "the site must be unique)")
+  parser.add_argument(
+      "--wrong-pair-share", type=float, default=0.0,
+      help="share of the amplicons primed, at the terminus of their "
+           "segment, by the primer pair of other segments (influenza B, "
+           "whose primers are not the same in every segment): their "
+           "primer bases are not the sequence of the segment there and "
+           "must all be removed (default 0: none)")
   parser.add_argument("--seed", type=int, default=1)
+
+
+def build_parser():
+  parser = argparse.ArgumentParser(
+      prog="read-simulation simulate",
+      description="Simulate amplicon reads of influenza with a truth.")
+  parser.add_argument("genome")
+  parser.add_argument("outdir")
+  add_amplicon_options(parser, 0.6)
+  parser.add_argument("--reads-per-segment", type=int, default=400)
   parser.add_argument(
       "--error-rate", type=float, default=0.04,
       help="mean of the error rate drawn for each read (normal, standard "
            "deviation half the mean, between 0.005 and 0.15, or 3 times "
            "the mean if higher; default 0.04)")
-  parser.add_argument(
-      "--broken-share", type=float, default=0.05,
-      help="share of the amplicons broken in the middle (default 0.05)")
   parser.add_argument(
       "--barcodes", type=int, default=0, choices=range(0, 5),
       help="native barcoding: each amplicon gets the adapter of one of the "
@@ -73,21 +90,9 @@ def build_parser():
       "--shuffle", action="store_true",
       help="write the reads in random order (default: by segment)")
   parser.add_argument(
-      "--first-site", action="store_true",
-      help="if several positions of HA are equally similar to the "
-           "primer, use the first for --internal-share (default: stop, "
-           "the site must be unique)")
-  parser.add_argument(
       "--joined-share", type=float, default=0.0,
       help="share of the reads which are two amplicons joined end to end, "
            "the second one of any segment (default 0: none)")
-  parser.add_argument(
-      "--wrong-pair-share", type=float, default=0.0,
-      help="share of the amplicons primed, at the terminus of their "
-           "segment, by the primer pair of other segments (influenza B, "
-           "whose primers are not the same in every segment): their "
-           "primer bases are not the sequence of the segment there and "
-           "must all be removed (default 0: none)")
   parser.add_argument(
       "--flank-max", type=int, default=40,
       help="the random flanking bases at each end of a read: 0 to this "

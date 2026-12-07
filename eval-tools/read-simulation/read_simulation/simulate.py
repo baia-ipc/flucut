@@ -298,15 +298,11 @@ def ha_internal_site(args, segments, primers):
   return Site("5p", ha[0].name, start, dist, start, len(primer))
 
 
-def main(argv=None):
-  args = build_parser().parse_args(argv)
-  rng = random.Random(args.seed)
-  segment_reads = {}
-  for item in filter(None, args.segment_reads.split(",")):
-    number, _, reads = item.partition(":")
-    segment_reads[int(number)] = int(reads)
-  genome = read_fasta(args.genome)
-  os.makedirs(args.outdir, exist_ok=True)
+def build_setup(args, genome):
+  """The segments of a genome and the Setup the amplicons are made
+  from: the primers of its type, the tails of the right primer, the
+  site of HA (written to site.tsv in args.outdir) and the pair of other
+  segments used by --wrong-pair-share."""
   numbers = segment_numbers(genome, args.virus)
   primers = PRIMERS[args.virus]
   if args.virus == "a":
@@ -319,15 +315,6 @@ def main(argv=None):
               for name, seq, _ in genome]
   ha_site = ha_internal_site(args, segments, primers) \
       if args.internal_share > 0 else None
-  write_sites(args.outdir, segments)
-  with open(os.path.join(args.outdir, "genome.fasta"), "w") as f:
-    for _, seq, header in genome:
-      f.write(">%s\n%s\n" % (header, seq))
-  if args.barcodes > 0:
-    with open(os.path.join(args.outdir, "barcodes.fasta"), "w") as f:
-      for b in range(args.barcodes):
-        f.write(">NB%02d\n%s\n" % (b + 1,
-                                    NB_FRONT + NB_BARCODES[b] + NB_REAR))
   # for --wrong-pair-share: for each segment, the pair of a segment
   # whose primers differ from its own (none where every pair is the
   # same, as in influenza A)
@@ -338,8 +325,30 @@ def main(argv=None):
                   if p.left != pairs[s.name].left), None)
     if other is not None:
       wrong_pairs[s.name] = other
-  tails = parse_right_tails(args.right_tails)
-  setup = Setup(args, segments, tails, ha_site, wrong_pairs)
+  setup = Setup(args, segments, parse_right_tails(args.right_tails),
+                ha_site, wrong_pairs)
+  return segments, setup
+
+
+def main(argv=None):
+  args = build_parser().parse_args(argv)
+  rng = random.Random(args.seed)
+  segment_reads = {}
+  for item in filter(None, args.segment_reads.split(",")):
+    number, _, reads = item.partition(":")
+    segment_reads[int(number)] = int(reads)
+  genome = read_fasta(args.genome)
+  os.makedirs(args.outdir, exist_ok=True)
+  segments, setup = build_setup(args, genome)
+  write_sites(args.outdir, segments)
+  with open(os.path.join(args.outdir, "genome.fasta"), "w") as f:
+    for _, seq, header in genome:
+      f.write(">%s\n%s\n" % (header, seq))
+  if args.barcodes > 0:
+    with open(os.path.join(args.outdir, "barcodes.fasta"), "w") as f:
+      for b in range(args.barcodes):
+        f.write(">NB%02d\n%s\n" % (b + 1,
+                                    NB_FRONT + NB_BARCODES[b] + NB_REAR))
   quota = {s.name: segment_reads.get(s.number, args.reads_per_segment)
            for s in segments}
   planned = plan_internal(segments, args, sum(quota.values()), rng)

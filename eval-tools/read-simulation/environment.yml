@@ -1,5 +1,6 @@
 # Environment of read-simulation:
 #   mamba env create -f environment.yml && conda activate read-simulation
+# (reseq: simulate-illumina; bwa and samtools: making its error profile)
 name: read-simulation
 channels:
   - conda-forge
@@ -10,3 +11,6 @@ dependencies:
   - python-edlib
   - numpy
   - pytest
+  - reseq
+  - bwa
+  - samtools

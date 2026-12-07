@@ -9,6 +9,7 @@ Usage:
 Commands (each gives its usage with `read-simulation <command> -h`
 or, for those without options, when run without arguments):
     simulate            amplicon reads of a genome, with a truth
+    simulate-illumina   Illumina read pairs of the amplicons (ReSeq)
     mix                 join simulations into samples of several strains
     make-genome-set     download the genomes of a table of accessions
     find-genomes        recent isolates whose records carry both termini
@@ -26,6 +27,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 COMMANDS = {"simulate": "simulate", "mix": "mix",
+            "simulate-illumina": "simulate_illumina",
             "make-genome-set": "fetch_genomes",
             "find-genomes": "find_complete_genomes",
             "genome-from-run": "genome_from_run",

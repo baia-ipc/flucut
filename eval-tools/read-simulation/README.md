@@ -12,6 +12,9 @@ others).
     mamba env create -f environment.yml
     conda activate read-simulation
 
+(The environment holds ReSeq, for `simulate-illumina`, and bwa and samtools,
+for making its profile.)
+
 ## Quick start
 
     read-simulation simulate genome.fasta work/sim --reads-per-segment 400
@@ -34,11 +37,46 @@ and categories flucut gives (run flucut with `--chimeras keep`):
     flucut --chimeras keep -o work/flucut2 work/sim2/reads.fastq.gz
     read-simulation score-end-calls work/sim2 work/flucut2/reads.fastq.gz
 
+## Illumina read pairs
+
+`simulate-illumina` makes the amplicons as `simulate` does (primers with
+their tails, internal priming, breaks; no flanks or barcodes) and lets
+[ReSeq](https://github.com/schmeing/ReSeq) cut them into fragments at
+random, as tagmentation does, and read both ends with the errors and
+qualities of a profile made from a real run. So only the pairs near an end
+of an amplicon hold primer bases, and the origin of every pair is known.
+
+    read-simulation simulate-illumina genome.fasta work/illumina \
+        --profile SRR9678394.reseq --pairs 20000 --read-length 150
+    flucut -p illumina -o work/flucut work/illumina/reads_1.fastq.gz \
+        work/illumina/reads_2.fastq.gz
+
+`work/illumina` holds `reads_1.fastq.gz` and `reads_2.fastq.gz`,
+`pairs.tsv.gz` (for each pair: its amplicon and segment, the start and end
+of its fragment on the amplicon, where each read lies, the primer and tail
+bases it covers, whether it contains the left primer, the right primer,
+both or none, and the adapter bases it reads), `amplicons.tsv.gz` (the
+origin of every base of each amplicon), `amplicons.fasta` and `ends.tsv.gz`.
+
+The profile is made once from a run of your own (the one used here, and
+how it was made, are in `references/simulated_illumina/` of the data tree):
+map the reads to the consensus of the run with bwa, then
+`reseq illuminaPE -b run.bam -r consensus.fasta --adapterFile
+Nextera_XTv2.fa --statsOnly -S profile.reseq` and
+`reseq illuminaPE -r consensus.fasta -s profile.reseq --stopAfterEstimation`.
+Things to know: the read length is that of the profile (this one gives up to
+151 bases; `--read-length` cuts shorter, never longer); ReSeq spreads the
+pairs over the amplicons by length; amplicons shorter than about 100 bases
+(primer dimers) get no pairs; with one thread (the default) the same
+`--seed` gives the same reads. `--reseq` gives the path of ReSeq if it is not on
+the PATH.
+
 ## Commands
 
 | command | what it does |
 |---|---|
 | `simulate` | amplicons of a genome as reads: sequencing errors, flanks, barcodes, joined amplicons, internal priming at both ends, tails of the right primer |
+| `simulate-illumina` | Illumina read pairs of the amplicons, made by ReSeq (see below) |
 | `mix` | joins simulations into samples of two strains |
 | `score-reads` | what a trimmer kept and removed, against the truth |
 | `score-consensus` | an IRMA consensus against the true genome: missing and extra ends, substitutions, indels, the codon of the internal priming site |
