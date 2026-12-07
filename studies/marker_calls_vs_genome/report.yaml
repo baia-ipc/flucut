@@ -1,0 +1,76 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+title: Subtype and marker calls against the genome
+tiles:
+  - label: samples
+    table: results/subtype_calls.tsv
+    value: count
+  - label: HA subtype correct
+    table: results/subtype_by_factor.tsv
+    value: ratio:correct:samples
+    where: gene=HA
+  - label: NA subtype correct
+    table: results/subtype_by_factor.tsv
+    value: ratio:correct:samples
+    where: gene=NA
+  - label: marker values correct
+    table: results/marker_by_factor.tsv
+    value: ratio:correct:samples
+bar:
+  table: results/marker_calls.tsv
+  column: outcome
+  label: outcome of the marker calls, by sample and marker
+sections:
+- title: Subtype
+  text: the subtype named for the HA and the NA against the genome
+  plots:
+  - table: results/subtype_by_factor.tsv
+    where: gene=HA
+    x: factor
+    y: [samples, correct, wrong, not_called]
+    title: HA subtype, by factor
+    caption: Samples whose HA subtype flucut names correctly, wrongly or not at all, by factor. One group of bars is one factor (base, depth, read length, mixture); each series is scaled to its own maximum.
+  tables:
+  - results/subtype_by_factor.tsv
+  - results/subtype_by_depth.tsv
+  - results/subtype_by_read_length.tsv
+  table_captions:
+    results/subtype_by_factor.tsv: The subtype call by factor and gene. One row is one factor and gene; the columns count the samples and their outcomes.
+    results/subtype_by_depth.tsv: The subtype call of the series genomes by number of read pairs, at the full read length.
+    results/subtype_by_read_length.tsv: The subtype call of the series genomes by read length, at the base number of pairs.
+- title: Markers by depth and read length
+  text: the share of the placeable genomes called correctly
+  plots:
+  - table: results/marker_by_depth.tsv
+    where: marker=HA-226-228
+    x: pairs
+    y: [samples, correct, wrong, not_called]
+    title: HA-226-228, by number of pairs
+    caption: Outcomes of the HA-226-228 call of the series genomes by number of read pairs. One group of bars is one depth; each series is scaled to its own maximum.
+  tables:
+  - results/smallest_complete.tsv
+  - results/marker_by_depth.tsv
+  - results/marker_by_read_length.tsv
+  - results/marker_by_factor.tsv
+  table_captions:
+    results/smallest_complete.tsv: The smallest number of pairs and the smallest read length from which every placeable series genome is called correctly, by marker.
+    results/marker_by_depth.tsv: The outcomes of each marker by number of read pairs (series genomes, full read length).
+    results/marker_by_read_length.tsv: The outcomes of each marker by read length (series genomes, base number of pairs).
+    results/marker_by_factor.tsv: The outcomes of each marker by factor, over all samples.
+- title: Mixtures
+  text: what flucut names and remarks in a mix of two genomes
+  tables:
+  - results/mixtures.tsv
+  table_captions:
+    results/mixtures.tsv: Mixtures of two genomes of different HA subtype. One row is one mixture; the columns give the minor genome and its share, the subtype named, the outcome for the major genome and whether flucut remarks a second HA or NA subtype.
+- title: Calls by sample
+  tables:
+  - results/marker_calls.tsv
+  - results/subtype_calls.tsv
+  table_captions:
+    results/marker_calls.tsv: The nine markers and the cleavage site of each sample. One row is one sample and marker; the columns give the value expected from the genome, how its anchor was placed, the value called with its reads and verdict, the outcome and, for a mixture, the value of the minor genome and the share of the reads carrying it.
+    results/subtype_calls.tsv: The subtype of each sample. One row is one sample; the columns give the expected and the named subtype, the outcome for the HA and the NA and the second subtype remarked.
+- title: The flucut program
+  tables:
+  - results/flucut_build.tsv
+  table_captions:
+    results/flucut_build.tsv: The flucut program used, its version and checksum.

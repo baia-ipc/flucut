@@ -1,0 +1,9 @@
+name: simulated_illumina_influenza_b
+description: >-
+  Illumina read pairs (ReSeq) of the multisegment RT-PCR of three
+  influenza B genomes (the genomes of simulated_influenza_b), with the
+  origin of every pair known: every genome at 20,000 pairs, one genome at
+  1,000 to 20,000 pairs and at read lengths 75 to 150. To find the read
+  depth and read length from which flucut names the influenza B lineage.
+virus: B
+samples: samples.tsv

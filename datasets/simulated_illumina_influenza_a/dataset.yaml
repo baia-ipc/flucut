@@ -1,0 +1,11 @@
+name: simulated_illumina_influenza_a
+description: >-
+  Illumina read pairs (ReSeq) of the multisegment RT-PCR of 33 influenza A
+  genomes (17 natural ones absent from flucut's references and 16 with
+  the HA of H1 to H16 and the NA of N1 to N9), with the origin of every pair
+  known: every genome at 20,000 pairs, three genomes at 1,000 to 20,000
+  pairs and at read lengths 75 to 150, and three mixtures of two genomes
+  at 50, 10 and 1% of the second. To find the read depth and read length
+  from which flucut calls the subtype and the markers.
+virus: A
+samples: samples.tsv

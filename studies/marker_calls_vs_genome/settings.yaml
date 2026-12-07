@@ -1,0 +1,4 @@
+# The reference condition of the summary tables: the number of read pairs
+# and the read length of the base samples of the dataset.
+base_pairs: 20000
+full_read_length: 151
