@@ -21,17 +21,22 @@ IRMA=${IRMA:?set IRMA to the IRMA executable}
 export NSLOTS=${NSLOTS:-4}
 JOBS=${IRMA_JOBS:-4}
 
-# the columns this needs, in a fixed order, so that empty ones are kept
+# the columns this needs, in a fixed order. An empty value is printed as
+# "-": read(1) treats a tab as whitespace and would collapse two of them,
+# which would shift every later field of a run without a second read file.
 fields() {
   awk -F'\t' -v OFS='\t' -v want="$1" '
     NR == 1 { n = split(want, w, ",")
               for (i = 1; i <= NF; i++) c[$i] = i; next }
-    { for (i = 1; i <= n; i++)
-        printf "%s%s", $(c[w[i]]), (i < n ? OFS : ORS) }' "$SHEET"
+    { for (i = 1; i <= n; i++) {
+        v = $(c[w[i]]); if (v == "") v = "-"
+        printf "%s%s", v, (i < n ? OFS : ORS) } }' "$SHEET"
 }
+undash() { [ "$1" = "-" ] && echo "" || echo "$1"; }
 
 fields sample,platform,reads_1,reads_2,flucut_dir,irma_dir |
 while IFS=$'\t' read -r run plat r1 r2 out irma_out; do
+  r2=$(undash "$r2"); out=$(undash "$out"); irma_out=$(undash "$irma_out")
 
   # 1. flucut, default configuration
   if [ ! -s "$out/flucut_summary.json" ]; then
