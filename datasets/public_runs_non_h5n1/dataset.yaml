@@ -1,0 +1,8 @@
+name: public_runs_non_h5n1
+description: >-
+  Public influenza A runs of other laboratories that are not H5N1, one
+  row per run, with the subtype that flucut names from the reads. Each
+  run is assembled by IRMA from the untrimmed reads and from the reads
+  trimmed by flucut.
+virus: A
+samples: samples.tsv

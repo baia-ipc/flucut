@@ -1,0 +1,26 @@
+# The reference sets flucut is run with, in this order; the first is the
+# one the others are compared with. `option` is added to the flucut call
+# (a relative path is read from the root of the data tree; empty: flucut's
+# own default, its built-in set). `viruses`: the viruses of the set; a
+# sample whose virus the built-in set finds is not run with a set that
+# does not list it.
+reference_sets:
+  - name: builtin
+    option: ""
+    viruses: [any]
+  # 31 influenza A sequences of IRMA 1.4.0 (coding sequences, with the
+  # untranslated regions of the built-in donors added)
+  # (code/scripts/irma_references.py)
+  - name: irma_panel
+    option: "-r references/irma_seed_panel/irma-flu-references.fasta"
+    viruses: [A]
+  - name: none
+    option: "-r off"
+    viruses: [any]
+
+# For a sample sheet that has no flucut_options column: the options for the
+# platform of the sample (its platform column, or platform_default).
+platform_default: nanopore
+platform_options:
+  nanopore: ""
+  illumina: "-p illumina"
