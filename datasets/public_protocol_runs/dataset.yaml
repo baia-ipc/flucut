@@ -2,8 +2,8 @@ name: public_protocol_runs
 description: >-
   Public influenza A runs whose amplification protocol, flow-cell chemistry
   and platform differ: Nanopore runs of three tailed-primer protocols
-  (MBTuni, Opti, universal), untailed R10.4.1 runs, random cDNA runs, and
-  Illumina runs (paired).
+  (MBTuni, Opti, universal), untailed R10.4.1 runs, and Illumina runs
+  (paired).
 virus: A
 samples: samples.tsv
 resources:

@@ -1,7 +1,7 @@
 # How the runs were chosen
 
-58 public influenza runs were selected from NCBI SRA and ENA on
-2026-11-28, and 52 of them downloaded, so that the amplification
+54 public influenza runs were selected from NCBI SRA and ENA on
+2026-11-28, and 48 of them downloaded, so that the amplification
 primers, the flow-cell chemistry and the sequencing platform differ
 across the set. The purpose is to measure the internal Uni12 priming
 site in the H5 haemagglutinin (`../site/priming_site.yaml`) on more
@@ -15,7 +15,7 @@ so H5N1 was the admission rule.
 | file | what it is |
 |---|---|
 | `runs.tsv` | the 58 runs selected, one row each: platform, instrument, project, the subtype IRMA called, primers, chemistry and basecaller with the source of each, spots, deposited segments, whether downloaded, role |
-| `manifest.tsv` | the input of the download and of the processing: run, platform, project, arm, sample (the 52 downloaded) |
+| `manifest.tsv` | the input of the download and of the processing: run, platform, project, arm, sample (the 48 downloaded) |
 | `checksums.tsv` | size and MD5 of each downloaded file, local and as ENA serves it |
 | `select_runs.py` | the queries and the admission rule, to rebuild the candidate table |
 | `download_runs.sh` | the download, as it was run: `download_runs.sh manifest.tsv <reads dir>` |
@@ -36,7 +36,6 @@ fetched from ENA over HTTPS with curl 8.5.0, and each was checked with
 |---|---|---|---|
 | PRJNA1416438 | 30 | GridION | three primer sets on the same samples |
 | PRJNA1374278 | 6 | MinION | R10.4.1 chemistry, and Opti primers on non-H5 subtypes |
-| PRJNA1062777 | 4 | MinION | R9.4.1 chemistry, and no Uni12 at all |
 | PRJNA1102327 | 7 | NextSeq 2000 | Illumina, the primer's codon in the deposited consensus |
 | PRJNA1114404 | 3 | MiSeq | MBTuni primers on Illumina |
 | PRJNA1207547 | 2 | NextSeq 2000 | a second Illumina source, other host and year |
@@ -108,18 +107,13 @@ original FASTQ headers replaced, and no submitted original files are
 kept for these projects, so the basecaller fields that nanopore headers
 normally carry are gone. Where chemistry is known from SRA it comes
 from a kit name in the design text: SQK-LSK109 implies R9.4.1,
-SQK-RBK114 and SQK-NBD114 imply R10.4.1. The publications fill two of
-the three nanopore projects:
+SQK-RBK114 and SQK-NBD114 imply R10.4.1. The publication of one of
+the two nanopore projects states it:
 
 | project | runs | basecaller | from |
 |---|---|---|---|
 | PRJNA1374278 | 6 | Dorado v7.0.2, high-accuracy model v4.3.0 | Low et al. 2025 |
-| PRJNA1062777 | 4 | Guppy 5.0.11, fast mode | Chaves et al. 2024 |
 | PRJNA1416438 | 30 | not stated | Campbell et al. 2026 names the three primer sets and the GridION, but no basecaller |
-
-Chaves et al. do not name the BioProject, so that row is matched on the
-library kit (SQK-PCB109), the flow cell (R9.4.1 FLO-MIN106D) and the
-laboratory rather than on a stated accession.
 
 ## Which samples have deposited segments
 
@@ -134,7 +128,7 @@ so the name is the only way):
 | PRJNA1207547 | HA only, one record per run |
 | PRJNA1114404 | none for the nine Illumina samples |
 | PRJNA1416438 | none |
-| PRJNA1374278, PRJNA1062777 | sample titles are generic, nothing to search |
+| PRJNA1374278 | sample titles are generic, nothing to search |
 
 The search was checked against two Michigan samples whose records are
 known to exist (`24WP00295`, `25NE00167`): both return their eight
