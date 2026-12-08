@@ -1,0 +1,41 @@
+# The reference sets flucut is run with. `option` is added to the flucut
+# call (a relative path is read from the root of the data tree; empty:
+# flucut's own default, its built-in set). The first set is the one the
+# others are compared with.
+reference_sets:
+  - name: builtin
+    option: ""
+  # the 31 influenza A sequences of IRMA 1.4.0 (coding sequences, with the
+  # untranslated regions of the built-in donors added; code/scripts/irma_references.py)
+  - name: irma_panel
+    option: "-r references/irma_seed_panel/irma-flu-references.fasta"
+
+# For a sample sheet that has no flucut_options column: the options for the
+# platform of the sample (its platform column, or platform_default).
+platform_default: nanopore
+platform_options:
+  nanopore: ""
+  illumina: "-p illumina"
+
+# A marker value counts as called when flucut's verdict is one of these
+# ("too few reads" and "unresolved" give no value).
+reported_verdicts: [firm, confirm]
+
+# The markers of the pooled rows of the tables; the others are in the
+# per-marker tables only.
+headline_markers: [PB2-627, PB2-701, M2-31]
+
+# Sample sheets that name no genome (reads of one simulated genome in the
+# directory `truth`): the genome is `<truth>/genome.fasta`, and the HA and
+# NA subtype of the genome are these.
+truth_directory_genome:
+  expected_subtype_ha: H5
+  expected_subtype_na: N1
+
+# Marker truth read from a table of another evaluation, by dataset name:
+# the residues FluMut reads in the IRMA consensus of each sample, with the
+# warning that the consensus is shifted before the position
+# (published_tools_comparison). The truth of the other datasets is the
+# genome (marker_calls_vs_genome/scripts/genome_truth.py).
+marker_truth_tables:
+  inhouse_nanopore: results/studies/published_tools_comparison/inhouse_nanopore/results/marker_comparison.tsv

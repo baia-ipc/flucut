@@ -1,0 +1,15 @@
+# The datasets pooled in each row of the combined tables (combine.sh): the
+# truth of a group is of one kind.
+groups:
+  - name: in-house Nanopore
+    truth: the subtype of the sample sheet; the residues FluMut reads in the IRMA consensus
+    datasets: [inhouse_nanopore]
+  - name: simulated
+    truth: the genome that was simulated
+    datasets: [simulated_illumina_influenza_a, simulated_error_rates, simulated_primer_schemes]
+  - name: public Illumina
+    truth: the IRMA consensus of the run
+    datasets: [public_illumina_a_runs]
+  - name: public Nanopore
+    truth: the IRMA consensus of the run
+    datasets: [public_nanopore_a_runs]

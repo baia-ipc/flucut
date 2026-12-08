@@ -1,0 +1,9 @@
+name: public_nanopore_a_runs
+description: >-
+  42 public Nanopore influenza A runs (H5N1 and other subtypes, among them
+  the runs of PRJNA1426172), each with the consensus that IRMA assembled
+  from its untrimmed reads as the genome. To compare the markers and the
+  subtype flucut reports with those read from the consensus of the same
+  run: an agreement of two ways of reading one sample, not a truth.
+virus: A
+samples: samples.tsv
