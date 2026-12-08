@@ -42,7 +42,6 @@ run_irma() {
   ( cd "$where" && "$IRMA" "$module" "$reads1" $reads2 "$name" ) > "$log" 2>&1
 }
 
-fields sample,platform,reads_1,reads_2,irma_untrimmed_dir |
 while IFS=$'\t' read -r run plat r1 r2 out; do
   r2=$(undash "$r2"); out=$(undash "$out")
   [ -n "$out" ] || { echo "no irma_untrimmed_dir  $run"; continue; }
@@ -60,6 +59,6 @@ while IFS=$'\t' read -r run plat r1 r2 out; do
   fi
   echo "irma start $run  $plat"
   while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do wait -n; done
-done
+done < <(fields sample,platform,reads_1,reads_2,irma_untrimmed_dir)
 wait
 echo "all untrimmed IRMA runs finished"

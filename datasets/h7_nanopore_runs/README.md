@@ -36,6 +36,9 @@ the record was matched to the run.
 | `host`, `country`, `collection_year` | what the BioSample states |
 | `bases` | the bases of the run |
 | `reads_1` | the reads |
+| `reads_2` | empty (single-end reads) |
+| `flucut_dir` | what flucut wrote |
+| `irma_untrimmed_dir`, `irma_dir` | IRMA on the untrimmed reads and on the reads flucut wrote |
 | `note` | what the deposit says about the library |
 
 ## How the set was made

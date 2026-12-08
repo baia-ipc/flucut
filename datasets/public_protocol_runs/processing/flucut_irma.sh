@@ -34,7 +34,6 @@ fields() {
 }
 undash() { [ "$1" = "-" ] && echo "" || echo "$1"; }
 
-fields sample,platform,reads_1,reads_2,flucut_dir,irma_dir |
 while IFS=$'\t' read -r run plat r1 r2 out irma_out; do
   r2=$(undash "$r2"); out=$(undash "$out"); irma_out=$(undash "$irma_out")
 
@@ -72,6 +71,6 @@ while IFS=$'\t' read -r run plat r1 r2 out irma_out; do
   fi
   echo "irma start $run  $plat"
   while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do wait -n; done
-done
+done < <(fields sample,platform,reads_1,reads_2,flucut_dir,irma_dir)
 wait
 echo "all flucut and IRMA runs finished"

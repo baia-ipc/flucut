@@ -14,3 +14,8 @@ The reads stay where they were downloaded:
 `public_sequencing_runs/readsets/SRR34913296/`. `samples.tsv` gives per run
 the subtype, the BioProject (`-` where not recorded), the platform, the
 options of flucut (`-p illumina`) and the reads.
+
+`flucut_dir` is what flucut wrote with its default options, and
+`irma_untrimmed_dir` and `irma_dir` are IRMA on the untrimmed reads and on
+the reads flucut wrote (made by
+`datasets/public_protocol_runs/processing/`).
