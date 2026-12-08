@@ -92,12 +92,15 @@ flucut_done() {
 # the reads of flucut without the category left out, R1 and R2 in the
 # same order: after_reads <sample> <R1 out> <R2 out>
 after_reads() {
-  local dir=$OUT/work/flucut/$1 left f r2
+  local dir=$OUT/work/flucut/$1 left b1 b2 f r2
   left=$(settings_get left_out_category)
+  # flucut names the files of a read file <name>.<category>.fastq.gz
+  b1=$(basename "$(field "$1" reads_1)" .fastq.gz)
+  b2=$(basename "$(field "$1" reads_2)" .fastq.gz)
   : > "$2"; : > "$3"
-  for f in "$dir"/*_R1.*.fastq.gz; do
+  for f in "$dir/$b1".*.fastq.gz; do
     [[ $f == *".$left.fastq.gz" ]] && continue
-    r2=${f%_R1.*}_R2.${f##*_R1.}
+    r2=$dir/$b2.${f#"$dir/$b1."}
     cat "$f" >> "$2"
     cat "$r2" >> "$3"
   done
