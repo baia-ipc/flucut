@@ -89,6 +89,11 @@ typedef struct {
   /* what is written of the reads with several amplicons (chimera.h)
      and of those with an internal deletion (trimmer.h) */
   reads_action_t chimeras, deletions;
+  /* --internal-primers keep: the primer bases of an end which is not
+     confidently a segment terminus are not removed; --tails keep: what
+     lies outside the conserved terminus of a primer which is kept is not
+     removed (see keep_settings_t in amplicon.h) */
+  bool keep_internal_primers, keep_tails;
   /* ... and of the reads on no segment (read-cover.h) */
   unplaced_action_t unplaced;
   /* the categories filtered out (READ_CATEGORY_*): not written */

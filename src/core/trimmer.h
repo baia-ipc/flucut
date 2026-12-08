@@ -125,6 +125,7 @@ typedef struct {
   const scheme_t *scheme;
   double max_errors;          /* see amplicon_analyzer_new() */
   trim_policy_t policy;
+  keep_settings_t keep;       /* see amplicon.h */
   long window;
   /* references (NULL: none), their index (built once, shared by the
      trimmers of all threads) and the settings of the classification (see

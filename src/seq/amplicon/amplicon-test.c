@@ -13,6 +13,7 @@
 #include "amplicon.h"
 #include "amplicon-ends.h"
 #include "amplicon-inner-ends-test.h"
+#include "amplicon-keep-test.h"
 #include "amplicon-references-test.h"
 #include "amplicon-test-util.h"
 #include "amplicon-test.h"
@@ -259,6 +260,7 @@ void amplicon_test(void) {
   test_adapters(sc, body, p12, rc13);
   scheme_delete(sc);
   amplicon_references_test(logger);
+  amplicon_keep_test(logger);
   amplicon_inner_ends_test(logger);
   delete_logger(logger);
 }

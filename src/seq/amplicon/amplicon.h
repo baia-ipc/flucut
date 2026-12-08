@@ -42,7 +42,8 @@
 
    The program chooses the mode from the references (options.c): with
    references, TRIM_TERMINUS (complete ends, and the internal priming
-   located); without, TRIM_PRIMER. There is no option to override this.
+   located); without, TRIM_PRIMER. The options --internal-primers keep and
+   --tails keep keep more of the primers (see keep_settings_t).
    The kept conserved-terminus bases are those of the primer (with the
    degenerate Uni12 primer, possibly the base of the other variant);
    they are the segment's own conserved ends, the same in all segments
@@ -212,6 +213,19 @@ typedef enum {
   TRIM_PRIMER,
   TRIM_TERMINUS,
 } trim_policy_t;
+
+/* what is kept of the primers, besides the policy: with TRIM_TERMINUS,
+   the conserved terminus of an end which is not confidently the
+   terminus of a segment (internal, unlocated, or a primer which does
+   not bind the segment) is removed with the whole primer, unless
+   <internal_primers> asks to keep it; the tail of a primer and what lies
+   outside it (adapters, barcodes) is removed, unless <tails> asks to
+   keep it. Where the primer is removed, its tail goes with it. */
+typedef struct {
+  bool internal_primers;   /* keep the primer bases of such an end */
+  bool tails;              /* keep what lies outside the conserved terminus
+                              of a primer which is kept */
+} keep_settings_t;
 
 /* the orientation in which the layout of the amplicon was found */
 typedef enum {
@@ -388,6 +402,11 @@ const amplicon_t* amplicon_analyzer_run(amplicon_analyzer_t *self,
    to the thread of the analyzer (it contains buffers). <terminal_window>:
    see reference_hit_is_terminal().
 */
+/* Set what is kept of the primers (see keep_settings_t); by default
+   nothing of what the policy removes */
+void amplicon_analyzer_set_keep(amplicon_analyzer_t *self,
+    keep_settings_t keep);
+
 void amplicon_analyzer_use_references(amplicon_analyzer_t *self,
     reference_set_t *refs, long terminal_window);
 

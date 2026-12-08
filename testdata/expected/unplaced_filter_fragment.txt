@@ -30,7 +30,7 @@ reads	not_located	1700	5
 {
   "format": 1,
   "program": "flucut",
-  "version": "0.1",
+  "version": "0.7",
   "updated": "DATE",
   "running": false,
   "command": "bin/flucut -o OUTDIR --unplaced filter-fragment --by-category --segment PA -r testdata/ref-ha-pa.fasta testdata/reads.fastq",

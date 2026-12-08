@@ -29,6 +29,7 @@ amplicon_analyzer_t* amplicon_analyzer_new(const scheme_t *scheme,
   self->scheme = scheme;
   self->max_errors = max_errors;
   self->policy = policy;
+  self->keep = (keep_settings_t){false, false};
   self->window = window;
   self->max_primer_len = 0;
   for (size_t i = 0; i < scheme->n_left; i++)
@@ -85,6 +86,12 @@ void amplicon_analyzer_use_adapters(amplicon_analyzer_t *self,
     adapters_t *adapters) {
   assert(adapters != NULL);
   self->adapters = adapters_any(adapters) ? adapters : NULL;
+}
+
+void amplicon_analyzer_set_keep(amplicon_analyzer_t *self,
+    keep_settings_t keep) {
+  assert(self != NULL);
+  self->keep = keep;
 }
 
 void amplicon_analyzer_use_references(amplicon_analyzer_t *self,
@@ -209,7 +216,7 @@ void amplicon_analyze(amplicon_analyzer_t *self, const char *seq, size_t len,
   out->strand = amplicon_n_ends(out) == 0 ? STRAND_NONE :
                 (use_minus ? STRAND_MINUS : STRAND_PLUS);
   long from, to;
-  amplicon_compute_keep(out, self->policy, len, &from, &to);
+  amplicon_compute_keep(out, self->policy, self->keep, len, &from, &to);
   if (minus_searched && to >= from) {
     const amplicon_t *other = use_minus ? &plus : &minus;
     amplicon_note_facing(self, use_minus ? seq : self->rc, len, other, out);

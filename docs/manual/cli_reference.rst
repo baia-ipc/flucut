@@ -196,6 +196,30 @@ Options
 
       flucut --deletions filter -o trimmed barcode01/
 
+``--internal-primers <how>``
+   What is done with the primer at an end which is not confidently the
+   end of a segment (internal priming, an end whose place is not
+   located, or a primer which does not bind the segment): ``remove``
+   (the default) removes the whole primer with its tail and what lies
+   outside it, so that no base of the primer reaches the consensus;
+   ``keep`` leaves the conserved terminus of the primer in the read.
+   At an end confidently terminal the conserved terminus is always kept.
+   ``keep`` needs the references (not ``-r off``). Example::
+
+      flucut --internal-primers keep -o trimmed barcode01/
+
+``--tails <how>``
+   What is done with the tail of a primer and what lies outside it
+   (adapters, barcodes) at an end where the primer is kept:
+   ``remove`` (the default) or ``keep``. Where the primer is removed,
+   the tail and what lies outside it go with it. With ``--internal-primers
+   keep --tails keep`` the reads are written as they were read, except
+   for what other options change (``--deletions``, ``--chimeras``).
+   ``keep`` needs the references (not ``-r off``). Example::
+
+      flucut --internal-primers keep --tails keep --deletions keep \
+          -o untrimmed barcode01/
+
 ``--unplaced <how>``
    What is written of the reads which the references place on no
    segment (:ref:`reads-by-category`): ``keep`` (the default) writes

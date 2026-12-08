@@ -67,3 +67,10 @@ one_subtype	-r testdata/ref-ha-two-subtypes.fasta testdata/reads.fastq
 # the same with four reads of the second one: reads of a second HA
 # subtype, above the threshold
 second_subtype	-r testdata/ref-ha-two-subtypes.fasta testdata/reads-two-subtypes.fastq
+# what is kept of the primers: the conserved terminus of the ends which
+# are not confidently terminal (--internal-primers keep), what lies
+# outside the conserved terminus (--tails keep), both (the reads are then
+# as they were read, except the cut of the deletions)
+internal_primers_keep	--internal-primers keep -r testdata/ref-ha.fasta testdata/reads.fastq
+tails_keep	--tails keep -r testdata/ref-ha.fasta testdata/reads.fastq
+primers_and_tails_keep	--internal-primers keep --tails keep -r testdata/ref-ha.fasta testdata/reads.fastq

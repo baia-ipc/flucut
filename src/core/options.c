@@ -28,6 +28,8 @@ enum {
   OPT_CHIMERAS,
   OPT_BY_CATEGORY,
   OPT_DELETIONS,
+  OPT_INTERNAL_PRIMERS,
+  OPT_TAILS,
   OPT_UNPLACED,
   OPT_EXHAUSTIVE,
   OPT_ADAPTERS,
@@ -65,6 +67,9 @@ static void log_options(Logger *parse_logger, const options_t *self,
   PARSE_LOG("Trimming: %s\n",
             self->policy == TRIM_PRIMER ? "all primer bases" :
             "primer bases, the conserved termini kept at terminal ends");
+  PARSE_LOG("Internal primers: %s\n",
+            self->keep_internal_primers ? "kept" : "removed");
+  PARSE_LOG("Tails: %s\n", self->keep_tails ? "kept" : "removed");
   PARSE_LOG("References: %s\n",
             self->references == NULL ? "none" : self->references);
   if (self->max_errors == OPTIONS_MAX_ERRORS_AUTO)
@@ -147,6 +152,8 @@ void options_parse(options_t *self, int argc, char *argv[],
   self->resume = false;
   self->by_category = false;
   self->deletions = READS_CUT;
+  self->keep_internal_primers = false;
+  self->keep_tails = false;
   bool timeout_given = false, min_age_given = false,
        scan_interval_given = false;
   self->threads = OPTIONS_DEFAULT_THREADS;
@@ -167,6 +174,8 @@ void options_parse(options_t *self, int argc, char *argv[],
     {"chimeras", required_argument, NULL, OPT_CHIMERAS},
     {"by-category", no_argument, NULL, OPT_BY_CATEGORY},
     {"deletions", required_argument, NULL, OPT_DELETIONS},
+    {"internal-primers", required_argument, NULL, OPT_INTERNAL_PRIMERS},
+    {"tails", required_argument, NULL, OPT_TAILS},
     {"unplaced", required_argument, NULL, OPT_UNPLACED},
     {"adapters", required_argument, NULL, OPT_ADAPTERS},
     {"live", no_argument, NULL, OPT_LIVE},
@@ -272,6 +281,18 @@ void options_parse(options_t *self, int argc, char *argv[],
           PARSE_ERR("Option '--markers': on or off expected ('%s' found)",
                     optarg);
         self->markers = strcmp(optarg, "on") == 0;
+        break;
+      case OPT_INTERNAL_PRIMERS:
+        if (strcmp(optarg, "remove") != 0 && strcmp(optarg, "keep") != 0)
+          PARSE_ERR("Option '--internal-primers': remove or keep expected "
+                    "('%s' found)", optarg);
+        self->keep_internal_primers = strcmp(optarg, "keep") == 0;
+        break;
+      case OPT_TAILS:
+        if (strcmp(optarg, "remove") != 0 && strcmp(optarg, "keep") != 0)
+          PARSE_ERR("Option '--tails': remove or keep expected "
+                    "('%s' found)", optarg);
+        self->keep_tails = strcmp(optarg, "keep") == 0;
         break;
       case OPT_CHIMERAS:
         if (!reads_action_parse(optarg, true, &self->chimeras))
@@ -418,6 +439,12 @@ void options_parse(options_t *self, int argc, char *argv[],
                 "off)", reads_action_name(self->deletions));
     self->deletions = READS_KEEP;
   }
+  /* without references no end is classified and every primer is removed
+     whole: there is nothing to keep */
+  if (self->references_off &&
+      (self->keep_internal_primers || self->keep_tails))
+    PARSE_ERR("Option '--%s': keep needs the references (not -r off)",
+              self->keep_internal_primers ? "internal-primers" : "tails");
   if (self->references_off && self->unplaced != UNPLACED_KEEP)
     PARSE_ERR("Option '--unplaced': %s needs the references (not -r off)",
               unplaced_action_name(self->unplaced));

@@ -128,27 +128,49 @@ void amplicon_classify_ends(amplicon_analyzer_t *self, const char *seq,
 }
 
 /*
+   Whether the conserved terminus of the primer at the end <e> is kept:
+   at an end confidently terminal with a primer which binds the segment
+   (TRIM_TERMINUS); at any other end (internal, not located, or a primer
+   which does not bind the segment) only if asked (keep.internal_primers,
+   with TRIM_TERMINUS: without references no end is classified and every
+   primer is removed)
+*/
+static bool primer_kept(const amplicon_end_t *e, trim_policy_t policy,
+    keep_settings_t keep) {
+  return policy == TRIM_TERMINUS &&
+         (e->keep_terminus || keep.internal_primers);
+}
+
+/*
    The part of <seq> (length <len>) to keep, in the orientation in which
-   the layout was found; an end started by internal priming is trimmed
-   as by TRIM_PRIMER, whatever the policy (see amplicon.h)
+   the layout was found. Where the primer is kept, its tail and what lies
+   outside it are removed, unless keep.tails; where it is removed, they
+   go with it (see keep_settings_t). Without keep, an end started by
+   internal priming is trimmed as by TRIM_PRIMER, whatever the policy
+   (see amplicon.h)
 */
 void amplicon_compute_keep(const amplicon_t *a, trim_policy_t policy,
-    size_t len, long *from, long *to) {
+    keep_settings_t keep, size_t len, long *from, long *to) {
   *from = 0;
   *to = (long)len - 1;
-  /* the conserved terminus is kept only when it is confidently terminal
-     (TRIM_TERMINUS and ORIGIN_TERMINAL); an internal or an unlocated end
-     ("cut when unsure") has its whole primer removed, so that a primer
-     base never reaches the consensus unless the end is known to be a
-     segment terminus */
-  if (a->left.found)
-    *from = policy == TRIM_TERMINUS && a->left.keep_terminus ?
-            clamp(a->left.hit.terminus_start, 0, (long)len) :
-            a->left.hit.end + 1;
-  if (a->right.found)
-    *to = policy == TRIM_TERMINUS && a->right.keep_terminus ?
-          clamp(a->right.hit.terminus_end, 0, (long)len) - 1 :
-          a->right.hit.start - 1;
+  /* the conserved terminus is kept when it is confidently terminal
+     (TRIM_TERMINUS and ORIGIN_TERMINAL), and at the other ends only if
+     asked: by default an internal or an unlocated end ("cut when
+     unsure") has its whole primer removed, so that a primer base never
+     reaches the consensus unless the end is known to be a segment
+     terminus */
+  if (a->left.found) {
+    if (!primer_kept(&a->left, policy, keep))
+      *from = a->left.hit.end + 1;
+    else if (!keep.tails)
+      *from = clamp(a->left.hit.terminus_start, 0, (long)len);
+  }
+  if (a->right.found) {
+    if (!primer_kept(&a->right, policy, keep))
+      *to = a->right.hit.start - 1;
+    else if (!keep.tails)
+      *to = clamp(a->right.hit.terminus_end, 0, (long)len) - 1;
+  }
   *from = clamp(*from, 0, (long)len);
   *to = clamp(*to, -1, (long)len - 1);
   /* no template between the two primers (a primer dimer): nothing is

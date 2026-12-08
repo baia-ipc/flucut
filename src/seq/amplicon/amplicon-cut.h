@@ -29,9 +29,9 @@ void amplicon_classify_ends(amplicon_analyzer_t *self, const char *seq,
 
 /* The part of the read (length <len>) to keep, <from> to <to>, in the
    orientation in which the layout <a> was found, with the policy
-   <policy> */
+   <policy> and the settings <keep> */
 void amplicon_compute_keep(const amplicon_t *a, trim_policy_t policy,
-    size_t len, long *from, long *to);
+    keep_settings_t keep, size_t len, long *from, long *to);
 
 /* Limit <from> and <to> (see amplicon_compute_keep()) so that a primer
    of the layout <other>, of the opposite orientation, at an end of the

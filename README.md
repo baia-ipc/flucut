@@ -204,6 +204,17 @@ These can be normally left to the default.
 - `--chimeras cut|keep|filter`: by default (`cut`) flucut will cut reads containing
   multiple amplicons into its constituents. `--chimeras keep` writes them
   whole, without cutting, and `--chimeras filter` excludes them from the output
+- `--internal-primers remove|keep`: by default (`remove`) the whole primer
+  is removed at an end which is not confidently the end of a segment
+  (internal priming, or an end whose place is not known), so that no primer
+  base reaches the consensus there. `keep` leaves the conserved
+  terminus of that primer (12 or 13 bases) in the read.
+- `--tails remove|keep`: by default (`remove`) the tail of a primer and
+  whatever lies outside it (adapters, barcodes) is removed at the ends
+  where the primer is kept. `keep` leaves it in the read.
+  Where a primer is removed, its tail and what lies outside it always go with it.
+  With `--internal-primers keep --tails keep` the reads are written as they
+  were read (apart from the other options, e.g. `--deletions`).
 - `--unplaced keep|filter[-fragment|amplicon]`: by default (`-keep`) flucut outputs
   reads that it cannot categorize, since it does not find the primer in them;
   if `filter` is chosen, they will be excluded from the output; if `filter-fragment`
@@ -212,7 +223,7 @@ These can be normally left to the default.
   an amplicon will be left out.
 
 Filtered reads are still accounted for in the reports.
-These options are disabled if no reference is used (`-r off`).
+These options, and `--internal-primers keep` and `--tails keep`, need the references (not `-r off`).
   
 ## HA cleavage site and Markers
 

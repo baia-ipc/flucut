@@ -41,7 +41,7 @@ reads-b	KX058884.1	1850	6
 {
   "format": 1,
   "program": "flucut",
-  "version": "0.1",
+  "version": "0.7",
   "updated": "DATE",
   "running": false,
   "command": "bin/flucut -o OUTDIR --virus b -r testdata/ref-b-ha-mp.fasta testdata/reads-b.fastq",

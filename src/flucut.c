@@ -386,6 +386,8 @@ int main(int argc, char *argv[]) {
   auto_settings_init(&autos, &opts);
   trimmer_config_t config = {.scheme = scheme,
       .max_errors = autos.max_errors.value, .policy = opts.policy,
+      .keep = {.internal_primers = opts.keep_internal_primers,
+               .tails = opts.keep_tails},
       .window = opts.window, .references = refs, .index = index,
       .exhaustive = opts.exhaustive_search,
       .seeds_only = opts.illumina && !opts.exhaustive_search,

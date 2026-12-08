@@ -45,6 +45,7 @@ trimmer_t* trimmer_new(const trimmer_config_t *config) {
   self->config = config;
   self->analyzer = amplicon_analyzer_new(config->scheme, config->max_errors,
                                          config->policy, config->window);
+  amplicon_analyzer_set_keep(self->analyzer, config->keep);
   self->chimera = config->chimeras != READS_KEEP ?
       chimera_finder_new(config->scheme, config->max_errors,
                          config->window) : NULL;

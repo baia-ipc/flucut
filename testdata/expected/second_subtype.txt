@@ -48,7 +48,7 @@ reads-two-subtypes	NC_004908.1	1700	9
 {
   "format": 1,
   "program": "flucut",
-  "version": "0.1",
+  "version": "0.7",
   "updated": "DATE",
   "running": false,
   "command": "bin/flucut -o OUTDIR -r testdata/ref-ha-two-subtypes.fasta testdata/reads-two-subtypes.fastq",

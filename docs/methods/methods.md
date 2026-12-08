@@ -1918,8 +1918,13 @@ Symbols:
 
 ## A11. Computation of the part to keep
 
-KEEP computes the part of the read that is kept. At an end with a
-primer, the primer and everything outside it are removed (lines 6 and
+KEEP computes the part of the read that is kept. The options
+`--internal-primers` and `--tails` (`keep_internal`, `keep_tails` below)
+change what is described next: with `--internal-primers keep` an end
+which is not terminal is treated as a terminal one (its conserved
+terminus is kept), and with `--tails keep` the tail and what lies outside
+the primer are kept as well, at every end where the primer is kept. By
+default both are off. At an end with a primer, the primer and everything outside it are removed (lines 6 and
 10); this is also done when the origin is unknown, so that in doubt no
 primer base is left. The exception is a terminal start, known only with
 references: the bases of the primer which are the sequence of the
@@ -1953,12 +1958,13 @@ KEEP(a, n)
  1  from = 1
  2  to = n
  3  if a.left ≠ NIL
- 4      if refs ≠ NIL and a.left.keep_terminus // TERMINAL, and its
- 5          from = max(1, a.left.terminus_start) // primer binds that segment
+ 4      if refs ≠ NIL and (a.left.keep_terminus or keep_internal)
+        // keep_terminus: TERMINAL, and the primer binds that segment
+ 5          from = 1 if keep_tails else max(1, a.left.terminus_start)
  6      else from = a.left.end + 1 // whole primer removed
  7  if a.right ≠ NIL
- 8      if refs ≠ NIL and a.right.keep_terminus
- 9          to = min(n, a.right.terminus_end)
+ 8      if refs ≠ NIL and (a.right.keep_terminus or keep_internal)
+ 9          to = n if keep_tails else min(n, a.right.terminus_end)
 10      else to = a.right.start − 1
 11  if a.left ≠ NIL and a.right ≠ NIL and a.right.start ≤ a.left.end + 1
 12      return (1, 0) // primer dimer: nothing is kept
@@ -1988,9 +1994,9 @@ between them).
 
 | end classified as | without references | with references |
 |---|---|---|
-| terminal | whole primer removed | tail removed, conserved terminus kept |
-| internal | whole primer removed | whole primer removed |
-| unknown | whole primer removed | whole primer removed |
+| terminal | whole primer removed | tail removed, conserved terminus kept (with `--tails keep`: everything kept) |
+| internal | whole primer removed | whole primer removed (with `--internal-primers keep`: as a terminal end) |
+| unknown | whole primer removed | whole primer removed (with `--internal-primers keep`: as a terminal end) |
 | no primer found | nothing removed (unless an adapter is found) | the same |
 
 Without references the consensus ends 12 and 13 bases short of the

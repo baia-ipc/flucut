@@ -39,6 +39,7 @@ struct amplicon_analyzer_t {
   /* the errors allowed in a primer (see amplicon_analyzer_new()) */
   double max_errors;
   trim_policy_t policy;
+  keep_settings_t keep;
   /* the primer of an end must lie within this many bases of that end of
      the read (see amplicon.h) */
   long window;

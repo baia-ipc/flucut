@@ -111,6 +111,16 @@
   "                          or filter (not written); cut and filter need\n" \
   "                          the references (with -r off, the reads are\n" \
   "                          written whole)\n" \
+  "   --internal-primers <how>  the primer bases of an end which is not\n" \
+  "                          confidently a segment terminus (internal\n" \
+  "                          priming, or not located): remove (the whole\n" \
+  "                          primer, tail included; default) or keep\n" \
+  "                          (the conserved terminus of the primer stays\n" \
+  "                          in the read); keep needs the references\n" \
+  "   --tails <how>          what lies outside the conserved terminus of\n" \
+  "                          a primer which is kept (its tail, adapters,\n" \
+  "                          barcodes): remove (default) or keep; keep\n" \
+  "                          needs the references\n" \
   "   --unplaced <how>       the reads which the references place on no\n" \
   "                          segment: keep (default), filter (none\n" \
   "                          written), filter-amplicon (the complete\n" \
