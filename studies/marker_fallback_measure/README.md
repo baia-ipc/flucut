@@ -39,7 +39,7 @@ chooses the steps.
 | `tools` | `published_tools_comparison` on the calls of each build (`tools/<build>/<dataset>/`); FluMut, Nextclade and the script run once, for the first build, and the others share their readings |
 | `anchors` | `flucut -D` of each build on the first 100 reads of one sample (`anchors_reads` in the settings): the references a marker is not read from (`results/anchors/<build>.log`) |
 | `score` | the tables below |
-| `timing` | the builds in turn on the samples of `timing` in `settings.yaml`, `ROUNDS` times (5); run it alone, on a quiet machine: `STEPS=timing run.sh ...` |
+| `timing` | the builds in turn on the samples of `timing` in `settings.yaml`, `ROUNDS` times (5); run it alone, on a quiet machine: `STEPS=timing run.sh ...`; `TIMING_NAME=<name>` writes `<name>.tsv` and `<name>_summary.tsv` instead, for another set of builds |
 
 ## Results (`results/`)
 

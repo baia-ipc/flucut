@@ -32,7 +32,8 @@
 #             of `timing` in the settings: <output>/results/timings.tsv and
 #             timing_summary.tsv (ratios to the build TIMING_REFERENCE,
 #             default the second build); not among the default steps, run
-#             it alone on a quiet machine
+#             it alone on a quiet machine; TIMING_NAME (default timings)
+#             names the tables instead: <name>.tsv, <name>_summary.tsv
 
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -147,7 +148,9 @@ step_score() {
 }
 
 step_timing() {
-  local table=$OUT/results/timings.tsv i builds=()
+  local name=${TIMING_NAME:-timings} i builds=()
+  local table=$OUT/results/$name.tsv summary=$OUT/results/${name}_summary.tsv
+  [ "$name" != timings ] || summary=$OUT/results/timing_summary.tsv
   mkdir -p "$OUT/results"
   "$PYTHON" "$HERE/scripts/timing_inputs.py" "$SETTINGS" "$REPO/datasets" \
     > "$OUT/results/timing_inputs.tsv"
@@ -156,7 +159,7 @@ step_timing() {
     "$OUT/results/timing_inputs.tsv" "${ROUNDS:-5}" "$table" "${builds[@]}"
   "$PYTHON" "$HERE/scripts/timing_summary.py" "$table" \
     "${TIMING_REFERENCE:-${NAMES[1]:-${NAMES[0]}}}" \
-    > "$OUT/results/timing_summary.tsv"
+    > "$summary"
 }
 
 for s in ${STEPS:-datasets run tools anchors score}; do
