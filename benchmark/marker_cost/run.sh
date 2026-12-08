@@ -19,7 +19,8 @@
 #
 # The processors are the quietest ones of one NUMA node, the commands are
 # confined to them (taskset), and each round waits until they are quiet.
-# Output: <results dir>/times.tsv (every run), machine.txt.
+# Output: <results dir>/times.tsv (every run), medians.tsv (the median wall
+# seconds of each configuration on each set), machine.txt.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 quiet=$here/../trimmers/scripts/quiet_cpus.py
@@ -66,4 +67,15 @@ for r in $(seq 1 "$ROUNDS"); do
     done
   done
 done
+python3 -I - "$res" <<'PY'
+import csv, statistics, sys
+res = sys.argv[1]
+walls = {}
+for r in csv.DictReader(open(res + "/times.tsv"), delimiter="\t"):
+  walls.setdefault((r["set"], r["config"]), []).append(float(r["wall_s"]))
+with open(res + "/medians.tsv", "w") as out:
+  out.write("set\tconfig\trounds\tmedian_wall_s\n")
+  for (s, c), w in sorted(walls.items()):
+    out.write("%s\t%s\t%d\t%.2f\n" % (s, c, len(w), statistics.median(w)))
+PY
 rm -rf "$WORK"

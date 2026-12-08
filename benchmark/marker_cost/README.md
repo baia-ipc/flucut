@@ -1,29 +1,39 @@
 # What the marker reading costs
 
-Wall-clock time of flucut with and without the amino-acid marker search,
-on Illumina and Nanopore reads, and what skipping the search in some
-reads would save. `run.sh` times every configuration on every data set;
+Wall-clock time of flucut with and without the amino-acid marker search
+(`--markers on`, the default, and `--markers off`), on Illumina and
+Nanopore reads. `run.sh` times every configuration on every data set;
 its first lines say how to call it.
 
 ## Setup
 
-One machine (2 x Xeon Gold 6154), four processors chosen as the quietest
-of a NUMA node (`taskset`, `-j 4`), inputs and outputs in `/dev/shm`,
-one warm-up run, then rounds in an order turned by one place per round.
-The three builds differ only in the marker path:
+The commands run on four processors chosen as the quietest of one NUMA
+node (`taskset`, `-j 4`), with inputs and outputs in `/dev/shm`: one
+warm-up run, then rounds in an order turned by one place per round. A read
+is searched for the markers of its segment only when it is placed on a
+segment.
 
-| build | marker search |
-|---|---|
-| unplaced searched | located reads: markers of their segment; unplaced Illumina fragments: all nine markers, both orientations |
-| located only (the default) | as above, but a read placed on no segment is not searched |
-| seed filter | unplaced searched, plus a test before each anchor alignment that rules out a read which holds none of the e+1 pieces of the anchor (a pigeonhole argument, lossless) |
+Data sets (public runs, `datasets/public_runs/readsets`):
 
-Data sets: SRR39413549 (H5N1, Illumina, 1.23 M reads), SRR27468970
-(H6N6, Illumina, a divergent strain), SRR37298962 (influenza B,
-Illumina), SRR36760543 (H5N1, Nanopore).
+| set | run | reads |
+|---|---|---|
+| `h5n1_illumina` | SRR39413549 (H5N1) | 1.23 M pairs |
+| `h7n9_illumina` | SRR24780875 (H7N9, duck; Illumina-Public-FluA) | 0.11 M pairs |
+| `fluB_illumina` | SRR37298962 (influenza B) | paired |
+| `h5n1_nanopore` | SRR36760543 (H5N1) | single |
 
-## Results
+## Run
 
-The median wall seconds of each configuration and data set, over the
-rounds, are written to `results/benchmarks/marker_cost/medians.tsv` (every run in
-`times.tsv`, the machine in `machine.txt`).
+From the root of the data tree:
+
+    BUILDS="flucut=$PWD/code/bin/flucut" \
+    SETS="h5n1_illumina=illumina=datasets/public_runs/readsets/SRR39413549/SRR39413549_1.fastq.gz,datasets/public_runs/readsets/SRR39413549/SRR39413549_2.fastq.gz h7n9_illumina=illumina=datasets/public_runs/readsets/SRR24780875/SRR24780875_1.fastq.gz,datasets/public_runs/readsets/SRR24780875/SRR24780875_2.fastq.gz fluB_illumina=illumina=datasets/public_runs/readsets/SRR37298962/SRR37298962_1.fastq.gz,datasets/public_runs/readsets/SRR37298962/SRR37298962_2.fastq.gz h5n1_nanopore=nanopore=datasets/public_runs/readsets/SRR36760543/SRR36760543.fastq.gz" \
+    CONFIGS="default=flucut=- markers_off=flucut=--markers,off" \
+    code/benchmark/marker_cost/run.sh results/benchmarks/marker_cost
+
+## Output
+
+In the results directory: `times.tsv` (every timed run, with the load of
+the machine), `medians.tsv` (the median wall seconds of each configuration
+on each data set) and `machine.txt` (the processors used and the load at
+the start).
