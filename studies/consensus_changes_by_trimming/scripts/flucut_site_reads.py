@@ -1,6 +1,7 @@
 """The base of each read at an examined position, by what flucut says of
 the read's Uni12 end (the flucut arm given the isolate's records, so
-that its positions are those of the alignments).
+that its positions are those of the alignments; without such an arm the
+table is empty).
 
 Each read of the untrimmed run whose primary alignment covers the
 position, and which flucut wrote in one piece, is put in a class by the
@@ -44,6 +45,8 @@ def main():
                    "class", "reads"] + [f"n_{b}" for b in "ACGTD"]))
   cache = {}
   arm = tr.isolate_arm()
+  if arm is None:
+    return    # no flucut arm on the coordinates of the alignments
   primer_and_tail = len(next(iter(tr.left_primer().values()))) + \
       tr.setting("primer_tail")
   for e in csv.DictReader(open(sys.argv[1]), delimiter="\t"):
@@ -53,7 +56,7 @@ def main():
     if run not in cache:
       cache[run] = tr.flucut_tags(run, arm)
     tags, split = cache[run]
-    bam = pysam.AlignmentFile(f"{tr.run_dir(run)}/{tr.UNTRIMMED}.bam", "rb")
+    bam = pysam.AlignmentFile(tr.run_file(run, tr.UNTRIMMED, "bam"), "rb")
     groups = {}
     skipped = 0
     for read in bam.fetch(rec, p - 1, p):

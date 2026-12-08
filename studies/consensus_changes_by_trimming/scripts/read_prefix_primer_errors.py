@@ -17,6 +17,8 @@ given the isolate's records (a read belongs to the site if its first
 template base, the `ml` tag, is within the setting site_reads_within
 bases of the site position).
 
+Without such an arm the table is empty.
+
 Usage: python3 read_prefix_primer_errors.py results/flucut_reported_sites.tsv
 """
 
@@ -36,7 +38,7 @@ LEFT = 40
 def raw_reads(run, names):
   """{name: sequence} of the untrimmed reads in names."""
   out = {}
-  with gzip.open(f"{tr.run_dir(run)}/{tr.UNTRIMMED}.fastq.gz", "rt") as f:
+  with gzip.open(tr.run_file(run, tr.UNTRIMMED, "fastq"), "rt") as f:
     for i, line in enumerate(f):
       if i % 4 == 0:
         name = line[1:].split()[0]
@@ -78,6 +80,8 @@ def main():
                    "errors_2", "errors_3",
                    "errors_4_or_more", "median_bases_before_primer"]))
   arm, control_arm = tr.isolate_arm(), tr.setting("trimmed_arm")
+  if arm is None:
+    return    # the reads' tags are not on the coordinates of the records
   within = tr.setting("site_reads_within")
   rows = [r for r in csv.DictReader(open(sys.argv[1]), delimiter="\t")
           if r["flucut"] == arm]

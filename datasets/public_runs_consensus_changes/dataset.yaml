@@ -1,0 +1,18 @@
+name: public_runs_consensus_changes
+description: >-
+  The 82 public runs of public_runs_irma (49 Nanopore, 33 Illumina; 75
+  influenza A and 7 influenza B), each with its IRMA runs on the untrimmed
+  reads and on the reads flucut wrote. The reads of both are mapped to the
+  amended consensus of the IRMA run on the untrimmed reads, which stands
+  for the isolate's records.
+virus: A
+samples: samples.tsv
+resources:
+  # the arm: flucut with its default options, given its built-in reference
+  # set (the sites it reports are named by the references)
+  trimmings: code/datasets/public_runs_consensus_changes/trimmings.tsv
+  # the two forms of the Uni12 primer, at the 5' (left) end of the amplicons
+  left_primer: references/public_h5n1_runs/uni12.fasta
+  # the built-in reference sets of the flucut builds that wrote the reads
+  # (v3-v1 and v5-v1), together
+  flucut_references: references/flucut_builtin_references/flu-ab-references-v3-v1-and-v5-v1.fasta

@@ -18,8 +18,12 @@ If a change is caused by internal priming, then
 - the other genomes at hand carry the base of the trimmed consensus.
 
 Nothing is trimmed, mapped or assembled: the evaluation reads the
-trimmed reads, their mappings to the isolate's records and the IRMA
-runs that the dataset gives. About five minutes for three runs.
+trimmed reads, their mappings to the records and the IRMA runs that the
+dataset gives. The records are the isolate's GenBank records where the
+dataset has them; for a run without deposited records, the consensus of
+the untrimmed reads takes their place (below). About five minutes for
+three runs of Nanopore reads; Illumina runs take longer (the whole-genome
+scan reads every mapped base).
 
 ## Run
 
@@ -27,6 +31,10 @@ runs that the dataset gives. About five minutes for three runs.
 code/studies/consensus_changes_by_trimming/run.sh \
     code/datasets/public_h5n1_runs/dataset.yaml \
     results/studies/consensus_changes_by_trimming/public_h5n1_runs
+
+code/studies/consensus_changes_by_trimming/run.sh \
+    code/datasets/public_runs_consensus_changes/dataset.yaml \
+    results/studies/consensus_changes_by_trimming/public_runs_consensus_changes
 ```
 
 | step | what it does |
@@ -37,6 +45,7 @@ code/studies/consensus_changes_by_trimming/run.sh \
 | `primer` | the left primer against the consensus around each position and against the start of the reads at each site; the base of the other genomes |
 | `pileup` | the positions of the whole genome where trimming changes the share of a base, with their read groups |
 | `summary` | one row per position with the counts of all of the above |
+| `counts` | runs and positions changed, by platform and influenza virus (`change_counts.tsv`) |
 
 `settings.yaml` names the trimmed arm of the per-position tables, the
 windows, the primer's tail and the thresholds of the whole-genome scan.
@@ -48,14 +57,15 @@ windows, the primer's tail and the thresholds of the whole-genome scan.
 | column | |
 |---|---|
 | `sample` | the run |
-| `isolate_path` | the GenBank records of the isolate (coding sequences, one per segment, `segment <n>` in the title) |
-| `trimmings_dir` | for `untrimmed` and each arm: `<arm>.fastq.gz`, `<arm>.bam` (the reads mapped to the isolate's records, indexed) and `irma_<arm>/` (IRMA, with `A_<gene>.fasta`); for the flucut arms also `<arm>/flucut_summary.json` |
+| `isolate_path` | the records the reads are mapped to (coding sequences, one per segment, `segment <n>` in the title): the GenBank records of the isolate, or the consensus of the untrimmed reads |
+| `trimmings_dir` | for `untrimmed` and each arm: `<arm>.fastq.gz`, `<arm>.bam` (the reads mapped to the isolate's records, indexed) and `irma_<arm>/` (IRMA, with `A_<gene>.fasta` or `B_<gene>.fasta`); for the flucut arms also `<arm>/flucut_summary.json` |
+| `<arm>_fastq_path`, `<arm>_bam_path`, `<arm>_irma_dir`, `<arm>_summary_path` | instead of `trimmings_dir`, or beside it: the file itself, for `untrimmed` and each arm; a column wins over the layout of `trimmings_dir` |
 
 and the resources:
 
 | resource | |
 |---|---|
-| `trimmings` | a table of the arms: `arm`, `program` and, for flucut, `references`: `isolate` if it was given the isolate's records, or the name of the resource holding the references it was given (empty: none). One flucut arm must have been given the isolate's records: its read tags are on the coordinates of the alignments |
+| `trimmings` | a table of the arms: `arm`, `program` and, for flucut, `references`: `isolate` if it was given the isolate's records, or the name of the resource holding the references it was given (empty: none). A flucut arm given the isolate's records has read tags on the coordinates of the alignments; without one, `flucut_site_reads.tsv` and `read_prefix_primer_errors.tsv` are empty and the whole-genome scan compares the untrimmed reads with those of the `trimmed_arm` |
 | `left_primer` | FASTA of the forms of the primer at the left (5') end of the amplicons |
 | `complete_genome` | optional: a complete genome of another isolate, whose base at each position is also given |
 | other resources | the reference sets named in `references` |
@@ -76,6 +86,19 @@ and the resources:
 | `other_isolates.tsv` | the base at each substitution in the isolates of the other runs and in the complete genome |
 | `pileup_changes.tsv` | positions of the whole genome where trimming shifts the share of a base, `read_groups_pileup_positions.tsv` their read groups |
 | `summary_by_position.tsv` | one row per position with the counts of all of the above |
+| `change_counts.tsv` | per platform and influenza virus (and all runs): runs, runs with a changed position, positions (by type), positions with the primer base as evidence, positions under a site flucut reports, missense changes, positions at codon 351 of HA (`scripts/change_counts.py` lists the definitions) |
+
+## The consensus as the record
+
+For runs without deposited records, the consensus of the IRMA run on
+the untrimmed reads is the record: the reads of every arm are mapped to
+it (the amended consensus is masked to N where the depth is low, and
+cannot serve). The consensus of the untrimmed reads is then at distance 0
+from its own record, so `consensus_vs_record.tsv` shows only how far the
+trimmed consensus has moved; there are no other isolates, so
+`other_isolates.tsv` is `NA`; and the sites flucut reports are put on the
+record by locating their probe in it. A dataset says which it gives by
+`isolate_path` (see `code/datasets/public_runs_consensus_changes`).
 
 Positions are 1-based on the untrimmed consensus, which is collinear
 with the isolate's record when the record was made from the untrimmed
@@ -114,5 +137,6 @@ plus-strand reads, minus-strand reads and both.
 | `scripts/site_primer_similarity.py`, `read_prefix_primer_errors.py`, `other_isolates.py` | the `primer` step |
 | `scripts/pileup_changes.py` | the whole-genome scan |
 | `scripts/summary_by_position.py` | `summary_by_position.tsv` |
+| `scripts/change_counts.py` | `change_counts.tsv` |
 
 Tests: `make test` in `code/studies`.

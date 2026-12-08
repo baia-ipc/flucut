@@ -5,7 +5,7 @@
 # tables, and whose terminal reads are the control of the primer search
 trimmed_arm: flucut
 # the arms whose consensus is compared with the isolate's records, beside
-# that of the untrimmed reads
+# that of the untrimmed reads (those the dataset has)
 record_arms: [flucut, cutadapt]
 # windows W (bases): a read whose amplicon starts at most W bases upstream
 # of a position, or at it, is in the start group; the first is the main

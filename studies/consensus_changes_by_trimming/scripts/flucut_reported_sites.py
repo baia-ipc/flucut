@@ -43,7 +43,7 @@ def locate(probe, record):
 def sites_on_isolate(run, config, references):
   """(segment, record accession, position, from, to, reads, total) of the
   sites of the summary, on the coordinates of the isolate's record."""
-  d = json.load(open(f"{tr.run_dir(run)}/{config}/flucut_summary.json"))
+  d = json.load(open(tr.run_file(run, config, "summary")))
   isolate = {segment_number(r.description): (r.id, str(r.seq).upper())
              for r in SeqIO.parse(tr.isolate_fasta(run), "fasta")}
   seg_of = {s["name"]: s["segment"] for s in d["references"]["sequences"]}

@@ -1,0 +1,10 @@
+# The attribution of the consensus changes of flucut's default run to
+# internal priming and to the cutting of deletion reads.
+
+# the pair of the consensus tables of the default run (flucut with all its
+# defaults against the raw reads)
+pair: trimming
+# the arms: flucut run with one kind of change, each its own pair against
+# the raw reads (eval-tools/sample-runner, `pipeline: arms:`)
+internal_priming_arm: internal-primers-only
+deletion_cutting_arm: deletions-only

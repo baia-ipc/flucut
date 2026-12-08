@@ -2,12 +2,14 @@
 helpers shared by the scripts.
 
 The dataset file is the one in the environment variable DATASET, the
-settings file the one in SETTINGS (both set by run.sh). Each run (a
-sample of the dataset) has a trimmings_dir with the untrimmed reads and
-those of each arm of the resource `trimmings` (see README.md).
+settings file the one in SETTINGS (both set by run.sh). The files of a
+run (a sample of the dataset) are the untrimmed reads and those of each
+arm of the resource `trimmings`: all in the run's trimmings_dir, or each
+named by a column of the sample (see README.md).
 """
 
 import functools
+import glob
 import gzip
 import os
 
@@ -40,8 +42,54 @@ def _sample(run):
   return next(s for s in dataset().samples if s["sample"] == run)
 
 
+def sample_value(run, column, default="-"):
+  """The value of a column of the run's row (default if it has none)."""
+  return _sample(run).get(column) or default
+
+
 def run_dir(run):
   return _sample(run)["trimmings_dir"]
+
+
+# the files of a run and an arm: what -> (the sample's column naming the
+# file, the file in trimmings_dir)
+FILES = {"fastq": ("fastq_path", "{arm}.fastq.gz"),
+         "bam": ("bam_path", "{arm}.bam"),
+         "irma": ("irma_dir", "irma_{arm}"),
+         "summary": ("summary_path", "{arm}/flucut_summary.json")}
+
+
+def run_file(run, arm, what):
+  """The reads (fastq), their mapping (bam), the IRMA run (irma) or the
+  flucut summary (summary) of an arm of a run: the column <arm>_<what
+  column> of the sample if it has one, else the file in its
+  trimmings_dir."""
+  column, layout = FILES[what]
+  sample = _sample(run)
+  if sample.get(f"{arm}_{column}"):
+    return sample[f"{arm}_{column}"]
+  if not sample.get("trimmings_dir"):
+    raise SystemExit(f"{run}: no column {arm}_{column} and no trimmings_dir")
+  return f"{sample['trimmings_dir']}/" + layout.format(arm=arm)
+
+
+def irma_segments(run, arm=UNTRIMMED):
+  """The segments of an arm's IRMA run, A or B: [(segment, path of its
+  consensus)] sorted (A_HA_H5.fasta: HA_H5; B_HA.fasta: HA)."""
+  folder = run_file(run, arm, "irma")
+  return [(os.path.basename(f)[2:-6], f)
+          for f in sorted(glob.glob(f"{folder}/[AB]_*.fasta"))]
+
+
+def irma_fasta(run, arm, segment):
+  """The consensus of a segment in an arm's IRMA run (None if IRMA made
+  none)."""
+  folder = run_file(run, arm, "irma")
+  for virus in "AB":
+    path = f"{folder}/{virus}_{segment}.fasta"
+    if os.path.exists(path):
+      return path
+  return None
 
 
 def isolate_fasta(run):
@@ -74,13 +122,25 @@ def flucut_arms():
 
 
 def isolate_arm():
-  """The flucut arm given the isolate's records: the positions of its
-  read tags are those of the alignments."""
+  """The flucut arm given the isolate's records (its read tags are on the
+  coordinates of the alignments), None if the dataset has none."""
   arm = [a for a, ref in flucut_arms().items() if ref is None]
-  if len(arm) != 1:
-    raise SystemExit("the dataset must have one flucut arm given the "
-                     "isolate's records (references: isolate)")
-  return arm[0]
+  if len(arm) > 1:
+    raise SystemExit("the dataset has more than one flucut arm given "
+                     "the isolate's records (references: isolate)")
+  return arm[0] if arm else None
+
+
+def bam_arm():
+  """The arm whose reads are compared with the untrimmed reads in the
+  whole-genome scan: the arm given the isolate's records, else the
+  trimmed arm of the settings."""
+  return isolate_arm() or setting("trimmed_arm")
+
+
+def sites_arm():
+  """The flucut arm whose reported sites go into the summary."""
+  return bam_arm()
 
 
 def optional_resource(name):
@@ -111,7 +171,7 @@ def flucut_tags(run, arm):
   split: {read name: {tag: value}}. Reads written in several parts are
   left out; their names are returned as the second value."""
   tags, split = {}, set()
-  with gzip.open(f"{run_dir(run)}/{arm}.fastq.gz", "rt") as f:
+  with gzip.open(run_file(run, arm, "fastq"), "rt") as f:
     for i, line in enumerate(f):
       if i % 4:
         continue

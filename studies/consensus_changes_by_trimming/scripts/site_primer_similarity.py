@@ -90,9 +90,9 @@ def main():
     if e["type"] == "ins":
       continue
     run, seg, p = e["run"], e["segment"], int(e["position"]) - 1
-    d, prim = tr.run_dir(run), tr.left_primer()
-    untr = first_sequence(f"{d}/irma_{tr.UNTRIMMED}/A_{seg}.fasta")
-    trim = first_sequence(f"{d}/irma_{trimmed}/A_{seg}.fasta")
+    prim = tr.left_primer()
+    untr = first_sequence(tr.irma_fasta(run, tr.UNTRIMMED, seg))
+    trim = first_sequence(tr.irma_fasta(run, trimmed, seg))
     q = trimmed_position(untr, trim, p)
     eu, _, index = best_match(untr, p, prim)
     et = best_match(trim, q, prim)[0] if q is not None else "NA"

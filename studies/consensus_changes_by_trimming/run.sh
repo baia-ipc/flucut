@@ -22,15 +22,19 @@
 #   pileup       the positions of the whole genome where trimming changes
 #                the share of a base, with their read groups
 #   summary      one row per position, from the tables above
+#   counts       runs and positions changed, by platform and influenza
+#                virus, from the tables above
 #
-# The dataset gives, per run: sample, isolate_path, trimmings_dir; and
-# the resources trimmings and left_primer (complete_genome, optional).
+# The dataset gives, per run: sample, isolate_path, and the files of the
+# untrimmed reads and of each arm (trimmings_dir, or a column for each
+# file); and the resources trimmings and left_primer (complete_genome,
+# optional).
 
 source "$(dirname "$0")/../lib/study.sh"
-STEPS=(consensus read_groups flucut primer pileup summary)
+STEPS=(consensus read_groups flucut primer pileup summary counts)
 
 study_requirements() {
-  dataset_require sample,isolate_path,trimmings_dir trimmings,left_primer
+  dataset_require sample,isolate_path trimmings,left_primer
 }
 
 scripts() { cd "$STUDY_DIR/scripts"; }
@@ -84,6 +88,12 @@ step_summary() {
   local r=$OUT/results
   scripts
   "$PYTHON" summary_by_position.py "$r" > "$r/summary_by_position.tsv"
+}
+
+step_counts() {
+  local r=$OUT/results
+  scripts
+  "$PYTHON" change_counts.py "$r" > "$r/change_counts.tsv"
 }
 
 study_main "$@"

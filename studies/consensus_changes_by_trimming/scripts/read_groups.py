@@ -27,6 +27,8 @@ Usage: python3 read_groups.py [--offsets] results/consensus_differences.tsv
 
 import collections
 import csv
+import multiprocessing
+import os
 import sys
 
 import pysam
@@ -36,25 +38,22 @@ import trimmed_runs as tr
 BASES = "ACGT-"
 
 
-def base_at(read, p):
-  """The read base aligned to 0-based reference position p ('-' deletion,
-  None if the position is not aligned)."""
-  for q, r in read.get_aligned_pairs():
-    if r == p:
-      return "-" if q is None else read.query_sequence[q].upper()
-  return None
-
-
 def reads_at(bam, ref, p):
-  """(left end 1-based, strand, base) of the primary alignments over p."""
+  """(left end 1-based, strand, base) of the primary alignments over p
+  (base: '-' for a deletion; reads whose alignment skips p are left out)."""
   out = []
-  for read in bam.fetch(ref, p - 1, p):
-    if read.is_secondary or read.is_supplementary or read.is_unmapped:
-      continue
-    b = base_at(read, p - 1)
-    if b is not None:
+  for column in bam.pileup(ref, p - 1, p, truncate=True, stepper="nofilter",
+                           max_depth=10_000_000, min_base_quality=0,
+                           ignore_overlaps=False, ignore_orphans=False):
+    for entry in column.pileups:
+      read = entry.alignment
+      if read.is_secondary or read.is_supplementary or read.is_unmapped \
+          or entry.is_refskip:
+        continue
+      base = "-" if entry.is_del else \
+          read.query_sequence[entry.query_position].upper()
       out.append((read.reference_start + 1, "minus" if read.is_reverse
-                  else "plus", b))
+                  else "plus", base))
   return out
 
 
@@ -90,6 +89,18 @@ def offset_rows(meta, reads):
              name, len(at), *count(at))
 
 
+def position_rows(args):
+  """The rows of one position (args: the table row, whether offsets)."""
+  row, offsets = args
+  meta = {"run": row["run"], "segment": row.get("segment", "NA"),
+          "record": row["record"], "p": int(row["position"])}
+  bam = pysam.AlignmentFile(
+      tr.run_file(meta["run"], tr.UNTRIMMED, "bam"), "rb")
+  reads = reads_at(bam, meta["record"], meta["p"])
+  rows = offset_rows(meta, reads) if offsets else window_rows(meta, reads)
+  return ["\t".join(map(str, r)) for r in rows]
+
+
 def main():
   offsets = "--offsets" in sys.argv
   table = [a for a in sys.argv[1:] if a != "--offsets"][0]
@@ -101,17 +112,14 @@ def main():
     head += ["window", "strands", "n_start", "n_through", "share_start"]
     head += base_cols("start") + base_cols("through")
   print("\t".join(head))
-  for row in csv.DictReader(open(table), delimiter="\t"):
-    if row.get("type") == "ins":
-      continue
-    meta = {"run": row["run"], "segment": row.get("segment", "NA"),
-            "record": row["record"], "p": int(row["position"])}
-    bam = pysam.AlignmentFile(
-        f"{tr.run_dir(meta['run'])}/{tr.UNTRIMMED}.bam", "rb")
-    reads = reads_at(bam, meta["record"], meta["p"])
-    rows = offset_rows(meta, reads) if offsets else window_rows(meta, reads)
-    for r in rows:
-      print("\t".join(map(str, r)))
+  positions = [(row, offsets)
+               for row in csv.DictReader(open(table), delimiter="\t")
+               if row.get("type") != "ins"]
+  # the positions in parallel (environment variable JOBS), written in order
+  with multiprocessing.Pool(int(os.environ.get("JOBS", "1"))) as pool:
+    for rows in pool.imap(position_rows, positions, chunksize=4):
+      for row in rows:
+        print(row)
 
 
 if __name__ == "__main__":

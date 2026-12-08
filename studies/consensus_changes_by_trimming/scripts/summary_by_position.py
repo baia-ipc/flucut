@@ -64,7 +64,7 @@ def main():
     if r["strands"] == "both":
       groups[key(r) + (int(r["window"]),)] = r
   sites = {key(r): r for r in tab("flucut_reported_sites")
-           if r["flucut"] == tr.isolate_arm()}
+           if r["flucut"] == tr.sites_arm()}
   primed = {key(r): r for r in tab("flucut_site_reads")
             if r["strands"] == "both" and r["class"] == "internal_covering"}
   sim = {key(r): r for r in tab("site_primer_similarity")}

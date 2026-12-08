@@ -61,9 +61,8 @@ def main():
     run, p = e["run"], int(e["position"])
     seg = next(s for s, (a, _) in genomes[run].items()
                if a == e["record"])
-    d = tr.run_dir(run)
-    untr = first_sequence(f"{d}/irma_{tr.UNTRIMMED}/A_{e['segment']}.fasta")
-    trim = first_sequence(f"{d}/irma_{trimmed}/A_{e['segment']}.fasta")
+    untr = first_sequence(tr.irma_fasta(run, tr.UNTRIMMED, e["segment"]))
+    trim = first_sequence(tr.irma_fasta(run, trimmed, e["segment"]))
     at = trimmed_position(untr, trim, p - 1)
     t = e["trimmed_base"]
     if at is None:     # the position is deleted in the trimmed consensus

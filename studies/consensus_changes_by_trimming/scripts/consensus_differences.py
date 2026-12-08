@@ -2,7 +2,7 @@
 the untrimmed reads.
 
 For each run, segment and arm, the majority consensus of IRMA
-(irma_<arm>/A_<gene>.fasta) is aligned to the consensus of
+(irma_<arm>/A_<gene>.fasta, or B_<gene>.fasta) is aligned to the consensus of
 the untrimmed reads (irma_before_after.arms: one gap for a deletion, N and
 IUPAC codes compatible with the base they face); every position at which
 an arm's consensus differs from the untrimmed consensus is written, with
@@ -16,8 +16,6 @@ standard error.
 Usage: python3 consensus_differences.py > consensus_differences.tsv
 """
 
-import glob
-import os
 import sys
 
 import edlib
@@ -68,11 +66,9 @@ def main():
                    "untrimmed_base", "trimmed_base", "tools_differing",
                    "tools_total"]))
   for run in tr.runs():
-    d = tr.run_dir(run)
     isolate = [(r.id, str(r.seq).upper())
                for r in SeqIO.parse(tr.isolate_fasta(run), "fasta")]
-    for f in sorted(glob.glob(f"{d}/irma_{tr.UNTRIMMED}/A_*.fasta")):
-      seg = os.path.basename(f)[2:-6]
+    for seg, f in tr.irma_segments(run):
       untr = first_sequence(f)
       acc, ref = best_record(untr, isolate)
       if not collinear(untr, ref):
@@ -82,8 +78,8 @@ def main():
       # the differences of every consensus from the untrimmed one
       per_tool = {}
       for t in tr.arms():
-        g = f"{d}/irma_{t}/A_{seg}.fasta"
-        if os.path.exists(g):
+        g = tr.irma_fasta(run, t, seg)
+        if g:
           per_tool[t] = differences(first_sequence(g), untr)
       events = sorted({(p, ty, rb, cb) for dl in per_tool.values()
                        for p, ty, rb, cb in dl})

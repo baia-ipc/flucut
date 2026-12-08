@@ -63,6 +63,8 @@ resources:
   # these samples, defined on the tables above (outcome_statistics)
   reported_statistics: code/datasets/inhouse_nanopore/reported_statistics.yaml
 tools:
+  # flucut with --internal-primers and --tails (commit 680cf92)
+  flucut: tools/flucut-680cf92/bin/flucut
   # IRMA 1.4.0
   irma: /home/virology/users/jurre/software/irma-v1.4.0/flu-amd/IRMA
   # Nextclade's H5 HA dataset and VADR's influenza models

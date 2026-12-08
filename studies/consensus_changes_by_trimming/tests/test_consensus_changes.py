@@ -6,6 +6,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 
+import change_counts  # noqa: E402
 import consensus_differences as cd  # noqa: E402
 import flucut_site_reads  # noqa: E402
 import other_isolates  # noqa: E402
@@ -78,3 +79,42 @@ def test_tags():
 def test_share_with_zero_total_is_na():
   assert summary_by_position.share(3, 4, 3) == 0.75
   assert summary_by_position.share(0, 0, 3) == "NA"
+
+
+def test_files_of_a_run_and_irma_segments(tmp_path, monkeypatch):
+  irma = tmp_path / "irma"
+  irma.mkdir()
+  for name in ("B_HA", "B_PB1", "A_HA_H5"):
+    (irma / f"{name}.fasta").write_text(f">{name}\nATG\n")
+  sample = {"untrimmed_irma_dir": str(irma), "untrimmed_bam_path": "u.bam",
+            "trimmings_dir": "/t"}
+  monkeypatch.setattr(tr, "_sample", lambda run: sample)
+  # a column of the sample wins; else the layout of trimmings_dir
+  assert tr.run_file("r", "untrimmed", "bam") == "u.bam"
+  assert tr.run_file("r", "flucut", "bam") == "/t/flucut.bam"
+  assert tr.run_file("r", "flucut", "summary") == \
+      "/t/flucut/flucut_summary.json"
+  assert [s for s, _ in tr.irma_segments("r")] == ["HA_H5", "HA", "PB1"]
+  assert tr.irma_fasta("r", "untrimmed", "HA").endswith("B_HA.fasta")
+  assert tr.irma_fasta("r", "untrimmed", "NA") is None
+
+
+def test_counts_of_changes():
+  diffs = [dict(run="r1", segment="HA_H5", type="sub", residue="351"),
+           dict(run="r1", segment="PB2", type="del", residue="NA"),
+           dict(run="r2", segment="HA", type="sub", residue="12")]
+  summary = [dict(run="r1", type="sub", aa_untrimmed="I", aa_trimmed="K",
+                  untrimmed_is_primer_base="yes", trimmed_is_primer_base="no",
+                  flucut_primer_index="3"),
+             dict(run="r1", type="del", aa_untrimmed="I", aa_trimmed="-",
+                  untrimmed_is_primer_base="NA", trimmed_is_primer_base="NA",
+                  flucut_primer_index="-5"),
+             dict(run="r2", type="sub", aa_untrimmed="L", aa_trimmed="L",
+                  untrimmed_is_primer_base="yes", trimmed_is_primer_base="yes",
+                  flucut_primer_index="NA")]
+  c = change_counts.counts(["r1"], diffs, summary, 12)
+  assert (c["runs"], c["runs_with_change"], c["positions"]) == (1, 1, 2)
+  assert (c["substitutions"], c["deletions"]) == (1, 1)
+  assert (c["primer_base_positions"], c["flucut_site_positions"]) == (1, 1)
+  assert (c["missense_changes"], c["ha_residue_351_positions"]) == (1, 1)
+  assert change_counts.counts(["r3"], diffs, summary, 12)["runs"] == 1
