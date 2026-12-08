@@ -10,7 +10,7 @@ deposited isolate records. The reads of both arms are mapped to the
 consensus of the IRMA run on the untrimmed reads (`<virus>_<gene>.fasta`,
 one sequence per segment), which takes the place of the isolate's records.
 The amended consensus (`amended_consensus/`) is not used: IRMA masks it to
-N over most of the segment where the depth is low (82 of the 752 segments
+N over most of the segment where the depth is low (82 of the 656 segments
 of these runs), which no reads can be mapped to or compared with. The
 positions are those of the untrimmed consensus. Two things follow:
 

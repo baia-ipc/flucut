@@ -7,7 +7,7 @@ the untrimmed reads (`untrimmed_irma_dir`: `<virus>_<gene>[_<subtype>].fasta`,
 before IRMA masks the bases of low support), one FASTA file with one record
 per segment, titled `<run>_seg<n> segment <n>` (n: the segment number, 1 to
 8), written to the column `isolate_path`. The amended consensus is not
-used: in 82 of the 752 segments of these runs it is masked to N for most of
+used: in 82 of the 656 segments of these runs it is masked to N for most of
 its length.
 
 References: the union of the built-in reference sets the flucut runs
