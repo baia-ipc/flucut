@@ -157,3 +157,29 @@ def test_marker_groups():
   assert rows[0]["any_call_changed"] == "yes"
   groups = cross_tabulate.summary(rows, cross_tabulate.MARKER_GROUPS)
   assert [g["samples"] for g in groups] == [0, 1, 0, 0]
+
+
+def test_calls_a_classifier_does_not_apply_to():
+  arms = [dict(pair="trim", sample_key="t001", sample_id="r", run="r",
+               barcode="", role="", arm=a, irma="x") for a in ("raw", "flucut")]
+  given = {("trim", "raw"): (set(), set()), ("trim", "flucut"): (set(), set())}
+  rows = parse_calls.sample_calls(arms, {}, [], [], given)
+  assert {r["clade"] for r in rows} == {"n/a"}
+  assert {r["flumut_marker_list"] for r in rows} == {"n/a"}
+  rows = [sample("t001", a, clade="n/a") for a in ("raw", "flucut")] + \
+         [sample("t002", "raw"), sample("t002", "flucut", clade="x")]
+  _, counts = compare_arms.compare(rows, [], PAIRS)
+  clade = next(r for r in counts if r["call"] == "clade")
+  assert (clade["samples"], clade["not_applicable"], clade["changed"]) == \
+      (1, 1, 1)
+
+
+def test_name_segments_of_influenza_b(tmp_path):
+  irma = str(tmp_path / "irma")
+  # segment 1 is PB1 in influenza B
+  write_irma(irma, {"B_PB1": "ACGTACGT", "B_PB2": "TTTTACGAC",
+                    "B_HA": "ACGTAC"},
+             {1: "ACGTACGT", 2: "TTTTACGAC", 4: "ACGTAC"})
+  named = consensus_fasta.name_segments(irma)
+  assert [(r, s) for r, s, _ in named] == [
+      ("B_PB1", "PB1"), ("B_PB2", "PB2"), ("B_HA", "HA")]

@@ -15,6 +15,8 @@
 #   flumut     the markers of every sample (work/<kind>/flumut/)
 #   calls      one call per sample and arm: results/<kind>/calls/
 #   compare    what differs between the arms: results/<kind>/tables/
+#   groups     the samples whose call differs, by platform and virus:
+#              results/<kind>/tables/changes_by_group.tsv
 #   crosstab   datasets with a table of changed positions only: those
 #              positions beside the changed calls (results/<kind>/tables/)
 #   figure     results/<kind>/classifier_changes.pdf and .png
@@ -28,8 +30,8 @@
 # unless CLASSIFIERS_ENV names another.
 
 source "$(dirname "$0")/../lib/study.sh"
-STEPS=(arms sequences nextclade vadr flumut calls compare crosstab figure
-  versions)
+STEPS=(arms sequences nextclade vadr flumut calls compare groups crosstab
+  figure versions)
 
 study_requirements() {
   [ -n "$SETTINGS" ] || die "no settings file"
@@ -44,13 +46,16 @@ study_requirements() {
 kinds() { settings_get consensus; }
 script() { "$PYTHON" "$STUDY_DIR/scripts/$1" "${@:2}"; }
 
-# the FASTA files of every arm: arm_fastas <kind> [ha]
+# the FASTA files of every arm: arm_fastas <kind> [ha|flumut]; without
+# the second argument, the whole genome (for VADR); ha: the H5 HA
+# (Nextclade); flumut: the influenza A segments (FluMut)
 arm_fastas() {
   local f
   for f in "$OUT/work/$1/fasta"/*.fasta; do
     case $f in
       *.ha.fasta) [ "${2:-}" = ha ] && echo "$f" ;;
-      *) [ "${2:-}" = ha ] || echo "$f" ;;
+      *.flumut.fasta) [ "${2:-}" = flumut ] && echo "$f" ;;
+      *) [ -n "${2:-}" ] || echo "$f" ;;
     esac
   done
 }
@@ -80,6 +85,7 @@ step_nextclade() {
       name=$(basename "$fasta" .ha.fasta)
       out=$OUT/work/$kind/nextclade/$name
       mkdir -p "$out"
+      [ -s "$fasta" ] || { echo "$kind $name: no H5 HA"; continue; }
       # the table of calls, the alignment and the translations
       "$CLASSIFIERS_ENV/bin/nextclade" run --input-dataset "$data" \
         --output-tsv "$out/nextclade.tsv" \
@@ -122,8 +128,9 @@ step_flumut() {
     out=$OUT/work/$kind/flumut
     rm -rf "$out"
     mkdir -p "$out"
-    for fasta in $(arm_fastas "$kind"); do
-      name=$(basename "$fasta" .fasta)
+    for fasta in $(arm_fastas "$kind" flumut); do
+      name=$(basename "$fasta" .flumut.fasta)
+      [ -s "$fasta" ] || { echo "$kind $name: no influenza A"; continue; }
       # FluMut reads the sample and the segment from <sample key>_<segment>
       "$CLASSIFIERS_ENV/bin/flumut" -m "$out/$name.markers.tsv" \
         -M "$out/$name.mutations.tsv" -l "$out/$name.literature.tsv" \
@@ -150,6 +157,13 @@ step_compare() {
       "$OUT/results/$kind/tables"
     script arm_totals.py "$OUT/results/$kind/calls" \
       "$OUT/results/$kind/tables"
+  done
+}
+
+step_groups() {
+  local kind
+  for kind in $(kinds); do
+    script changes_by_group.py "$OUT/results/$kind" "$DATASET"
   done
 }
 

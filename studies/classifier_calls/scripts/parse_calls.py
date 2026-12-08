@@ -149,8 +149,21 @@ def flumut_calls(work):
   return rows
 
 
-def sample_calls(arms, clades, segments, markers):
-  """[sample rows]: one per arm of <arms>"""
+def fasta_keys(work, pair, arm, kind):
+  """the sample keys of <work>/fasta/<pair>.<arm>.<kind>.fasta: the
+  samples the classifier was given (kind: ha for Nextclade, flumut for
+  FluMut)"""
+  path = os.path.join(work, "fasta", f"{pair}.{arm}.{kind}.fasta")
+  with open(path) as handle:
+    return {line[1:].strip().rsplit("_", 1)[0]
+            for line in handle if line.startswith(">")}
+
+
+def sample_calls(arms, clades, segments, markers, given=None):
+  """[sample rows]: one per arm of <arms>. <given> is {(pair, arm):
+  (keys given to Nextclade, keys given to FluMut)}: a sample not given
+  to a classifier has the call "n/a" (the classifier does not apply: its
+  HA is not H5, or it is not influenza A)"""
   by_sample = {}
   for row in segments:
     key = (row["pair"], row["arm"], row["sample_key"])
@@ -175,9 +188,14 @@ def sample_calls(arms, clades, segments, markers):
     names = found.get(key, set())
     row = {f: arm[f] for f in ("pair", "sample_key", "sample_id", "run",
                                "barcode", "role", "arm")}
-    row.update({f: clade.get(f, "") for f in (
-        "clade", "cleavage_site", "pathotype", "nextclade_qc",
-        "nextclade_coverage", "nextclade_substitutions")})
+    nextclade_keys, flumut_keys = (given or {}).get(
+        (arm["pair"], arm["arm"]), (None, None))
+    skip_nextclade = (nextclade_keys is not None and
+                      arm["sample_key"] not in nextclade_keys)
+    row.update({f: "n/a" if skip_nextclade else clade.get(f, "")
+                for f in ("clade", "cleavage_site", "pathotype",
+                          "nextclade_qc", "nextclade_coverage",
+                          "nextclade_substitutions")})
     row.update(
         vadr_segments=entry["segments"], vadr_pass=entry["passed"],
         vadr_fail=entry["segments"] - entry["passed"],
@@ -186,6 +204,8 @@ def sample_calls(arms, clades, segments, markers):
         # a FluMut marker can be a combination of mutations, whose name
         # holds "; ": the list is joined with | instead
         flumut_marker_list="|".join(sorted(names)))
+    if flumut_keys is not None and arm["sample_key"] not in flumut_keys:
+      row.update(flumut_markers=0, flumut_marker_list="n/a")
     rows.append(row)
   return rows
 
@@ -209,7 +229,14 @@ def main(work, arms_path, out_dir, *options):
   write_tsv(os.path.join(out_dir, "calls_markers.tsv"), MARKER_FIELDS,
             sorted(markers, key=lambda r: tuple(r[f] for f in order)
                    + (r["marker"],)))
-  samples = sample_calls(arms, clades, segments, markers)
+  given = {}
+  if os.path.isdir(os.path.join(work, "fasta")):
+    given = {(a["pair"], a["arm"]): (fasta_keys(work, a["pair"], a["arm"],
+                                                "ha"),
+                                     fasta_keys(work, a["pair"], a["arm"],
+                                                "flumut"))
+             for a in arms if a["irma"]}
+  samples = sample_calls(arms, clades, segments, markers, given)
   write_tsv(os.path.join(out_dir, "calls_sample.tsv"), SAMPLE_FIELDS,
             sorted(samples, key=lambda r: tuple(r[f] for f in order)))
   print(f"{out_dir}: {len(samples)} sample calls, {len(segments)} segment "

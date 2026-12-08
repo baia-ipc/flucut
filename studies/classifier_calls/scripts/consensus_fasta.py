@@ -19,6 +19,7 @@ per pair, sample, arm and segment, with the IRMA reference the segment
 was assembled on, its length and its called bases.
 """
 
+import glob
 import os
 import sys
 
@@ -62,14 +63,33 @@ def amended_consensus(irma):
           for record in SeqIO.parse(os.path.join(folder, entry), "fasta")]
 
 
+# the gene of each segment number in influenza B (A: irma_output.GENES)
+B_GENES = {1: "PB1", 2: "PB2", 3: "PA", 4: "HA", 5: "NP", 6: "NA", 7: "MP",
+           8: "NS"}
+
+
+def amended_name(irma, n):
+  """The reference name of segment n of an IRMA run (A_HA_H5, B_HA, ...),
+  None if IRMA assembled no such segment; influenza B numbers its
+  segments differently from A"""
+  is_b = any(e.startswith("B_") and e.endswith(".fasta")
+             for e in os.listdir(irma))
+  gene = (B_GENES if is_b else GENES)[n]
+  files = sorted(glob.glob(f"{irma}/*_{gene}*.fasta"))
+  return os.path.basename(files[0])[:-len(".fasta")] if files else None
+
+
 def name_segments(irma, consensus="amended"):
   """[(reference, segment, sequence)] of the consensus asked for"""
   run = IrmaRun(irma)
   if consensus == "plain":
     return [(ref, segment_of(ref), seq)
             for ref, seq in sorted(plain_consensus(irma).items())]
-  return [(run.segment_name(n), GENES[n], seq)
-          for n, seq in sorted(run.amended_segments().items())]
+  out = []
+  for n, seq in sorted(run.amended_segments().items()):
+    name = amended_name(irma, n)
+    out.append((name, segment_of(name) if name else GENES[n], seq))
+  return out
 
 
 def main(arms_path, fasta_dir, segments_path, *options):
@@ -85,16 +105,20 @@ def main(arms_path, fasta_dir, segments_path, *options):
       continue
     name = f"{arm['pair']}.{arm['arm']}"
     if name not in handles:
-      handles[name] = (open(os.path.join(fasta_dir, f"{name}.fasta"), "w"),
-                       open(os.path.join(fasta_dir, f"{name}.ha.fasta"),
-                            "w"))
-    every, ha_only = handles[name]
+      handles[name] = tuple(
+          open(os.path.join(fasta_dir, f"{name}{kind}.fasta"), "w")
+          for kind in ("", ".ha", ".flumut"))
+    every, ha_only, flumut = handles[name]
     for reference, segment, seq in name_segments(arm["irma"], consensus):
       record = SeqRecord(Seq(seq), id=f"{arm['sample_key']}_{segment}",
                          description="")
       SeqIO.write(record, every, "fasta-2line")
-      if segment == "HA":
+      # Nextclade's dataset is for H5 haemagglutinin, FluMut is for
+      # influenza A: a sequence they do not apply to is not given to them
+      if segment == "HA" and reference.endswith("_H5"):
         SeqIO.write(record, ha_only, "fasta-2line")
+      if reference.startswith("A_"):
+        SeqIO.write(record, flumut, "fasta-2line")
       called = sum(1 for c in seq if is_called(c))
       rows.append(dict(pair=arm["pair"], sample_key=arm["sample_key"],
                        sample_id=arm["sample_id"], arm=arm["arm"],
@@ -102,9 +126,9 @@ def main(arms_path, fasta_dir, segments_path, *options):
                        length=len(seq), called=called,
                        called_fraction=round(called / len(seq), 4)
                        if seq else 0.0))
-  for every, ha_only in handles.values():
-    every.close()
-    ha_only.close()
+  for files in handles.values():
+    for handle in files:
+      handle.close()
   write_tsv(segments_path, SEGMENT_FIELDS,
             sorted(rows, key=lambda r: (r["pair"], r["sample_key"],
                                         r["arm"], r["segment"])))

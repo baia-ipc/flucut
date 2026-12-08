@@ -7,11 +7,14 @@ evaluation runs three classifiers on the consensus sequences of two
 on the reads flucut wrote) and counts the samples whose call differs:
 
 - **Nextclade**, with an H5 haemagglutinin dataset: the clade, the HA
-  cleavage site, the pathotype it implies, the QC status;
+  cleavage site, the pathotype it implies, the QC status. It is run on
+  the HA of the samples whose IRMA reference is H5; for any other sample
+  its calls are `n/a` (it does not apply);
 - **VADR**, with the influenza models (the validation GenBank runs on a
   submission): which segments pass, which alerts fail a segment and
   which are raised, the HA subtype group;
-- **FluMut**: the list of markers found.
+- **FluMut**: the list of markers found, on the influenza A segments; for
+  an influenza B sample the call is `n/a`. VADR runs on every sample.
 
 Nothing is assembled here: the consensus sequences are read from the
 IRMA runs the dataset names. flucut itself makes no clade and no
@@ -59,10 +62,11 @@ VADR is the slow step.
 | step | what it does |
 |---|---|
 | `arms` | `results/arms.tsv`: the IRMA run of each arm of each pair; each sample gets a short key (the pair's initial and the sample's rank: `t001`) that names its sequences |
-| `sequences` | the consensus of each arm as FASTA (`work/<kind>/fasta/<pair>.<arm>.fasta`, and `.ha.fasta` for Nextclade), and `results/<kind>/segments.tsv`: each segment's IRMA reference, length and called bases |
+| `sequences` | the consensus of each arm as FASTA (`work/<kind>/fasta/<pair>.<arm>.fasta`; `.ha.fasta`: the H5 HA, for Nextclade; `.flumut.fasta`: the influenza A segments, for FluMut), and `results/<kind>/segments.tsv`: each segment's IRMA reference, length and called bases |
 | `nextclade`, `vadr`, `flumut` | each classifier on every arm (`work/<kind>/<classifier>/`) |
 | `calls` | `results/<kind>/calls/`: one call per sample and arm (`calls_sample.tsv`), per segment (`calls_segment.tsv`), per FluMut marker (`calls_markers.tsv`) |
 | `compare` | `results/<kind>/tables/`: what differs between the arms (below) |
+| `groups` | `results/<kind>/tables/changes_by_group.tsv`: per pair, platform (the dataset's column `platform`) and influenza virus, and per classifier: the samples it applies to and those whose call differs |
 | `crosstab` | only when the dataset gives `consensus_changes`: the changed consensus positions beside the changed calls (below) |
 | `figure` | `results/<kind>/classifier_changes.pdf` and `.png`: per pair and call, the samples whose call differs |
 | `versions` | `results/versions.tsv`: the version of each classifier, the Nextclade dataset and its tag, the VADR models and options, FluMut and FluMutDB; `results/classifiers_environment.txt`: the exact packages of the classifier environment |
@@ -74,7 +78,7 @@ is its segment number; a segment IRMA did not assemble has no file.
 
 | table | content |
 |---|---|
-| `summary_counts.tsv` | per pair and call: samples compared, samples whose call differs, and which |
+| `summary_counts.tsv` | per pair and call: samples compared (those the tool applies to), samples it does not apply to (`n/a` in both arms), samples whose call differs, and which |
 | `differences.tsv` | one row per sample and call that differs, with the value of each arm and what is found in one arm only |
 | `marker_changes.tsv`, `alert_changes.tsv` | per FluMut marker, and per segment and VADR alert: the samples in which it is found in one arm only |
 | `cleavage_changes.tsv` | the samples whose cleavage site or pathotype differs |

@@ -5,8 +5,10 @@ Usage: compare_arms.py <calls dir> <pairs.tsv> <out dir>
 
 Reads the call tables of parse_calls.py and writes into <out dir>:
 
-  summary_counts.tsv    per pair and call: samples compared, samples
-                        whose call differs, and which
+  summary_counts.tsv    per pair and call: samples compared (those the
+                        tool applies to), samples it does not apply to
+                        ("n/a" in both arms), samples whose call differs,
+                        and which
   differences.tsv       one row per sample and call that differs, with
                         the value of each arm
   marker_changes.tsv    per pair and FluMut marker: the samples in which
@@ -34,7 +36,7 @@ CALLS = [("clade", "Nextclade", "clade", ""),
          ("flumut_marker_list", "FluMut", "marker list", "|")]
 
 COUNT_FIELDS = ["pair", "arm_1", "arm_2", "tool", "call", "what", "samples",
-                "changed", "percent", "samples_changed"]
+                "not_applicable", "changed", "percent", "samples_changed"]
 DIFFERENCE_FIELDS = ["pair", "sample_key", "sample_id", "run", "barcode",
                      "role", "tool", "call", "arm_1", "value_1", "arm_2",
                      "value_2", "only_in_1", "only_in_2"]
@@ -91,10 +93,14 @@ def compare(samples, segments, pairs):
   for pair, (first, second) in pairs.items():
     keys = sorted({r["sample_key"] for r in samples if r["pair"] == pair})
     for call, tool, title, separator in CALLS:
-      changed = []
+      changed, not_applicable = [], 0
       for key in keys:
         a = calls.get((pair, first, key))
         b = calls.get((pair, second, key))
+        # "n/a" in both arms: the tool does not apply to the sample
+        if a and b and a[call] == b[call] == "n/a":
+          not_applicable += 1
+          continue
         if not (a and b) or a[call] == b[call]:
           continue
         changed.append(key)
@@ -106,8 +112,10 @@ def compare(samples, segments, pairs):
             only_in_2=only(b[call], a[call], separator)))
       counts.append(dict(
           pair=pair, arm_1=first, arm_2=second, tool=tool, call=call,
-          what=title, samples=len(keys), changed=len(changed),
-          percent=round(100 * len(changed) / len(keys), 1) if keys else 0.0,
+          what=title, samples=len(keys) - not_applicable,
+          not_applicable=not_applicable, changed=len(changed),
+          percent=round(100 * len(changed) / (len(keys) - not_applicable), 1)
+          if len(keys) > not_applicable else 0.0,
           samples_changed=";".join(changed)))
   return differences, counts
 

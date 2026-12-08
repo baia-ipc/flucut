@@ -1,8 +1,8 @@
 name: public_runs_irma
 description: >-
-  Nine public influenza A runs of other laboratories (eight Nanopore,
-  one Illumina), each assembled by IRMA from the untrimmed reads and from
-  the reads trimmed by flucut.
+  82 public influenza runs of other laboratories (49 Nanopore, 33
+  Illumina; 75 influenza A and 7 influenza B), each assembled by IRMA
+  from the untrimmed reads and from the reads trimmed by flucut.
 virus: A
 samples: samples.tsv
 tools:

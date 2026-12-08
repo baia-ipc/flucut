@@ -26,7 +26,7 @@ TOTAL_FIELDS = ["pair", "arm", "samples", "segments", "vadr_pass",
 SAMPLE_COUNTS = {
     "all_segments_pass": lambda r: int(r["vadr_segments"])
     == int(r["vadr_pass"]),
-    "clade_called": lambda r: r["clade"] not in ("", "none"),
+    "clade_called": lambda r: r["clade"] not in ("", "none", "n/a"),
     "polybasic": lambda r: r["pathotype"] == "polybasic",
     "site_unreadable": lambda r: r["pathotype"] in ("unreadable", "no site"),
     "qc_good": lambda r: r["nextclade_qc"] == "good",
