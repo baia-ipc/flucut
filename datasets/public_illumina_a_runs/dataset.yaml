@@ -1,0 +1,9 @@
+name: public_illumina_a_runs
+description: >-
+  Public paired Illumina influenza A runs (12 H5N1 runs and 17 others: older
+  runs, and H1N1 and H3N2 runs of PRJNA1426172), each with the consensus
+  that IRMA assembled from its untrimmed reads as the genome. To compare
+  the markers flucut calls with the markers read from the consensus of the
+  same run: an agreement of two ways of reading one sample, not a truth.
+virus: A
+samples: samples.tsv
