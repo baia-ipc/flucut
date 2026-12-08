@@ -11,8 +11,7 @@ Usage:
 
 Writes, in manuscript/:
   end_calls.tex           the cross-table of the end calls; TPR, FPR,
-                          precision and F1 of each class with their
-                          intervals, over the ends the mapping
+                          precision and F1 of each class, over the ends the mapping
                           classifies; the ends it leaves undetermined
                           (label tab:end_calls)
   read_end_rows.tex       rows of a table of agreement: the read ends
@@ -68,9 +67,8 @@ def pct(x: float, low: int = 1) -> str:
   return f"{v:.{decimals}f}"
 
 
-def with_interval(row: pd.Series, name: str, low: int = 1) -> str:
-  return (f"{pct(row[name], low)} ({pct(row[name + '_low'], low)}--"
-          f"{pct(row[name + '_high'], low)})")
+def value(row: pd.Series, name: str, low: int = 1) -> str:
+  return pct(row[name], low)
 
 
 def sample_count(results: str) -> int:
@@ -86,7 +84,6 @@ def end_calls_table(results: str) -> str:
   excluded = read_frame(f"{results}/precision_recall/excluded.tsv",
                         empty_is_missing=True)
   excluded = excluded[excluded.stratum == "all samples"]
-  runs = pooled.runs.max()
   samples = sample_count(results)
   lines = [
       "\\begin{table}[htbp]",
@@ -104,9 +101,6 @@ def end_calls_table(results: str) -> str:
       "class, those flucut calls c; in brackets, precision over the ends "
       "the mapping calls terminal or internal. Below, the undetermined "
       "ends, excluded from every score, and flucut's calls of them. "
-      "Intervals: 95\\% bootstrap over the "
-      f"{runs} sequencing runs, the samples of a run resampled together, "
-      "since they share library preparation, flow cell and basecalling. "
       "Definitions in Table~S3.}",
       "\\label{tab:end_calls}",
       "\\footnotesize",
@@ -138,10 +132,10 @@ def end_calls_table(results: str) -> str:
   for _, r in pooled.iterrows():
     lines.append(
         f"{tex_end(r['end'])} {r['class']} & "
-        f"{with_interval(r, 'recall')} & {with_interval(r, 'fpr', 2)} & "
-        f"{with_interval(r, 'precision')} "
+        f"{value(r, 'recall')} & {value(r, 'fpr', 2)} & "
+        f"{value(r, 'precision')} "
         f"({pct(r['precision_primer_seen'], 1)}) & "
-        f"{with_interval(r, 'f1')} \\\\")
+        f"{value(r, 'f1')} \\\\")
   lines += [
       "\\bottomrule",
       "\\end{tabular}",
