@@ -342,6 +342,11 @@ vary with the subtype, and the tryptophan after them: the three residues
 before it are 226, 227 and 228 in H3 numbering. Written loosely enough
 to cover the subtypes without the classes, the same pattern also matches
 sequence which is not the site.
+The anchors of ``PB2-701`` and ``M2-31`` carry a class for the one
+residue that differs between viruses of the same subtype: lysine or
+arginine at PB2 702 (``[KR]RYGPALS``; most recent human H3N2 viruses have
+arginine) and isoleucine or threonine at the last residue of ``IIGILHL[IT]``.
+A reference whose own residue is not in the class gives no marker.
 
 The anchor is searched with the aligner used for the primers (edlib,
 infix, the IUPAC codes equal to their bases) and with the same errors
