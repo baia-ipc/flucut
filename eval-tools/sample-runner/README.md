@@ -58,6 +58,7 @@ the steps still to do without running anything:
 | `run --on host1,host2 dataset.yaml out` | starts a runner in the background on each host (ssh); they share the samples, so `out` must be on a file system all of them see; every host is tried, the ones where ssh failed are listed and the exit status is not zero. With `-n`, only prints the command each host would run |
 | `stop [--on hosts] dataset.yaml out` | stops the runners of this machine (or of the hosts); the steps they were running finish, and the next runner continues those samples |
 | `collect dataset.yaml out` | the tables over the samples, in `out/tables/` |
+| `run --steps flucut_<arm>,irma_<arm>,consensus_<arm> dataset.yaml out` | only the steps of an arm of the dataset file ([docs/dataset.md](docs/dataset.md)): flucut with other options, IRMA on its reads, the comparison with IRMA on the raw reads |
 | `site`, `consensus` | one step of one sample, as `run` makes it |
 
 The runner works at the lowest priority (`nice` 19): machines may be

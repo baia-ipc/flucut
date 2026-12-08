@@ -30,71 +30,13 @@ it. Logs go to <output-dir>/logs/<sample>/<step>.log, each command
 timed by GNU time.
 """
 
-import json
 import os
-import shlex
-import subprocess
-import sys
-from dataclasses import dataclass
 
+from sample_runner.arm_steps import arm_consensus_steps, arm_steps
 from sample_runner.irma_recovery import recover as recover_irma
 from sample_runner.settings import EVAL_TOOLS, PACKAGE, Settings
-
-COMMAND = os.path.join(os.path.dirname(PACKAGE), "sample-runner")
-PYTHON = f"{shlex.quote(sys.executable)} -W ignore"
-TIME = "/usr/bin/time -v"
-q = shlex.quote    # every path in a command is quoted: it runs in a shell
-
-
-@dataclass
-class Step:
-    name: str
-    command: str
-    log: str
-    output: str
-    finished: object    # function: whether the output is finished
-    recover: object = None  # function: output taken from elsewhere, or ""
-    before: object = None   # function run just before the command: "" or
-    after: object = None    # after it: a message, which fails the step
-
-    def done(self) -> bool:
-        return self.finished(self.output)
-
-    def _hook(self, hook, handle) -> bool:
-        """Run <hook>; False (its message written to the log) if it
-        reports a problem."""
-        try:
-            message = hook() if hook else ""
-        except OSError as error:
-            message = str(error)
-        if message:
-            handle.write(f"{self.name}: {message}\n")
-        return not message
-
-    def run(self) -> bool:
-        os.makedirs(os.path.dirname(self.log), exist_ok=True)
-        with open(self.log, "w") as handle:
-            if not self._hook(self.before, handle):
-                return False
-            handle.flush()
-            code = subprocess.run(self.command, shell=True,
-                                  executable="/bin/bash", stdout=handle,
-                                  stderr=subprocess.STDOUT).returncode
-            if not self._hook(self.after, handle):
-                return False
-        return code == 0 and self.done()
-
-
-def _exists(path: str) -> bool:
-    return os.path.exists(path)
-
-
-def _flucut_finished(path: str) -> bool:
-    try:
-        with open(path) as handle:
-            return json.load(handle).get("running") is False
-    except (OSError, ValueError):
-        return False
+from sample_runner.step import (COMMAND, PYTHON, TIME, Step, exists,
+                                flucut_finished, q)
 
 
 def irma_config_path(outdir: str) -> str:
@@ -182,38 +124,48 @@ class Sample:
                          f"{self.irma_full},{self.full_differences}")
         return " ".join(q(p) for p in pairs)
 
+    def flucut_step(self, name: str, directory: str,
+                    extra: str = "") -> Step:
+        """flucut on the raw reads, writing to <directory>; the options of
+        the sample (column flucut_options), then <extra>."""
+        s = self.settings
+        options = " ".join(o for o in (self.row.get("flucut_options", ""),
+                                       extra) if o)
+        options = f"{options} " if options else ""
+        reads = f"{q(self.raw)}" + (f" {q(self.raw2)}" if self.raw2 else "")
+        return Step(
+            name,
+            f"mkdir -p {q(directory)} && "
+            f"{TIME} {q(s.flucut)} "
+            f"{options}-j {s.threads['flucut']} "
+            f"-o {q(directory)} "
+            f"-L {q(directory + '/flucut.log')} {reads}",
+            self._log(name), f"{directory}/flucut_summary.json",
+            flucut_finished,
+            before=lambda: s.record_flucut(directory),
+            after=lambda: s.check_flucut(directory))
+
+    def irma_step(self, name: str, reads: str, out: str,
+                  reads2: str = "") -> Step:
+        return Step(name, self._irma(reads, out, reads2), self._log(name),
+                    out, exists,
+                    lambda out: recover_irma(out, self.settings.irma_tmpdir))
+
     def _first_steps(self) -> list[Step]:
-        s, r = self.settings, self.row
+        r = self.row
         join = f"{q(PACKAGE + '/join_reads.sh')} {q(r['reads_source'])} "
         join_cmd = f"{join}{q(r['reads_1'])} {q(self.raw)}"
         if self.paired:
             join_cmd += f" && {join}{q(r['reads_2'])} {q(self.raw2)}"
-        options = r.get("flucut_options", "")
-        options = f"{options} " if options else ""
         return [
             # flucut first: it is fast and gives the number of reads
             Step("raw_reads", join_cmd, self._log("raw_reads"),
-                 self.raw2 or self.raw, _exists),
-            Step("flucut",
-                 f"mkdir -p {q(self.flucut_dir)} && "
-                 f"{TIME} {q(s.flucut)} "
-                 f"{options}-j {s.threads['flucut']} "
-                 f"-o {q(self.flucut_dir)} "
-                 f"-L {q(self.flucut_dir + '/flucut.log')} "
-                 f"{q(self.raw)}" + (f" {q(self.raw2)}" if self.raw2
-                                     else ""),
-                 self._log("flucut"), self.flucut_summary, _flucut_finished,
-                 before=lambda: s.record_flucut(self.flucut_dir),
-                 after=lambda: s.check_flucut(self.flucut_dir)),
-            Step("irma_no_flucut",
-                 self._irma(self.raw, self.irma_raw, self.raw2),
-                 self._log("irma_no_flucut"), self.irma_raw, _exists,
-                 lambda out: recover_irma(out, s.irma_tmpdir)),
-            Step("irma_flucut", self._irma(self.flucut_reads,
-                                           self.irma_flucut,
-                                           self.flucut_reads2),
-                 self._log("irma_flucut"), self.irma_flucut, _exists,
-                 lambda out: recover_irma(out, s.irma_tmpdir))]
+                 self.raw2 or self.raw, exists),
+            self.flucut_step("flucut", self.flucut_dir),
+            self.irma_step("irma_no_flucut", self.raw, self.irma_raw,
+                           self.raw2),
+            self.irma_step("irma_flucut", self.flucut_reads,
+                           self.irma_flucut, self.flucut_reads2)]
 
     def _mapping_check(self) -> list[Step]:
         """The references of the sample (choose-references) and the
@@ -238,29 +190,29 @@ class Sample:
                  f"-j {s.threads['classifier']} {chosen_from}{adapt}"
                  f"-o {q(self.references)} {q(self.raw)}",
                  self._log("references"),
-                 f"{self.alignments}/references.json", _exists),
+                 f"{self.alignments}/references.json", exists),
             Step("alignments",
                  f"{classifier} --only-align {q(self.raw)}",
                  self._log("alignments"),
-                 f"{self.alignments}/alignments.json", _exists),
+                 f"{self.alignments}/alignments.json", exists),
             Step("classifier",
                  f"{classifier} -o {q(self.classifier)} -n {q(self.name)} "
                  f"{q(self.raw)}",
                  self._log("classifier"),
-                 f"{self.classifier}/classifier_report.html", _exists),
+                 f"{self.classifier}/classifier_report.html", exists),
             Step("irma_comparison",
                  f"{tool('irma-before-after/irma-before-after')} compare -v "
                  f"-c {q(self.classifier)} -o {q(comparison)} "
                  f"-b {q(self.irma_raw)} -a {q(self.irma_flucut)}",
                  self._log("irma_comparison"),
-                 f"{comparison}/irma_report.html", _exists),
+                 f"{comparison}/irma_report.html", exists),
             Step("predictions",
                  f"{tool('predictions-eval/predictions-eval')} -v "
                  f"-c {q(self.classifier)} -o {q(self.predictions)} "
                  f"-f {q(self.flucut_reads)} -s {q(self.flucut_summary)} "
                  f"-i {q(comparison)}",
                  self._log("predictions"),
-                 f"{self.predictions}/predictions_report.html", _exists)]
+                 f"{self.predictions}/predictions_report.html", exists)]
 
     def _consensus_steps(self) -> list[Step]:
         s = self.settings
@@ -273,7 +225,7 @@ class Sample:
                 f"site -v --sample {q(self.sid)} {q(s.dataset.path)} "
                 f"{q(table)} {q('no_flucut=' + self.irma_raw)} "
                 f"{q('flucut=' + self.irma_flucut)}",
-                self._log("site"), table, _exists))
+                self._log("site"), table, exists))
         steps.append(Step(
             "consensus_changes",
             f"{PYTHON} {q(COMMAND)} consensus -v "
@@ -283,14 +235,15 @@ class Sample:
             f"--numbering {q(s.residue_numbering)} "
             f"{q(self.consensus_dir)} {self.consensus_pairs()}",
             self._log("consensus_changes"),
-            f"{self.consensus_dir}/segments.tsv", _exists))
+            f"{self.consensus_dir}/segments.tsv", exists))
         return steps
 
     def steps(self) -> list[Step]:
         if self.paired:     # the classifier does not handle paired reads
             return self._first_steps()
-        return self._first_steps() + self._mapping_check() \
-            + self._consensus_steps()
+        return self._first_steps() + arm_steps(self) \
+            + self._mapping_check() + self._consensus_steps() \
+            + arm_consensus_steps(self)
 
     def remove_raw_reads(self) -> None:
         """The joined raw reads, once every step using them is done."""
@@ -308,12 +261,26 @@ STEP_NAMES = ("raw_reads", "flucut", "irma_no_flucut", "irma_flucut",
               "predictions", "site", "consensus_changes")
 
 
+def step_names(settings: Settings) -> tuple:
+    """Every step a sample can have: those above and, for each arm of
+    the settings, flucut_<arm>, irma_<arm> and consensus_<arm>."""
+    return STEP_NAMES + tuple(
+        f"{kind}_{arm}" for arm in settings.arms
+        for kind in ("flucut", "irma", "consensus"))
+
+
+def needs_raw(step: Step) -> bool:
+    """Whether the step reads the raw reads: those above, and the flucut
+    run of an arm."""
+    return step.name in NEEDS_RAW or step.name.startswith("flucut_")
+
+
 def steps_to_do(sample: Sample, only: tuple = ()) -> list[Step]:
     """The steps not done, in order (only those named in <only>, if
     given); the raw reads only if a step which reads them is still to
     do."""
     todo = [s for s in sample.steps() if not s.done()
             and (not only or s.name in only)]
-    if not any(s.name in NEEDS_RAW for s in todo):
+    if not any(needs_raw(s) for s in todo):
         todo = [s for s in todo if s.name != "raw_reads"]
     return todo

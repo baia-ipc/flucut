@@ -137,13 +137,24 @@ def position_row(d: dict, a: Side, b: Side, n: int, diffs: list[dict],
     return row
 
 
+def has_gap(row: dict) -> bool:
+    """Whether either call of the position, or either codon read over it,
+    holds a gap (an insertion or deletion of one consensus against the
+    other)."""
+    return any("-" in str(row.get(key) or "")
+               for key in ("before", "after", "codon_before", "codon_after"))
+
+
 def cause(row: dict) -> str:
     """What the evidence says the change comes from.
 
     'internal priming' when the position lies at an internal priming site
     of the mapping, at least MIN_THROUGH reads are primed there and carry
     the untrimmed call, and that call holds the primer's base while the
-    trimmed call does not: the mechanism of an artefact such as HA I351K;
+    trimmed call does not: the mechanism of an artefact such as HA I351K.
+    A position where either call is a gap, or whose codon holds a gap, is
+    never 'internal priming': the primer writes bases, not deletions, and a
+    gap is never the primer's base, so the test of the base cannot apply;
     'more reads placed' when the reads behind the position are more
     after trimming than before, by a tenth or more, and the position is
     not at a site: trimming recovers reads IRMA did not place;
@@ -153,7 +164,8 @@ def cause(row: dict) -> str:
     primed = row.get("call_start") if row.get("reads_start", 0) >= \
         row.get("reads_end", 0) else row.get("call_end")
     reads_primed = row.get("reads_start", 0) + row.get("reads_end", 0)
-    if row.get("internal_site") and reads_primed >= rs.MIN_THROUGH and \
+    if row.get("internal_site") and not has_gap(row) and \
+            reads_primed >= rs.MIN_THROUGH and \
             rs.options(primed) & rs.options(row["before"]) and \
             row.get("before_is_primer") == "yes" and \
             row.get("after_is_primer") == "no":

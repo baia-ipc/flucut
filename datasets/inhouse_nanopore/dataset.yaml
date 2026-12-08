@@ -86,6 +86,19 @@ pipeline:
   # H5 HA on QB222559.1, as the site below, so that HA residue 351 is
   # HA2 residue 6 in every sample
   residue_numbering: references/inhouse_nanopore/segment_references/flu-a-references-v1.fasta
+  # flucut run again with one kind of change at a time, with IRMA on the
+  # reads it wrote, compared with IRMA on the raw reads
+  arms:
+    # internal priming only: the primers at the ends not known to be
+    # terminal are removed, nothing else is changed
+    internal-primers-only: >-
+      --internal-primers remove --deletions keep --chimeras keep
+      --tails keep --adapters none -m 1
+    # deletion reads only: the reads with an internal deletion are cut at
+    # the junction, nothing else is changed
+    deletions-only: >-
+      --internal-primers keep --deletions cut --chimeras keep
+      --tails keep --adapters none -m 1
   # the codon of HA residue 351 of the H5 HA (motif GLFGAIA, 346-352);
   # the Uni12 primer anneals just before it and writes AAA (K) for ATA
   site:

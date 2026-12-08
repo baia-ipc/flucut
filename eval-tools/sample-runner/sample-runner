@@ -45,7 +45,9 @@ Options:
                             irma_no_flucut, irma_flucut, references,
                             alignments, classifier,
                             irma_comparison, predictions, site,
-                            consensus_changes); the raw reads are then
+                            consensus_changes; for each arm of the
+                            dataset file also flucut_<arm>, irma_<arm>,
+                            consensus_<arm>); the raw reads are then
                             kept for a later run [default: ].
     --no-nice               run: keep the priority instead of the lowest
                             (for timings, which a niced run distorts).

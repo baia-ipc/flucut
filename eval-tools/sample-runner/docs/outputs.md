@@ -21,6 +21,11 @@ so the paths the outputs record are relative to it
 | `site` | the codon of `pipeline: site:` in both IRMA runs | `S/site/<gene>_site.tsv` |
 | `consensus_changes` | the whole-genome comparison of the consensus | `S/consensus/segments.tsv` |
 
+For each arm of the dataset file ([dataset.md](dataset.md)) a sample has
+the steps `flucut_<arm>`, `irma_<arm>` (done when the IRMA folder exists)
+and `consensus_<arm>` (done when `segments.tsv` exists), after `irma_flucut`
+and after `consensus_changes` respectively.
+
 flucut runs first on every sample (it is fast and gives the number of
 reads), then the other steps, the largest samples first. A failed step
 stops its sample only; its log says why.

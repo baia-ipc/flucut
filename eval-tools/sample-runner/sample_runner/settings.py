@@ -24,6 +24,9 @@ or relative to the directory of dataset.yaml.
                                      # of the consensus changes are
                                      # numbered on (numbering.py)
     threads: {flucut: 8, irma: 6, classifier: 8}
+    arms:                            # flucut run again with other options,
+      internal-primers-only:         # name: the options added to flucut
+        --internal-primers remove --deletions keep ...   # (arm_steps.py)
     site:                            # the codon read in every IRMA run
       reference: h5_reference.fasta
       record: QB222559.1
@@ -67,6 +70,8 @@ class Settings:
     markers_commit: str = "HEAD"
     threads: dict = field(default_factory=lambda: dict(THREADS))
     site: SiteSpec | None = None
+    # the arms: name -> the flucut options of the run (arm_steps.py)
+    arms: dict = field(default_factory=dict)
 
     def record_flucut(self, directory: str) -> str:
         """Write the record of the flucut build, as it is now, to
@@ -113,4 +118,5 @@ def load_settings(path: str) -> Settings:
             given.get("classifier_references", "")),
         residue_numbering=ds.in_data(given.get("residue_numbering", "")),
         adapt_references=bool(given.get("adapt_references", True)),
-        site=_site(ds, given.get("site")))
+        site=_site(ds, given.get("site")),
+        arms={str(k): str(v) for k, v in (given.get("arms") or {}).items()})

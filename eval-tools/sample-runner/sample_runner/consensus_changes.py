@@ -5,9 +5,10 @@ trimming pair, whether trimming corrected the position or cost it.
 
 A pair of IRMA runs is given as name=before,after, or as
 name=before,after,differences.tsv to take the changed positions from a
-comparison made elsewhere instead of comparing the two runs here. The
-pair named trimming is compared here, and the reads of its first run
-(the untrimmed one) say what caused each change. The codons are read
+comparison made elsewhere instead of comparing the two runs here. For a
+pair compared here the reads of its first run (the untrimmed one) say
+what caused each change; the marker reads are written for the pair named
+trimming. The codons are read
 on the coding sequence of the reference amplicon-classifier chose for
 each segment (its classifier_summary.json), and numbered on the record
 of the numbering set closest to it (numbering.py), if a set is given.
@@ -110,7 +111,7 @@ def compare_pair(pair: str, run_a: cp.IrmaRun, run_b: cp.IrmaRun,
                 if d["class"] in LISTED:
                     changes.append({"pair": pair} | position_row(
                         d, a, b, n, diffs, primers,
-                        reads=pair == "trimming"))
+                        reads=True))
             counts = {c: sum(d["class"] == c for d in diffs)
                       for c in CLASSES}
             counts["substitutions"] = sum(

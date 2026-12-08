@@ -63,6 +63,28 @@ All are optional.
 | `markers_commit` | the commit of this repository whose `metadata/markers.yaml` gives the markers of the whole-genome comparison | `HEAD` |
 | `threads` | `flucut`, `irma` (IRMA's processes), `classifier` | 8, 6, 8 |
 | `site` | the codon read in both IRMA runs (below); without it, no site step | none |
+| `arms` | flucut run again with other options: a name and the options added to flucut for each (below) | none |
+
+`arms:`
+
+    pipeline:
+      arms:
+        internal-primers-only: >-
+          --internal-primers remove --deletions keep --chimeras keep
+          --tails keep --adapters none -m 1
+
+Each arm adds three steps to a sample: `flucut_<arm>` (flucut on the raw
+reads with the options of the sample, then those of the arm), `irma_<arm>`
+(IRMA on the reads it wrote) and `consensus_<arm>` (the whole-genome
+comparison, a pair named after the arm: IRMA on the raw reads against IRMA
+on the reads of the arm; it needs the classification of the sample). They
+write where the default run of the sample writes, with the arm in the place
+of `default` in the directory: `processed/flucut-default/...` becomes
+`processed/flucut-<arm>/...`, `processed/IRMA/flucut-default/...` becomes
+`processed/IRMA/flucut-<arm>/...` and
+`analyses/consensus-tables/IRMA-flucut-default/...` becomes
+`analyses/consensus-tables/IRMA-flucut-<arm>/...`. A sample whose
+directories do not hold that name writes under `<out>/<sample>/arms/<arm>/`.
 
 `site:`
 
