@@ -17,10 +17,10 @@ Data sets (public runs, `datasets/public_runs/readsets`):
 
 | set | run | reads |
 |---|---|---|
-| `h5n1_illumina` | SRR39413549 (H5N1) | 1.23 M pairs |
+| `h5n1_illumina` | SRR39413549 (H5N1) | 0.62 M pairs |
 | `h7n9_illumina` | SRR24780875 (H7N9, duck; Illumina-Public-FluA) | 0.11 M pairs |
-| `fluB_illumina` | SRR37298962 (influenza B) | paired |
-| `h5n1_nanopore` | SRR36760543 (H5N1) | single |
+| `fluB_illumina` | SRR37298962 (influenza B) | 2.84 M pairs |
+| `h5n1_nanopore` | SRR36760543 (H5N1) | 48,000 reads |
 
 ## Run
 
@@ -34,6 +34,7 @@ From the root of the data tree:
 ## Output
 
 In the results directory: `times.tsv` (every timed run, with the load of
-the machine), `medians.tsv` (the median wall seconds of each configuration
-on each data set) and `machine.txt` (the processors used and the load at
+the machine), `inputs.tsv` (reads and bases of each data set) and `medians.tsv` (the median
+wall seconds of each configuration on each data set, with the size of the
+input and the megabases per second) and `machine.txt` (the processors used and the load at
 the start).

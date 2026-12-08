@@ -19,8 +19,9 @@
 #
 # The processors are the quietest ones of one NUMA node, the commands are
 # confined to them (taskset), and each round waits until they are quiet.
-# Output: <results dir>/times.tsv (every run), medians.tsv (the median wall
-# seconds of each configuration on each set), machine.txt.
+# Output: <results dir>/times.tsv (every run), inputs.tsv (reads and bases of
+# each set), medians.tsv (the median wall seconds of each configuration on
+# each set, with the size of the input), machine.txt.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 quiet=$here/../trimmers/scripts/quiet_cpus.py
@@ -67,15 +68,27 @@ for r in $(seq 1 "$ROUNDS"); do
     done
   done
 done
+# the size of each input: reads (pairs for paired data) and bases
+printf 'set\treads\tbases\n' > "$res/inputs.tsv"
+for s in "${sets[@]}"; do
+  first=${set_inputs[$s]%% *}
+  reads=$(zcat -f "$first" | awk 'END { print NR / 4 }')
+  bases=$(zcat -f ${set_inputs[$s]} | awk 'NR % 4 == 2 { n += length($0) } END { print n }')
+  printf '%s\t%s\t%s\n' "$s" "$reads" "$bases" >> "$res/inputs.tsv"
+done
 python3 -I - "$res" <<'PY'
 import csv, statistics, sys
 res = sys.argv[1]
+size = {r["set"]: r for r in csv.DictReader(open(res + "/inputs.tsv"), delimiter="\t")}
 walls = {}
 for r in csv.DictReader(open(res + "/times.tsv"), delimiter="\t"):
   walls.setdefault((r["set"], r["config"]), []).append(float(r["wall_s"]))
 with open(res + "/medians.tsv", "w") as out:
-  out.write("set\tconfig\trounds\tmedian_wall_s\n")
+  out.write("set\tconfig\trounds\treads\tmegabases\tmedian_wall_s\tmegabases_per_s\n")
   for (s, c), w in sorted(walls.items()):
-    out.write("%s\t%s\t%d\t%.2f\n" % (s, c, len(w), statistics.median(w)))
+    m = statistics.median(w)
+    mb = int(size[s]["bases"]) / 1e6
+    out.write("%s\t%s\t%d\t%s\t%.1f\t%.2f\t%.1f\n"
+              % (s, c, len(w), size[s]["reads"].split(".")[0], mb, m, mb / m))
 PY
 rm -rf "$WORK"
