@@ -1,0 +1,64 @@
+# What the measure runs: the datasets, the reference set flucut is run
+# with, and the verdicts that count as a call.
+
+# flucut is run with its built-in reference set; the run step of
+# reference_set_comparison reads these three keys
+reference_sets:
+  - name: builtin
+    option: ""
+    viruses: [any]
+platform_default: nanopore
+platform_options:
+  nanopore: ""
+  illumina: "-p illumina"
+
+# Datasets whose truth is read by published tools (FluMut, the
+# cleavage-site script of Nextstrain) from the IRMA consensus
+# (published_tools_comparison). Each is one table made from the sample
+# tables of the datasets listed (a sample listed twice is taken from the
+# first); irma: the IRMA run whose consensus is read, a column of the
+# sample table or a path with {sample}.
+consensus_truth:
+  inhouse_nanopore:
+    from: [inhouse_nanopore]
+    irma: irma_dir
+  public_influenza_a:
+    from: [public_illumina_a_runs, public_protocol_runs,
+           public_runs_non_h5n1, public_h5n1_runs]
+    irma: processed/IRMA/raw/public_runs/{sample}
+
+# Datasets whose truth is the genome (marker_calls_vs_genome)
+genome_truth: [simulated_illumina_influenza_a,
+               simulated_illumina_circulating_strains]
+
+# the programs of published_tools_comparison, from the root of the data tree
+tools:
+  nextclade_dataset: tools/nextclade_datasets/iav-h5-ha-all-clades_2026-04-14--11-55-23Z
+  avian_flu: tools/avian-flu
+
+# the reads whose first 100 flucut -D is run on (step anchors), from the
+# root of the data tree: it lists the references without an anchor
+anchors_reads: datasets/simulated_illumina_influenza_a/readsets/il15_h3n2_n20000_r151/reads_1.fastq.gz
+
+# a value of flucut counts as a call with these verdicts; a value with
+# another verdict (too few reads) is counted apart
+reported_verdicts: [firm, confirm]
+
+# The samples of the timing (step timing): Nanopore samples of different
+# size (126,000 to 838,000 reads) and Illumina samples of 20,000 and of
+# 5,000 pairs
+timing:
+  inhouse_nanopore:
+    - 20230605_Influenza_Run_11_porechop/barcode38
+    - 20240910_Influenza_Run_31_R10/barcode04
+    - 20241203_Influenza_Run_36_R10/barcode17
+    - 20251217_Influenza_Run_48_R10/barcode18
+    - 20251031_Influenza_Run_39_R10/barcode16
+  simulated_illumina_influenza_a:
+    - il15_h3n2_n20000_r151
+    - ca16_h3n8_n20000_r151
+    - gd14_h5n6_n20000_r151
+  simulated_illumina_circulating_strains:
+    - h5n1_2025_n5000_r151
+    - h1n1pdm_2025_n5000_r151
+    - h3n2_2025_n5000_r151
