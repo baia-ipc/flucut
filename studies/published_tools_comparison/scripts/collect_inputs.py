@@ -68,12 +68,12 @@ def cleavage_row(sample, group):
 
 def sample_row(sample, group, found):
   s = group["sample"]
-  reads = s.get("subtype_reads", {})
+  reads = s.get("subtype_reads") or {}
   missing = [n for n, seq in found.items() if seq is None]
   return {"sample": sample, "key": sample_key(sample),
           "flucut_subtype": s["subtype"],
-          "flucut_ha": reads.get("ha", {}).get("leading", ""),
-          "flucut_na": reads.get("na", {}).get("leading", ""),
+          "flucut_ha": (reads.get("ha") or {}).get("leading", ""),
+          "flucut_na": (reads.get("na") or {}).get("leading", ""),
           "segments": len(found) - len(missing),
           "missing": ",".join(map(str, missing))}
 
