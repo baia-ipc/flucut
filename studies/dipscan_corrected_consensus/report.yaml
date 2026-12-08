@@ -1,0 +1,57 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+title: DIPScan-corrected consensus
+tiles:
+- label: samples
+  table: results/tables/comparison_samples.tsv
+  value: count
+- label: columns changed by DIPScan
+  table: results/tables/comparison_samples.tsv
+  value: sum:changed_dipscan
+- label: columns changed by the reads without the deletion category
+  table: results/tables/comparison_samples.tsv
+  value: sum:changed_irma_after
+sections:
+- title: Scores against the truth
+  text: simulated reads only
+  tables:
+  - results/tables/scores_summary.tsv
+  - results/tables/by_sample.tsv
+  table_captions:
+    results/tables/scores_summary.tsv: Consensus of each arm against the simulated genome, by arm and mixture band (share of the reads from the genome with the deletion). One row is one arm and band, with the samples, those whose consensus carries the deletion, the DI-specific substitutions kept, masked as N, given as a mixed code, corrected to the full base or other, and the errors in the segment with the deletion.
+    results/tables/by_sample.tsv: One row is one sample, with the main measures of each arm side by side.
+  plots:
+  - table: results/tables/scores_summary.tsv
+    x: arm
+    y:
+    - errors
+    - n
+    where: band=10-40%
+    title: errors and N by arm
+    caption: Errors against the simulated genome and N in the segment with the deletion, summed over the samples with 10 to 40% of the reads from the deletion genome, by arm.
+- title: The three consensus sequences compared
+  text: column by column, on the columns of irma_before
+  tables:
+  - results/tables/comparison_samples.tsv
+  - results/tables/comparison_segments.tsv
+  - results/tables/dipscan_segments.tsv
+  - results/tables/labels_vs_consensus.tsv
+  table_captions:
+    results/tables/comparison_samples.tsv: Columns where the consensus of an arm differs from that of irma_before, summed over the segments of each sample, and the columns where the two arms agree (both_same) or not.
+    results/tables/comparison_segments.tsv: The same, one row per sample and segment.
+    results/tables/dipscan_segments.tsv: The segments DIPScan corrected, with their length and N count before and after.
+    results/tables/labels_vs_consensus.tsv: Real reads, per sample, segment and arm, the deletions of 150 bases or more in the consensus, and how many match a breakpoint pair DIPScan published, with the curators' flag.
+  plots:
+  - table: results/tables/comparison_samples.tsv
+    x: sample
+    y:
+    - changed_dipscan
+    - changed_irma_after
+    title: columns changed against irma_before
+    caption: Columns where the consensus of DIPScan and that of IRMA on the reads without the deletion category differ from the IRMA consensus of the raw reads, by sample.
+- title: Failures and time
+  tables:
+  - results/tables/failures.tsv
+  - results/tables/timings.tsv
+  table_captions:
+    results/tables/failures.tsv: Samples a step failed on, with the reason.
+    results/tables/timings.tsv: Start, end and seconds of each step of the run.

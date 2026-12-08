@@ -1,0 +1,24 @@
+name: public_illumina_runs
+description: >-
+  Seven public paired Illumina runs of influenza on which DIPScan can
+  correct a consensus: four B/Victoria runs of routine surveillance
+  (BioProject PRJNA1426172, the real samples of the DIPScan study, with
+  its curators' deletion labels and DIPScan's breakpoints) and three
+  H1N1 and H3N2 runs of other laboratories whose IRMA runs exist. There is
+  no truth: the consensus sequences are compared with each other and with
+  the labels.
+virus: B
+samples: samples.tsv
+resources:
+  # per sample and segment: the curators' deletion flag and DIPScan's
+  # published breakpoints (of the four surveillance runs)
+  labels: code/datasets/dipscan_surveillance_runs/real_sample_segments.tsv
+tools:
+  # IRMA 1.4.0
+  irma: /home/virology/users/jurre/software/irma-v1.4.0/flu-amd/IRMA
+  # DIPScan, commit 2c02213, and this machine's settings for it
+  dipscan: tools/dipscan/dipscan
+  dipscan_config: tools/dipscan/local.config
+  # Nextflow, and a Java of version 17 or later for it
+  nextflow: /home/baia/users/giorgio/software/bin/nextflow
+  java_home: /usr/lib/jvm/java-21-openjdk-amd64

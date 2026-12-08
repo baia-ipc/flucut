@@ -1,0 +1,25 @@
+name: simulated_illumina_deletions
+description: >-
+  Simulated paired Illumina reads of influenza with an internal deletion:
+  11 genomes (8 influenza A, 3 B/Victoria) of the DIPScan simulations (Da
+  Silva et al., PLoS Comput Biol 2026), each mixed with the same genome
+  carrying one internal deletion and 1 to 10 substitutions in ten
+  proportions (0 to 90% of the reads from the deletion genome), 50,000
+  read pairs per sample: 110 samples. The 11 are the genomes whose
+  deletion is given on the reference genome. The truth is the full genome
+  and the deletion and substitutions of the deletion genome.
+virus: A
+samples: samples.tsv
+resources:
+  # the truth: <genome>.full.fasta and genomes.tsv (segment, deletion and
+  # DI-specific substitutions of each genome)
+  truth_genomes: references/simulated_illumina_deletions/truth/genomes.tsv
+tools:
+  # IRMA 1.4.0
+  irma: /home/virology/users/jurre/software/irma-v1.4.0/flu-amd/IRMA
+  # DIPScan, commit 2c02213, and this machine's settings for it
+  dipscan: tools/dipscan/dipscan
+  dipscan_config: tools/dipscan/local.config
+  # Nextflow, and a Java of version 17 or later for it
+  nextflow: /home/baia/users/giorgio/software/bin/nextflow
+  java_home: /usr/lib/jvm/java-21-openjdk-amd64

@@ -1,0 +1,13 @@
+# What is run: IRMA's module, the options of flucut, the processors of
+# DIPScan.
+
+# IRMA's module for paired Illumina reads of influenza A and B
+irma_module: FLU
+# keep IRMA's intermediate files (large; nothing here reads them)
+keep_irma_intermediate: false
+
+# flucut on the paired reads: the reads of each category apart, the
+# reads with an internal deletion written whole
+flucut_options: -p illumina --by-category --deletions keep
+# the category of flucut left out of the reads of the arm irma_after
+left_out_category: deletion
