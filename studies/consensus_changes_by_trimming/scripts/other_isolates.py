@@ -6,7 +6,10 @@ other runs of the dataset and, if the dataset has one, to the complete
 genome of its resource complete_genome; the base aligned to the examined
 position is written for each, next to the base of the untrimmed and the
 trimmed consensus. A "-" is a deletion in the alignment; NA: the
-dataset has no complete genome.
+dataset has no complete genome, or no other isolate. Only runs whose
+records are those of the isolate count as isolates: a run whose sample
+column `records` is `consensus` (the records are its own consensus) is
+neither compared nor used.
 
 Usage: python3 other_isolates.py results/consensus_differences.tsv
 """
@@ -41,9 +44,15 @@ def base_in(other, record, p):
   return "NA"
 
 
+def has_isolate(run):
+  """Whether the run's records are those of its isolate, not its own
+  consensus."""
+  return tr.sample_value(run, "records", "isolate") != "consensus"
+
+
 def main():
   genomes = {}
-  for run in tr.runs():
+  for run in filter(has_isolate, tr.runs()):
     genomes[run] = {segment(r.description): (r.id, str(r.seq).upper())
                     for r in SeqIO.parse(tr.isolate_fasta(run), "fasta")}
   complete = tr.optional_resource("complete_genome")
@@ -59,6 +68,8 @@ def main():
     if e["type"] != "sub":
       continue
     run, p = e["run"], int(e["position"])
+    if run not in genomes:
+      continue
     seg = next(s for s, (a, _) in genomes[run].items()
                if a == e["record"])
     untr = first_sequence(tr.irma_fasta(run, tr.UNTRIMMED, e["segment"]))
@@ -66,14 +77,15 @@ def main():
     at = trimmed_position(untr, trim, p - 1)
     t = e["trimmed_base"]
     if at is None:     # the position is deleted in the trimmed consensus
-      others = ["NA" for r in tr.runs() if r != run]
+      others = ["NA" for r in genomes if r != run]
       qb, ok1 = "NA", "NA"
     else:
       q = at + 1
       others = [base_in(genomes[r][seg][1], trim, q)
-                for r in tr.runs() if r != run]
+                for r in genomes if r != run]
       qb = base_in(ref[seg][1], trim, q) if seg in ref else "NA"
-      ok1 = "yes" if all(b == t for b in others) else "no"
+      ok1 = "NA" if not others else \
+          "yes" if all(b == t for b in others) else "no"
     ok2 = "NA" if qb == "NA" else "yes" if qb == t else "no"
     print("\t".join(map(str, [run, e["segment"], p, e["record_base"],
                               e["untrimmed_base"], e["trimmed_base"],

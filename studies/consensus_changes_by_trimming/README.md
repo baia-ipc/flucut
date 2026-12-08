@@ -59,6 +59,7 @@ windows, the primer's tail and the thresholds of the whole-genome scan.
 | `sample` | the run |
 | `isolate_path` | the records the reads are mapped to (coding sequences, one per segment, `segment <n>` in the title): the GenBank records of the isolate, or the consensus of the untrimmed reads |
 | `trimmings_dir` | for `untrimmed` and each arm: `<arm>.fastq.gz`, `<arm>.bam` (the reads mapped to the isolate's records, indexed) and `irma_<arm>/` (IRMA, with `A_<gene>.fasta` or `B_<gene>.fasta`); for the flucut arms also `<arm>/flucut_summary.json` |
+| `records` | optional: `consensus` if the records are the run's own consensus (`isolate`, the default, if they are the isolate's) |
 | `<arm>_fastq_path`, `<arm>_bam_path`, `<arm>_irma_dir`, `<arm>_summary_path` | instead of `trimmings_dir`, or beside it: the file itself, for `untrimmed` and each arm; a column wins over the layout of `trimmings_dir` |
 
 and the resources:
@@ -95,8 +96,10 @@ the untrimmed reads is the record: the reads of every arm are mapped to
 it (the amended consensus is masked to N where the depth is low, and
 cannot serve). The consensus of the untrimmed reads is then at distance 0
 from its own record, so `consensus_vs_record.tsv` shows only how far the
-trimmed consensus has moved; there are no other isolates, so
-`other_isolates.tsv` is `NA`; and the sites flucut reports are put on the
+trimmed consensus has moved; the runs whose column `records` is
+`consensus` are not compared with other genomes (without runs that have
+deposited records, `other_isolates.tsv` is empty and the summary says
+`NA`); and the sites flucut reports are put on the
 record by locating their probe in it. A dataset says which it gives by
 `isolate_path` (see `code/datasets/public_runs_consensus_changes`).
 

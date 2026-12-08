@@ -118,3 +118,9 @@ def test_counts_of_changes():
   assert (c["primer_base_positions"], c["flucut_site_positions"]) == (1, 1)
   assert (c["missense_changes"], c["ha_residue_351_positions"]) == (1, 1)
   assert change_counts.counts(["r3"], diffs, summary, 12)["runs"] == 1
+
+
+def test_a_run_with_consensus_records_is_not_an_isolate(monkeypatch):
+  rows = {"r1": {"records": "consensus"}, "r2": {}, "r3": {"records": "isolate"}}
+  monkeypatch.setattr(tr, "_sample", lambda run: rows[run])
+  assert [other_isolates.has_isolate(r) for r in rows] == [False, True, True]

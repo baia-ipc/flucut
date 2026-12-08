@@ -18,8 +18,9 @@ positions are those of the untrimmed consensus. Two things follow:
   record, and the consensus of the trimmed reads is as far from it as the
   trimming moves it;
 - the evidence of the other genomes (`other_isolates.tsv`) is limited to
-  the runs of this dataset that have deposited records: none of them, so
-  that table says `NA`.
+  the runs that have deposited records, which are compared with each
+  other. None of these runs has any (`records` is `consensus` for all of
+  them), so that table is empty and `summary_by_position.tsv` says `NA`.
 
 Without a flucut arm on the coordinates of the records, the classes flucut
 gives the reads at each position (`flucut_site_reads.tsv`) and the primer
@@ -58,6 +59,7 @@ The flucut builds of the runs are in
 | `reads_1`, `reads_2` | the reads as downloaded |
 | `flucut_dir` | what flucut wrote |
 | `isolate_path` | the records of the run (its consensus on the untrimmed reads) |
+| `records` | `consensus`: the records are the run's own consensus |
 | `untrimmed_irma_dir`, `flucut_irma_dir` | IRMA on the untrimmed reads and on the reads of flucut |
 | `untrimmed_bam_path`, `flucut_bam_path` | the reads of each arm mapped to the records |
 | `flucut_summary_path` | flucut's summary of the run |
