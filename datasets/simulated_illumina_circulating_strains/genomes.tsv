@@ -1,0 +1,4 @@
+label	subtype	source	description
+h5n1_2025	H5N1	references/simulated_far_near_genomes/near/genome.fasta	the near genome of simulated_far_near_genomes: an H5N1 virus of Cambodia sequenced in 2025 (SRR36760543)
+h1n1pdm_2025	H1N1	processed/IRMA/raw/public_runs/SRR37299015/amended_consensus	an H1N1pdm virus sequenced in 2025 (SRR37299015): the IRMA consensus of its raw reads
+h3n2_2025	H3N2	processed/IRMA/raw/public_runs/SRR37299323/amended_consensus	an H3N2 virus sequenced in 2025 (SRR37299323): the IRMA consensus of its raw reads

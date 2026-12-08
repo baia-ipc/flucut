@@ -1,0 +1,12 @@
+name: simulated_illumina_circulating_strains
+description: >-
+  Illumina read pairs (ReSeq) of the multisegment RT-PCR of three influenza
+  A genomes of recent viruses (an H5N1, an H1N1pdm and an H3N2 of 2025),
+  with the origin of every pair known: each genome at 20,000 pairs, at
+  1,000 and 5,000 pairs and at read lengths 75, 100 and 150. To see which
+  markers flucut reads in the strains that circulate today. This sheet runs
+  flucut with the IRMA seed panel (-r; run it from the root of the data
+  tree); dataset.yaml runs the same reads with flucut's built-in
+  references.
+virus: A
+samples: samples_irma_panel.tsv

@@ -46,7 +46,10 @@ and optionally `reads_2`, `flucut_options` and, for a mixture,
 `minor_genome`, `minor_genome_path`, `minor_subtype`, `minor_fraction`.
 `settings.yaml` gives the number of pairs and the read length of the base
 samples. The datasets of this evaluation are
-`code/datasets/simulated_illumina_influenza_a/` and `..._b/`.
+`code/datasets/simulated_illumina_influenza_a/`, `..._b/` and
+`simulated_illumina_circulating_strains/` (three genomes of 2025; a second
+sheet of it runs flucut with the IRMA seed panel, `-r`, from the root of
+the data tree).
 
 ## Results
 
