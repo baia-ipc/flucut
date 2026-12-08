@@ -10,8 +10,8 @@ after) is made by the arm. Usage:
   attribute_changes.py --samples <samples.tsv> --pair <pair>
       --internal-priming <arm> --deletion-cutting <arm> --out <dir>
 
-<samples.tsv> has the columns sample and consensus_dir (the directory of
-the default run's tables; the arms' tables are in the directories of the
+<samples.tsv> has two columns without a header: the sample and
+consensus_dir (the directory of the default run's tables; the arms' tables are in the directories of the
 same name with the arm in place of `default`, see arm_dir()). Writes to
 <dir>: attributed_changes.tsv (a row for each change of the default run),
 arm_only_changes.tsv (the changes of an arm the default run does not make).
@@ -104,8 +104,11 @@ def attribute(default, priming, deletions):
 
 
 def read_samples(path):
+  """The samples of <path>: two tab-separated columns without a header,
+  the sample and the directory of its tables (as run.sh writes them)."""
   with open(path, newline="") as handle:
-    return list(csv.DictReader(handle, delimiter="\t"))
+    return [{"sample": r[0], "consensus_dir": r[1]}
+            for r in csv.reader(handle, delimiter="\t") if r]
 
 
 def write(path, rows, columns):
