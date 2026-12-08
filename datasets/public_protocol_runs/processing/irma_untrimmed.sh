@@ -29,6 +29,18 @@ fields() {
 }
 undash() { [ "$1" = "-" ] && echo "" || echo "$1"; }
 
+# a column the script needs must be in the sheet: without it awk reads a
+# whole row in its place and every later field of the row shifts
+check_columns() {
+  awk -F'\t' -v want="$1" '
+    NR == 1 { n = split(want, w, ",")
+              for (i = 1; i <= NF; i++) h[$i] = 1
+              for (i = 1; i <= n; i++) if (!(w[i] in h)) m = m " " w[i]
+              if (m != "") { print "the sheet lacks the column(s)" m > "/dev/stderr"; exit 1 }
+              exit 0 }' "$SHEET"
+}
+check_columns sample,platform,reads_1,reads_2,irma_untrimmed_dir || exit 1
+
 # IRMA moves its finished project into place at the end. The move is made
 # from the directory it is given the output name in, so the output is
 # named there and the read files are given absolutely; a relative output
