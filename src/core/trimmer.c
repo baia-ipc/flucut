@@ -52,7 +52,7 @@ trimmer_t* trimmer_new(const trimmer_config_t *config) {
   /* every reference allowed until a sample restricts them */
   self->cleavage = cleavage_anchors_chosen(config->cleavage, NULL, NULL);
   if (config->read_markers)
-    marker_anchors_chosen(config->markers, NULL, NULL, self->markers);
+    marker_anchors_chosen(config->markers, NULL, NULL, NULL, self->markers);
   self->refs = NULL;
   if (config->references != NULL) {
     assert(config->index != NULL);
@@ -90,6 +90,7 @@ void trimmer_restrict_references(trimmer_t *self,
                                            chosen);
   if (self->config->read_markers)
     marker_anchors_chosen(self->config->markers, allowed, chosen,
+                          reference_selection_votes(selection),
                           self->markers);
 }
 

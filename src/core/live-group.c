@@ -90,6 +90,7 @@ void live_group_init(live_group_t *st, const options_t *opts,
   st->references_chosen = false;   /* from its first file (process_file) */
   st->allowed = NULL;
   st->chosen = NULL;
+  st->votes = NULL;
   st->virus = VIRUS_SET_BOTH;
   if (opts->resume)
     load_state(opts, st, logger);
@@ -106,5 +107,6 @@ void live_group_free(live_group_t *st) {
   read_outputs_delete(st->output);
   free(st->allowed);
   free(st->chosen);
+  free(st->votes);
   free(st->name);
 }

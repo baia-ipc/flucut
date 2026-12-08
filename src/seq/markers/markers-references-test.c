@@ -39,7 +39,7 @@ static void test_sibling_references(void) {
   marker_anchors_t *anchors = marker_anchors_new(&fa, ix, 0.2, NULL);
   const bool chosen_refs[3] = {true, false, false};
   const marker_reference_t *chosen[MARKER_N_MARKERS];
-  marker_anchors_chosen(anchors, NULL, chosen_refs, chosen);
+  marker_anchors_chosen(anchors, NULL, chosen_refs, NULL, chosen);
   test_assert(chosen[MARKER_PB2_627] == marker_anchors_of(anchors, 0,
                                                           MARKER_PB2_627));
   test_assert(marker_anchors_of(anchors, 1, MARKER_PB2_627) != NULL);
@@ -48,7 +48,7 @@ static void test_sibling_references(void) {
      allowed */
   const bool second_refs[3] = {false, true, false};
   const marker_reference_t *second[MARKER_N_MARKERS];
-  marker_anchors_chosen(anchors, NULL, second_refs, second);
+  marker_anchors_chosen(anchors, NULL, second_refs, NULL, second);
   test_assert(second[MARKER_PB2_627] == marker_anchors_of(anchors, 1,
                                                           MARKER_PB2_627));
   /* a read carrying E, placed on the second reference */
@@ -78,6 +78,91 @@ static void test_sibling_references(void) {
   reference_index_delete(ix);
 }
 
+/* a reference chosen without the anchor of a marker, alone allowed for
+   its segment: the marker is read with the anchor of the reference of
+   the segment which has it and the most votes */
+static void test_anchor_of_another_reference(void) {
+  static char shifted[512], broken[512];
+  char prefix[151];
+  for (size_t i = 0; i < 150; i++)
+    prefix[i] = "ACGT"[(i * 7 + i / 5) % 4];
+  prefix[150] = '\0';
+  snprintf(shifted, sizeof(shifted), "%s%s", prefix, PB2_627K);
+  snprintf(broken, sizeof(broken), "%s%s%s", PB2_HEAD "GAA",
+           "GCTGCTGCTGCTGCTGCTGCTGCT", PB2_TAIL);
+  const char *seqs[3] = {broken, PB2_627E, shifted};
+  fasta_record_t recs[3];
+  for (size_t i = 0; i < 3; i++)
+    recs[i] = (fasta_record_t){(char *)"ref", (char *)DESC_PB2,
+                               (char *)seqs[i], strlen(seqs[i])};
+  fasta_t fa = {recs, 3};
+  reference_index_t *ix = reference_index_new(&fa);
+  marker_anchors_t *anchors = marker_anchors_new(&fa, ix, 0.2, NULL);
+  const bool allowed[3] = {true, false, false};
+  const bool chosen_refs[3] = {true, false, false};
+  const size_t votes[3] = {90, 3, 7};
+  const marker_reference_t *chosen[MARKER_N_MARKERS];
+  marker_anchors_chosen(anchors, allowed, chosen_refs, votes, chosen);
+  test_assert(chosen[MARKER_PB2_627] == marker_anchors_of(anchors, 2,
+                                                          MARKER_PB2_627));
+  /* without votes, the first one which has it */
+  marker_anchors_chosen(anchors, allowed, chosen_refs, NULL, chosen);
+  test_assert(chosen[MARKER_PB2_627] == marker_anchors_of(anchors, 1,
+                                                          MARKER_PB2_627));
+  /* no reference chosen for the segment: none */
+  const bool none[3] = {false, false, false};
+  marker_anchors_chosen(anchors, allowed, none, votes, chosen);
+  test_assert(chosen[MARKER_PB2_627] == NULL);
+  marker_anchors_delete(anchors);
+  reference_index_delete(ix);
+}
+
+/* the anchor taken from another reference is of the type of influenza
+   of the reference chosen: an A reference takes that of an A one, a B
+   reference that of a B one and never that of an A one */
+static void test_anchor_of_the_same_type(void) {
+  static char shifted[512], broken[512];
+  char prefix[151];
+  for (size_t i = 0; i < 150; i++)
+    prefix[i] = "ACGT"[(i * 7 + i / 5) % 4];
+  prefix[150] = '\0';
+  snprintf(shifted, sizeof(shifted), "%s%s", prefix, PB2_627K);
+  snprintf(broken, sizeof(broken), "%s%s%s", PB2_HEAD "GAA",
+           "GCTGCTGCTGCTGCTGCTGCTGCT", PB2_TAIL);
+  /* A without the anchor, A with it, B without it, B with it */
+  const char *seqs[4] = {broken, PB2_627E, broken, shifted};
+  const char *descs[4] = {DESC_PB2, DESC_PB2, DESC_PB2_B, DESC_PB2_B};
+  fasta_record_t recs[4];
+  for (size_t i = 0; i < 4; i++)
+    recs[i] = (fasta_record_t){(char *)"ref", (char *)descs[i],
+                               (char *)seqs[i], strlen(seqs[i])};
+  const size_t votes[4] = {90, 3, 80, 50};
+  const marker_reference_t *chosen[MARKER_N_MARKERS];
+  fasta_t fa = {recs, 4};
+  reference_index_t *ix = reference_index_new(&fa);
+  marker_anchors_t *anchors = marker_anchors_new(&fa, ix, 0.2, NULL);
+  /* A chosen: the A reference, though the B one has more votes */
+  const bool a[4] = {true, false, false, false};
+  marker_anchors_chosen(anchors, a, a, votes, chosen);
+  test_assert(chosen[MARKER_PB2_627] == marker_anchors_of(anchors, 1,
+                                                          MARKER_PB2_627));
+  /* B chosen: the B reference */
+  const bool b[4] = {false, false, true, false};
+  marker_anchors_chosen(anchors, b, b, votes, chosen);
+  test_assert(chosen[MARKER_PB2_627] == marker_anchors_of(anchors, 3,
+                                                          MARKER_PB2_627));
+  marker_anchors_delete(anchors);
+  reference_index_delete(ix);
+  /* B chosen, no B reference with the anchor: none, not the A one */
+  fasta_t fa3 = {recs, 3};
+  ix = reference_index_new(&fa3);
+  anchors = marker_anchors_new(&fa3, ix, 0.2, NULL);
+  test_assert(marker_anchors_of(anchors, 1, MARKER_PB2_627) != NULL);
+  marker_anchors_chosen(anchors, b, b, votes, chosen);
+  test_assert(chosen[MARKER_PB2_627] == NULL);
+  marker_anchors_delete(anchors);
+  reference_index_delete(ix);
+}
 
 static void test_cleavage_references(void) {
   /* the second HA reference is the one chosen, though the first comes
@@ -128,5 +213,7 @@ static void test_cleavage_references(void) {
 
 void markers_references_test(void) {
   test_sibling_references();
+  test_anchor_of_another_reference();
+  test_anchor_of_the_same_type();
   test_cleavage_references();
 }

@@ -34,6 +34,9 @@ typedef struct {
   bool *allowed;
   /* (and whether each is the one chosen for its segment) */
   bool *chosen;
+  /* (and the votes of each in the choice; NULL: not known, as for a
+     group resumed) */
+  size_t *votes;
   /* the types of influenza of those references: the primers searched
      in its reads (see auto_settings_reference_types) */
   virus_set_t virus;

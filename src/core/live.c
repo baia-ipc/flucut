@@ -155,7 +155,7 @@ static void choose_group_references(live_t *w, live_group_t *st,
   }
   subtype_reads_t subtype_reads;
   st->allowed = auto_settings_choose_references(w->config, first,
-      &st->virus, &subtype_reads, &st->chosen, w->logger);
+      &st->virus, &subtype_reads, &st->chosen, &st->votes, w->logger);
   if (!resumed) {
     counter_set_subtype_reads(st->counts, &subtype_reads);
     counter_add_chosen_references(st->counts, st->chosen);
@@ -184,7 +184,8 @@ static void process_file(live_t *w, live_group_t *st, const char *path,
     choose_group_references(w, st, path);
   /* (built once for the workers, which share it) */
   reference_selection_t *previous = w->selection;
-  w->selection = reference_selection_new(w->refs, st->allowed, st->chosen);
+  w->selection = reference_selection_new(w->refs, st->allowed, st->chosen,
+                                         st->votes);
   for (size_t t = 0; t < opts->threads; t++) {
     worker_restrict_references(workers + t, w->selection);
     worker_restrict_virus(workers + t, st->virus);

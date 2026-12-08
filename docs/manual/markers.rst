@@ -122,8 +122,16 @@ residue.
 An anchor is used for a reference only when the peptide occurs exactly
 once in it and the bases of the anchor are found nowhere else in it
 within the errors a read is searched with. Both are checked when a run
-starts; a reference which fails either is named at ``--debug`` and
-simply gives no marker.
+starts; a reference which fails either is named at ``--debug``.
+
+When the reference chosen for a segment has no anchor for a marker, and
+neither has any other reference kept for that segment, flucut reads the
+marker with the anchor, and its positions, of another reference of the
+same segment and the same influenza type (A or B): the one with the most
+votes in the choice of the references. A read placed on a reference
+without the anchor is then searched with that anchor, as a read not
+located. A reference of influenza B never takes the anchor of an
+influenza A reference this way.
 
 Finding the anchor is not enough: the bases beside it have to be the
 bases of that position. A marker is therefore read only from a stretch
@@ -364,9 +372,10 @@ receptor-binding anchor, because their 220-loop lacks the conserved
 tryptophan; some N7 neuraminidases have no oseltamivir anchor, because
 the bases of the anchor are also found, within the errors allowed, on
 the other strand elsewhere in the segment. In neither case does an
-anchor land somewhere else: the marker is simply not reported for a
-sample of that reference. In the influenza B references no anchor of the
-table is found at all.
+anchor land somewhere else: a sample of that reference reads the
+marker with the anchor of another reference of the segment, as above,
+or not at all. In the influenza B references no anchor of the table is
+found at all.
 
 A read which shares none of the residues of the anchor gives no value.
 The margin is wide enough for a strain difference: between any two

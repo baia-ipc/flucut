@@ -178,14 +178,21 @@ marker_anchors_t* marker_anchors_new(const fasta_t *references,
    <out>, which must have room for MARKER_N_MARKERS pointers, is filled
    with the anchors of the reference <chosen> for the segment of each
    marker (NULL: none chosen) where it has them, else with those of the
-   first allowed reference of that segment which has them, or NULL
-   where there is none. The value and the anchor residues of the
-   reference reported for the marker are those of <out>; each read is
-   searched with the anchors of the reference it is placed on (see
-   marker_anchors_of()).
+   first allowed reference of that segment which has them. Where no
+   allowed reference of a segment with a chosen reference has them,
+   <out> takes those of the reference of the segment, allowed or not, of
+   the type of influenza of the reference chosen, which has them and the
+   most <votes> (one value for each reference; NULL: the first one), so
+   that a marker is not lost because the reference chosen has no anchor
+   for it; NULL where the segment has no such reference. The value and
+   the anchor residues of the reference reported for the marker are
+   those of <out>; each read is searched with the anchors of the
+   reference it is placed on (see marker_anchors_of()), or with those of
+   <out> if it has none.
 */
 void marker_anchors_chosen(const marker_anchors_t *self, const bool *allowed,
-    const bool *chosen, const marker_reference_t **out);
+    const bool *chosen, const size_t *votes,
+    const marker_reference_t **out);
 
 /* The anchors of <marker> in the reference <ref>, NULL if it has none
    (or <self> is NULL) */

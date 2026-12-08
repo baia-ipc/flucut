@@ -88,7 +88,7 @@ static void test_anchors(void) {
   /* the three markers whose anchors are in these three references */
   test_eq_size(marker_anchors_n(anchors), 3);
   const marker_reference_t *chosen[MARKER_N_MARKERS];
-  marker_anchors_chosen(anchors, NULL, NULL, chosen);
+  marker_anchors_chosen(anchors, NULL, NULL, NULL, chosen);
   test_assert(chosen[MARKER_PB2_627] != NULL);
   test_assert(chosen[MARKER_NS1_TAIL] != NULL);
   test_assert(chosen[MARKER_NA_STALK] != NULL);
@@ -103,7 +103,7 @@ static void test_anchors(void) {
   test_eq_str(chosen[MARKER_NA_STALK]->value, "54");
   /* only the references allowed are used */
   bool allowed[N_SEQS] = { false, true, true };
-  marker_anchors_chosen(anchors, allowed, NULL, chosen);
+  marker_anchors_chosen(anchors, allowed, NULL, NULL, chosen);
   test_assert(chosen[MARKER_PB2_627] == NULL);
   test_assert(chosen[MARKER_NS1_TAIL] != NULL);
   marker_anchors_delete(anchors);
@@ -141,7 +141,7 @@ static void test_reads(void) {
   reference_index_t *ix = reference_index_new(fa);
   marker_anchors_t *anchors = marker_anchors_new(fa, ix, 0.2, NULL);
   const marker_reference_t *chosen[MARKER_N_MARKERS];
-  marker_anchors_chosen(anchors, NULL, NULL, chosen);
+  marker_anchors_chosen(anchors, NULL, NULL, NULL, chosen);
   marker_counts_t c;
   marker_counts_clear(&c);
   /* 45 reads carrying the residue of the reference and 5 carrying the

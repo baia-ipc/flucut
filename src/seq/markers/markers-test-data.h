@@ -46,9 +46,13 @@
 #define NA_NO_FIRST_ANCHOR "GCTGCTGCTGCTGCTGCTGCTGCT" NA_STALK_SHORT \
                            NA_HEAD_DIFFERENT NA_TAIL
 
-/* the descriptions of the references (segments 1, 8 and 6) */
+/* the descriptions of the references (segments 1, 8 and 6; PB2 also of
+   influenza B) */
 #define DESC_PB2 \
   "Influenza A virus (A/test/2020(H5N1)) segment 1 polymerase PB2 (PB2) " \
+  "gene, complete cds"
+#define DESC_PB2_B \
+  "Influenza B virus (B/test/2020) segment 2 polymerase PB2 (PB2) " \
   "gene, complete cds"
 #define DESC_NS \
   "Influenza A virus (A/test/2020(H5N1)) segment 8 nonstructural protein " \

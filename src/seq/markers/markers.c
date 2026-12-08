@@ -6,6 +6,7 @@
 #include <string.h>
 #include "alloc.h"
 #include "codons.h"
+#include "virus.h"
 /* the table of the markers, written by the build from
    metadata/markers.yaml (scripts/markers-table.awk) */
 #define MARKERS_TABLE_DEFINE
@@ -96,6 +97,7 @@ struct marker_anchors_t {
   /* one row of MARKER_N_MARKERS per reference */
   marker_reference_t *refs;
   int *segment;            /* by reference: its segment (-1: none) */
+  virus_type_t *type;      /* by reference: its type of influenza */
 };
 
 static marker_reference_t* row(const marker_anchors_t *self, size_t ref) {
@@ -261,6 +263,7 @@ marker_anchors_t* marker_anchors_new(const fasta_t *references,
   XCALLOC(self->refs, self->n_refs * MARKER_N_MARKERS,
           sizeof(marker_reference_t));
   XCALLOC(self->segment, self->n_refs, sizeof(int));
+  XCALLOC(self->type, self->n_refs, sizeof(virus_type_t));
   size_t longest = 0;
   for (size_t r = 0; r < self->n_refs; r++)
     if (references->records[r].seq_len > longest)
@@ -271,6 +274,8 @@ marker_anchors_t* marker_anchors_new(const fasta_t *references,
     const fasta_record_t *rec = references->records + r;
     int segment = reference_index_segment(index, r);
     self->segment[r] = segment;
+    self->type[r] = rec->description == NULL ? VIRUS_A :
+                    virus_type_of_description(rec->description);
     marker_reference_t *refs = row(self, r);
     for (size_t m = 0; m < MARKER_N_MARKERS; m++) {
       if (segment < 0 || (size_t)segment != marker_def(m)->segment)
@@ -297,6 +302,7 @@ void marker_anchors_delete(marker_anchors_t *self) {
     return;
   free(self->refs);
   free(self->segment);
+  free(self->type);
   free(self);
 }
 
@@ -313,8 +319,38 @@ static void take_anchors(const marker_anchors_t *self, size_t r,
       out[m] = refs + m;
 }
 
+/* the types of influenza of the references chosen for the segment of
+   the marker <m> (0: none chosen) */
+static virus_set_t segment_chosen_types(const marker_anchors_t *self,
+    const bool *chosen, size_t m) {
+  virus_set_t types = 0;
+  for (size_t r = 0; r < self->n_refs; r++)
+    if (chosen[r] && marker_anchors_on_segment(self, r, m))
+      types |= VIRUS_SET_OF(self->type[r]);
+  return types;
+}
+
+/* fill the empty slot of the marker <m> in <out> with the anchors of the
+   reference of its segment and of one of the <types> which has them and
+   the most <votes> (NULL: the first one) */
+static void take_most_voted(const marker_anchors_t *self,
+    const size_t *votes, virus_set_t types, size_t m,
+    const marker_reference_t **out) {
+  size_t best = self->n_refs;
+  for (size_t r = 0; r < self->n_refs; r++) {
+    if (!row(self, r)[m].found || !virus_set_has(types, self->type[r]))
+      continue;
+    if (best == self->n_refs ||
+        (votes != NULL && votes[r] > votes[best]))
+      best = r;
+  }
+  if (best < self->n_refs)
+    out[m] = row(self, best) + m;
+}
+
 void marker_anchors_chosen(const marker_anchors_t *self, const bool *allowed,
-    const bool *chosen, const marker_reference_t **out) {
+    const bool *chosen, const size_t *votes,
+    const marker_reference_t **out) {
   assert(out != NULL);
   for (size_t m = 0; m < MARKER_N_MARKERS; m++)
     out[m] = NULL;
@@ -327,6 +363,17 @@ void marker_anchors_chosen(const marker_anchors_t *self, const bool *allowed,
   for (size_t r = 0; r < self->n_refs; r++)
     if (allowed == NULL || allowed[r])
       take_anchors(self, r, out);
+  /* a segment whose references kept have no anchor for a marker: those
+     of another reference of the segment and of the type of the one
+     chosen, the one with the most votes (an influenza B reference never
+     takes the anchor of an influenza A one) */
+  for (size_t m = 0; m < MARKER_N_MARKERS && chosen != NULL; m++) {
+    if (out[m] != NULL)
+      continue;
+    virus_set_t types = segment_chosen_types(self, chosen, m);
+    if (types != 0)
+      take_most_voted(self, votes, types, m, out);
+  }
 }
 
 const marker_reference_t* marker_anchors_of(const marker_anchors_t *self,

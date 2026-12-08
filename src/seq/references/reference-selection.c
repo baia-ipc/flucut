@@ -12,6 +12,8 @@ struct reference_selection_t {
      its segment */
   bool *allowed;
   bool *chosen;
+  /* the votes of each record in the choice (NULL: none) */
+  size_t *votes;
   /* the k-mers of the records used, and the record of each sequence of
      that index (<n_kept> of them) */
   kmer_index_t *kmers;
@@ -20,7 +22,7 @@ struct reference_selection_t {
 };
 
 reference_selection_t* reference_selection_new(const fasta_t *fasta,
-    const bool *allowed, const bool *chosen) {
+    const bool *allowed, const bool *chosen, const size_t *votes) {
   if (allowed == NULL || fasta == NULL || fasta->n_records == 0)
     return NULL;
   size_t n = fasta->n_records;
@@ -31,6 +33,11 @@ reference_selection_t* reference_selection_new(const fasta_t *fasta,
   XCALLOC(self->chosen, n, sizeof(bool));
   if (chosen != NULL)
     memcpy(self->chosen, chosen, sizeof(bool) * n);
+  self->votes = NULL;
+  if (votes != NULL) {
+    XMALLOC(self->votes, sizeof(size_t) * n);
+    memcpy(self->votes, votes, sizeof(size_t) * n);
+  }
   const char **seqs;
   size_t *lens;
   XMALLOC(seqs, sizeof(char *) * n);
@@ -58,6 +65,10 @@ const bool* reference_selection_chosen(const reference_selection_t *self) {
   return self == NULL ? NULL : self->chosen;
 }
 
+const size_t* reference_selection_votes(const reference_selection_t *self) {
+  return self == NULL ? NULL : self->votes;
+}
+
 const kmer_index_t* reference_selection_kmers(
     const reference_selection_t *self) {
   assert(self != NULL);
@@ -76,6 +87,7 @@ void reference_selection_delete(reference_selection_t *self) {
     return;
   free(self->allowed);
   free(self->chosen);
+  free(self->votes);
   kmer_index_delete(self->kmers);
   free(self->kept);
   free(self);

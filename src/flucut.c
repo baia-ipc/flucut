@@ -172,20 +172,22 @@ static void trim_group(const options_t *opts, const trimmer_config_t *config,
     virus_set_t types;
     subtype_reads_t subtype_reads;
     bool *chosen;
+    size_t *votes;
     bool *allowed = auto_settings_choose_references(config, g->files[0],
-        &types, &subtype_reads, &chosen, logger);
+        &types, &subtype_reads, &chosen, &votes, logger);
     counter_set_subtype_reads(counts, &subtype_reads);
     counter_add_chosen_references(counts, chosen);
     log_sample_virus(types, g->name, logger);
     /* (built once for the workers, which share it) */
     selection = reference_selection_new(config->references, allowed,
-                                        chosen);
+                                        chosen, votes);
     for (size_t t = 0; t < opts->threads; t++) {
       worker_restrict_references(workers + t, selection);
       worker_restrict_virus(workers + t, types);
     }
     free(allowed);
     free(chosen);
+    free(votes);
   }
   for (size_t j = 0; j < g->n_files; j++) {
     if (g->n_files > 1)

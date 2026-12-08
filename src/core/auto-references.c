@@ -171,7 +171,7 @@ static virus_set_t votes_virus(const fasta_t *fa, const size_t *votes,
 
 bool* auto_settings_choose_references(const trimmer_config_t *config,
     const char *file, virus_set_t *types, subtype_reads_t *subtype_reads,
-    bool **chosen, Logger *logger) {
+    bool **chosen, size_t **votes_out, Logger *logger) {
   assert(config != NULL);
   assert(file != NULL);
   /* the types of all the references, until the votes say which one the
@@ -184,6 +184,8 @@ bool* auto_settings_choose_references(const trimmer_config_t *config,
     *subtype_reads = of_subtypes;
   if (chosen != NULL)
     *chosen = NULL;
+  if (votes_out != NULL)
+    *votes_out = NULL;
   if (config->index == NULL)
     return NULL;
   const fasta_t *fa = reference_index_fasta(config->index);
@@ -256,14 +258,18 @@ bool* auto_settings_choose_references(const trimmer_config_t *config,
   for (size_t i = 0; i < n_refs; i++)
     if (!allowed[i])
       all = false;
-  free(votes);
   free(segment);
   free(subtype);
   if (all) {
+    free(votes);
     free(allowed);
     free(chosen_refs);
     return NULL;
   }
+  if (votes_out != NULL)
+    *votes_out = votes;
+  else
+    free(votes);
   if (chosen != NULL)
     *chosen = chosen_refs;
   else
