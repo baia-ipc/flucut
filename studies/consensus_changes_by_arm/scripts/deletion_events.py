@@ -16,13 +16,14 @@ list are kept (at least MIN_SUPPORT reads agree on the side with a base); a
 run of consecutive columns with a gap on the same side is one event.
 
 --events: a row for each event, with its kind (`short`: fewer than
-LONG_INDEL = 20 columns, `stretch`: at least that many, `end`: at the end of
-the segment, where one consensus reaches further), the side that has the
+LONG_INDEL = 10 columns, or the limit the dataset file names for the arm;
+`deleted region`: at least that many; `end`: at the end of the segment,
+where one consensus reaches further), the side that has the
 bases (`raw` or `arm`), its length and its first position in the consensus
 of the raw reads (the position before it for an insertion). For the short
 events: the longest run of one base it touches (homopolymer) and whether
-its length is a multiple of three (`in frame`); a stretch has neither (the
-frame of a segment is judged by the longest open reading frame, below).
+its length is a multiple of three (`in frame`); a deleted region has neither
+(the frame of a segment is judged by the longest open reading frame, below).
 
 --frames: for each polymerase segment of influenza A, the length and the
 longest open reading frame of each consensus and the state of each:
@@ -42,6 +43,7 @@ sys.path[:0] = [os.path.join(HERE, "..", "..", "..", "eval-tools",
 
 from sample_runner import consensus_pairs as cp  # noqa: E402
 from sample_runner.consensus_rows import homopolymer  # noqa: E402
+from sample_runner.settings import long_indel_limits  # noqa: E402
 
 from arm_tables import read_samples, write  # noqa: E402
 
@@ -90,7 +92,7 @@ def event_rows(diffs, plain_a, plain_b):
     if not run:
       return
     side = "raw" if run[0]["pos_b"] is None else "arm"
-    kind = {"indel": "short", "long_indel": "stretch",
+    kind = {"indel": "short", "long_indel": "deleted region",
             "length": "end"}[run[0]["kind"]]
     plain, pos = (plain_a, "pos_a") if side == "raw" else (plain_b, "pos_b")
     spots = [d[pos] for d in run if d[pos]]
@@ -152,12 +154,17 @@ def main():
   ap.add_argument("--arm", required=True)
   ap.add_argument("--events", required=True)
   ap.add_argument("--frames", required=True)
+  ap.add_argument("--dataset", help="the dataset file: its long_indel "
+                  "limit of the arm (default: LONG_INDEL)")
   args = ap.parse_args()
+  limit = (long_indel_limits(args.dataset) if args.dataset else {}).get(
+      args.arm, cp.LONG_INDEL)
   events, frames = [], []
   for sample, raw, irma in read_samples(args.samples):
     other = irma.replace("flucut-default", "flucut-" + args.arm)
     for n, gene, virus, (pa, am_a), (pb, am_b), agree in segments(raw, other):
-      diffs = supported(cp.compare_segment(pa, am_a, pb, am_b), *agree)
+      diffs = supported(cp.compare_segment(pa, am_a, pb, am_b, limit),
+                        *agree)
       base = {"sample_id": sample, "segment": n, "gene": gene}
       events += [base | e for e in event_rows(diffs, pa, pb)]
       if virus == "A" and gene in POLYMERASES:

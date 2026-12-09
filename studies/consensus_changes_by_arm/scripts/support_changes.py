@@ -6,7 +6,7 @@ positions without enough reads on one side, class low_depth), for the
 default run and each arm.
 
   support_changes.py --samples <samples.tsv> --pairs <name> ...
-      --numbering <fasta> --out <file>
+      --numbering <fasta> --out <file> [--dataset <dataset.yaml>]
 
 <samples.tsv> has the columns sample, raw, irma (the IRMA runs of the raw
 reads and of the default run, the arms in the directories of the same name
@@ -34,6 +34,7 @@ from sample_runner import coding  # noqa: E402
 from sample_runner import consensus_pairs as cp  # noqa: E402
 from sample_runner.consensus_rows import Side, position_row  # noqa: E402
 from sample_runner.numbering import NumberingSet  # noqa: E402
+from sample_runner.settings import long_indel_limits  # noqa: E402
 
 from attribute_changes import KEEP  # noqa: E402
 
@@ -59,7 +60,8 @@ def load_references(path, numbering):
   return coding.load_references(fasta, names, sites, [], numbering)
 
 
-def positions(raw, other, pair, sample, references):
+def positions(raw, other, pair, sample, references,
+              long_indel=cp.LONG_INDEL):
   """The rows of the positions of one pair that are a base on one side
   and N on the other."""
   run_a, run_b = cp.IrmaRun(raw), cp.IrmaRun(other)
@@ -74,7 +76,8 @@ def positions(raw, other, pair, sample, references):
       continue
     diffs = cp.compare_segment(
         a.plain, "".join(a.amended[i] for i in sorted(a.amended)),
-        b.plain, "".join(b.amended[i] for i in sorted(b.amended)))
+        b.plain, "".join(b.amended[i] for i in sorted(b.amended)),
+        long_indel)
     for d in diffs:
       d["class"] = cp.classify(d, None, None)
     for d in diffs:
@@ -90,7 +93,10 @@ def main():
   ap.add_argument("--pairs", nargs="+", required=True)
   ap.add_argument("--numbering", required=True)
   ap.add_argument("--out", required=True)
+  ap.add_argument("--dataset", help="the dataset file: its long_indel "
+                  "limits of the arms (default: the same for every pair)")
   args = ap.parse_args()
+  limits = long_indel_limits(args.dataset) if args.dataset else {}
   numbering = NumberingSet(args.numbering)
   columns = ["sample_id", "pair"] + [c for c in KEEP if c != "sample_id"]
   out = []
@@ -101,7 +107,8 @@ def main():
           classifier + "/classifier_summary.json" if classifier else chosen,
           numbering)
       for pair in args.pairs:
-        got = positions(raw, arm_irma(irma, pair), pair, sample, references)
+        got = positions(raw, arm_irma(irma, pair), pair, sample,
+                        references, limits.get(pair, cp.LONG_INDEL))
         if got is None:
           print(f"{sample} {pair}: an IRMA run is missing", file=sys.stderr)
           continue

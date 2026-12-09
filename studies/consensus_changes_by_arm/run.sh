@@ -26,7 +26,7 @@
 #               and the reading frame of each polymerase segment in both
 #   counts      results/deletions_*.tsv: what the deletions-only arm
 #               changes, counted by group: positions by where they lie
-#               relative to the stretches, by gene, the stretches, the
+#               relative to the deleted regions, by gene, the deleted regions, the
 #               insertions and deletions, the reading frames, the markers,
 #               the codons and the substituted bases
 #   check       (run apart, on the samples that have the control arm)
@@ -59,7 +59,7 @@ step_support() {
     --pairs "$(settings_get pair)" "$(settings_get internal_priming_arm)" \
     "$(settings_get deletion_cutting_arm)" \
     --numbering "$(dataset_get resources.classifier_reference_panel)" \
-    --out "$OUT/results/support_changes.tsv"
+    --dataset "$DATASET" --out "$OUT/results/support_changes.tsv"
 }
 
 step_attribute() {
@@ -99,7 +99,7 @@ step_events() {
   scripts
   dataset_samples sample,irma_untrimmed_dir,irma_dir > "$OUT/work/irma_runs_events.tsv"
   "$PYTHON" deletion_events.py --samples "$OUT/work/irma_runs_events.tsv" \
-    --arm "$(settings_get deletion_cutting_arm)" \
+    --arm "$(settings_get deletion_cutting_arm)" --dataset "$DATASET" \
     --events "$OUT/results/indel_events.tsv" \
     --frames "$OUT/results/polymerase_frames.tsv"
 }

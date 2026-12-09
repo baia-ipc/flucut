@@ -1,30 +1,31 @@
 #!/usr/bin/env python3
 # (c) 2026 Giorgio Gonnella
 """What an arm changes in the consensus, counted by group: the positions,
-where they lie relative to the stretches the two consensus sequences differ
-by, the insertions and deletions, and the reading frames.
+where they lie relative to the deleted regions (the runs of 10 or more bases
+that one consensus sequence has and the other lacks), the insertions and
+deletions, and the reading frames.
 
   count_events.py --samples <samples.tsv> --groups <label=value> ...
       --arm <arm> --support <support_changes.tsv> --events <events.tsv>
       --frames <frames.tsv> --out <dir>
 
 <samples.tsv>: sample, consensus_dir, group (as run.sh writes it);
-<events.tsv> and <frames.tsv> are written by deletion_events.py (indel_events.tsv, polymerase_frames.tsv). The
-changed positions are the rows of the arm's changes.tsv and its positions
+<events.tsv> and <frames.tsv> are written by deletion_events.py
+(indel_events.tsv, polymerase_frames.tsv). The changed positions are the rows of the arm's changes.tsv and its positions
 that become N (support_changes.py). Writes to <dir>:
 
   deletions_totals.tsv          samples, samples with a change, positions
   deletions_by_location.tsv     positions by class and kind, and by where they
-                                lie: next to a stretch (NEAR columns of it),
-                                elsewhere in a segment with a stretch, in a
+                                lie: next to a deleted region (NEAR columns
+                                of it), elsewhere in a segment with one, in a
                                 segment without one
   deletions_by_gene.tsv         positions, segments and samples by gene
-  deletions_stretches.tsv       the segments with a stretch, by the side that
-                                lacks it
+  deletions_regions.tsv   the segments with a deleted region, by the side
+                                that lacks the bases
   deletions_event_counts.tsv    the insertions and deletions by kind, side,
                                 length class, frame, homopolymer (a run of
                                 HOMOPOLYMER bases or more) and whether the
-                                segment has a stretch
+                                segment has a deleted region
   deletions_frame_counts.tsv    the polymerase segments by the state of their
                                 reading frame in the raw and the arm consensus
 """
@@ -39,7 +40,8 @@ from collections import Counter, defaultdict
 from arm_tables import arm_rows, group_of, read_samples, write
 from table_by_site import read_rows
 
-NEAR = 20            # columns: a position this close to a stretch is next to it
+NEAR = 20            # columns: a position this close to a deleted region
+                     # is next to it
 HOMOPOLYMER = 4      # bases: a run this long is a homopolymer
 LENGTH_CLASSES = [(1, "1-9"), (10, "10-19"), (20, "20-49"), (50, "50-199"),
                   (200, "200 or more")]
@@ -56,8 +58,8 @@ def position(row):
   return int(float(p)) if p else None
 
 
-def stretch_spans(events, kinds=("stretch",)):
-  """{(sample, segment): [(first, last)]} of the stretches (the events of
+def region_spans(events, kinds=("deleted region",)):
+  """{(sample, segment): [(first, last)]} of the deleted regions (the events of
   these kinds), on the consensus of the raw reads: the bases the raw
   consensus has, or the position after which the arm's bases come."""
   spans = defaultdict(list)
@@ -70,16 +72,16 @@ def stretch_spans(events, kinds=("stretch",)):
 
 
 def location(row, spans):
-  """next to a stretch, elsewhere in a segment with a stretch, or in a
+  """next to a deleted region, elsewhere in a segment with one, or in a
   segment without one."""
   mine = spans.get((row["sample_id"], str(row["segment"])))
   if not mine:
-    return "segment without a stretch"
+    return "segment without a deleted region"
   p = position(row)
   if p is not None and any(first - NEAR <= p <= last + NEAR
                            for first, last in mine):
-    return "next to a stretch"
-  return "elsewhere in a segment with a stretch"
+    return "next to a deleted region"
+  return "elsewhere in a segment with a deleted region"
 
 
 def class_name(row):
@@ -113,10 +115,10 @@ def count(rows, keys, label):
                                 "samples": len(smp[k])} for k in sorted(n)]
 
 
-def stretch_table(events, groups):
+def region_table(events, groups):
   seen = {}
   for e in events:
-    if e["kind"] == "stretch":
+    if e["kind"] == "deleted region":
       k = (e["sample_id"], e["segment"], e["gene"], e["side"])
       seen[k] = seen.get(k, 0) + int(e["length"])
   per = defaultdict(list)
@@ -141,8 +143,8 @@ def event_table(events, groups, spans):
         if short else "not applicable"
     key = (groups[e["sample_id"]], e["kind"], e["side"],
            length_class(int(e["length"])), e["frame"] or "not applicable", hp,
-           "with a stretch" if (e["sample_id"], e["segment"]) in spans
-           else "without a stretch")
+           "with a deleted region" if (e["sample_id"], e["segment"]) in spans
+           else "without a deleted region")
     c[key] += 1
   return [dict(zip(["group", "kind", "side with the bases", "length",
                     "frame", "context", "segment"], k)) | {"events": n}
@@ -191,7 +193,7 @@ def main():
   frames = [f for f in frames if f["sample_id"] in groups]
   rows = [r for r in changed_positions(samples, args.arm, args.support)
           if r["sample_id"] in groups]
-  spans = stretch_spans(events)
+  spans = region_spans(events)
   for r in rows:
     r["group"], r["class_name"] = groups[r["sample_id"]], class_name(r)
     r["location"] = location(r, spans)
@@ -209,8 +211,9 @@ def main():
   write(out("deletions_by_gene.tsv"),
         count(rows, ["group", "gene", "class_name"], "positions"),
         ["group", "gene", "class_name", "positions", "segments", "samples"])
-  st = stretch_table(events, groups)
-  write(out("deletions_stretches.tsv"), st, list(st[0]) if st else ["group"])
+  st = region_table(events, groups)
+  write(out("deletions_regions.tsv"), st,
+        list(st[0]) if st else ["group"])
   write(out("deletions_event_counts.tsv"), event_table(events, groups, spans),
         ["group", "kind", "side with the bases", "length", "frame",
          "context", "segment", "events"])

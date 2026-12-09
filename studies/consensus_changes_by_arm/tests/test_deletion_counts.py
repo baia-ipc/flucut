@@ -5,7 +5,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
-from count_events import length_class, location, stretch_spans  # noqa: E402
+from count_events import length_class, location, region_spans  # noqa: E402
 from count_residues import category, where  # noqa: E402
 from deletion_events import event_rows, longest_orf, state  # noqa: E402
 
@@ -41,10 +41,10 @@ class Events(unittest.TestCase):
     self.assertEqual([(e["side"], e["length"], e["frame"]) for e in events],
                      [("raw", 3, "in frame"), ("arm", 1, "shifts frame")])
 
-  def test_a_long_event_is_a_stretch_without_a_frame(self):
+  def test_a_long_event_is_a_deleted_region_without_a_frame(self):
     diffs = [diff(k, k, None, "long_indel") for k in range(1, 31)]
     (event,) = event_rows(diffs, "A" * 40, "A" * 10)
-    self.assertEqual((event["kind"], event["frame"]), ("stretch", ""))
+    self.assertEqual((event["kind"], event["frame"]), ("deleted region", ""))
 
   def test_homopolymer_run_of_the_side_that_has_the_bases(self):
     (event,) = event_rows([diff(3, 3, None)], "ACCCCG", "ACCCG")
@@ -56,17 +56,18 @@ class Counts(unittest.TestCase):
     self.assertEqual([length_class(n) for n in (1, 19, 20, 199, 200)],
                      ["1-9", "10-19", "20-49", "50-199", "200 or more"])
 
-  def test_location_relative_to_a_stretch(self):
-    spans = stretch_spans([{"kind": "stretch", "side": "raw", "start": "100",
-                            "length": "50", "sample_id": "s", "segment": "1"}])
+  def test_location_relative_to_a_deleted_region(self):
+    spans = region_spans([{"kind": "deleted region", "side": "raw",
+                           "start": "100", "length": "50", "sample_id": "s",
+                           "segment": "1"}])
     def row(pos, segment="1"):
       return {"sample_id": "s", "segment": segment, "pos_before": str(pos),
               "near_before": ""}
-    self.assertEqual(location(row(90), spans), "next to a stretch")
+    self.assertEqual(location(row(90), spans), "next to a deleted region")
     self.assertEqual(location(row(400), spans),
-                     "elsewhere in a segment with a stretch")
+                     "elsewhere in a segment with a deleted region")
     self.assertEqual(location(row(90, "2"), spans),
-                     "segment without a stretch")
+                     "segment without a deleted region")
 
 
 class Residues(unittest.TestCase):

@@ -14,14 +14,15 @@ The inputs are those of count_events.py. Writes to <dir>:
   deletions_codons_by_gene.tsv   the codons, samples, codons within END
                                  residues of an end of the protein (the three
                                  polymerases) and codons by their place
-                                 relative to the stretches, by group and gene
+                                 relative to the deleted regions, by group
+                                 and gene
   deletions_substitutions.tsv    the substituted bases: the share of the arm's
                                  base among the reads of each assembly
   deletions_markers.tsv          each marker by what the two consensus
                                  sequences read: only the arm, only the raw
                                  reads, both with another value, both the same,
                                  neither; and whether the raw consensus of the
-                                 segment lacks a stretch or an end
+                                 segment lacks a deleted region or an end
   deletions_markers_by_group.tsv the same counted by group and marker
 """
 
@@ -33,7 +34,7 @@ import sys
 from collections import Counter, defaultdict
 
 from arm_tables import arm_rows, group_of, read_samples, write
-from count_events import changed_positions, location, stretch_spans, tsv
+from count_events import changed_positions, location, region_spans, tsv
 from deletion_events import POLYMERASES
 
 END = 150            # residues: within this of an end of the protein
@@ -73,11 +74,11 @@ def codon_counts(rows):
            "samples": len({r["sample_id"] for r in c}),
            "within the end residues":
            sum(r["where"] in ("first residues", "last residues") for r in c),
-           "next to a stretch":
-           sum(r["location"] == "next to a stretch" for r in c),
-           "elsewhere in a segment with a stretch":
+           "next to a deleted region":
+           sum(r["location"] == "next to a deleted region" for r in c),
+           "elsewhere in a segment with a deleted region":
            sum(r["location"].startswith("elsewhere") for r in c),
-           "in a segment without a stretch":
+           "in a segment without a deleted region":
            sum(r["location"].startswith("segment without") for r in c)}
           for (g, gene), c in sorted(per.items())]
 
@@ -122,15 +123,15 @@ def markers(samples, arm, groups, spans):
                    "marker": r["marker"], "segment": r["segment"],
                    "category": category(r), "value_before": r["value_before"],
                    "value_after": r["value_after"],
-                   "segment_lacks_stretch": "yes" if lacks else "no"})
+                   "segment_lacks_region": "yes" if lacks else "no"})
   return rows
 
 
 def marker_counts(rows):
   c = Counter((r["group"], r["marker"], r["category"],
-               r["segment_lacks_stretch"]) for r in rows)
+               r["segment_lacks_region"]) for r in rows)
   return [{"group": g, "marker": m, "category": cat,
-           "segment lacks a stretch": s, "samples": n}
+           "segment lacks a deleted region": s, "samples": n}
           for (g, m, cat, s), n in sorted(c.items())]
 
 
@@ -146,12 +147,12 @@ def main():
   samples = read_samples(args.samples)
   groups = group_of(samples, args.groups)
   samples = [s for s in samples if s[0] in groups]
-  # the segments whose raw consensus lacks bases the arm has: a stretch, or
-  # the end of the segment
-  spans = stretch_spans([e for e in tsv(args.events) if e["side"] == "arm"],
-                        ("stretch", "end"))
+  # the segments whose raw consensus lacks bases the arm has: a deleted
+  # region, or the end of the segment
+  spans = region_spans([e for e in tsv(args.events) if e["side"] == "arm"],
+                       ("deleted region", "end"))
   rows = changed_positions(samples, args.arm, args.support)
-  every = stretch_spans([e for e in tsv(args.events)])
+  every = region_spans([e for e in tsv(args.events)])
   for r in rows:
     r["group"] = groups[r["sample_id"]]
     r["location"] = location(r, every)
@@ -161,17 +162,19 @@ def main():
   write(out("deletions_codons.tsv"), cod, CODON_COLUMNS)
   write(out("deletions_codons_by_gene.tsv"), codon_counts(cod),
         ["group", "gene", "codons", "samples", "within the end residues",
-         "next to a stretch", "elsewhere in a segment with a stretch",
-         "in a segment without a stretch"])
+         "next to a deleted region",
+         "elsewhere in a segment with a deleted region",
+         "in a segment without a deleted region"])
   sub = substitutions(rows)
   write(out("deletions_substitutions.tsv"), sub,
         list(sub[0]) if sub else ["group"])
   mk = markers(samples, args.arm, groups, spans)
   write(out("deletions_markers.tsv"), mk,
         ["group", "sample_id", "marker", "segment", "category",
-         "value_before", "value_after", "segment_lacks_stretch"])
+         "value_before", "value_after", "segment_lacks_region"])
   write(out("deletions_markers_by_group.tsv"), marker_counts(mk),
-        ["group", "marker", "category", "segment lacks a stretch", "samples"])
+        ["group", "marker", "category", "segment lacks a deleted region",
+         "samples"])
   print(f"{len(cod)} codons, {len(mk)} marker rows", file=sys.stderr)
 
 
