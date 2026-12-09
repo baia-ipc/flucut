@@ -28,7 +28,7 @@ groups:
     - {label: Nanopore-Public-Seasonal, group: Seasonal}
     - {label: Nanopore-Public-Animal-nonH5, group: Animal-nonH5}
   public_illumina_arm_runs:
-    - {label: Illumina-Public-H5Nx, group: H5Nx}
+    - {label: Illumina-Public-H5N1, group: H5Nx}
     - {label: Illumina-Public-Seasonal, group: Seasonal}
     - {label: Illumina-Public-Animal-nonH5, group: Animal-nonH5}
   public_flub_arm_runs:
