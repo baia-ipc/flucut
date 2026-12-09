@@ -80,7 +80,7 @@ def test_measures():
   assert site_table.measures(untrimmed, trimmed, "AAA", None, "ATA", "AAA",
                              "ATA") == \
       [10, 9, "90.0", 4, 6, 0, 3, 3, "100.0", 2, 50, 4, "12.5", "AAA", "-",
-       "ATA", "fixed"]
+       "ATA", "no call", "fixed"]
   none = collections.defaultdict(dict)
   assert site_table.measures(none, none, None, None, None, "AAA",
                              "ATA")[2] == "-"
@@ -94,6 +94,7 @@ def test_effect_of_removing_the_internal_primers():
   assert effect("ATA", "ATA", "AAA", "ATA") == "unchanged"
   assert effect("AAA", "-", "AAA", "ATA") == "no call"
   assert effect("-", "-", "AAA", "ATA") == "no codon"
+  assert effect("AAA", "NNA", "AAA", "ATA") == "no call"
 
 
 def test_consensus_moves():

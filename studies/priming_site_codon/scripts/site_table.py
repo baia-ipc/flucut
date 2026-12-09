@@ -23,7 +23,8 @@ MEASURES = ["primed_reads", "primed_primer_codon", "primed_pct",
             "primed_reads_trimmed", "site_window_starts",
             "median_window_starts", "start_enrichment",
             "consensus_untrimmed", "consensus_trimmed",
-            "consensus_internal_primers_only", "internal_primers_effect"]
+            "consensus_internal_primers_only", "default_effect",
+            "internal_primers_effect"]
 
 
 def counts_by_sample(path):
@@ -57,17 +58,16 @@ def primer_or_mixture(codon, primer, template):
 
 
 def effect(before, after, primer, template):
-  """What removing only the internal primers makes of the consensus
-  codon: `fixed` (the primer's codon, or a mixture of it and the
-  template's, becomes the template's), `no call` (the codon is no longer
-  read), `unchanged`, `no codon` (read in neither), or
-  `changed otherwise`"""
+  """What a run of flucut makes of the consensus codon: `fixed` (the
+  primer's codon, or a mixture of it and the template's, becomes the
+  template's), `no call` (the codon is no longer read, or has an N),
+  `unchanged`, `no codon` (read in neither), or `changed otherwise`"""
   read = [c not in (None, "", "-") for c in (before, after)]
   if not any(read):
     return "no codon"
   if before == after:
     return "unchanged"
-  if not read[1]:
+  if not read[1] or "N" in after:
     return "no call"
   if read[0] and after == template and primer_or_mixture(
       before, primer, template):
@@ -76,6 +76,9 @@ def effect(before, after, primer, template):
 
 
 def measures(untrimmed, trimmed, before, after, arm, primer, template):
+  """the columns of MEASURES: the read counts, and the consensus codon
+  with the effect on it of the default run (`after`) and of the run that
+  only removes the internal primers (`arm`)"""
   bg = untrimmed["background"]
   at_site, median = bg.get("site_window", 0), bg.get("median_window", 0)
   return [*share(untrimmed["primed"], primer),
@@ -86,6 +89,7 @@ def measures(untrimmed, trimmed, before, after, arm, primer, template):
           sum(trimmed["primed"].values()),
           at_site, median, f"{at_site / median:.1f}" if median else "-",
           before or "-", after or "-", arm or "-",
+          effect(before, after, primer, template),
           effect(before, arm, primer, template)]
 
 
