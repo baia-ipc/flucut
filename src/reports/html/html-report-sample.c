@@ -110,16 +110,23 @@ void sample_reads_tile(html_writer_t *w, const counter_reads_t *s,
   html_close(w);
 }
 
+/* the reads written, as a share of the pieces the analyzed reads give:
+   a read cut at an internal deletion gives two or more (counter.h), each
+   written or too short, so that the share is not of the analyzed reads
+   alone, which it can exceed */
 void sample_written_tile(html_writer_t *w, const counter_reads_t *s) {
-  size_t analyzed = counter_reads_analyzed(s);
+  size_t pieces = counter_reads_analyzed(s) + s->cut + s->cut_again;
+  const char *how = s->split > 0 && s->cut > 0 ?
+                      " after splitting and cutting" :
+                    s->split > 0 ? " after splitting" :
+                    s->cut > 0 ? " after cutting at deletions" : "";
   char sub[128];
   snprintf(sub, sizeof(sub), "%s of %s%s; %s too short",
-           html_num(s->reads_out).s, html_num(analyzed).s,
-           s->split > 0 ? " after splitting" : "",
-           html_num(analyzed > s->reads_out ? analyzed - s->reads_out :
+           html_num(s->reads_out).s, html_num(pieces).s, how,
+           html_num(pieces > s->reads_out ? pieces - s->reads_out :
                     0).s);
-  markup_tile(w, "written", sub, "%s",
-              percent_text(s->reads_out, analyzed).s);
+  markup_tile(w, "written", sub, "%s", percent_text(s->reads_out,
+                                                    pieces).s);
 }
 
 /* the main numbers of the sample */

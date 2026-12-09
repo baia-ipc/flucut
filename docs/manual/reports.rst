@@ -273,8 +273,9 @@ apply, short remarks:
 
 **Tiles**: the subtype with the references closest to the HA and to the
 NA, the reads and bases (and the reads added by splitting), the median
-read length, the reads written (of the reads after splitting, and those
-too short), the reads with both primers.
+read length, the reads written (as a share of the reads after splitting
+and of the pieces a read cut at an internal deletion gives, which are
+counted as reads; and those too short), the reads with both primers.
 
 **HA and NA subtypes in the reads.** For the HA and for the NA, the
 subtype of most reads and the second one, each with its reads, among
