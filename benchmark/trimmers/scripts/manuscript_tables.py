@@ -371,9 +371,6 @@ def tabS08(st, main, out):
     params = r"\newline ".join(tex(p) for p in sorted(
         chosen.get(c["name"], []))) or tex(c["params"]) or "defaults"
     rows.append(r"%s & %s & \texttt{%s} \\" % (label(c), params, command))
-  versions = "; ".join([tex(flucut_release(st))] + [
-      "%s %s" % (tex(name), tex(st.v(item).split(",")[0].split()[-1]))
-      for name, item in VERSION_ITEMS])
   with open(out, "w") as f:
     f.write(
         "{\\scriptsize\n\\begin{longtable}{>{\\raggedright}p{2.3cm}"
@@ -385,11 +382,12 @@ def tabS08(st, main, out):
         "(on the reads of %s; "
         "\\texttt{\\$reads} is the input, \\texttt{\\$out} the output "
         "directory, \\texttt{\\$genome} the true genome, "
-        "\\texttt{\\$threads} %s). Versions: %s.}"
+        "\\texttt{\\$threads} %s). The versions of the programs are in "
+        "the table of software versions.}"
         "\\label{tab:commands}\\\\\n\\toprule\nconfiguration & parameters "
         "& commands \\\\\n\\midrule\n\\endfirsthead\n\\toprule\n"
         "configuration & parameters & commands \\\\\n\\midrule\n\\endhead\n"
-        % (st.set_words(main), st.v("threads"), versions))
+        % (st.set_words(main), st.v("threads")))
     f.write("\n".join(rows) + "\n\\bottomrule\n\\end{longtable}\n"
             "$^a$ given the true genome: an upper bound.\n}\n")
 
