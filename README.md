@@ -206,8 +206,9 @@ These can be normally left to the default.
   whole, without cutting, and `--chimeras filter` excludes them from the output
 - `--internal-primers remove|keep`: by default (`remove`) the whole primer
   is removed at an end which is not confidently the end of a segment
-  (internal priming, or an end whose place is not known), so that no primer
-  base reaches the consensus there. `keep` leaves the conserved
+  (internal priming, an end whose place is not known, or a primer of the
+  other end of the scheme found where the read has none of its own), so that
+  no primer base reaches the consensus there. `keep` leaves the conserved
   terminus of that primer (12 or 13 bases) in the read.
 - `--tails remove|keep`: by default (`remove`) the tail of a primer and
   whatever lies outside it (adapters, barcodes) is removed at the ends

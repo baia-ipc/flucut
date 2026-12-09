@@ -12,8 +12,9 @@
    each end: the conserved terminus is kept only at a terminal end of a
    segment the primer binds, with TRIM_TERMINUS; a primer dimer keeps
    nothing; a primer of the opposite orientation facing the layout is
-   removed with what lies outside it, and, at the right end, classified
-   like an end.
+   removed with what lies outside it (its conserved terminus stays with
+   --internal-primers keep, as at any end which is not a terminus of a
+   segment) and, at the right end, classified like an end.
 */
 
 #ifndef AMPLICON_CUT_H
@@ -38,7 +39,8 @@ void amplicon_compute_keep(const amplicon_t *a, trim_policy_t policy,
    read without a primer in <a>, is removed whole: at the right end, the
    primer facing <a> (amplicon_note_facing(), called before) */
 void amplicon_cut_facing_primer(const amplicon_t *a,
-    const amplicon_t *other, size_t len, long *from, long *to);
+    const amplicon_t *other, size_t len, trim_policy_t policy,
+    keep_settings_t keep, long *from, long *to);
 
 /* Set <a>->facing: the primer of the left end of the layout <other>, of
    the opposite orientation (found in <other_seq>, the read in that

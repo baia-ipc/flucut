@@ -113,10 +113,13 @@
   "                          written whole)\n" \
   "   --internal-primers <how>  the primer bases of an end which is not\n" \
   "                          confidently a segment terminus (internal\n" \
-  "                          priming, or not located): remove (the whole\n" \
-  "                          primer, tail included; default) or keep\n" \
-  "                          (the conserved terminus of the primer stays\n" \
-  "                          in the read); keep needs the references\n" \
+  "                          priming, not located, or the primer of the\n" \
+  "                          other end of the scheme at the end of the\n" \
+  "                          read which has none of its own): remove (the\n" \
+  "                          whole primer, tail included; default) or\n" \
+  "                          keep (the conserved terminus of the primer\n" \
+  "                          stays in the read); keep needs the\n" \
+  "                          references\n" \
   "   --tails <how>          what lies outside the conserved terminus of\n" \
   "                          a primer which is kept (its tail, adapters,\n" \
   "                          barcodes): remove (default) or keep; keep\n" \

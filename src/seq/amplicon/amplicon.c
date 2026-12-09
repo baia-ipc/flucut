@@ -220,7 +220,8 @@ void amplicon_analyze(amplicon_analyzer_t *self, const char *seq, size_t len,
   if (minus_searched && to >= from) {
     const amplicon_t *other = use_minus ? &plus : &minus;
     amplicon_note_facing(self, use_minus ? seq : self->rc, len, other, out);
-    amplicon_cut_facing_primer(out, other, len, &from, &to);
+    amplicon_cut_facing_primer(out, other, len, self->policy, self->keep,
+                               &from, &to);
   }
   /* the positions of the original read: for a read of the minus strand,
      the kept part is mirrored back (the read is not reverse-complemented,

@@ -1943,7 +1943,10 @@ template between them (a primer dimer) and nothing is kept (lines
 the read where no primer was found, the other strand shows a second copy
 of the primer of the opposite end, as when two amplicons are joined
 without a primer between them. That copy and what lies beyond it are
-removed as well (lines 1–7).
+removed as well (lines 2–12); with `--internal-primers keep` the
+conserved terminus of that copy stays, as at any end which is not
+terminal (and its tail and what lies outside it stay with `--tails
+keep`; lines 1, 4–5 and 9–10).
 
 > **Source:** `amplicon_compute_keep`, `amplicon_cut_facing_primer` in
 > `src/seq/amplicon/amplicon-cut.c`
@@ -1974,20 +1977,25 @@ KEEP(a, n)
 ```
 CUT_FACING_PRIMER(a, other, n)
    // other: the layout found on the opposite strand; MIRROR(i) = n + 1 − i
-1  if a.right == NIL and other.left ≠ NIL
-2      s = MIRROR(other.left.end) // its first base, in a's orientation
-3      a.to = min(a.to, s − 1) if a.left == NIL or s > a.left.end
-4  if a.left == NIL and other.right ≠ NIL
-5      t = MIRROR(other.right.start) // its last base
-6      if a.right == NIL or t < a.right.start
-7          a.from = max(a.from, t + 1)
+ 1  keep = refs ≠ NIL and keep_internal // its conserved terminus stays
+ 2  if a.right == NIL and other.left ≠ NIL
+ 3      s = MIRROR(other.left.end) // its first base, in a's orientation
+ 4      if keep
+ 5          s = n + 1 if keep_tails else MIRROR(other.left.terminus_start) + 1
+ 6      a.to = min(a.to, s − 1) if a.left == NIL or s > a.left.end
+ 7  if a.left == NIL and other.right ≠ NIL
+ 8      t = MIRROR(other.right.start) // its last base
+ 9      if keep
+10          t = 0 if keep_tails else MIRROR(other.right.terminus_end) − 1
+11      if a.right == NIL or t < a.right.start
+12          a.from = max(a.from, t + 1)
 ```
 
 Removal is by position: the whole span of a primer alignment goes, with
 everything outside it, whether or not its bases differ from the primer.
-A primer base can reach the output only at an end classified TERMINAL,
-or at the inner end of a primer, where the read cannot tell it from
-template (A7).
+A primer base can reach the output only at an end classified TERMINAL
+(or at any end with `--internal-primers keep`), or at the inner end of a
+primer, where the read cannot tell it from template (A7).
 CUT_FACING_PRIMER removes a primer of the same end of the scheme found
 at the other end of the read (two amplicons joined without a primer
 between them).

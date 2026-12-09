@@ -164,6 +164,28 @@ static void test_categories(const scheme_t *sc) {
   test_eq_size(out[READ_CATEGORY_UNPLACED_FRAGMENT].len, 0);
   test_eq_size(out[READ_CATEGORY_INTERNAL_3P].len, 0);
   test_three_prime(tr, &batch, out, counts, interior);
+  /* the Uni12 primer facing the layout at the 3' end: with
+     --internal-primers keep its conserved terminus stays in the read
+     (the whole primer here: it has no tail), by default it is removed */
+  config.keep.internal_primers = true;
+  trimmer_t *kept_primers = trimmer_new(&config);
+  config.keep.internal_primers = false;
+  {
+    char facing[512], expected[1024];
+    snprintf(facing, sizeof(facing), "%s%.90sCCTGCTATTGCT", uni12, interior);
+    strbuf_t *o = out + READ_CATEGORY_INTERNAL_3P;
+    strbuf_clear(o);
+    one_record(&batch, "facing", facing);
+    trimmer_run(kept_primers, &batch, 0, 1, out, counts);
+    strbuf_append_char(o, '\0');
+    snprintf(expected, sizeof(expected), "@facing\tfs:Z:+\tfl:Z:uni12r\t"
+             "ol:Z:terminal\tml:Z:seg:13:+\tff:Z:uni12r\tof:Z:internal\t"
+             "mf:Z:seg:102:-\tct:Z:internal_3p\ttl:i:0\ttr:i:0\n%s\n",
+             facing);
+    test_eq_mem(o->s, strlen(expected), expected);
+    strbuf_clear(o);
+  }
+  trimmer_delete(kept_primers);
   /* a read with an internal deletion (the bases 90 to 209 of the
      interior are missing): written whole */
   char flanks[512];

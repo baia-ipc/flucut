@@ -204,15 +204,26 @@ static bool faces_right_end(const amplicon_t *a, const amplicon_t *other,
 }
 
 void amplicon_cut_facing_primer(const amplicon_t *a, const amplicon_t *other,
-    size_t len, long *from, long *to) {
+    size_t len, trim_policy_t policy, keep_settings_t keep, long *from,
+    long *to) {
   long n = (long)len;
+  /* the conserved terminus of such a primer is kept only if asked
+     (keep.internal_primers, with TRIM_TERMINUS): the bases are those of
+     a primer which does not bind the segment at this end, not the
+     template's; its tail and what lies outside it go, unless keep.tails */
+  bool kept = policy == TRIM_TERMINUS && keep.internal_primers;
   if (a->facing.found) {
     long start = n - 1 - other->left.hit.end;
+    if (kept) {
+      start = keep.tails ? n : n - 1 - other->left.hit.terminus_start + 1;
+    }
     if (start - 1 < *to)
       *to = start - 1;
   }
   if (!a->left.found && other->right.found) {
     long end = n - 1 - other->right.hit.start;
+    if (kept)
+      end = keep.tails ? -1 : n - other->right.hit.terminus_end - 1;
     if ((!a->right.found || end < a->right.hit.start) && end + 1 > *from)
       *from = end + 1;
   }

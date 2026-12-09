@@ -199,7 +199,9 @@ Options
 ``--internal-primers <how>``
    What is done with the primer at an end which is not confidently the
    end of a segment (internal priming, an end whose place is not
-   located, or a primer which does not bind the segment): ``remove``
+   located, a primer which does not bind the segment, or a primer of
+   the other end of the scheme found at the end of the read where no
+   primer of that end was found): ``remove``
    (the default) removes the whole primer with its tail and what lies
    outside it, so that no base of the primer reaches the consensus;
    ``keep`` leaves the conserved terminus of the primer in the read.

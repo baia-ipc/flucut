@@ -121,7 +121,9 @@
    into the template, is located as that of a primer of the right end,
    so that a 3' end internally primed by the primer of the left end is
    told apart from one primed at a terminus (read-cover.h). The trimming
-   does not depend on it: it is removed whole in either case.
+   does not depend on it: it is removed whole in either case, unless
+   --internal-primers keep asks to keep the conserved terminus of the
+   primers of such ends (with the tail removed unless --tails keep).
 
    Adapters
    --------
