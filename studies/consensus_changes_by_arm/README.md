@@ -51,6 +51,7 @@ code/studies/consensus_changes_by_arm/run.sh \
 | `attribute` | `results/attributed_changes.tsv`: a row for each change of the default run, with the call, the residue, the cause the reads show and the attribution; `arm_only_changes.tsv`; `samples_without_tables.tsv` |
 | `summary` | the changes counted by attribution and kind (`attribution_by_kind.tsv`), by gene (`attribution_by_gene.tsv`), and those only of an arm (`arm_only_by_kind.tsv`) |
 | `table` | the changes the arm removing the internal primers also makes, by site and kind of change: `table_by_site.tsv` and `table_by_site.md` (below), and the changes of each group by attribution (`attribution_by_group.tsv`) |
+| `site` | run apart, on datasets of influenza A: `site_outcomes.tsv`, the residue of each site of `settings.yaml` (`sites`: HA 351 and 374, PA 488 to 490) before and after the default run, for each sample, with the outcome: `fixed` (the fixing of internal priming makes the change and the residue changes), `same residue`, `no call` (an N in the codon), `not internal priming` (the default run changes the site, but the arm does not) or `unchanged` |
 | `check` | run apart, on the samples that also have the check arms (below): `check_by_change.tsv` and `check_by_sample.tsv` |
 
 The dataset gives `sample` and `consensus_dir` for each sample, and optionally `group` (the tables

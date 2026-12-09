@@ -17,6 +17,15 @@ control_arm: control
 rerun: raw-rerun
 check_arms: [tails-only, chimeras-only, adapters-only, length-only]
 
+# the sites of the table of site outcomes: the gene and the residue number
+# in its protein; the sites that internal priming changes in the consensus
+sites:
+  - {gene: HA, residue: "351"}
+  - {gene: HA, residue: "374"}
+  - {gene: PA, residue: "488"}
+  - {gene: PA, residue: "489"}
+  - {gene: PA, residue: "490"}
+
 # the groups of the table by site, for each dataset (its `name`): a label
 # and the value of the column `group` of its samples; an empty value takes
 # the samples no earlier group took (the in-house samples have no group)

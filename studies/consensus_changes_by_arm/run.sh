@@ -16,6 +16,10 @@
 #   table       results/table_by_site.tsv, table_by_site.md,
 #               attribution_by_group.tsv: the changes the arm removing
 #               the internal primers also makes, by site and kind
+#   site        results/site_outcomes.tsv: the residue of the sites of the
+#               settings (sites) before and after the default run, for each
+#               sample, and whether the fixing of internal priming makes the
+#               change (run apart, on the datasets of influenza A)
 #   check       (run apart, on the samples that have the control arm)
 #               results/check_by_change.tsv, check_by_sample.tsv: which
 #               other changes of flucut reproduce each change of the
@@ -27,7 +31,7 @@
 # The settings give the groups of the table of each dataset.
 
 source "$(dirname "$0")/../lib/study.sh"
-STEPS=(support attribute summary table check)
+STEPS=(support attribute summary table site check)
 DEFAULT_STEPS=(support attribute summary table)
 
 study_requirements() {
@@ -80,6 +84,18 @@ step_table() {
     --out "$OUT/results"
   "$PYTHON" format_table.py "$OUT/results/table_by_site.md" \
     "$OUT/results/table_by_site.tsv"
+}
+
+step_site() {
+  scripts
+  local sites=() gene residue
+  dataset_samples sample group > "$OUT/work/groups.tsv"
+  while IFS=$'\t' read -r gene residue; do
+    sites+=("$gene:$residue")
+  done < <(settings_list sites gene,residue)
+  "$PYTHON" site_outcomes.py --attributed "$OUT/results/attributed_changes.tsv" \
+    --samples "$OUT/work/groups.tsv" --sites "${sites[@]}" \
+    --out "$OUT/results/site_outcomes.tsv"
 }
 
 step_check() {
