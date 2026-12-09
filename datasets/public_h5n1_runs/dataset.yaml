@@ -1,6 +1,7 @@
 name: public_h5n1_runs
 description: >-
-  Three public Nanopore runs of H5N1 from wild birds (PRJNA1400594), each
+  Three public Nanopore runs of H5 viruses (two H5N1, one H5N5) from wild
+  birds (PRJNA1400594), each
   trimmed in seven ways (four configurations of flucut, cutadapt, BBDuk,
   the IRMA-core trimmer), with the untrimmed and trimmed reads mapped to
   the GenBank records of the isolate and assembled by IRMA.

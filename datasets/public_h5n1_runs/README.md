@@ -1,7 +1,7 @@
-# Public H5N1 Nanopore runs, trimmed in seven ways
+# Public H5 Nanopore runs, trimmed in seven ways
 
-Three public Nanopore runs of H5N1 from wild birds of Massachusetts
-(BioProject PRJNA1400594), whose GenBank records were made from the
+Three public Nanopore runs of H5 viruses (two H5N1, one H5N5) from wild
+birds of Massachusetts (BioProject PRJNA1400594), whose GenBank records were made from the
 untrimmed reads. They are the Nanopore runs of the trimmer benchmark
 (`code/benchmark/public_runs/run-real-nanopore.sh`). Their choice is
 described in
