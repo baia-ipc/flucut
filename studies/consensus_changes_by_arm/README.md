@@ -148,6 +148,6 @@ python scripts/pool_deletions.py results/studies/consensus_changes_by_arm/all_da
 ```
 
 It writes `deletion_samples.tsv`, `deletion_depth.tsv`, `deletions_positions.tsv`,
-`deletions_sites.tsv` (positions at most 5 bases apart are one site), `deletions_regions.tsv` and `deletions_markers.tsv`.
+`deletions_sites.tsv` (positions at most 5 bases apart are one site), `deletions_error_positions.tsv` (the changed positions by error: lost region, flank bases, neither), `deletions_regions.tsv` and `deletions_markers.tsv`.
 The per-dataset `deletions_positions.tsv` and `deletion_depth.tsv` come from the `counts`
 and `priming` steps; nothing is mapped, trimmed or assembled again.
