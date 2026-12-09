@@ -31,6 +31,11 @@
 #               the codons and the substituted bases, and the positions
 #               themselves (deletions_positions.tsv) with those changed in
 #               the most samples (deletions_common_positions.tsv)
+#   errors      results/error_*.tsv, errors_by_*.tsv: the differences sorted
+#               into the errors deletion reads cause in the consensus of the
+#               raw reads (a lost region, bases from the flank of a read
+#               aligned across a junction), and what the insertions and
+#               deletions do to the protein
 #   priming     results/priming_sites.tsv, priming_depth.tsv: the internal
 #               priming sites and the depth by read origin that flucut
 #               reports in the run that only removes the internal primers
@@ -48,8 +53,8 @@
 # The settings give the groups of the table of each dataset.
 
 source "$(dirname "$0")/../lib/study.sh"
-STEPS=(support attribute summary table events counts priming site check)
-DEFAULT_STEPS=(support attribute summary table events counts priming)
+STEPS=(support attribute summary table events counts errors priming site check)
+DEFAULT_STEPS=(support attribute summary table events counts errors priming)
 
 study_requirements() {
   dataset_require sample,consensus_dir,flucut_dir,irma_untrimmed_dir,irma_dir \
@@ -135,6 +140,22 @@ step_counts() {
     --out "$OUT/results/deletions_common_positions.tsv" \
     --merge-distance "$(settings_get common_merge_distance)" \
     --min-samples "$(settings_get common_min_samples)"
+}
+
+step_errors() {
+  scripts
+  local name labels=() label prefix
+  name=$(dataset_get name)
+  while IFS=$'\t' read -r label prefix; do
+    labels+=("$label=$prefix")
+  done < <(settings_list "groups.$name" label,group)
+  "$PYTHON" error_types.py --samples "$OUT/work/irma_runs.tsv" \
+    --groups "$OUT/work/samples_groups.tsv" \
+    --arm "$(settings_get deletion_cutting_arm)" \
+    --support "$OUT/results/support_changes.tsv" \
+    --info "$OUT/run_info/samples.tsv" --labels "${labels[@]}" \
+    --out "$OUT/results"
+  "$PYTHON" error_counts.py --dir "$OUT/results"
 }
 
 step_priming() {

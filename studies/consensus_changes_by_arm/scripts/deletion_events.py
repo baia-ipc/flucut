@@ -103,7 +103,8 @@ def event_rows(diffs, plain_a, plain_b):
         "homopolymer": max([homopolymer(plain, p) for p in spots] or [0])
         if short else "",
         "frame": ("in frame" if len(run) % 3 == 0 else "shifts frame")
-        if short else ""})
+        if short else "",
+        "cols": list(run)})
     run.clear()
 
   for d in diffs:
