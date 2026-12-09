@@ -1943,10 +1943,9 @@ template between them (a primer dimer) and nothing is kept (lines
 the read where no primer was found, the other strand shows a second copy
 of the primer of the opposite end, as when two amplicons are joined
 without a primer between them. That copy and what lies beyond it are
-removed as well (lines 2–12); with `--internal-primers keep` the
-conserved terminus of that copy stays, as at any end which is not
-terminal (and its tail and what lies outside it stay with `--tails
-keep`; lines 1, 4–5 and 9–10).
+removed as well; with `--internal-primers keep` the conserved terminus
+of that copy stays, as at any end which is not terminal (and its tail and
+what lies outside it stay with `--tails keep`).
 
 > **Source:** `amplicon_compute_keep`, `amplicon_cut_facing_primer` in
 > `src/seq/amplicon/amplicon-cut.c`
