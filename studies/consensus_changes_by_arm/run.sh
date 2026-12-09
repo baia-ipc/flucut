@@ -31,7 +31,8 @@ STEPS=(support attribute summary table check)
 DEFAULT_STEPS=(support attribute summary table)
 
 study_requirements() {
-  dataset_require sample,consensus_dir,irma_untrimmed_dir,irma_dir classifier_reference_panel
+  dataset_require sample,consensus_dir,irma_untrimmed_dir,irma_dir \
+    classifier_reference_panel
 }
 
 scripts() { cd "$STUDY_DIR/scripts"; }
@@ -73,7 +74,8 @@ step_table() {
   while IFS=$'\t' read -r label prefix; do
     groups+=("$label=$prefix")
   done < <(settings_list "groups.$name" label,group)
-  "$PYTHON" table_by_site.py --attributed "$OUT/results/attributed_changes.tsv" \
+  "$PYTHON" table_by_site.py \
+    --attributed "$OUT/results/attributed_changes.tsv" \
     --samples "$OUT/work/groups.tsv" --groups "${groups[@]}" \
     --out "$OUT/results"
   "$PYTHON" format_table.py "$OUT/results/table_by_site.md" \

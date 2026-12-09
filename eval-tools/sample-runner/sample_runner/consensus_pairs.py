@@ -1,7 +1,8 @@
 """The consensus of two IRMA runs of one sample compared position by
 position, over all eight segments.
 
-The plain consensus of each run (A_<gene>*.fasta, the bases only) are
+The plain consensus of each run (A_<gene>*.fasta or B_<gene>*.fasta, the
+bases only) are
 aligned globally; this gives the columns. In each column the amended
 consensus of each run (amended_consensus/*_<n>.fa, what IRMA reports:
 N where fewer than MIN_CONS_SUPPORT = 50 reads agree, an IUPAC code
@@ -43,8 +44,12 @@ import os
 
 from Bio.Align import PairwiseAligner, substitution_matrices
 
+# the genes of the eight segments of influenza A and B (IRMA numbers the
+# segments of both by the number of the segment of the virus: in B the
+# first is PB1)
 GENES = {1: "PB2", 2: "PB1", 3: "PA", 4: "HA", 5: "NP", 6: "NA", 7: "MP",
          8: "NS"}
+GENES_B = GENES | {1: "PB1", 2: "PB2"}
 IUPAC = {"A": "A", "C": "C", "G": "G", "T": "T",
          "R": "AG", "Y": "CT", "S": "CG", "W": "AT", "K": "GT", "M": "AC",
          "B": "CGT", "D": "AGT", "H": "ACT", "V": "ACG", "N": "ACGT"}
@@ -112,12 +117,16 @@ class IrmaRun:
 
     def __init__(self, path: str):
         self.path = path.rstrip("/")
+        # influenza B runs have files B_<gene>.fasta
+        self.virus = "B" if glob.glob(f"{self.path}/B_*.fasta") else "A"
+        self.genes = GENES_B if self.virus == "B" else GENES
 
     def exists(self) -> bool:
         return os.path.isdir(self.path)
 
     def segment_name(self, n: int) -> str | None:
-        files = sorted(glob.glob(f"{self.path}/A_{GENES[n]}*.fasta"))
+        files = sorted(glob.glob(
+            f"{self.path}/{self.virus}_{self.genes[n]}*.fasta"))
         return os.path.basename(files[0])[:-6] if files else None
 
     def plain(self, n: int) -> str | None:

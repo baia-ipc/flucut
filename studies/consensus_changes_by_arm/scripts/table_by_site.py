@@ -9,12 +9,12 @@ primers also makes, counted by site and kind of change.
 
 <samples.tsv> has two columns without a header: the sample and its
 group. A group is given as label=value of that column; a group with an
-empty value takes the samples no earlier group took. A change is counted as internal priming if the arm
-`internal-primers-only` makes it (attribution `internal priming` or
-`both`) and it is not an indel: an insertion or deletion is not a base the
-primer writes. Writes to <dir>: table_by_site.tsv (a row for each group
-and site, and for each codon change at it) and the count of each
-attribution (attribution_by_group.tsv).
+empty value takes the samples no earlier group took. A change is counted as
+internal priming if the arm `internal-primers-only` makes it (attribution
+`internal priming` or `both`) and it is not an indel: an insertion or
+deletion is not a base the primer writes. Writes to <dir>:
+table_by_site.tsv (a row for each group and site, and for each codon change
+at it) and the count of each attribution (attribution_by_group.tsv).
 """
 
 import argparse

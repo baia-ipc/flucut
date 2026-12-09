@@ -12,8 +12,9 @@ after) is made by the arm. Usage:
       --out <dir>
 
 <samples.tsv> has two columns without a header: the sample and
-consensus_dir (the directory of the default run's tables; the arms' tables are in the directories of the
-same name with the arm in place of `default`, see arm_dir()). Writes to
+consensus_dir (the directory of the default run's tables; the arms'
+tables are in the directories of the same name with the arm in place of
+`default`, see arm_dir()). Writes to
 <dir>: attributed_changes.tsv (a row for each change of the default run),
 arm_only_changes.tsv (the changes of an arm the default run does not make).
 priming_arm_here and deletion_arm_here give the change an arm makes at the
@@ -29,7 +30,8 @@ import sys
 
 KEEP = ["sample_id", "segment", "gene", "kind", "class", "pos_before",
         "near_before", "before", "after", "protein", "residue",
-        "codon_before", "codon_after", "aa_before", "aa_after", "effect", "markers", "internal_site", "cause"]
+        "codon_before", "codon_after", "aa_before", "aa_after", "effect",
+        "markers", "internal_site", "cause"]
 
 
 def arm_dir(path, arm, prefix="flucut-"):

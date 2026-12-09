@@ -11,8 +11,9 @@ what caused each change; the marker reads are written for the pair named
 trimming. The codons are read
 on the coding sequence of the reference amplicon-classifier chose for
 each segment (its classifier_summary.json; for paired reads, which it
-does not handle, the references choose-references chose), and numbered on the record
-of the numbering set closest to it (numbering.py), if a set is given.
+does not handle, the references choose-references chose), and numbered
+on the record of the numbering set closest to it (numbering.py), if a set
+is given.
 
 Writes to <outdir>:
     changes.tsv       one row per changed position (classes base_changed
@@ -80,7 +81,7 @@ def compare_pair(pair: str, run_a: cp.IrmaRun, run_b: cp.IrmaRun,
         reference = references.get(n)
         a = Side(run_a, n, table, reference)
         b = Side(run_b, n, table, reference)
-        seg = {"pair": pair, "segment": n, "gene": cp.GENES[n],
+        seg = {"pair": pair, "segment": n, "gene": a.gene,
                "reference": reference.name if reference else "",
                "numbered_on": reference.numbered_on if reference else "",
                "irma_before": a.name or "", "irma_after": b.name or "",

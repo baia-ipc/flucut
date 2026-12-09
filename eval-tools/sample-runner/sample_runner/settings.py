@@ -19,6 +19,10 @@ or relative to the directory of dataset.yaml.
                                      # (choose-references -r; default:
                                      # flucut's current built-in set)
     adapt_references: true           # optional: choose-references --adapt
+    references_from_reads: false     # optional: true: no classification;
+                                     # the codons are read on the
+                                     # references chosen from the reads
+                                     # (always so for paired reads)
     markers_commit: HEAD             # commit of metadata/markers.yaml
     residue_numbering: refs.fa       # optional: the records the residues
                                      # of the consensus changes are
@@ -67,6 +71,7 @@ class Settings:
     classifier_references: str = ""
     residue_numbering: str = ""
     adapt_references: bool = True
+    references_from_reads: bool = False
     markers_commit: str = "HEAD"
     threads: dict = field(default_factory=lambda: dict(THREADS))
     site: SiteSpec | None = None
@@ -118,5 +123,6 @@ def load_settings(path: str) -> Settings:
             given.get("classifier_references", "")),
         residue_numbering=ds.in_data(given.get("residue_numbering", "")),
         adapt_references=bool(given.get("adapt_references", True)),
+        references_from_reads=bool(given.get("references_from_reads", False)),
         site=_site(ds, given.get("site")),
         arms={str(k): str(v) for k, v in (given.get("arms") or {}).items()})

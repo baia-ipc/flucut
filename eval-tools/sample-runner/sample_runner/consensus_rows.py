@@ -24,6 +24,7 @@ class Side:
     def __init__(self, run: cp.IrmaRun, n: int, table: list[dict],
                  reference=None):
         self.name = run.segment_name(n)
+        self.gene = run.genes[n]
         self.plain = run.plain(n) or ""
         amended = run.amended(n)
         self.amended = cp.amended_at(self.plain, amended) \
@@ -85,7 +86,7 @@ def position_row(d: dict, a: Side, b: Side, n: int, diffs: list[dict],
                  primers: dict, reads: bool) -> dict:
     """The columns of one changed position."""
     at_a, at_b = a.at(d["pos_a"]), b.at(d["pos_b"])
-    row = {"segment": n, "gene": cp.GENES[n], "irma_name": b.name,
+    row = {"segment": n, "gene": b.gene, "irma_name": b.name,
            "class": d["class"], "kind": d["kind"],
            "pos_before": d["pos_a"] or "", "pos_after": d["pos_b"] or "",
            "near_before": d["near_a"], "near_after": d["near_b"],
@@ -117,7 +118,7 @@ def position_row(d: dict, a: Side, b: Side, n: int, diffs: list[dict],
         residue = coding.residue_at(a.codons, d["pos_a"])
     number = a.reference.number(residue) \
         if residue is not None and a.reference is not None else None
-    row |= coding.annotate(n, residue, a.codons, b.codons, a.amended,
+    row |= coding.annotate(b.gene, residue, a.codons, b.codons, a.amended,
                            b.amended, number)
     row["markers"] = ",".join(dict.fromkeys(
         a.on(d["pos_a"]) + b.on(d["pos_b"])))

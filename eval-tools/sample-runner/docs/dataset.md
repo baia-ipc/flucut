@@ -23,6 +23,7 @@ A tab-separated table, one row per sample:
 | `reads_2` | optional: the second file of a read pair. A paired sample goes through `raw_reads`, `flucut`, `irma_no_flucut`, `irma_flucut`, `references` (chosen from both files), `consensus_changes` and the steps of the arms (flucut and IRMA get both files; the classifier does not handle paired reads, so the steps from `alignments` to `site` are not run, and the codons are read on the references chosen) |
 | `truth` | optional: a table of the true values of the sample, read by evaluations (a path from the data root, like `reads_1`) |
 | `flucut_options` | optional: options added to the flucut command (`-p illumina`) |
+| `irma_module` | optional: IRMA's module for this sample, in place of the `irma_module` setting (a dataset of Nanopore and Illumina runs: `FLU-minion`, `FLU`) |
 | `irma_untrimmed_dir` | optional: IRMA on the raw reads, made elsewhere; used instead of running step `irma_no_flucut` (it does not depend on flucut) |
 | `irma_full_templates_dir` | optional: IRMA on flucut's full templates only, made elsewhere |
 | `<step>_dir` | optional: where a step writes (`flucut_dir`, `irma_dir`, `alignments_dir`, `classifier_dir`, ..., `site_dir`, `consensus_dir`; see [outputs.md](outputs.md)); without it, under `<out>/<sample>/`. `collect` reads the site and consensus files from the same directories |
@@ -60,6 +61,7 @@ All are optional.
 | `classifier_references` | the reference set `choose-references` picks each segment's reference from (`-r`) | flucut's current set |
 | `adapt_references` | `true`: `choose-references --adapt`, each reference given the bases of the sample's reads; on simulated samples far from the reference set this finds many more of the internal primer ends. `false`: the records as they are | `true` |
 | `residue_numbering` | a FASTA file of records the residues of the consensus changes are numbered on: each segment on the record whose protein aligns best to that of the chosen reference ([outputs.md](outputs.md)) | the chosen reference of each sample |
+| `references_from_reads` | `true`: no classification; the codons are read on the references `choose-references` picks from the reads (as for paired reads, always so); needed for influenza B, which the classifier does not handle: give `classifier_references` the influenza B records | `false` |
 | `markers_commit` | the commit of this repository whose `metadata/markers.yaml` gives the markers of the whole-genome comparison | `HEAD` |
 | `threads` | `flucut`, `irma` (IRMA's processes), `classifier` | 8, 6, 8 |
 | `site` | the codon read in both IRMA runs (below); without it, no site step | none |

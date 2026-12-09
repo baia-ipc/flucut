@@ -29,8 +29,8 @@ from sample_runner.cds_alignment import map_positions, reference_cds
 from sample_runner.markers import call_codon
 from sample_runner.numbering import NumberingSet
 
-PROTEIN = {1: "PB2", 2: "PB1", 3: "PA", 4: "HA", 5: "NP", 6: "NA", 7: "M1",
-           8: "NS1"}
+PROTEIN = {"PB2": "PB2", "PB1": "PB1", "PA": "PA", "HA": "HA", "NP": "NP",
+           "NA": "NA", "MP": "M1", "NS": "NS1"}
 
 
 def chosen_references(classifier_summary: str
@@ -185,13 +185,14 @@ def residue_at(codons: dict[int, list[int]], pos: int | None) -> int | None:
     return None
 
 
-def annotate(segment: int, residue: int | None, codons_a, codons_b,
+def annotate(gene: str, residue: int | None, codons_a, codons_b,
              amended_a: dict, amended_b: dict,
              number: str | None = None) -> dict:
-    """Protein, residue and codons of a change, read at the same residue
-    (of the reference CDS) of both consensus sequences; <number> is the
-    residue number written (default: the residue itself)."""
-    out = {"protein": PROTEIN[segment],
+    """Protein, residue and codons of a change in a segment of the gene
+    <gene> (PB2, ..., MP, NS), read at the same residue (of the reference
+    CDS) of both consensus sequences; <number> is the residue number
+    written (default: the residue itself)."""
+    out = {"protein": PROTEIN[gene],
            "residue": (residue or "") if number is None else number,
            "codon_before": "", "codon_after": "", "aa_before": "",
            "aa_after": "", "effect": ""}

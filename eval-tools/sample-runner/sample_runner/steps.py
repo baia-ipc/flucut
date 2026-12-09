@@ -64,6 +64,10 @@ class Sample:
         # paired reads (column reads_2): two files, _1 and _2, kept in
         # step through flucut and IRMA; only these steps run for them
         self.paired = bool(row.get("reads_2"))
+        # the references the codons are read on: those chosen from the
+        # reads (always for paired reads, which the classifier does not
+        # handle), or the classification of the sample
+        self.from_reads = self.paired or settings.references_from_reads
         end1, end2 = ("_1", "_2") if self.paired else ("", "")
         self.raw = f"{self.base}/reads/{self.name}{end1}.fastq.gz"
         self.raw2 = f"{self.base}/reads/{self.name}{end2}.fastq.gz" \
@@ -102,12 +106,13 @@ class Sample:
     def _irma(self, reads: str, out: str, reads2: str = "") -> str:
         s = self.settings
         where = os.path.dirname(out)
+        module = self.row.get("irma_module") or s.irma_module
         reads = " ".join(q(os.path.relpath(r, where))
                          for r in (reads, reads2) if r)
         config = os.path.abspath(irma_config_path(self.outdir))
         return (f"mkdir -p {q(where)} && cd {q(where)} && "
                 f"NSLOTS={s.threads['irma']} TMPDIR={q(s.irma_tmpdir)} "
-                f"{TIME} {q(s.irma)} {q(s.irma_module)} "
+                f"{TIME} {q(s.irma)} {q(module)} "
                 f"{reads} {q(os.path.basename(out))} "
                 f"--external-config {q(config)}")
 
@@ -189,7 +194,7 @@ class Sample:
         codons are read on: the classification of the sample, or, for
         paired reads, which the classifier does not handle, the references
         chosen from them."""
-        if self.paired:
+        if self.from_reads:
             return f"--references {q(self.references)}"
         return f"--classifier {q(self.classifier + '/classifier_summary.json')}"
 
@@ -235,7 +240,7 @@ class Sample:
     def _consensus_steps(self) -> list[Step]:
         s = self.settings
         steps = []
-        if s.site is not None and not self.paired:
+        if s.site is not None and not self.from_reads:
             table = f"{self.site_dir}/{s.site.table_name}"
             steps.append(Step(
                 "site",
@@ -256,7 +261,8 @@ class Sample:
         return steps
 
     def steps(self) -> list[Step]:
-        if self.paired:     # the classifier does not handle paired reads
+        if self.from_reads:     # no classification (the classifier does
+            # not handle paired reads, nor influenza B)
             return self._first_steps() + arm_steps(self) \
                 + [self._references_step()] + self._consensus_steps() \
                 + arm_consensus_steps(self)

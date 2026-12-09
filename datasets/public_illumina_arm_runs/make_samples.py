@@ -15,50 +15,50 @@ COLUMNS = ["sample", "project", "subtype", "group", "platform",
 
 
 def runs() -> list[dict]:
-    with open(SOURCE, newline="") as handle:
-        rows = list(csv.DictReader(handle, delimiter="\t"))
-    return sorted(rows, key=lambda r: r["sample"])
+  with open(SOURCE, newline="") as handle:
+    rows = list(csv.DictReader(handle, delimiter="\t"))
+  return sorted(rows, key=lambda r: r["sample"])
 
 
 def hosts() -> dict:
-    with open(HOSTS, newline="") as handle:
-        return {r["sample"]: r["source"]
-                for r in csv.DictReader(handle, delimiter="\t")}
+  with open(HOSTS, newline="") as handle:
+    return {r["sample"]: r["source"]
+            for r in csv.DictReader(handle, delimiter="\t")}
 
 
 def group(subtype: str, source: str) -> str:
-    """H5Nx (any H5); Seasonal (a human H1N1 or H3N2 run); Animal-nonH5
-    (the others: swine or duck)."""
-    if subtype.startswith("H5"):
-        return "H5Nx"
-    if source.startswith("Human"):
-        return "Seasonal"
-    return "Animal-nonH5"
+  """H5Nx (any H5); Seasonal (a human H1N1 or H3N2 run); Animal-nonH5
+  (the others: swine or duck)."""
+  if subtype.startswith("H5"):
+    return "H5Nx"
+  if source.startswith("Human"):
+    return "Seasonal"
+  return "Animal-nonH5"
 
 
 def row(r: dict, source: dict) -> dict:
-    s = r["sample"]
-    return {"sample": s, "project": r["project"], "subtype": r["subtype"],
-            "group": group(r["subtype"], source.get(s, "")),
-            "platform": "illumina", "reads_source": "fastq",
-            "reads_1": r["reads_1"], "reads_2": r["reads_2"],
-            "flucut_options": r["flucut_options"],
-            "flucut_dir": f"processed/flucut-default/raw/public_runs/{s}",
-            "irma_dir": f"processed/IRMA/flucut-default/public_runs/{s}",
-            "irma_untrimmed_dir": f"processed/IRMA/raw/public_runs/{s}",
-            "consensus_dir": "analyses/consensus-tables/IRMA-flucut-default/"
-                             f"public_runs/{s}",
+  s = r["sample"]
+  return {"sample": s, "project": r["project"], "subtype": r["subtype"],
+          "group": group(r["subtype"], source.get(s, "")),
+          "platform": "illumina", "reads_source": "fastq",
+          "reads_1": r["reads_1"], "reads_2": r["reads_2"],
+          "flucut_options": r["flucut_options"],
+          "flucut_dir": f"processed/flucut-default/raw/public_runs/{s}",
+          "irma_dir": f"processed/IRMA/flucut-default/public_runs/{s}",
+          "irma_untrimmed_dir": f"processed/IRMA/raw/public_runs/{s}",
+          "consensus_dir": "analyses/consensus-tables/IRMA-flucut-default/"
+                           f"public_runs/{s}",
             # the references chosen from the reads (the classifier does
             # not handle paired reads)
-            "references_path": "results/processing/sample-runner/raw/"
-                               f"public_illumina_arm_runs/{s}/alignments/"
-                               "references.fasta"}
+          "references_path": "results/processing/sample-runner/raw/"
+                             f"public_illumina_arm_runs/{s}/alignments/"
+                             "references.fasta"}
 
 
 with open("code/datasets/public_illumina_arm_runs/samples.tsv", "w",
           newline="") as handle:
-    out = csv.DictWriter(handle, COLUMNS, delimiter="\t",
-                         lineterminator="\n")
-    out.writeheader()
-    source = hosts()
-    out.writerows(row(r, source) for r in runs())
+  out = csv.DictWriter(handle, COLUMNS, delimiter="\t",
+                       lineterminator="\n")
+  out.writeheader()
+  source = hosts()
+  out.writerows(row(r, source) for r in runs())
