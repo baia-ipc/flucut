@@ -35,6 +35,10 @@
 #               raw reads (a lost region, bases from the flank of a read
 #               aligned across a junction), and what the insertions and
 #               deletions do to the protein
+#   split_reads results/split_read_junctions.tsv: for a dataset without a
+#               classifier folder (Illumina), the junctions at the changed
+#               positions, from the reads that split there; run errors, then
+#               split_reads, then errors again, which then uses them
 #   allele_weight  results/allele_weight_positions.tsv, allele_weight_summary.tsv:
 #               at the changed positions and at control positions, the bases of
 #               the deletion reads and of the other reads in the IRMA alignment
@@ -59,7 +63,7 @@
 # The settings give the groups of the table of each dataset.
 
 source "$(dirname "$0")/../lib/study.sh"
-STEPS=(support attribute summary table events counts errors allele_weight priming site check)
+STEPS=(support attribute summary table events counts errors split_reads allele_weight priming site check)
 DEFAULT_STEPS=(support attribute summary table events counts errors priming)
 
 study_requirements() {
@@ -143,6 +147,13 @@ step_counts() {
     --events "$OUT/results/indel_events.tsv" --out "$OUT/results"
 }
 
+step_split_reads() {
+  scripts
+  "$PYTHON" split_read_junctions.py --samples "$OUT/work/irma_runs.tsv" \
+    --positions "$OUT/results/error_positions.tsv" \
+    --out "$OUT/results/split_read_junctions.tsv"
+}
+
 step_errors() {
   scripts
   local name labels=() label prefix
@@ -155,7 +166,9 @@ step_errors() {
     --arm "$(settings_get deletion_cutting_arm)" \
     --support "$OUT/results/support_changes.tsv" \
     --info "$OUT/run_info/samples.tsv" --labels "${labels[@]}" \
-    --out "$OUT/results"
+    --out "$OUT/results" \
+    $([ -f "$OUT/results/split_read_junctions.tsv" ] &&
+      echo --extra-junctions "$OUT/results/split_read_junctions.tsv")
   "$PYTHON" error_counts.py --dir "$OUT/results"
 }
 

@@ -7,7 +7,7 @@ insertions and deletions do to the protein.
 
   error_types.py --samples <irma_runs.tsv> --groups <samples_groups.tsv>
       --arm <arm> --support <support_changes.tsv> --info <samples.tsv>
-      --labels <label=value> ... --out <dir>
+      --labels <label=value> ... --out <dir> [--extra-junctions <file>]
 
 <irma_runs.tsv> (work/irma_runs.tsv): sample, IRMA run of the raw reads,
 IRMA run of the default run, classifier folder of the raw reads,
@@ -128,10 +128,26 @@ def segment_events(base, pa, am_a, pb, am_b, diffs, juncs, info):
   return rows, lost
 
 
-def sample_events(run, info, classifier, arm):
-  """(event rows, {segment: lost}, junctions) of one sample."""
+def read_extra(path):
+  """{sample: {segment: [(from, to, reads)]}} of a junction table
+  (split_read_junctions.py)."""
+  out = {}
+  if path:
+    with open(path, newline="") as handle:
+      for r in csv.DictReader(handle, delimiter="\t"):
+        out.setdefault(r["sample_id"], {}).setdefault(
+            int(r["segment"]), []).append(
+                (int(r["from"]), int(r["to"]), int(r["reads"])))
+  return out
+
+
+def sample_events(run, info, classifier, arm, extra=None):
+  """(event rows, {segment: lost}, junctions) of one sample; <extra> are
+  junctions from another source, {segment: [(from, to, reads)]}."""
   raw, other = run[1], run[2].replace("flucut-default", "flucut-" + arm)
   juncs = junctions.load(classifier, IrmaRun(raw)) if classifier else {}
+  for seg, js in (extra or {}).items():
+    juncs.setdefault(seg, []).extend(js)
   rows, lost = [], {}
   for n, gene, virus, (pa, am_a), (pb, am_b), agree in de.segments(raw,
                                                                    other):
@@ -171,7 +187,11 @@ def main():
   ap.add_argument("--info", required=True)
   ap.add_argument("--labels", nargs="+", required=True)
   ap.add_argument("--out", required=True)
+  ap.add_argument("--extra-junctions", default="",
+                  help="junction table of split_read_junctions.py, for "
+                  "samples without a classifier folder")
   args = ap.parse_args()
+  extra = read_extra(args.extra_junctions)
   grouped = [tuple(r) for r in read_table(args.groups)]
   labels = ce.group_of(grouped, args.labels)
   table = {r["sample"]: r for r in csv.DictReader(open(args.info),
@@ -187,7 +207,8 @@ def main():
       continue
     info = {"subtype": table[sample]["subtype"], "group": labels[sample]}
     classifier = run[3] if len(run) > 3 else ""
-    got, lost, juncs = sample_events(run, info, classifier, args.arm)
+    got, lost, juncs = sample_events(run, info, classifier, args.arm,
+                                     extra.get(sample))
     events += got
     positions += position_rows(by_sample.get(sample, []), lost, juncs, info)
   os.makedirs(args.out, exist_ok=True)
