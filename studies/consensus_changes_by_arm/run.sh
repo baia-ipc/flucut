@@ -29,6 +29,10 @@
 #               relative to the deleted regions, by gene, the deleted regions, the
 #               insertions and deletions, the reading frames, the markers,
 #               the codons and the substituted bases
+#   priming     results/priming_sites.tsv, priming_depth.tsv: the internal
+#               priming sites and the depth by read origin that flucut
+#               reports in the run that only removes the internal primers
+#               (pool_priming.py puts several datasets together)
 #   check       (run apart, on the samples that have the control arm)
 #               results/check_by_change.tsv, check_by_sample.tsv: which
 #               other changes of flucut reproduce each change of the
@@ -40,11 +44,11 @@
 # The settings give the groups of the table of each dataset.
 
 source "$(dirname "$0")/../lib/study.sh"
-STEPS=(support attribute summary table events counts site check)
-DEFAULT_STEPS=(support attribute summary table events counts)
+STEPS=(support attribute summary table events counts priming site check)
+DEFAULT_STEPS=(support attribute summary table events counts priming)
 
 study_requirements() {
-  dataset_require sample,consensus_dir,irma_untrimmed_dir,irma_dir \
+  dataset_require sample,consensus_dir,flucut_dir,irma_untrimmed_dir,irma_dir \
     classifier_reference_panel
 }
 
@@ -122,6 +126,13 @@ step_counts() {
     --groups "${groups[@]}" --arm "$arm" \
     --support "$OUT/results/support_changes.tsv" \
     --events "$OUT/results/indel_events.tsv" --out "$OUT/results"
+}
+
+step_priming() {
+  scripts
+  dataset_samples sample,flucut_dir > "$OUT/work/flucut_runs.tsv"
+  "$PYTHON" priming_sites.py --samples "$OUT/work/flucut_runs.tsv" \
+    --arm "$(settings_get internal_priming_arm)" --out "$OUT/results"
 }
 
 step_site() {
