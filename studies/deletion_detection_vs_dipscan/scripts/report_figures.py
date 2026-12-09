@@ -35,7 +35,7 @@ def _tiles(ax, table, genomes, column, colour, title, mark=None, extra=None):
         continue
       value = int(values.iloc[i, j])
       dark = value >= 300
-      ax.text(j, i, f"{value:,}", ha="center", va="center", fontsize=7,
+      ax.text(j, i, f"{value:,}", ha="center", va="center", fontsize=5.5,
           color="white" if dark else INK)
       if marks is not None and marks.iloc[i, j] == "yes":
         ax.add_patch(plt.Rectangle((j - 0.46, i - 0.45), 0.92, 0.9,
@@ -44,8 +44,8 @@ def _tiles(ax, table, genomes, column, colour, title, mark=None, extra=None):
         ax.plot(j + 0.36, i - 0.3, "o", ms=4, color=BAD)
   ax.axvline(0.5, color=MUTED, lw=0.8)
   ax.set_xticks(range(len(shares)), [f"{100 * s:.0f}" for s in shares])
-  ax.set_yticks(range(len(values)), genomes["label"], fontsize=7.5)
-  ax.set_title(title, fontsize=9, loc="left")
+  ax.set_yticks(range(len(values)), genomes["label"], fontsize=6)
+  ax.set_title(title, fontsize=7, loc="left")
   ax.grid(False)
   ax.tick_params(length=0)
   for spine in ax.spines.values():
@@ -58,19 +58,24 @@ def detection(datasets, folder):
     deletion; a red dot where it selects a breakpoint that was not
     simulated), and flucut's deletion reads which are not at that
     junction."""
-  fig, axes = plt.subplots(len(datasets), 3, squeeze=False, sharey=True,
-              figsize=(17, 0.6 + 4.1 * len(datasets)))
-  for row, (name, table) in zip(axes, datasets.items()):
+  # one tool above the other, so that the figure keeps its type size
+  # when it is printed at the width of a page
+  fig, axes = plt.subplots(3 * len(datasets), 1, squeeze=False,
+              figsize=(6.5, 3.0 * 3 * len(datasets)))
+  for k, (name, table) in enumerate(datasets.items()):
+    rows = axes[3 * k:3 * k + 3, 0]
     genomes = genome_order(table)
-    _tiles(row[0], table, genomes, "dipscan_junction_reads", DIPSCAN,
-       f"DIPScan, {name}: junction reads", "dipscan_detected",
+    _tiles(rows[0], table, genomes, "dipscan_junction_reads", DIPSCAN,
+       f"A  DIPScan, {name}: junction reads", "dipscan_detected",
        "dipscan_other_selected")
-    _tiles(row[1], table, genomes, "flucut_deletion_reads_at_junction",
-       FLUCUT, f"flucut, {name}: deletion reads at the junction")
-    _tiles(row[2], table, genomes, "flucut_deletion_reads_elsewhere",
-       MUTED, f"flucut, {name}: deletion reads not at the junction")
-  for ax in axes[-1]:
-    ax.set_xlabel("simulated share of deletion reads (%); 0: no deletion")
+    _tiles(rows[1], table, genomes, "flucut_deletion_reads_at_junction",
+       FLUCUT, f"B  flucut, {name}: deletion reads at the junction")
+    _tiles(rows[2], table, genomes, "flucut_deletion_reads_elsewhere",
+       MUTED, f"C  flucut, {name}: deletion reads not at the junction")
+  for ax in axes[:, 0]:
+    ax.set_xlabel("simulated share of deletion reads (%); 0: no deletion",
+            fontsize=7)
+    ax.tick_params(axis="x", labelsize=7)
   fig.tight_layout()
   return save_figure(fig, folder, "deletion_detected")
 

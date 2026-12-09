@@ -155,13 +155,16 @@ def arms_against_reads(samples, arms, site_nt, folder):
 
 
 def depth_by_class(depth, samples, classes, first, label, control, folder):
-  fig, axes = plt.subplots(1, len(classes), figsize=(3.5 * len(classes), 3.2),
-                           sharey=True)
-  axes = np.atleast_1d(axes)
+  """One panel for each class, four to a row, so that the figure keeps
+  its type size when it is printed at the width of a page."""
+  columns = min(4, len(classes))
+  rows = -(-len(classes) // columns)
+  fig, axes = plt.subplots(rows, columns, figsize=(6.5, 2.2 * rows),
+                           sharex=True, sharey=True, squeeze=False)
   colours = colours_of(classes, CLASS_COLOURS)
   shifted = set(samples[samples[f"reading_{first}"] == "frameshifted"]
                 .sample_id)
-  for ax, cls in zip(axes, classes):
+  for k, (ax, cls) in enumerate(zip(axes.flat, classes)):
     d = depth[depth["class"] == cls]
     drawn = 0
     for sid, g in d.groupby("sample_id"):
@@ -171,21 +174,27 @@ def depth_by_class(depth, samples, classes, first, label, control, folder):
         continue
       ax.plot(g.offset, g.depth / base,
               color=BAD if sid in shifted else colours[cls],
-              lw=1.1 if sid in shifted else 0.5,
+              lw=1.0 if sid in shifted else 0.5,
               alpha=0.9 if sid in shifted else 0.25)
       drawn += 1
     ax.axvline(0, color=SITE, lw=1, ls="--")
     ax.set_yscale("log")
     ax.set_ylim(1e-4, 20)
     ax.set_xlim(-control, control)
-    ax.set_title(f"{cls} ({drawn} samples)", fontsize=9, loc="left",
-                 color=colours[cls])
-    ax.set_xlabel(f"bases from the {label}")
-  axes[0].set_ylabel(f"depth / depth {control} bases upstream")
-  axes[0].legend(handles=[plt.Line2D([], [], color=SITE, lw=1, ls="--"),
-                          plt.Line2D([], [], color=BAD, lw=1.2)],
-                 labels=[label, f"frameshifted in arm {first.upper()}"],
-                 fontsize=8, loc="lower left")
+    ax.set_xticks([-control, 0, control])
+    ax.set_title(f"{'ABCDEFGHI'[k]}  {cls.replace('_', ' ')}\n"
+                 f"({drawn} samples)", fontsize=7, loc="left")
+    ax.tick_params(labelsize=7)
+  for ax in axes[-1]:
+    ax.set_xlabel(f"bases from the {label}", fontsize=7)
+  for ax in axes[:, 0]:
+    ax.set_ylabel(f"depth / depth {control}\nbases upstream", fontsize=7)
+  for ax in axes.flat[len(classes):]:
+    ax.set_visible(False)
+  axes[0][0].legend(handles=[plt.Line2D([], [], color=SITE, lw=1, ls="--"),
+                             plt.Line2D([], [], color=BAD, lw=1.2)],
+                    labels=[label, f"frameshifted in arm {first.upper()}"],
+                    fontsize=6, loc="lower left")
   fig.tight_layout()
   save(fig, folder, "depth_by_class")
 
