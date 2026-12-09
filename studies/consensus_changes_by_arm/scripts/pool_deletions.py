@@ -6,8 +6,9 @@ datasets together.
   pool_deletions.py <out-dir> <results-dir> [<results-dir> ...]
 
 Each <results-dir> is the results directory of a dataset with the tables of
-the counts step (count_events.py, count_residues.py, common_positions.py)
-and deletion_depth.tsv. Writes to <out-dir>, each the rows of all datasets:
+the counts step (count_events.py, count_residues.py, common_positions.py),
+error_positions.tsv (the errors step) and deletion_depth.tsv. Writes to
+<out-dir>, each the rows of all datasets:
 
   deletion_samples.tsv           the samples (their number is what a count is
                                  a share of) and their changed positions
@@ -19,6 +20,8 @@ and deletion_depth.tsv. Writes to <out-dir>, each the rows of all datasets:
                                  within MERGE_DISTANCE are one site), most
                                  samples first, with the samples split by
                                  effect on the protein
+  deletions_error_positions.tsv  the changed positions by the error they
+                                 belong to (error_types.py)
   deletions_regions.tsv          the deleted regions (runs of 10 or more
                                  bases that one consensus lacks)
   deletions_markers.tsv          each marker by what the two consensus
@@ -62,6 +65,8 @@ def main():
   write(positions, out, "deletions_positions.tsv")
   placed = positions[positions.position != ""].astype({"position": int})
   write(common_sites(placed, MERGE_DISTANCE, 1), out, "deletions_sites.tsv")
+  write(pooled(results, "error_positions.tsv"), out,
+        "deletions_error_positions.tsv")
   write(regions(results), out, "deletions_regions.tsv")
   write(pooled(results, "deletions_markers.tsv"), out,
         "deletions_markers.tsv")
