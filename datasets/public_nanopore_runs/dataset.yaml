@@ -16,6 +16,9 @@ tools:
 pipeline:
   irma_module: FLU-minion
   irma_tmpdir: /dev/shm
+  # a run of 10 gap columns or more is a long gap, which the tables of changed
+  # positions leave out; in the internal-primers-only arm, whatever the length
+  long_indel: {internal-primers-only: 1000}
   threads: {flucut: 8, irma: 6, classifier: 8}
   residue_numbering: references/inhouse_nanopore/segment_references/flu-a-references-v1.fasta
   arms:

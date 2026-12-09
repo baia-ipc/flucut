@@ -18,6 +18,7 @@ first run is IRMA on the raw reads.
 
 import os
 
+from sample_runner.consensus_pairs import LONG_INDEL
 from sample_runner.step import COMMAND, PYTHON, Step, exists, q
 
 DEFAULT_NAME = "flucut-default"
@@ -66,6 +67,7 @@ def arm_consensus_steps(sample) -> list[Step]:
             f"--sample {q(sample.sid)} {sample.chosen()} "
             f"--markers-commit {q(s.markers_commit)} "
             f"--numbering {q(s.residue_numbering)} "
+            f"--long-indel {s.long_indel.get(arm, LONG_INDEL)} "
             f"{q(out)} {q(arm + '=' + sample.irma_raw + ',' + irma_dir)}",
             sample._log(f"consensus_{arm}"), f"{out}/segments.tsv",
             exists))

@@ -79,6 +79,9 @@ tools:
 pipeline:
   irma_module: FLU-minion
   irma_tmpdir: /dev/shm     # the largest samples need more than /tmp
+  # a run of 10 gap columns or more is a long gap, which the tables of changed
+  # positions leave out; in the internal-primers-only arm, whatever the length
+  long_indel: {internal-primers-only: 1000}
   # each sample's references are chosen from flucut's current reference set
   # (classifier_references: <fasta> would choose them from another set)
   # and adapted to the sample's reads

@@ -67,6 +67,9 @@ Options:
                             metadata/markers.yaml (empty: the one of
                             this program) [default: ].
     --markers-commit <c>    consensus: its commit [default: HEAD].
+    --long-indel <n>        consensus: the number of gap columns in a row
+                            from which a difference is a long gap
+                            [default: 10].
     --numbering <fasta>     consensus: the records the residues are
                             numbered on (empty: the chosen reference of
                             each sample) [default: ].
@@ -140,7 +143,8 @@ def main(args: dict) -> None:
         consensus_changes(args["<outdir>"], args["<pair>"],
                           args["--sample"], args["--classifier"],
                           repo or REPOSITORY, args["--markers-commit"],
-                          args["--numbering"], args["--references"])
+                          args["--numbering"], args["--references"],
+                          int(args["--long-indel"]))
 
 
 if __name__ == "__main__":

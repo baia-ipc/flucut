@@ -37,3 +37,13 @@ def test_a_codon_with_a_gap_is_not_internal_priming():
 
 def test_a_missing_codon_is_not_a_gap():
     assert not has_gap(primed_row(codon_before=None, codon_after=""))
+
+
+def test_long_indel_limit_decides_long_gap():
+    from sample_runner import consensus_pairs as cp
+    a = "ACGT" * 10 + "A" * 12 + "TGCA" * 10
+    b = "ACGT" * 10 + "TGCA" * 10
+    kinds = {d["kind"] for d in cp.compare_segment(a, a, b, b)}
+    assert "long_indel" in kinds              # 12 columns, limit 10
+    kinds = {d["kind"] for d in cp.compare_segment(a, a, b, b, 1000)}
+    assert kinds == {"indel"}

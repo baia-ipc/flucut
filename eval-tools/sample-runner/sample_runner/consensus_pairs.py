@@ -54,7 +54,7 @@ IUPAC = {"A": "A", "C": "C", "G": "G", "T": "T",
          "R": "AG", "Y": "CT", "S": "CG", "W": "AT", "K": "GT", "M": "AC",
          "B": "CGT", "D": "AGT", "H": "ACT", "V": "ACG", "N": "ACGT"}
 BASES = set("ACGT")
-LONG_INDEL = 20
+LONG_INDEL = 10     # columns; a dataset can name another for an arm
 MIN_SUPPORT = 50    # IRMA's MIN_CONS_SUPPORT of the FLU-minion module
 MIN_AMBIG = 0.20    # IRMA's MIN_AMBIG of the FLU modules
 
@@ -201,7 +201,7 @@ def _nearest(positions: list) -> list:
     return [first if p is None else p for p in out]
 
 
-def _mark_long_indels(rows: list[dict]) -> None:
+def _mark_long_indels(rows: list[dict], limit: int) -> None:
     i = 0
     while i < len(rows):
         if rows[i]["kind"] != "indel":
@@ -213,18 +213,19 @@ def _mark_long_indels(rows: list[dict]) -> None:
                and (rows[j + 1]["pos_a"] is None) == side
                and rows[j + 1]["column"] == rows[j]["column"] + 1):
             j += 1
-        if j - i + 1 >= LONG_INDEL:
+        if j - i + 1 >= limit:
             for k in range(i, j + 1):
                 rows[k]["kind"] = "long_indel"
         i = j + 1
 
 
 def compare_segment(plain_a: str, amended_a: str, plain_b: str,
-                    amended_b: str) -> list[dict]:
+                    amended_b: str, long_indel: int = LONG_INDEL
+                    ) -> list[dict]:
     """The differing columns of one segment: positions in the plain
     consensus of a and b (pos_a, pos_b; None at a gap; near_a, near_b
     the closest position there), the plain and amended characters and
-    the kind."""
+    the kind; a run of <long_indel> gap columns or more is a long_indel."""
     am_a, am_b = amended_at(plain_a, amended_a), amended_at(plain_b,
                                                             amended_b)
     cols = columns(plain_a, plain_b)
@@ -248,7 +249,7 @@ def compare_segment(plain_a: str, amended_a: str, plain_b: str,
                     "near_b": near_b[k], "plain_a": x, "plain_b": y,
                     "amended_a": a, "amended_b": b, "kind": kind,
                     "column": k})
-    _mark_long_indels(out)
+    _mark_long_indels(out, long_indel)
     return out
 
 

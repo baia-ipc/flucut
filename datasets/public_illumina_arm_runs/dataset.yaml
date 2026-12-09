@@ -17,6 +17,9 @@ tools:
 pipeline:
   irma_module: FLU
   irma_tmpdir: /dev/shm
+  # a run of 10 gap columns or more is a long gap, which the tables of changed
+  # positions leave out; in the internal-primers-only arm, whatever the length
+  long_indel: {internal-primers-only: 1000}
   # the references chosen give only the reading frame: the reads are short
   adapt_references: false
   threads: {flucut: 8, irma: 6, classifier: 8}

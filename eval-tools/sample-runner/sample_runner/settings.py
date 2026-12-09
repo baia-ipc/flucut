@@ -77,6 +77,9 @@ class Settings:
     site: SiteSpec | None = None
     # the arms: name -> the flucut options of the run (arm_steps.py)
     arms: dict = field(default_factory=dict)
+    # arm -> the gap columns in a row from which its comparison with the
+    # raw reads counts a difference as a long gap (default: LONG_INDEL)
+    long_indel: dict = field(default_factory=dict)
 
     def record_flucut(self, directory: str) -> str:
         """Write the record of the flucut build, as it is now, to
@@ -106,6 +109,19 @@ def _site(ds: Dataset, given: dict | None) -> SiteSpec | None:
         contig=str(given.get("contig", "")), virus=ds.virus)
 
 
+def long_indel_of(pipeline: dict) -> dict:
+    """arm -> its long-gap limit, from the pipeline section of a dataset
+    file."""
+    return {str(k): int(v)
+            for k, v in (pipeline.get("long_indel") or {}).items()}
+
+
+def long_indel_limits(path: str) -> dict:
+    """The same, from the dataset file <path>, without the checks of
+    load_settings (for programs that only compare consensus sequences)."""
+    return long_indel_of(Dataset(path).meta.get("pipeline") or {})
+
+
 def load_settings(path: str) -> Settings:
     """The settings of the dataset file <path>; DatasetError if a program
     is missing."""
@@ -125,4 +141,5 @@ def load_settings(path: str) -> Settings:
         adapt_references=bool(given.get("adapt_references", True)),
         references_from_reads=bool(given.get("references_from_reads", False)),
         site=_site(ds, given.get("site")),
-        arms={str(k): str(v) for k, v in (given.get("arms") or {}).items()})
+        arms={str(k): str(v) for k, v in (given.get("arms") or {}).items()},
+        long_indel=long_indel_of(given))

@@ -63,6 +63,7 @@ All are optional.
 | `residue_numbering` | a FASTA file of records the residues of the consensus changes are numbered on: each segment on the record whose protein aligns best to that of the chosen reference ([outputs.md](outputs.md)) | the chosen reference of each sample |
 | `references_from_reads` | `true`: no classification; the codons are read on the references `choose-references` picks from the reads (as for paired reads, always so); needed for influenza B, which the classifier does not handle: give `classifier_references` the influenza B records | `false` |
 | `markers_commit` | the commit of this repository whose `metadata/markers.yaml` gives the markers of the whole-genome comparison | `HEAD` |
+| `long_indel` | arm: number. Per arm, the number of gap columns in a row from which its comparison with the raw reads counts a difference as a long gap, not as a changed position (`internal-primers-only: 1000` counts every gap run as a changed position) | 10 |
 | `threads` | `flucut`, `irma` (IRMA's processes), `classifier` | 8, 6, 8 |
 | `site` | the codon read in both IRMA runs (below); without it, no site step | none |
 | `arms` | flucut run again with other options: a name and the options added to flucut for each (below) | none |

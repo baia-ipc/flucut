@@ -74,7 +74,8 @@ def rows_of(path: str, segment: int) -> list[dict]:
 
 def compare_pair(pair: str, run_a: cp.IrmaRun, run_b: cp.IrmaRun,
                  table: list[dict], primers: dict, references: dict,
-                 comparison: str = "") -> tuple[list, list, list]:
+                 comparison: str = "", long_indel: int = cp.LONG_INDEL
+                 ) -> tuple[list, list, list]:
     """Rows of changes.tsv, segments.tsv and markers.tsv for one pair."""
     changes, segments, marks = [], [], []
     for n in cp.GENES:
@@ -104,7 +105,7 @@ def compare_pair(pair: str, run_a: cp.IrmaRun, run_b: cp.IrmaRun,
         else:
             diffs = cp.compare_segment(a.plain, "".join(
                 a.amended[i] for i in sorted(a.amended)), b.plain, "".join(
-                b.amended[i] for i in sorted(b.amended)))
+                b.amended[i] for i in sorted(b.amended)), long_indel)
             for d in diffs:
                 d["class"] = cp.classify(
                     d, a.at(d["pos_a"]).get("agree") if d["pos_a"] else None,
@@ -182,7 +183,8 @@ def marker_read_rows(run_a: cp.IrmaRun, run_b: cp.IrmaRun,
 
 def consensus_changes(outdir: str, pairs: list[str], sample: str,
                       classifier: str, repo: str, commit: str,
-                      numbering: str = "", chosen: str = "") -> None:
+                      numbering: str = "", chosen: str = "",
+                      long_indel: int = cp.LONG_INDEL) -> None:
     table = mk.load_table(repo, commit)
     primers = mk.load_primers(repo, commit)
     references = {}
@@ -214,7 +216,7 @@ def consensus_changes(outdir: str, pairs: list[str], sample: str,
             continue
         logger.info(f"{sample} {name}: {before.path} -> {after.path}")
         c, s, m = compare_pair(name, before, after, table, primers,
-                               references, comparison)
+                               references, comparison, long_indel)
         changes += c
         segments += s
         marks += m

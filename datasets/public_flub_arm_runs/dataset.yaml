@@ -18,6 +18,9 @@ pipeline:
   # the module of each sample is given in its column irma_module
   irma_module: FLU
   irma_tmpdir: /dev/shm
+  # a run of 10 gap columns or more is a long gap, which the tables of changed
+  # positions leave out; in the internal-primers-only arm, whatever the length
+  long_indel: {internal-primers-only: 1000}
   # the classifier does not handle influenza B: the references are chosen
   # from the reads (the influenza B records of flucut's built-in set) and
   # give only the reading frame
