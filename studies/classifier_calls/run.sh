@@ -25,9 +25,12 @@
 # The settings give the pairs (two dataset columns naming an IRMA run
 # each) and the consensus kinds (amended, plain). The dataset names the
 # Nextclade dataset and the VADR models under tools (nextclade_dataset,
-# vadr_models). The classifiers are those of the environment
+# vadr_models). VADR and FluMut are those of the environment
 # envs/classifiers.yml, at ../.conda/classifiers beside the repository
-# unless CLASSIFIERS_ENV names another.
+# unless CLASSIFIERS_ENV names another. Nextclade is that of the
+# environment of published_tools_comparison (its envs/published_tools.yml),
+# at ../.conda/published_tools/bin/nextclade unless NEXTCLADE names the
+# program.
 
 source "$(dirname "$0")/../lib/study.sh"
 STEPS=(arms sequences nextclade vadr flumut calls compare groups crosstab
@@ -37,10 +40,14 @@ study_requirements() {
   [ -n "$SETTINGS" ] || die "no settings file"
   dataset_require sample "" nextclade_dataset,vadr_models
   CLASSIFIERS_ENV=${CLASSIFIERS_ENV:-$(dirname "$REPO")/.conda/classifiers}
-  [ -x "$CLASSIFIERS_ENV/bin/nextclade" ] ||
+  [ -x "$CLASSIFIERS_ENV/bin/flumut" ] ||
     die "no classifier environment at $CLASSIFIERS_ENV: create it from" \
         "envs/classifiers.yml, or set CLASSIFIERS_ENV"
-  export CLASSIFIERS_ENV
+  : "${NEXTCLADE:=$(dirname "$REPO")/.conda/published_tools/bin/nextclade}"
+  [ -x "$NEXTCLADE" ] ||
+    die "no Nextclade at $NEXTCLADE: create the environment" \
+        "published_tools_comparison/envs/published_tools.yml, or set NEXTCLADE"
+  export CLASSIFIERS_ENV NEXTCLADE
 }
 
 kinds() { settings_get consensus; }
@@ -87,7 +94,7 @@ step_nextclade() {
       mkdir -p "$out"
       [ -s "$fasta" ] || { echo "$kind $name: no H5 HA"; continue; }
       # the table of calls, the alignment and the translations
-      "$CLASSIFIERS_ENV/bin/nextclade" run --input-dataset "$data" \
+      "$NEXTCLADE" run --input-dataset "$data" \
         --output-tsv "$out/nextclade.tsv" \
         --output-fasta "$out/nextclade.aligned.fasta" \
         --output-translations "$out/nextclade.cds_{cds}.fasta" \
@@ -202,7 +209,7 @@ step_versions() {
   models=$(dataset_tool vadr_models)
   {
     echo -e "item\tvalue"
-    echo -e "nextclade\t$("$bin/nextclade" --version)"
+    echo -e "nextclade\t$("$NEXTCLADE" --version)"
     echo -e "nextclade_dataset\t$data"
     "$PYTHON" -c 'import json, sys
 d = json.load(open(sys.argv[1]))

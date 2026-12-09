@@ -56,8 +56,12 @@ mamba env create -p .conda/classifiers \
 ```
 
 `run.sh` finds it at `.conda/classifiers` beside the repository, or at
-`CLASSIFIERS_ENV`. `THREADS` sets the threads of Nextclade and VADR;
-VADR is the slow step.
+`CLASSIFIERS_ENV`. It holds VADR and FluMut. Nextclade is the one of the
+environment of `published_tools_comparison`
+(`code/studies/published_tools_comparison/envs/published_tools.yml`, made
+at `.conda/published_tools`), so that both evaluations run the same
+Nextclade; `NEXTCLADE` names another program. `THREADS` sets the threads
+of Nextclade and VADR; VADR is the slow step.
 
 | step | what it does |
 |---|---|

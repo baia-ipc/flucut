@@ -1,14 +1,15 @@
 # The classifiers of the evaluation classifier_calls: create it with
 #   mamba env create -p <flucut>/.conda/classifiers -f envs/classifiers.yml
-# (run.sh looks for it there, or at CLASSIFIERS_ENV). These tools change
-# their calls between versions: the versions are pinned, and the exact
-# packages of each run are written into its results/.
+# (run.sh looks for it there, or at CLASSIFIERS_ENV). Nextclade is not in
+# it: run.sh takes it from the environment of published_tools_comparison.
+# These tools change their calls between versions: the versions are
+# pinned, and the exact packages of each run are written into its
+# results/.
 name: classifiers
 channels:
   - conda-forge
   - bioconda
 dependencies:
-  - nextclade=3.29.1
   - vadr=1.6.4
   - flumut=1.0.0
   - python=3.12
