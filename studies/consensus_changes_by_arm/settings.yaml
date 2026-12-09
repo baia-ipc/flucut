@@ -31,3 +31,6 @@ groups:
     - {label: Illumina-Public-H5Nx, group: H5Nx}
     - {label: Illumina-Public-Seasonal, group: Seasonal}
     - {label: Illumina-Public-Animal-nonH5, group: Animal-nonH5}
+  public_flub_arm_runs:
+    - {label: Nanopore-Public-FluB, group: Nanopore-FluB}
+    - {label: Illumina-Public-FluB, group: Illumina-FluB}

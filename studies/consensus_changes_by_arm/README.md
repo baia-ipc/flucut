@@ -105,6 +105,7 @@ made from the `table_by_site.tsv` of each dataset:
 cd scripts
 python format_table.py <out.md> <inhouse>/results/table_by_site.tsv \
     <public_nanopore>/results/table_by_site.tsv \
-    <public_illumina>/results/table_by_site.tsv
+    <public_illumina>/results/table_by_site.tsv \
+    <public_flub>/results/table_by_site.tsv
 ```
 

@@ -59,7 +59,7 @@ def chosen_from_choice(fasta: str
     with open(os.path.splitext(fasta)[0] + ".json") as handle:
         record = json.load(handle)
     return fasta, {int(r["segment"]): r["name"]
-                   for r in record["references"]}, {}
+                   for r in record["references"] if r.get("segment")}, {}
 
 
 class Reference:
