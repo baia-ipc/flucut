@@ -65,7 +65,7 @@ def sites_of(sample, summary):
           if s["reference"] in chosen]
 
 
-def depth_of(sample, summary):
+def depth_of(sample, summary, origins=INTERNAL):
   genes = {s["name"]: s["gene"] for s in summary["references"]["sequences"]}
   chosen = chosen_references(summary)
   rows = []
@@ -77,7 +77,7 @@ def depth_of(sample, summary):
       continue
     total = [sum(c) for c in columns]
     internal = [sum(d for k, d in zip(cover["depth"], c)
-                    if k.startswith(INTERNAL)) for c in columns]
+                    if k.startswith(origins)) for c in columns]
     mean = sum(total) / len(total)
     rows.append({"sample_id": sample, "gene": genes.get(cover["reference"], ""),
                  "reference": cover["reference"], "mean_depth": mean,

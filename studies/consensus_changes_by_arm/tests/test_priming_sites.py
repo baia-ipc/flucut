@@ -26,6 +26,17 @@ SUMMARY = {
             {"reference": "r2", "depth": {"terminal_plus": [1, 1]}}]}}
 
 
+class Origins(unittest.TestCase):
+  def test_the_share_of_another_origin_can_be_asked_for(self):
+    summary = {"references": SUMMARY["references"],
+               "all": {"sample": SUMMARY["all"]["sample"],
+                       "coverage": [{"reference": "r1", "depth": {
+                           "terminal_plus": [3, 3], "deletion": [1, 1]}}]}}
+    row = depth_of("s", summary, ("deletion",))[0]
+    self.assertEqual(row["mean_depth"], 4)
+    self.assertEqual(row["internal_share"], 0.25)
+
+
 class Summary(unittest.TestCase):
   def test_arm_directory(self):
     self.assertEqual(arm_flucut_dir("/a/flucut-default/s", "x"),

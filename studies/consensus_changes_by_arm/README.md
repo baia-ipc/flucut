@@ -52,8 +52,8 @@ code/studies/consensus_changes_by_arm/run.sh \
 | `summary` | the changes counted by attribution and kind (`attribution_by_kind.tsv`), by gene (`attribution_by_gene.tsv`), and those only of an arm (`arm_only_by_kind.tsv`) |
 | `table` | the changes the arm removing the internal primers also makes, by site and kind of change: `table_by_site.tsv` and `table_by_site.md` (below), and the changes of each group by attribution (`attribution_by_group.tsv`) |
 | `events` | `results/indel_events.tsv`, `polymerase_frames.tsv`: the insertions and deletions between the consensus of the raw reads and that of the `deletions-only` arm, of every length (aligned as in the tables of changes; only the columns the tables list), and, for the three polymerase segments of influenza A, the longest open reading frame of each consensus and its state (`intact`: at least 98% of the residues of the protein; `short`: the consensus is shorter than 98% of the coding sequence; `frame broken`: long enough, with a frameshift or a stop codon) |
-| `counts` | `results/deletions_*.tsv`, the changes of the `deletions-only` arm counted by group: `totals`, `by_location` (the positions next to a deleted region, a run of 10 or more alignment columns where one consensus has bases and the other a gap, elsewhere in a segment with one, or in a segment without), `by_gene`, `by_sample` (every sample, by class), `regions`, `event_counts` (by length, frame and homopolymer of four bases or more), `frame_counts`, `codons` and `codons_by_gene` (residues that change, and how many lie within 150 residues of an end of the protein), `substitutions` (the share of the arm's base among the reads of each assembly) and `markers`, `markers_by_group` (what each consensus reads) |
-| `priming` | `results/priming_sites.tsv`, `priming_depth.tsv`, read from the `flucut_summary.json` of the `internal-primers-only` arm (nothing is run again): the internal priming sites flucut reports on the reference it chose for each segment, and for each segment the mean depth and the share of it that comes from internally primed reads |
+| `counts` | `results/deletions_*.tsv`, the changes of the `deletions-only` arm counted by group: `totals`, `by_location` (the positions next to a deleted region, a run of 10 or more alignment columns where one consensus has bases and the other a gap, elsewhere in a segment with one, or in a segment without), `by_gene`, `by_sample` (every sample, by class), `regions`, `event_counts` (by length, frame and homopolymer of four bases or more), `frame_counts`, `codons` and `codons_by_gene` (residues that change, and how many lie within 150 residues of an end of the protein), `substitutions` (the share of the arm's base among the reads of each assembly), `markers`, `markers_by_group` (what each consensus reads), `positions` (the changed positions one by one, with their residue and effect) and `common_positions` (the sites that the most samples change, merged within `common_merge_distance` bases, with the samples split by effect on the protein) |
+| `priming` | `results/priming_sites.tsv`, `priming_depth.tsv`, read from the `flucut_summary.json` of the `internal-primers-only` arm (nothing is run again): the internal priming sites flucut reports on the reference it chose for each segment, and for each segment the mean depth and the share of it that comes from internally primed reads; `deletion_depth.tsv`, the same from the `deletions-only` arm: the mean depth of each segment and the share that comes from reads with an internal deletion |
 | `site` | run apart, on datasets of influenza A: `site_outcomes.tsv`, the residue of each site of `settings.yaml` (`sites`: HA 351 and 374, PA 488 to 490) before and after the default run, for each sample, with the outcome: `fixed` (the fixing of internal priming makes the change and the residue changes), `same residue`, `no call` (an N in the codon), `not internal priming` (the default run changes the site, but the arm does not) or `unchanged` |
 | `check` | run apart, on the samples that also have the check arms (below): `check_by_change.tsv` and `check_by_sample.tsv` |
 
@@ -135,3 +135,18 @@ It writes `priming_recurrent_sites.tsv` (a site is the same in two samples
 when it lies on the same segment and end at most 5 bases apart; a sample
 carries it when at least 10 reads begin there), `priming_depth.tsv` and
 `priming_samples.tsv`.
+
+## Deletion changes of several datasets
+
+`pool_deletions.py` puts the tables of the `deletions-only` arm of several datasets
+together (here the three of influenza A) for the figure of internal deletions:
+
+```
+python scripts/pool_deletions.py results/studies/consensus_changes_by_arm/all_datasets \
+    <inhouse>/results <public_nanopore>/results <public_illumina>/results
+```
+
+It writes `deletion_samples.tsv`, `deletion_depth.tsv`, `deletions_positions.tsv`,
+`deletions_sites.tsv` (positions at most 5 bases apart are one site), `deletions_regions.tsv` and `deletions_markers.tsv`.
+The per-dataset `deletions_positions.tsv` and `deletion_depth.tsv` come from the `counts`
+and `priming` steps; nothing is mapped, trimmed or assembled again.

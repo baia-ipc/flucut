@@ -28,11 +28,15 @@
 #               changes, counted by group: positions by where they lie
 #               relative to the deleted regions, by gene, the deleted regions, the
 #               insertions and deletions, the reading frames, the markers,
-#               the codons and the substituted bases
+#               the codons and the substituted bases, and the positions
+#               themselves (deletions_positions.tsv) with those changed in
+#               the most samples (deletions_common_positions.tsv)
 #   priming     results/priming_sites.tsv, priming_depth.tsv: the internal
 #               priming sites and the depth by read origin that flucut
 #               reports in the run that only removes the internal primers
-#               (pool_priming.py puts several datasets together)
+#               (pool_priming.py puts several datasets together), and
+#               results/deletion_depth.tsv: the depth by read origin in the
+#               run that only cuts the deletion reads
 #   check       (run apart, on the samples that have the control arm)
 #               results/check_by_change.tsv, check_by_sample.tsv: which
 #               other changes of flucut reproduce each change of the
@@ -126,6 +130,11 @@ step_counts() {
     --groups "${groups[@]}" --arm "$arm" \
     --support "$OUT/results/support_changes.tsv" \
     --events "$OUT/results/indel_events.tsv" --out "$OUT/results"
+  "$PYTHON" common_positions.py \
+    --positions "$OUT/results/deletions_positions.tsv" \
+    --out "$OUT/results/deletions_common_positions.tsv" \
+    --merge-distance "$(settings_get common_merge_distance)" \
+    --min-samples "$(settings_get common_min_samples)"
 }
 
 step_priming() {
@@ -133,6 +142,9 @@ step_priming() {
   dataset_samples sample,flucut_dir > "$OUT/work/flucut_runs.tsv"
   "$PYTHON" priming_sites.py --samples "$OUT/work/flucut_runs.tsv" \
     --arm "$(settings_get internal_priming_arm)" --out "$OUT/results"
+  "$PYTHON" deletion_depth.py --samples "$OUT/work/flucut_runs.tsv" \
+    --arm "$(settings_get deletion_cutting_arm)" \
+    --out "$OUT/results/deletion_depth.tsv"
 }
 
 step_site() {

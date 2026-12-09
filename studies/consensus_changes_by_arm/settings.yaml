@@ -26,6 +26,12 @@ sites:
   - {gene: PA, residue: "489"}
   - {gene: PA, residue: "490"}
 
+# the positions the deletions-only arm changes in the most samples: positions
+# this close to a position that more samples change are one site, and a site
+# is listed if this many samples change it
+common_merge_distance: 5
+common_min_samples: 3
+
 # the groups of the table by site, for each dataset (its `name`): a label
 # and the value of the column `group` of its samples; an empty value takes
 # the samples no earlier group took (the in-house samples have no group)
