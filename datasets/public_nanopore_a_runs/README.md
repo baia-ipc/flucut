@@ -1,7 +1,7 @@
 # Public Nanopore influenza A runs
 
 42 public Nanopore runs of influenza A (the Nanopore rows of
-`public_protocol_runs`, `public_runs_non_h5n1` and `public_h5n1_runs`
+`public_protocol_runs`, `public_runs_non_h5n1` and `public_h5nx_runs`
 whose IRMA assembly has all eight segments and names an HA and an NA
 subtype). The reads are in `datasets/public_runs/readsets/`.
 

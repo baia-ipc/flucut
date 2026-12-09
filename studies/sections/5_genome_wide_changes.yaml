@@ -6,7 +6,7 @@ studies:
     unit: residue_calls_by_trimming
     sections: [Consensus changes]
   - study: studies/consensus_changes_by_trimming
-    output: results/studies/consensus_changes_by_trimming/public_h5n1_runs
+    output: results/studies/consensus_changes_by_trimming/public_h5nx_runs
     unit: consensus_changes_by_trimming
     tiles: [positions where the consensus differs, residues that change]
     sections: [The differences, Evidence of internal priming]

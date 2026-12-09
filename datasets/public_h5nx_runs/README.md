@@ -54,7 +54,7 @@ options are in the `options` column.
 
 | name | file | content |
 |---|---|---|
-| `trimmings` | `code/datasets/public_h5n1_runs/trimmings.tsv` | the arms above |
-| `left_primer` | `references/public_h5n1_runs/uni12.fasta` | the two forms of Uni12, the primer at the 5' (left) end of the amplicons |
+| `trimmings` | `code/datasets/public_h5nx_runs/trimmings.tsv` | the arms above |
+| `left_primer` | `references/public_h5nx_runs/uni12.fasta` | the two forms of Uni12, the primer at the 5' (left) end of the amplicons |
 | `builtin_references` | `references/flucut_builtin_references/flu-ab-references-v3-v1.fasta` | flucut's built-in reference set (168 records), used by the `flucut` arm |
 | `complete_genome` | `references/h5n1_complete_segments/QB222556-QB222563.fasta` | the complete genome of another H5N1 (QB222556-QB222563), the references of `flucut-references` |

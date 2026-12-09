@@ -24,7 +24,7 @@ consensus_truth:
     irma: irma_dir
   public_influenza_a:
     from: [public_illumina_a_runs, public_protocol_runs,
-           public_runs_non_h5n1, public_h5n1_runs]
+           public_runs_non_h5n1, public_h5nx_runs]
     irma: processed/IRMA/raw/public_runs/{sample}
 
 # Datasets whose truth is the genome (marker_calls_vs_genome)

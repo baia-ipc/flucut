@@ -12,7 +12,7 @@ resources:
   # set (the sites it reports are named by the references)
   trimmings: code/datasets/public_runs_consensus_changes/trimmings.tsv
   # the two forms of the Uni12 primer, at the 5' (left) end of the amplicons
-  left_primer: references/public_h5n1_runs/uni12.fasta
+  left_primer: references/public_h5nx_runs/uni12.fasta
   # the built-in reference sets of the flucut builds that wrote the reads
   # (v3-v1 and v5-v1), together
   flucut_references: references/flucut_builtin_references/flu-ab-references-v3-v1-and-v5-v1.fasta

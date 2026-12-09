@@ -30,7 +30,7 @@ a position on flucut's built-in reference, not on the record. The sites
 flucut reports (`flucut_reported_sites.tsv`) are put on the record by
 locating the probe of each site in it.
 
-The primer is the Uni12 primer (`references/public_h5n1_runs/uni12.fasta`)
+The primer is the Uni12 primer (`references/public_h5nx_runs/uni12.fasta`)
 for every run, including the influenza B runs, for which its evidence is
 not interpreted.
 
@@ -69,7 +69,7 @@ The flucut builds of the runs are in
 | name | file | content |
 |---|---|---|
 | `trimmings` | `trimmings.tsv` | the arm: flucut with default options and its reference set |
-| `left_primer` | `references/public_h5n1_runs/uni12.fasta` | the two forms of Uni12 |
+| `left_primer` | `references/public_h5nx_runs/uni12.fasta` | the two forms of Uni12 |
 | `flucut_references` | `references/flucut_builtin_references/flu-ab-references-v3-v1-and-v5-v1.fasta` | the built-in reference sets v3-v1 (builds 0.1) and v5-v1 (the 0.7 build) together |
 
 ## Making the records and the mappings

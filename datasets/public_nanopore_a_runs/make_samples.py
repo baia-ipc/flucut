@@ -3,7 +3,7 @@
 """Write samples.tsv of this dataset and the consensus genome of each run.
 
 The runs are the Nanopore influenza A rows of public_protocol_runs,
-public_runs_non_h5n1 and public_h5n1_runs. The genome of a run is the
+public_runs_non_h5n1 and public_h5nx_runs. The genome of a run is the
 concatenation of the amended consensus of its eight segments that IRMA wrote
 for the untrimmed reads (<run>_<n>.fa or <run>_IRMA_<n>.fa), written to
 references/public_nanopore_a_runs/consensus/<run>.fasta with the header
@@ -30,7 +30,7 @@ from docopt import docopt
 
 SHEETS = ["code/datasets/public_protocol_runs/samples.tsv",
           "code/datasets/public_runs_non_h5n1/samples.tsv",
-          "code/datasets/public_h5n1_runs/samples.tsv"]
+          "code/datasets/public_h5nx_runs/samples.tsv"]
 IRMA_DIR = "processed/IRMA/raw/public_runs"
 CONSENSUS_DIR = "references/public_nanopore_a_runs/consensus"
 SEGMENTS = range(1, 9)

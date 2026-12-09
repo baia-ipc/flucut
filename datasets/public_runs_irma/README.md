@@ -10,7 +10,7 @@ The same runs are the input of `code/datasets/public_runs_consensus_changes`.
 |---|---|---|
 | `public_protocol_runs` | 48 | influenza A, known primer protocol (`protocol` as in the sheet) |
 | `public_runs_non_h5n1` | 22 | subtypes other than H5N1 (19 influenza A, 3 influenza B); protocol `-` |
-| `public_h5n1_runs` | 3 | H5N1, Nanopore, universal influenza A primers |
+| `public_h5nx_runs` | 3 | H5N1, Nanopore, universal influenza A primers |
 | `h7_nanopore_runs` | 4 | H7, Nanopore; protocol `-` |
 | `illumina_amplicon_runs` | 5 | Illumina: one H5N1 and four influenza B (B/Victoria); protocol `-` |
 

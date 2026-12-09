@@ -1,4 +1,4 @@
-name: public_h5n1_runs
+name: public_h5nx_runs
 description: >-
   Three public Nanopore runs of H5 viruses (two H5N1, one H5N5) from wild
   birds (PRJNA1400594), each
@@ -9,10 +9,10 @@ virus: A
 samples: samples.tsv
 resources:
   # the seven ways the reads were trimmed (the arms)
-  trimmings: code/datasets/public_h5n1_runs/trimmings.tsv
+  trimmings: code/datasets/public_h5nx_runs/trimmings.tsv
   # the two forms of the Uni12 primer, which primes the 5' (left) end of
   # every amplicon of these runs
-  left_primer: references/public_h5n1_runs/uni12.fasta
+  left_primer: references/public_h5nx_runs/uni12.fasta
   # flucut's built-in reference set, as the flucut arm used it
   builtin_references: references/flucut_builtin_references/flu-ab-references-v3-v1.fasta
   # a complete H5N1 genome of another isolate (GenBank QB222556-QB222563):

@@ -8,7 +8,7 @@ truth made without flucut's rules:
 | datasets | truth |
 |---|---|
 | `inhouse_nanopore` (104 samples) | FluMut on the IRMA consensus: the residue at the position, and its truncation check for NS1-tail and PB1-F2; the cleavage-site script of Nextstrain for the cleavage site (`published_tools_comparison`) |
-| `public_influenza_a`: the public influenza A runs of `public_illumina_a_runs`, `public_protocol_runs`, `public_runs_non_h5n1` and `public_h5n1_runs`, each run once | the same, on the IRMA consensus of the untrimmed reads (`processed/IRMA/raw/public_runs/<run>`) |
+| `public_influenza_a`: the public influenza A runs of `public_illumina_a_runs`, `public_protocol_runs`, `public_runs_non_h5n1` and `public_h5nx_runs`, each run once | the same, on the IRMA consensus of the untrimmed reads (`processed/IRMA/raw/public_runs/<run>`) |
 | `simulated_illumina_influenza_a`, `simulated_illumina_circulating_strains` | the genome the reads were simulated from (`marker_calls_vs_genome`) |
 
 NA-stalk has no truth on the consensus datasets (no tool reads it): its
