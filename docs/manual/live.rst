@@ -65,12 +65,14 @@ segment not yet at the depth of 50 is not a failure during the run.
 .. figure:: figures/dashboard.*
    :width: 100%
 
-   The dashboard of a run of four barcodes (simulated reads).
+   The overview of the dashboard of a run of four barcodes (simulated
+   reads).
 
-At the end, the dashboard stays in its last state and the **report**
-(:doc:`reports`) is written, with a section for each barcode; the counts
-of each sample are reported as in a normal run, with the warnings of the
-lengths.
+At the end, the dashboard stays a dashboard, with the same views and the
+same layout (only the banner says that the run is finished), and the
+**report** (:doc:`reports`) is written, with a section for each barcode;
+the counts of each sample are reported as in a normal run, with the
+warnings of the lengths.
 
 The end
 -------

@@ -94,7 +94,7 @@ void markers_write(html_writer_t *w, const counter_t *c) {
       n++;
   if (n == 0)
     return;
-  markup_open(w, "section", "card");
+  markup_open(w, "section", "card markers");
   html_tag_text(w, "h3", "Markers");
   html_open(w, "table");
   markup_header_row(w, "marker", "reads", "reference", "agreeing",

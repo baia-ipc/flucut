@@ -377,6 +377,10 @@ static void write_table(html_writer_t *w, const report_t *r) {
     if (r->sections[i].counts != NULL &&
         counter_reads(r->sections[i].counts)->reads_in > max_reads)
       max_reads = counter_reads(r->sections[i].counts)->reads_in;
+  /* (in the dashboard the table is a panel: it scrolls by itself, with
+     its legend under it) */
+  if (r->dashboard)
+    markup_open(w, "section", "card otable");
   markup_open(w, "div", "scroll");
   markup_open(w, "table", "samples");
   if (r->references != NULL)
@@ -388,8 +392,11 @@ static void write_table(html_writer_t *w, const report_t *r) {
     sample_row(w, r, i, max_reads);
   html_close(w);
   html_close(w);
-  if (r->references == NULL)
+  if (r->references == NULL) {
+    if (r->dashboard)
+      html_close(w);
     return;
+  }
   markup_open(w, "div", "lg");
   html_textf(w, "PB2\xe2\x80\xa6NS: %% of the segment at \xe2\x89\xa5%d"
              "\xc3\x97 ", QC_MIN_DEPTH);
@@ -415,6 +422,8 @@ static void write_table(html_writer_t *w, const report_t *r) {
   html_text(w, "Placed: ");
   markup_swatch(w, "t-bad", placed);
   html_close(w);
+  if (r->dashboard)
+    html_close(w);
 }
 
 /* the median depth of each segment in each sample, as a plot */

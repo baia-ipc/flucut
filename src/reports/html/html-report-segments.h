@@ -31,8 +31,9 @@ void segments_write_across(html_writer_t *w, const report_t *r,
 
 /* How the bases of the located reads divide among the segments of the
    summary <qc>: a column for each segment (nothing if no reads were
-   located) */
-void segments_write_balance(html_writer_t *w, const qc_summary_t *qc);
+   located); the tallest column is <bar_px> pixels high */
+void segments_write_balance(html_writer_t *w, const qc_summary_t *qc,
+    int bar_px);
 
 /* Without references: the lengths of all the complete amplicons */
 void segments_write_lengths(html_writer_t *w, const counter_t *c);

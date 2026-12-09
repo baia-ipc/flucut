@@ -168,7 +168,7 @@ static void write_metadata(html_writer_t *w, const read_metadata_t *m) {
   html_close(w);
 }
 
-void reads_write(html_writer_t *w, const counter_t *c) {
+void reads_write(html_writer_t *w, const counter_t *c, bool compact) {
   assert(c != NULL);
   const read_stats_t *stats = counter_read_stats(c);
   const read_stats_set_t *in = stats->sets + COUNTER_STATS_INPUT;
@@ -176,18 +176,27 @@ void reads_write(html_writer_t *w, const counter_t *c) {
   read_stats_summary_t summary_in, summary_out;
   read_stats_summarize(stats, COUNTER_STATS_INPUT, &summary_in);
   read_stats_summarize(stats, COUNTER_STATS_WRITTEN, &summary_out);
-  markup_open(w, "section", "card");
+  markup_open(w, "section", "card lengths");
   html_tag_text(w, "h3", "Read length and quality");
-  markup_open(w, "div", "readqc");
-  html_open(w, "div");
-  write_table(w, &summary_in, &summary_out);
-  html_close(w);
+  markup_open(w, "div", compact ? "readqc compact" : "readqc");
+  if (!compact) {
+    html_open(w, "div");
+    write_table(w, &summary_in, &summary_out);
+    html_close(w);
+  }
   write_plot(w, "Reads by length (bases)", in->len_reads, out->len_reads,
              READ_STATS_LEN_BINS, READ_STATS_LEN_BIN, in->reads);
   if (summary_in.has_quality)
     write_plot(w, "Reads by quality (Q)", in->quality, out->quality,
                READ_STATS_QUAL_BINS, 1, in->with_quality);
   html_close(w);
+  /* (the dashboard folds the numbers under the plots) */
+  if (compact)
+    markup_details_start(w, "numbers and run details");
+  if (compact)
+    write_table(w, &summary_in, &summary_out);
   write_metadata(w, counter_metadata(c));
+  if (compact)
+    markup_details_end(w);
   html_close(w);
 }

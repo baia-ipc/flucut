@@ -27,7 +27,7 @@ static const char *const terms_tmpl =
 /* height of the logo (pixels; the images are twice as large) */
 #define REPORT_LOGO_HEIGHT 60
 /* the logo in the top bar of the dashboard is smaller */
-#define DASHBOARD_LOGO_HEIGHT 40
+#define DASHBOARD_LOGO_HEIGHT 30
 /* the dashboard has a link to each sample above its panels up to this
    many samples: with more, the table of the overview is the way to them */
 #define DASHBOARD_MAX_TABS 12
@@ -130,8 +130,9 @@ static void write_report(html_writer_t *w, const report_t *r) {
                 "(https://github.com/baia-ipc/flucut).");
 }
 
-/* --- dashboard: one sample on the screen at a time; it follows the run
-   and stays as the dashboard of the finished run --- */
+/* --- dashboard: one view on the screen at a time, each fitting the
+   window; it follows the run and is still the same dashboard when the
+   run is finished --- */
 
 /* the links to the panels, above them: the overview, the HA in all the
    samples and, if they are not too many, the samples */
@@ -183,31 +184,34 @@ static void write_dashboard(html_writer_t *w, const report_t *r) {
   html_dashboard_bar_end(w);
   html_template(w, style_tmpl);
   if (r->n_sections <= 1) {
+    html_open(w, "section");
+    html_attr(w, "class", "view sample single");
     write_single(w, r);
+    html_close(w);
     write_terms(w);
     html_page_end(w, NULL);
     return;
   }
-  /* each sample in its own panel, shown when it is the target of the URL
+  /* each view in its own panel, shown when it is the target of the URL
      fragment (which survives the reload of the page); otherwise the
-     overview is shown */
+     overview is shown. Each view fits the window (see the style) */
   write_tabs(w, r);
   html_open(w, "section");
   html_attr(w, "id", "ov");
-  html_attr(w, "class", "tabpanel");
+  html_attr(w, "class", "tabpanel view overview");
   overview_write(w, r);
   html_close(w);
   if (has_across(r)) {
     html_open(w, "section");
     html_attr(w, "id", "ha");
-    html_attr(w, "class", "tabpanel bc");
+    html_attr(w, "class", "tabpanel bc view");
     segments_write_across(w, r, ACROSS_SEGMENT);
     html_close(w);
   }
   for (size_t i = 0; i < r->n_sections; i++) {
     html_open(w, "section");
     html_attr(w, "id", "s%zu", i);
-    html_attr(w, "class", "tabpanel bc");
+    html_attr(w, "class", "tabpanel bc view sample");
     write_sample(w, r, i, true);
     html_close(w);
   }

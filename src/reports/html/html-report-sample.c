@@ -192,7 +192,7 @@ static void write_reads(html_writer_t *w, const report_t *r,
   const counter_reads_t *s = counter_reads(c);
   size_t analyzed = counter_reads_analyzed(s);
   bool refs = r->references != NULL;
-  markup_open(w, "section", "card");
+  markup_open(w, "section", "card reads");
   html_tag_text(w, "h3", "Reads");
   const markup_part_t primers[] = {
     {"c-p2", "both", s->n_ends[2]}, {"c-p1", "one", s->n_ends[1]},
@@ -222,6 +222,9 @@ static void write_reads(html_writer_t *w, const report_t *r,
       {"c-nw", "not written", s->too_short}};
     markup_bar(w, "Reads written", "reads", written, 2);
   }
+  /* (in the dashboard the many small counts are folded) */
+  if (r->dashboard)
+    markup_details_start(w, "all the counts");
   markup_open(w, "dl", "kv");
   primer_counts(w, r, c, analyzed);
   small_count(w, "minus strand", s->minus, analyzed);
@@ -243,6 +246,8 @@ static void write_reads(html_writer_t *w, const report_t *r,
     small_count(w, "adapter at the end", s->adapter_end, analyzed);
   }
   html_close(w);
+  if (r->dashboard)
+    markup_details_end(w);
   if (refs) {
     markup_details_start(w, "Read ends by origin");
     for (size_t e = 0; e < COUNTER_N_ENDS; e++) {
@@ -293,7 +298,7 @@ static void sites_table(html_writer_t *w, const report_t *r,
 /* the internal priming sites, the largest first */
 static void write_sites(html_writer_t *w, const report_t *r,
     const counter_t *c) {
-  markup_open(w, "section", "card");
+  markup_open(w, "section", "card sites");
   html_tag_text(w, "h3", "Internal priming sites");
   size_t n, total = counter_reads_analyzed(counter_reads(c));
   report_site_t *sites = report_sites(r->references, r->scheme, c, &n);
@@ -335,7 +340,7 @@ static void write_cleavage_site(html_writer_t *w, const report_t *r,
   report_cleavage(r, c, &site);
   if (site.searched == 0)
     return;
-  markup_open(w, "section", "card");
+  markup_open(w, "section", "card cleavage");
   html_tag_text(w, "h3", "HA cleavage site");
   if (!site.found) {
     markup_note(w, "No read reaches it (%s reads searched).",
@@ -364,6 +369,12 @@ static void write_cleavage_site(html_writer_t *w, const report_t *r,
   markup_td(w, "%s (%s)", html_num(site.motif_reads).s,
             percent_text(site.motif_reads, site.reads).s);
   html_close(w);
+  /* (the dashboard shows the first two rows; the others are folded) */
+  if (r->dashboard) {
+    html_close(w);
+    markup_details_start(w, "more on this site");
+    html_open(w, "table");
+  }
   markup_open_row(w);
   markup_td(w, "sites in at least %d%% of the reads",
             (int)(CLEAVAGE_MIN_SITE_SHARE * 100.0 + 0.5));
@@ -406,6 +417,8 @@ static void write_cleavage_site(html_writer_t *w, const report_t *r,
     html_close(w);
   }
   html_close(w);   /* table */
+  if (r->dashboard)
+    markup_details_end(w);
   if (site.n_top > 1) {
     char summary[96];
     snprintf(summary, sizeof(summary),
@@ -467,12 +480,12 @@ void sample_write(html_writer_t *w, const report_t *r, const counter_t *c) {
   /* two columns: what the reads are, and what they say of the virus */
   markup_open(w, "div", "cols");
   if (r->references != NULL) {
-    html_open(w, "div");
+    markup_open(w, "div", "colL");
     write_reads(w, r, c);
     write_sites(w, r, c);
-    segments_write_balance(w, &qc);
+    segments_write_balance(w, &qc, r->dashboard ? 34 : 70);
     html_close(w);
-    html_open(w, "div");
+    markup_open(w, "div", "colR");
     subtypes_write(w, c);
     write_cleavage_site(w, r, c);
     markers_write(w, c);
@@ -484,5 +497,5 @@ void sample_write(html_writer_t *w, const report_t *r, const counter_t *c) {
   html_close(w);
   if (r->references != NULL)
     segments_write(w, r, c, &qc);
-  reads_write(w, c);
+  reads_write(w, c, r->dashboard);
 }

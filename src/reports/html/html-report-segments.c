@@ -176,7 +176,7 @@ void segments_write(html_writer_t *w, const report_t *r, const counter_t *c,
     const qc_summary_t *qc) {
   assert(r->references != NULL);
   int shown = r->options->report_segment;
-  markup_open(w, "section", "card");
+  markup_open(w, "section", "card segments");
   html_tag_text(w, "h3", "Segments");
   write_head(w);
   for (int s = 1; s <= SEGMENTS_N; s++) {
@@ -295,6 +295,8 @@ static void write_across_table(html_writer_t *w, const report_t *r,
     across_row(w, r, i, segment);
   html_close(w);
   html_close(w);
+  if (r->dashboard)
+    markup_details_start(w, "how to read the table");
   markup_note(w, "of full templates: the median depth counting only the "
               "reads whose amplicon started at a segment end and was not "
               "internally primed at its 3' end. "
@@ -314,14 +316,17 @@ static void write_across_table(html_writer_t *w, const report_t *r,
                 "as the full templates carry them, read from the reads "
                 "and not from an assembly; the badge says how far they "
                 "can be trusted (see the sample below).");
+  if (r->dashboard)
+    markup_details_end(w);
 }
 
 void segments_write_across(html_writer_t *w, const report_t *r,
     int segment) {
   assert(r->references != NULL);
-  markup_open(w, "section", "card");
+  markup_open(w, "section", "card across");
   write_across_table(w, r, segment);
   write_head(w);
+  markup_open(w, "div", "strips");
   for (size_t i = 0; i < r->n_sections; i++) {
     const report_section_t *g = r->sections + i;
     if (g->counts == NULL) {
@@ -336,10 +341,12 @@ void segments_write_across(html_writer_t *w, const report_t *r,
     else
       write_missing(w, g->name, (long)i, false);
   }
+  html_close(w);   /* strips */
   html_close(w);
 }
 
-void segments_write_balance(html_writer_t *w, const qc_summary_t *qc) {
+void segments_write_balance(html_writer_t *w, const qc_summary_t *qc,
+    int bar_px) {
   double total = 0, max = 0;
   for (int s = 1; s <= SEGMENTS_N; s++) {
     if (!qc->segments[s].found)
@@ -350,7 +357,7 @@ void segments_write_balance(html_writer_t *w, const qc_summary_t *qc) {
   }
   if (total <= 0)
     return;
-  markup_open(w, "section", "card");
+  markup_open(w, "section", "card bases");
   html_tag_text(w, "h3", "Bases by segment");
   markup_open(w, "div", "columns");
   for (int s = 1; s <= SEGMENTS_N; s++) {
@@ -358,7 +365,7 @@ void segments_write_balance(html_writer_t *w, const qc_summary_t *qc) {
     html_open(w, "div");
     markup_textf(w, "span", "cv", "%.0f%%", 100 * bases / total);
     html_open(w, "i");
-    html_attr(w, "style", "height:%.0fpx", 70 * bases / max);
+    html_attr(w, "style", "height:%.0fpx", bar_px * bases / max);
     html_close(w);
     html_tag_text(w, "b", segments_gene(s));
     html_close(w);

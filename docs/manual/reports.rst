@@ -34,11 +34,26 @@ It reloads itself in the browser and shows one thing at a time: the
 chosen with the links at the top or by the name of a sample in the
 table of the overview. The choice is kept in the page address, so it
 survives the reloads. Samples still to be processed are shown as
-waiting. At the end of the run the dashboard stays, in its last state,
-as the dashboard of the finished run, and names the report (the JSON
-summary has ``"running": true`` until then). The two pages are
-distinct: the dashboard for looking at the run on the screen, the
-report for printing or archiving it.
+waiting.
+
+Each of these views fits the window, without scrolling the page: it is a
+control panel, to be read at a glance. What does not fit is folded (the
+strips of the segments, the many small counts, the less usual rows of the
+cleavage site, the numbers under the plots of the reads, the explanation
+of the tables; a click opens it) and what is a long list (the table of
+the samples of a large run, the strips of the HA in all samples) scrolls
+inside its own panel. A sample is a grid of panels: the reads, the
+internal priming sites and the bases by segment on the left, the segments
+and the lengths and qualities of the reads in the middle, and the
+subtypes, the cleavage site and the markers on the right. A small window
+(under 1000 pixels wide or 560 high) shows the panels one under the
+other, and the page scrolls.
+
+The dashboard is the same page during the run and at its end: when the
+run is finished, the banner says so and names the report (the JSON
+summary has ``"running": true`` until then), the tiles of the resources
+give the totals, and nothing else changes. The report is the separate
+page, for printing or archiving the run.
 
 In the dashboard the strips of the segments (of a sample, and of the
 HA in all samples) are folded to one line: the name, the state, the
@@ -49,8 +64,8 @@ always open.
 .. figure:: figures/dashboard.*
    :width: 100%
 
-   The dashboard of a run of four barcodes (simulated reads), at the
-   end of the run.
+   The overview of the dashboard of a run of four barcodes (simulated
+   reads), at the end of the run.
 
 The report
 ----------

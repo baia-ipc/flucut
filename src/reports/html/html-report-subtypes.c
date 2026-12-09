@@ -68,7 +68,7 @@ void subtypes_write(html_writer_t *w, const counter_t *c) {
   }
   if (!any)
     return;
-  markup_open(w, "section", "card");
+  markup_open(w, "section", "card subtypes");
   html_tag_text(w, "h3", "HA and NA subtypes in the reads");
   html_open(w, "table");
   markup_header_row(w, "", "subtype of most reads", "second subtype",

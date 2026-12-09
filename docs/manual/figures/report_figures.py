@@ -10,8 +10,9 @@ environment variable CHROMIUM, default: chromium) as one tall image,
 which is cut at the lines above its headings and at the gaps between
 its cards: report_overview.png (head and run overview), report_ha.png
 (the HA in all samples), report_sample.png, report_segments.png and
-report_reads.png (the first sample). The top of the dashboard is saved
-as dashboard.png. Requires Pillow and numpy.
+report_reads.png (the first sample). The overview of the dashboard, as a
+window of 1500 x 900 pixels shows it, is saved as dashboard.png. Requires
+Pillow and numpy.
 """
 import os
 import subprocess
@@ -21,6 +22,7 @@ import numpy as np
 from PIL import Image
 
 WIDTH = 1200
+DASHBOARD_WIDTH, DASHBOARD_HEIGHT = 1500, 900
 ACCENT = (248, 74, 42)  # the line above a heading of level 2
 
 
@@ -79,9 +81,12 @@ def main(report, dashboard, outdir):
   save("report_sample", sample + 2, cards[0][1] + 4)
   save("report_segments", cards[1][0] - 4, cards[1][0] + 1020)
   save("report_reads", cards[2][0] - 4, cards[2][1] + 4)
-  top = render(dashboard, 1300, 900)
+  # the dashboard fits the window: its overview, as the window shows it
+  # (without the empty band under the page)
+  top = render(dashboard, DASHBOARD_WIDTH, DASHBOARD_HEIGHT)
   rows = np.where(~(np.array(top) == 255).all(axis=(1, 2)))[0]
-  top.crop((0, 0, 1300, min(int(rows[-1]) + 12, 900))).save(
+  top.crop((0, 0, DASHBOARD_WIDTH, min(int(rows[-1]) + 12,
+                                       DASHBOARD_HEIGHT))).save(
     os.path.join(outdir, "dashboard.png"), optimize=True)
 
 
