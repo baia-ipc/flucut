@@ -20,6 +20,15 @@
 #               settings (sites) before and after the default run, for each
 #               sample, and whether the fixing of internal priming makes the
 #               change (run apart, on the datasets of influenza A)
+#   events      results/indel_events.tsv, polymerase_frames.tsv: the
+#               insertions and deletions between the consensus of the raw
+#               reads and that of the deletions-only arm, of every length,
+#               and the reading frame of each polymerase segment in both
+#   counts      results/deletions_*.tsv: what the deletions-only arm
+#               changes, counted by group: positions by where they lie
+#               relative to the stretches, by gene, the stretches, the
+#               insertions and deletions, the reading frames, the markers,
+#               the codons and the substituted bases
 #   check       (run apart, on the samples that have the control arm)
 #               results/check_by_change.tsv, check_by_sample.tsv: which
 #               other changes of flucut reproduce each change of the
@@ -31,8 +40,8 @@
 # The settings give the groups of the table of each dataset.
 
 source "$(dirname "$0")/../lib/study.sh"
-STEPS=(support attribute summary table site check)
-DEFAULT_STEPS=(support attribute summary table)
+STEPS=(support attribute summary table events counts site check)
+DEFAULT_STEPS=(support attribute summary table events counts)
 
 study_requirements() {
   dataset_require sample,consensus_dir,irma_untrimmed_dir,irma_dir \
@@ -84,6 +93,35 @@ step_table() {
     --out "$OUT/results"
   "$PYTHON" format_table.py "$OUT/results/table_by_site.md" \
     "$OUT/results/table_by_site.tsv"
+}
+
+step_events() {
+  scripts
+  dataset_samples sample,irma_untrimmed_dir,irma_dir > "$OUT/work/irma_runs_events.tsv"
+  "$PYTHON" deletion_events.py --samples "$OUT/work/irma_runs_events.tsv" \
+    --arm "$(settings_get deletion_cutting_arm)" \
+    --events "$OUT/results/indel_events.tsv" \
+    --frames "$OUT/results/polymerase_frames.tsv"
+}
+
+step_counts() {
+  scripts
+  local name groups=() label prefix arm
+  name=$(dataset_get name)
+  arm=$(settings_get deletion_cutting_arm)
+  dataset_samples sample,consensus_dir group > "$OUT/work/samples_groups.tsv"
+  while IFS=$'\t' read -r label prefix; do
+    groups+=("$label=$prefix")
+  done < <(settings_list "groups.$name" label,group)
+  "$PYTHON" count_events.py --samples "$OUT/work/samples_groups.tsv" \
+    --groups "${groups[@]}" --arm "$arm" \
+    --support "$OUT/results/support_changes.tsv" \
+    --events "$OUT/results/indel_events.tsv" \
+    --frames "$OUT/results/polymerase_frames.tsv" --out "$OUT/results"
+  "$PYTHON" count_residues.py --samples "$OUT/work/samples_groups.tsv" \
+    --groups "${groups[@]}" --arm "$arm" \
+    --support "$OUT/results/support_changes.tsv" \
+    --events "$OUT/results/indel_events.tsv" --out "$OUT/results"
 }
 
 step_site() {
