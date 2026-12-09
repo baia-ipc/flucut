@@ -60,8 +60,8 @@ EVENT_COLUMNS = ["sample_id", "segment", "gene", "subtype", "group", "kind",
                  "error", "side", "length", "start", "homopolymer", "frame",
                  "stop", "residues_before", "residues_after", "cut_frame"]
 POSITION_COLUMNS = ["sample_id", "segment", "gene", "subtype", "group",
-                    "class_name", "effect", "residue", "error",
-                    "junction_distance"]
+                    "position", "kind", "before", "after", "class_name",
+                    "effect", "residue", "error", "junction_distance"]
 
 
 def read_table(path):
@@ -152,6 +152,8 @@ def position_rows(rows, lost, juncs, info):
         else (None, 0)
     out.append({"sample_id": r["sample_id"], "segment": r["segment"],
                 "gene": r["gene"], "class_name": ce.class_name(r),
+                "position": p if p is not None else "",
+                "kind": r["kind"], "before": r["before"], "after": r["after"],
                 "effect": r.get("effect", ""),
                 "residue": r.get("residue", ""),
                 "junction_distance": near[0] if near[0] is not None else "",

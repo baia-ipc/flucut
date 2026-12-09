@@ -35,6 +35,13 @@
 #               raw reads (a lost region, bases from the flank of a read
 #               aligned across a junction), and what the insertions and
 #               deletions do to the protein
+#   allele_weight  results/allele_weight_positions.tsv, allele_weight_summary.tsv:
+#               at the changed positions and at control positions, the bases of
+#               the deletion reads and of the other reads in the IRMA alignment
+#               of the raw reads, and whether the other reads alone give the
+#               call of the cut consensus (not run by default: it reads every
+#               read table of the classifier; --jobs samples at a time;
+#               allele_weight.py --shard i/n splits it over machines)
 #   priming     results/priming_sites.tsv, priming_depth.tsv: the internal
 #               priming sites and the depth by read origin that flucut
 #               reports in the run that only removes the internal primers
@@ -52,7 +59,7 @@
 # The settings give the groups of the table of each dataset.
 
 source "$(dirname "$0")/../lib/study.sh"
-STEPS=(support attribute summary table events counts errors priming site check)
+STEPS=(support attribute summary table events counts errors allele_weight priming site check)
 DEFAULT_STEPS=(support attribute summary table events counts errors priming)
 
 study_requirements() {
@@ -150,6 +157,14 @@ step_errors() {
     --info "$OUT/run_info/samples.tsv" --labels "${labels[@]}" \
     --out "$OUT/results"
   "$PYTHON" error_counts.py --dir "$OUT/results"
+}
+
+step_allele_weight() {
+  scripts
+  "$PYTHON" allele_weight.py --samples "$OUT/work/irma_runs.tsv" \
+    --positions "$OUT/results/error_positions.tsv" --out "$OUT/results" \
+    --jobs "$JOBS"
+  "$PYTHON" allele_weight_summary.py --dir "$OUT/results"
 }
 
 step_priming() {
