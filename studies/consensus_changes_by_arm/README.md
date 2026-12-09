@@ -47,9 +47,64 @@ code/studies/consensus_changes_by_arm/run.sh \
 
 | step | what it does |
 |---|---|
+| `support` | `results/support_changes.tsv`: the positions where the consensus of the raw reads has a base (or an ambiguity code) and that of the default run, or of an arm, has N. The tables of changes do not list them (too few reads on one side); the table by site counts them as ambiguity codes. The IRMA runs are compared again here, without the reads |
 | `attribute` | `results/attributed_changes.tsv`: a row for each change of the default run, with the call, the residue, the cause the reads show and the attribution; `arm_only_changes.tsv`; `samples_without_tables.tsv` |
 | `summary` | the changes counted by attribution and kind (`attribution_by_kind.tsv`), by gene (`attribution_by_gene.tsv`), and those only of an arm (`arm_only_by_kind.tsv`) |
+| `table` | the changes the arm removing the internal primers also makes, by site and kind of change: `table_by_site.tsv` and `table_by_site.md` (below), and the changes of each group by attribution (`attribution_by_group.tsv`) |
+| `check` | run apart, on the samples that also have the check arms (below): `check_by_change.tsv` and `check_by_sample.tsv` |
 
-The dataset gives `sample` and `consensus_dir` for each sample (the tables
+The dataset gives `sample` and `consensus_dir` for each sample, and optionally `group` (the tables
 of the default run, in a directory named `IRMA-flucut-default`).
 `settings.yaml` names the pair and the two arms.
+
+## The table by site
+
+`table` counts as internal priming the changes of the default run that the
+arm `internal-primers-only` also makes (attribution `internal priming` or
+`both`), except the insertions and deletions: the primer writes bases, not
+gaps. The samples are put into the groups of `settings.yaml` by the value
+of their column `group`. A row is a site, written `<template residue><number>
+<residue read>` (HA I351K: the trimmed consensus reads I, the untrimmed K;
+PB1 K586K: the codon changes, the residue does not; `?` where the trimmed
+call is N and the template is unknown), and below it the codon changes at
+it, untrimmed to trimmed. The columns are the kinds of change (a base
+changed, an ambiguity code replaced by a base, a base by an ambiguity code
+or N, an ambiguity code by another), the differences (changed positions),
+the sequences (sample and segment) and the samples or runs they lie in,
+and how many of the changes the deletion arm makes too (`both`: not
+attributed to one of the two). `with_primer_evidence` in the table counts
+the changes where the reads of the position also show the primer's base at
+an internal priming site of the mapping (column `cause`); it needs the
+classification, which paired reads do not have.
+
+## The checks
+
+Five more arms of `inhouse_nanopore` are run on two small samples
+(`20220629_Influenza_Run_39_Porechop/barcode32`,
+`20220222_Influenza_Run_21_porechop/barcode31`), each doing one other
+thing the default run does, and one doing none:
+
+| arm | flucut options added |
+|---|---|
+| `control` | `--internal-primers keep --deletions keep --chimeras keep --tails keep --adapters none -m 1` (the reads are the input's) |
+| `tails-only` | the control with `--tails remove` |
+| `chimeras-only` | the control with `--chimeras cut` |
+| `adapters-only` | the control with `--adapters nb,rbk,lsk` |
+| `length-only` | the control with `-m 50` |
+
+The changes of the control arm are IRMA's own: a different run on the
+same reads. `check_by_change.tsv` gives for each change of the default run
+the arms that make it, `check_by_sample.tsv` the counts per sample.
+
+## All datasets in one table
+
+`results/studies/consensus_changes_by_arm/all_datasets/table_by_site.md` is
+made from the `table_by_site.tsv` of each dataset:
+
+```
+cd scripts
+python format_table.py <out.md> <inhouse>/results/table_by_site.tsv \
+    <public_nanopore>/results/table_by_site.tsv \
+    <public_illumina>/results/table_by_site.tsv
+```
+

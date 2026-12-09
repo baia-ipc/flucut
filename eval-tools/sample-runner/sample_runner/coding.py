@@ -20,6 +20,7 @@ anchor peptide.
 """
 
 import json
+import os
 
 from Bio import SeqIO
 
@@ -47,6 +48,18 @@ def chosen_references(classifier_summary: str
     for site in summary.get("internal_sites", []):
         sites.setdefault(site["reference"], []).append(site)
     return path, names, sites
+
+
+def chosen_from_choice(fasta: str
+                       ) -> tuple[str, dict[int, str], dict[str, list]]:
+    """(reference file, {segment: reference name}, {}) of a sample from the
+    references choose-references wrote and the record of the choice beside
+    them (same name, .json). For a sample the classifier does not handle
+    (paired reads): there are no internal priming sites."""
+    with open(os.path.splitext(fasta)[0] + ".json") as handle:
+        record = json.load(handle)
+    return fasta, {int(r["segment"]): r["name"]
+                   for r in record["references"]}, {}
 
 
 class Reference:

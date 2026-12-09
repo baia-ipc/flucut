@@ -167,6 +167,32 @@ class Sample:
             self.irma_step("irma_flucut", self.flucut_reads,
                            self.irma_flucut, self.flucut_reads2)]
 
+    def _references_step(self) -> Step:
+        """The references of the sample (choose-references), chosen from
+        all of its raw reads."""
+        s = self.settings
+        chosen_from = f"-r {q(s.classifier_references)} " \
+            if s.classifier_references else ""
+        adapt = "--adapt " if s.adapt_references else ""
+        reads = " ".join(q(r) for r in (self.raw, self.raw2) if r)
+        return Step(
+            "references",
+            f"{TIME} {PYTHON} "
+            f"{q(EVAL_TOOLS + '/amplicon-classifier/choose-references')} -v "
+            f"-j {s.threads['classifier']} {chosen_from}{adapt}"
+            f"-o {q(self.references)} {reads}",
+            self._log("references"),
+            f"{self.alignments}/references.json", exists)
+
+    def chosen(self) -> str:
+        """The consensus command's option naming the references the
+        codons are read on: the classification of the sample, or, for
+        paired reads, which the classifier does not handle, the references
+        chosen from them."""
+        if self.paired:
+            return f"--references {q(self.references)}"
+        return f"--classifier {q(self.classifier + '/classifier_summary.json')}"
+
     def _mapping_check(self) -> list[Step]:
         """The references of the sample (choose-references) and the
         alignments of its raw reads, kept; amplicon-classifier from them;
@@ -174,9 +200,6 @@ class Sample:
         (see eval-tools/). Alignments kept and still valid are read, not
         made again."""
         s = self.settings
-        chosen_from = f"-r {q(s.classifier_references)} " \
-            if s.classifier_references else ""
-        adapt = "--adapt " if s.adapt_references else ""
 
         def tool(path: str) -> str:
             return f"{TIME} {PYTHON} {q(EVAL_TOOLS + '/' + path)}"
@@ -185,12 +208,7 @@ class Sample:
             f"-r {q(self.references)} --alignments {q(self.alignments)}"
         comparison = self.irma_comparison
         return [
-            Step("references",
-                 f"{tool('amplicon-classifier/choose-references')} -v "
-                 f"-j {s.threads['classifier']} {chosen_from}{adapt}"
-                 f"-o {q(self.references)} {q(self.raw)}",
-                 self._log("references"),
-                 f"{self.alignments}/references.json", exists),
+            self._references_step(),
             Step("alignments",
                  f"{classifier} --only-align {q(self.raw)}",
                  self._log("alignments"),
@@ -217,7 +235,7 @@ class Sample:
     def _consensus_steps(self) -> list[Step]:
         s = self.settings
         steps = []
-        if s.site is not None:
+        if s.site is not None and not self.paired:
             table = f"{self.site_dir}/{s.site.table_name}"
             steps.append(Step(
                 "site",
@@ -229,8 +247,7 @@ class Sample:
         steps.append(Step(
             "consensus_changes",
             f"{PYTHON} {q(COMMAND)} consensus -v "
-            f"--sample {q(self.sid)} "
-            f"--classifier {q(self.classifier + '/classifier_summary.json')} "
+            f"--sample {q(self.sid)} {self.chosen()} "
             f"--markers-commit {q(s.markers_commit)} "
             f"--numbering {q(s.residue_numbering)} "
             f"{q(self.consensus_dir)} {self.consensus_pairs()}",
@@ -240,7 +257,9 @@ class Sample:
 
     def steps(self) -> list[Step]:
         if self.paired:     # the classifier does not handle paired reads
-            return self._first_steps()
+            return self._first_steps() + arm_steps(self) \
+                + [self._references_step()] + self._consensus_steps() \
+                + arm_consensus_steps(self)
         return self._first_steps() + arm_steps(self) \
             + self._mapping_check() + self._consensus_steps() \
             + arm_consensus_steps(self)

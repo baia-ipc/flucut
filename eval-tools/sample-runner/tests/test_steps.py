@@ -83,7 +83,7 @@ def test_only_the_steps_asked_for_and_the_raw_reads_kept(tmp_path, dataset,
     assert steps_to_do(first, only) == []
 
 
-def test_paired_reads_go_to_flucut_and_irma_only(tmp_path, dataset):
+def test_paired_reads_have_no_classifier_steps(tmp_path, dataset):
     rows = (tmp_path / "samples.tsv").read_text().splitlines()
     head = rows[0].split("\t")
     cols = head + ["reads_2", "flucut_options"]
@@ -93,7 +93,9 @@ def test_paired_reads_go_to_flucut_and_irma_only(tmp_path, dataset):
         "\t".join(cols) + "\n" + "\t".join(row) + "\n")
     sample = samples(dataset)[0]
     names = [s.name for s in sample.steps()]
-    assert names == ["raw_reads", "flucut", "irma_no_flucut", "irma_flucut"]
+    # the references are chosen from both files; the classifier is not run
+    assert names == ["raw_reads", "flucut", "irma_no_flucut", "irma_flucut",
+                     "references", "consensus_changes"]
     steps = {s.name: s.command for s in sample.steps()}
     assert "SRR1_1.fastq.gz && " in steps["raw_reads"]
     assert "flucut -p illumina -j" in steps["flucut"] or \
@@ -104,6 +106,11 @@ def test_paired_reads_go_to_flucut_and_irma_only(tmp_path, dataset):
             "SRR1_IRMA") in steps["irma_no_flucut"]
     assert "../flucut/SRR1_1.fastq.gz ../flucut/SRR1_2.fastq.gz " \
         "SRR1_flucut_IRMA" in steps["irma_flucut"]
+    assert steps["references"].endswith(
+        "out/SRR1/reads/SRR1_1.fastq.gz out/SRR1/reads/SRR1_2.fastq.gz")
+    assert "--references out/SRR1/alignments/references.fasta" \
+        in steps["consensus_changes"]
+    assert "--classifier" not in steps["consensus_changes"]
 
 
 def test_paths_with_spaces_stay_whole_in_every_command(tmp_path, dataset):
@@ -119,3 +126,12 @@ def test_paths_with_spaces_stay_whole_in_every_command(tmp_path, dataset):
     join = shlex.split(first.steps()[0].command)
     assert join[2].endswith("my reads/BC 01.fastq.gz")
     assert join[3] == first.raw and " " in join[3]
+
+
+def test_a_step_finds_the_programs_of_the_runners_environment(monkeypatch):
+    import sys
+    from sample_runner.step import environment
+    monkeypatch.setenv("PATH", "/usr/bin")
+    path = environment()["PATH"].split(":")
+    assert path[0] == "/usr/bin"
+    assert path[-1] == os.path.dirname(sys.executable)

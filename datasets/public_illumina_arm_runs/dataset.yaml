@@ -1,0 +1,34 @@
+name: public_illumina_arm_runs
+description: >-
+  The 29 public paired Illumina runs of influenza A of
+  public_illumina_a_runs (13 H5N1 and 16 of other subtypes), with the
+  places of their flucut and IRMA runs. Processed by eval-tools/sample-runner
+  with the arms below.
+virus: A
+samples: samples.tsv
+resources:
+  # the records the residues of the consensus changes are numbered on
+  classifier_reference_panel: references/inhouse_nanopore/segment_references/flu-a-references-v1.fasta
+tools:
+  # flucut with --internal-primers and --tails (commit 680cf92)
+  flucut: tools/flucut-680cf92/bin/flucut
+  # IRMA 1.4.0
+  irma: /home/virology/users/jurre/software/irma-v1.4.0/flu-amd/IRMA
+pipeline:
+  irma_module: FLU
+  irma_tmpdir: /dev/shm
+  # the references chosen give only the reading frame: the reads are short
+  adapt_references: false
+  threads: {flucut: 8, irma: 6, classifier: 8}
+  residue_numbering: references/inhouse_nanopore/segment_references/flu-a-references-v1.fasta
+  arms:
+    # internal priming only: the primers at the ends not known to be
+    # terminal are removed, nothing else is changed
+    internal-primers-only: >-
+      --internal-primers remove --deletions keep --chimeras keep
+      --tails keep --adapters none -m 1
+    # deletion reads only: the reads with an internal deletion are cut at
+    # the junction, nothing else is changed
+    deletions-only: >-
+      --internal-primers keep --deletions cut --chimeras keep
+      --tails keep --adapters none -m 1

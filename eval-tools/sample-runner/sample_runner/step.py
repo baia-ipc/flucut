@@ -16,6 +16,18 @@ TIME = "/usr/bin/time -v"
 q = shlex.quote    # every path in a command is quoted: it runs in a shell
 
 
+def environment() -> dict:
+    """The environment of a step: that of the runner, with the programs
+    of the runner's own Python environment (minimap2, samtools) found last
+    on the PATH, so that a runner started over ssh finds them, and none of
+    them hides a program of the machine."""
+    env = dict(os.environ)
+    bindir = os.path.dirname(sys.executable)
+    env["PATH"] = os.pathsep.join(p for p in (env.get("PATH", ""), bindir)
+                                  if p)
+    return env
+
+
 @dataclass
 class Step:
     name: str
@@ -49,7 +61,8 @@ class Step:
             handle.flush()
             code = subprocess.run(self.command, shell=True,
                                   executable="/bin/bash", stdout=handle,
-                                  stderr=subprocess.STDOUT).returncode
+                                  stderr=subprocess.STDOUT,
+                                  env=environment()).returncode
             if not self._hook(self.after, handle):
                 return False
         return code == 0 and self.done()

@@ -20,7 +20,7 @@ A tab-separated table, one row per sample:
 | `sample` | the sample's name; its outputs go to `<out>/<sample>/`, and a `/` in it makes subdirectories (`run1/barcode05`). Files are named after it with `_` for `/` (`run1_barcode05.fastq.gz`) |
 | `reads_source` | `minknow_fastq_pass`: `reads_1` is a `fastq_pass/barcodeNN` folder, whose files are joined in the order of their batch number; `porechop`: `reads_1` is one FASTQ file; `fastq`: the same, for any FASTQ file (use it for paired reads) |
 | `reads_1` | the raw reads (the first file of a pair) |
-| `reads_2` | optional: the second file of a read pair. A paired sample goes through `raw_reads`, `flucut`, `irma_no_flucut` and `irma_flucut` only (flucut and IRMA get both files; the classifier does not handle paired reads, so the steps after it are not run) |
+| `reads_2` | optional: the second file of a read pair. A paired sample goes through `raw_reads`, `flucut`, `irma_no_flucut`, `irma_flucut`, `references` (chosen from both files), `consensus_changes` and the steps of the arms (flucut and IRMA get both files; the classifier does not handle paired reads, so the steps from `alignments` to `site` are not run, and the codons are read on the references chosen) |
 | `truth` | optional: a table of the true values of the sample, read by evaluations (a path from the data root, like `reads_1`) |
 | `flucut_options` | optional: options added to the flucut command (`-p illumina`) |
 | `irma_untrimmed_dir` | optional: IRMA on the raw reads, made elsewhere; used instead of running step `irma_no_flucut` (it does not depend on flucut) |

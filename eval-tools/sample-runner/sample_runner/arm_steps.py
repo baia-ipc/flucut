@@ -41,10 +41,14 @@ def arm_steps(sample) -> list[Step]:
         place = os.path.join(sample.base, "arms", arm)
         flucut_dir = arm_dir(sample.flucut_dir, arm, place + "/flucut")
         irma_dir = arm_dir(sample.irma_flucut, arm, place + "/irma")
-        reads = f"{flucut_dir}/{sample.name}.fastq.gz"
+        end1, end2 = ("_1", "_2") if sample.paired else ("", "")
+        reads = f"{flucut_dir}/{sample.name}{end1}.fastq.gz"
+        reads2 = f"{flucut_dir}/{sample.name}{end2}.fastq.gz" \
+            if sample.paired else ""
         steps.append(sample.flucut_step(f"flucut_{arm}", flucut_dir,
                                         options))
-        steps.append(sample.irma_step(f"irma_{arm}", reads, irma_dir))
+        steps.append(sample.irma_step(f"irma_{arm}", reads, irma_dir,
+                                      reads2))
     return steps
 
 
@@ -59,9 +63,7 @@ def arm_consensus_steps(sample) -> list[Step]:
         steps.append(Step(
             f"consensus_{arm}",
             f"{PYTHON} {q(COMMAND)} consensus -v "
-            f"--sample {q(sample.sid)} "
-            f"--classifier "
-            f"{q(sample.classifier + '/classifier_summary.json')} "
+            f"--sample {q(sample.sid)} {sample.chosen()} "
             f"--markers-commit {q(s.markers_commit)} "
             f"--numbering {q(s.residue_numbering)} "
             f"{q(out)} {q(arm + '=' + sample.irma_raw + ',' + irma_dir)}",

@@ -5,6 +5,9 @@ description: >-
   runs. Processed by eval-tools/sample-runner with the arms below.
 virus: A
 samples: samples.tsv
+resources:
+  # the records the residues of the consensus changes are numbered on
+  classifier_reference_panel: references/inhouse_nanopore/segment_references/flu-a-references-v1.fasta
 tools:
   # flucut with --internal-primers and --tails (commit 680cf92)
   flucut: tools/flucut-680cf92/bin/flucut

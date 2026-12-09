@@ -65,3 +65,22 @@ def test_the_raw_reads_are_joined_for_the_flucut_run_of_an_arm(
     names = [st.name for st in steps_to_do(sample)]
     assert names == ["raw_reads", "flucut_only-priming",
                      "irma_only-priming", "consensus_only-priming"]
+
+
+def test_the_arms_of_paired_reads_take_both_files(tmp_path, dataset):
+    (tmp_path / "samples.tsv").write_text(
+        "sample\treads_source\treads_1\treads_2\tflucut_options\n"
+        "SRR1\tfastq\treads/SRR1_1.fastq.gz\treads/SRR1_2.fastq.gz\t"
+        "-p illumina\n")
+    s = with_arms(dataset)
+    sample = Sample(s.dataset.samples[0], s, "out")
+    steps = {st.name: st for st in sample.steps()}
+    flucut = steps["flucut_only-priming"].command
+    assert f"-p illumina {OPTIONS} -j 8" in flucut
+    assert flucut.endswith("out/SRR1/reads/SRR1_1.fastq.gz "
+                           "out/SRR1/reads/SRR1_2.fastq.gz")
+    irma = steps["irma_only-priming"].command
+    assert "flucut/SRR1_1.fastq.gz flucut/SRR1_2.fastq.gz irma" in irma
+    consensus = steps["consensus_only-priming"].command
+    assert "--references out/SRR1/alignments/references.fasta" in consensus
+    assert "--classifier" not in consensus

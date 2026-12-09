@@ -17,3 +17,9 @@ IRMA on the raw reads in `analyses/consensus-tables/IRMA-flucut-<arm>/`):
 
     sample-runner run --steps flucut_internal-primers-only,irma_internal-primers-only,consensus_internal-primers-only \
         code/datasets/public_nanopore_runs/dataset.yaml results/processing/sample-runner/raw/public_nanopore_runs
+
+Column `group` of `samples.tsv`: `H5Nx` (any H5 subtype), `Seasonal` (a
+human run of subtype H1N1 or H3N2) or `Animal-nonH5` (any other run: a
+non-human host and a subtype other than H5; where no host is recorded, a
+subtype that does not circulate in people, which is an inference).
+

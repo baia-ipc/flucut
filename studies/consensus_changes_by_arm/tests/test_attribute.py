@@ -19,6 +19,12 @@ class Attribution(unittest.TestCase):
         arm_dir("analyses/consensus-tables/IRMA-flucut-default/set/r1", "x"),
         "analyses/consensus-tables/IRMA-flucut-x/set/r1")
 
+  def test_a_run_of_irma_alone_has_no_flucut_in_its_directory(self):
+    self.assertEqual(
+        arm_dir("analyses/consensus-tables/IRMA-flucut-default/set/r1",
+                "raw-rerun", ""),
+        "analyses/consensus-tables/IRMA-raw-rerun/set/r1")
+
   def test_each_attribution(self):
     default = [change("10", "A", "G"), change("20", "C", "T"),
                change("30", "G", "A"), change("40", "T", "C")]

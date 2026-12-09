@@ -59,6 +59,10 @@ Options:
                             the tables [default: ].
     --classifier <json>     consensus: classifier_summary.json of the
                             sample [default: ].
+    --references <fasta>    consensus: instead of --classifier, the
+                            references choose-references chose (with the
+                            record of the choice beside them)
+                            [default: ].
     --markers-repo <dir>    consensus: flucut repository holding
                             metadata/markers.yaml (empty: the one of
                             this program) [default: ].
@@ -136,7 +140,7 @@ def main(args: dict) -> None:
         consensus_changes(args["<outdir>"], args["<pair>"],
                           args["--sample"], args["--classifier"],
                           repo or REPOSITORY, args["--markers-commit"],
-                          args["--numbering"])
+                          args["--numbering"], args["--references"])
 
 
 if __name__ == "__main__":

@@ -8,7 +8,8 @@ position in the consensus of the raw reads, the call before and the call
 after) is made by the arm. Usage:
 
   attribute_changes.py --samples <samples.tsv> --pair <pair>
-      --internal-priming <arm> --deletion-cutting <arm> --out <dir>
+      --internal-priming <arm> --deletion-cutting <arm> [--support <file>]
+      --out <dir>
 
 <samples.tsv> has two columns without a header: the sample and
 consensus_dir (the directory of the default run's tables; the arms' tables are in the directories of the
@@ -16,7 +17,9 @@ same name with the arm in place of `default`, see arm_dir()). Writes to
 <dir>: attributed_changes.tsv (a row for each change of the default run),
 arm_only_changes.tsv (the changes of an arm the default run does not make).
 priming_arm_here and deletion_arm_here give the change an arm makes at the
-same position, if it is another one.
+same position, if it is another one. <file> (support_changes.py) gives
+the positions that become N, which the tables do not list; they are
+attributed like the others.
 """
 
 import argparse
@@ -25,17 +28,18 @@ import os
 import sys
 
 KEEP = ["sample_id", "segment", "gene", "kind", "class", "pos_before",
-        "near_before", "before", "after", "protein", "residue", "aa_before",
-        "aa_after", "effect", "markers", "internal_site", "cause"]
+        "near_before", "before", "after", "protein", "residue",
+        "codon_before", "codon_after", "aa_before", "aa_after", "effect", "markers", "internal_site", "cause"]
 
 
-def arm_dir(path, arm):
+def arm_dir(path, arm, prefix="flucut-"):
   """The directory of the tables of <arm>: <path> with the directory
-  IRMA-flucut-default renamed after the arm."""
+  IRMA-flucut-default renamed IRMA-<prefix><arm> (the arms of flucut:
+  IRMA-flucut-<arm>; a run of IRMA alone: IRMA-<name>, no prefix)."""
   parts = path.split(os.sep)
   for i, part in enumerate(parts):
     if part == "IRMA-flucut-default":
-      parts[i] = "IRMA-flucut-" + arm
+      parts[i] = "IRMA-" + prefix + arm
       return os.sep.join(parts)
   raise ValueError(f"{path}: no directory IRMA-flucut-default")
 
@@ -103,6 +107,17 @@ def attribute(default, priming, deletions):
   return rows, only
 
 
+def read_support(path):
+  """{(sample, pair): rows} of the positions that become N."""
+  out = {}
+  if not path:
+    return out
+  with open(path, newline="") as handle:
+    for r in csv.DictReader(handle, delimiter="\t"):
+      out.setdefault((r["sample_id"], r["pair"]), []).append(r)
+  return out
+
+
 def read_samples(path):
   """The samples of <path>: two tab-separated columns without a header,
   the sample and the directory of its tables (as run.sh writes them)."""
@@ -124,8 +139,10 @@ def main():
   ap.add_argument("--pair", required=True)
   ap.add_argument("--internal-priming", required=True)
   ap.add_argument("--deletion-cutting", required=True)
+  ap.add_argument("--support", default="")
   ap.add_argument("--out", required=True)
   args = ap.parse_args()
+  support = read_support(args.support)
   rows, only, missing = [], [], []
   for s in read_samples(args.samples):
     d = s["consensus_dir"]
@@ -137,6 +154,9 @@ def main():
     if any(t is None for t in tables):
       missing.append(s["sample"])
       continue
+    pairs = [args.pair, args.internal_priming, args.deletion_cutting]
+    tables = [t + support.get((s["sample"], p), [])
+              for t, p in zip(tables, pairs)]
     r, o = attribute(*tables)
     rows += r
     only += o

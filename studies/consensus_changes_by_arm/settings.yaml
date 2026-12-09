@@ -8,3 +8,26 @@ pair: trimming
 # the raw reads (eval-tools/sample-runner, `pipeline: arms:`)
 internal_priming_arm: internal-primers-only
 deletion_cutting_arm: deletions-only
+# the checks, made on a few samples: the arm that does none of what the
+# default run does (its reads are the input's), and the arms that each do
+# one other thing the default run does
+control_arm: control
+# a second run of IRMA on the raw reads (IRMA-<name> beside the tables of
+# the arms): what IRMA changes by itself
+rerun: raw-rerun
+check_arms: [tails-only, chimeras-only, adapters-only, length-only]
+
+# the groups of the table by site, for each dataset (its `name`): a label
+# and the value of the column `group` of its samples; an empty value takes
+# the samples no earlier group took (the in-house samples have no group)
+groups:
+  inhouse_nanopore:
+    - {label: Nanopore-InHouse, group: ""}
+  public_nanopore_runs:
+    - {label: Nanopore-Public-H5Nx, group: H5Nx}
+    - {label: Nanopore-Public-Seasonal, group: Seasonal}
+    - {label: Nanopore-Public-Animal-nonH5, group: Animal-nonH5}
+  public_illumina_arm_runs:
+    - {label: Illumina-Public-H5Nx, group: H5Nx}
+    - {label: Illumina-Public-Seasonal, group: Seasonal}
+    - {label: Illumina-Public-Animal-nonH5, group: Animal-nonH5}

@@ -10,7 +10,8 @@ pair compared here the reads of its first run (the untrimmed one) say
 what caused each change; the marker reads are written for the pair named
 trimming. The codons are read
 on the coding sequence of the reference amplicon-classifier chose for
-each segment (its classifier_summary.json), and numbered on the record
+each segment (its classifier_summary.json; for paired reads, which it
+does not handle, the references choose-references chose), and numbered on the record
 of the numbering set closest to it (numbering.py), if a set is given.
 
 Writes to <outdir>:
@@ -180,12 +181,13 @@ def marker_read_rows(run_a: cp.IrmaRun, run_b: cp.IrmaRun,
 
 def consensus_changes(outdir: str, pairs: list[str], sample: str,
                       classifier: str, repo: str, commit: str,
-                      numbering: str = "") -> None:
+                      numbering: str = "", chosen: str = "") -> None:
     table = mk.load_table(repo, commit)
     primers = mk.load_primers(repo, commit)
     references = {}
-    if classifier:
-        path, names, sites = coding.chosen_references(classifier)
+    if classifier or chosen:
+        path, names, sites = coding.chosen_references(classifier) \
+            if classifier else coding.chosen_from_choice(chosen)
         references = coding.load_references(
             path, names, sites, table,
             NumberingSet(numbering) if numbering else None)

@@ -101,6 +101,24 @@ pipeline:
     deletions-only: >-
       --internal-primers keep --deletions cut --chimeras keep
       --tails keep --adapters none -m 1
+    # the other things the default run does, one at a time, and the run
+    # that does none of them (its reads are those of the input): the
+    # checks of consensus_changes_by_arm, made on two small samples
+    control: >-
+      --internal-primers keep --deletions keep --chimeras keep
+      --tails keep --adapters none -m 1
+    tails-only: >-
+      --internal-primers keep --deletions keep --chimeras keep
+      --tails remove --adapters none -m 1
+    chimeras-only: >-
+      --internal-primers keep --deletions keep --chimeras cut
+      --tails keep --adapters none -m 1
+    adapters-only: >-
+      --internal-primers keep --deletions keep --chimeras keep
+      --tails keep --adapters nb,rbk,lsk -m 1
+    length-only: >-
+      --internal-primers keep --deletions keep --chimeras keep
+      --tails keep --adapters none -m 50
   # the codon of HA residue 351 of the H5 HA (motif GLFGAIA, 346-352);
   # the Uni12 primer anneals just before it and writes AAA (K) for ATA
   site:
