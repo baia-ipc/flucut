@@ -39,8 +39,12 @@ def site_panels(left, right, results: str, letters: str = "AB") -> None:
 
   # (A) the measure of site_agreement.tsv, by distance class
   big = listed[listed.reads_mapping >= 50]
+  empty = []
   for name, colour in ((FAR_LABEL, BLUE), (NEAR_LABEL, ORANGE)):
     part = big[big.place == name]
+    if not len(part):
+      empty.append(name)
+      continue
     ratio = np.sort((part.reads_flucut / part.reads_mapping).clip(
         1e-3, 10))
     y = np.arange(1, len(ratio) + 1) / len(ratio) * 100
@@ -49,14 +53,14 @@ def site_panels(left, right, results: str, letters: str = "AB") -> None:
   for x in (0.1, 0.5, 0.8, 1.2, 2):
     left.axvline(x, color=GREY, linewidth=0.5, linestyle=":")
   left.set_xscale("log")
-  left.annotate("none", (1e-3, 50), xytext=(3, 0), textcoords="offset points",
-                fontsize=6, color=GREY, rotation=90, va="center")
   left.set_xlabel("reads at the site, flucut over the mapping",
                   fontsize=7, color=INK)
   left.set_ylabel("% of sites (50 reads or more)", fontsize=7, color=INK)
   left.set_title(f"{letters[0]}  Reads counted at each site", fontsize=8,
                  loc="left", color=INK)
-  left.legend(fontsize=6.5, frameon=False, loc=(0.06, 0.5))
+  left.legend(fontsize=6.5, frameon=False, loc=(0.06, 0.5),
+              title="; ".join(f"no site {n}" for n in empty) or None,
+              title_fontsize=6.5, alignment="left")
   style(left)
 
   # (B) read by read
@@ -64,6 +68,8 @@ def site_panels(left, right, results: str, letters: str = "AB") -> None:
   for name, colour, part in (
           (FAR_LABEL, BLUE, big[big.mapping_distance > NEAR]),
           (NEAR_LABEL, ORANGE, big[big.mapping_distance <= NEAR])):
+    if not len(part):
+      continue
     right.scatter(part.ends_mapping, part.found_share * 100, s=6,
                   color=colour, alpha=0.4, linewidths=0,
                   label=f"{name} ({len(part):,} sites)")
@@ -73,7 +79,9 @@ def site_panels(left, right, results: str, letters: str = "AB") -> None:
                    color=INK)
   right.set_title(f"{letters[1]}  Ends found at each site", fontsize=8,
                   loc="left", color=INK)
-  right.legend(fontsize=6.5, frameon=False, loc="center right")
+  right.legend(fontsize=6.5, frameon=False, loc="center right",
+               title="; ".join(f"no site {n}" for n in empty) or None,
+               title_fontsize=6.5, alignment="left")
   style(right)
 
 
