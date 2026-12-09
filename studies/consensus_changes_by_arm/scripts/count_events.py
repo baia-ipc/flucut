@@ -20,6 +20,7 @@ that become N (support_changes.py). Writes to <dir>:
                                 of it), elsewhere in a segment with one, in a
                                 segment without one
   deletions_by_gene.tsv         positions, segments and samples by gene
+  deletions_by_sample.tsv       positions by class, for every sample
   deletions_regions.tsv   the segments with a deleted region, by the side
                                 that lacks the bases
   deletions_event_counts.tsv    the insertions and deletions by kind, side,
@@ -43,6 +44,7 @@ from table_by_site import read_rows
 NEAR = 20            # columns: a position this close to a deleted region
                      # is next to it
 HOMOPOLYMER = 4      # bases: a run this long is a homopolymer
+CLASSES = ["base", "ambiguity code", "N"]
 LENGTH_CLASSES = [(1, "1-9"), (10, "10-19"), (20, "20-49"), (50, "50-199"),
                   (200, "200 or more")]
 
@@ -113,6 +115,14 @@ def count(rows, keys, label):
     smp[k].add(r["sample_id"])
   return [dict(zip(keys, k)) | {label: n[k], "segments": len(seq[k]),
                                 "samples": len(smp[k])} for k in sorted(n)]
+
+
+def sample_table(samples, rows, groups):
+  """The positions of each sample (also those with none) by class."""
+  c = Counter((r["sample_id"], r["class_name"]) for r in rows)
+  return [{"group": groups[s], "sample_id": s,
+           "positions": sum(c[(s, k)] for k in CLASSES)} |
+          {k: c[(s, k)] for k in CLASSES} for s, _, _ in samples]
 
 
 def region_table(events, groups):
@@ -211,6 +221,8 @@ def main():
   write(out("deletions_by_gene.tsv"),
         count(rows, ["group", "gene", "class_name"], "positions"),
         ["group", "gene", "class_name", "positions", "segments", "samples"])
+  write(out("deletions_by_sample.tsv"), sample_table(samples, rows, groups),
+        ["group", "sample_id", "positions"] + CLASSES)
   st = region_table(events, groups)
   write(out("deletions_regions.tsv"), st,
         list(st[0]) if st else ["group"])

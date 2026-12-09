@@ -5,7 +5,8 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
-from count_events import length_class, location, region_spans  # noqa: E402
+from count_events import (length_class, location, region_spans,  # noqa: E402
+                          sample_table)
 from count_residues import category, where  # noqa: E402
 from deletion_events import event_rows, longest_orf, state  # noqa: E402
 
@@ -68,6 +69,15 @@ class Counts(unittest.TestCase):
                      "elsewhere in a segment with a deleted region")
     self.assertEqual(location(row(90, "2"), spans),
                      "segment without a deleted region")
+
+  def test_every_sample_has_a_row_with_the_positions_by_class(self):
+    rows = [{"sample_id": "a", "class_name": "N"},
+            {"sample_id": "a", "class_name": "base"},
+            {"sample_id": "a", "class_name": "N"}]
+    got = sample_table([("a", "", ""), ("b", "", "")], rows,
+                       {"a": "g", "b": "g"})
+    self.assertEqual([(r["sample_id"], r["positions"], r["N"], r["base"])
+                      for r in got], [("a", 3, 2, 1), ("b", 0, 0, 0)])
 
 
 class Residues(unittest.TestCase):
