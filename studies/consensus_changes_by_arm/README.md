@@ -52,13 +52,20 @@ code/studies/consensus_changes_by_arm/run.sh \
 | `summary` | the changes counted by attribution and kind (`attribution_by_kind.tsv`), by gene (`attribution_by_gene.tsv`), and those only of an arm (`arm_only_by_kind.tsv`) |
 | `table` | the changes the arm removing the internal primers also makes, by site and kind of change: `table_by_site.tsv` and `table_by_site.md` (below), and the changes of each group by attribution (`attribution_by_group.tsv`) |
 | `events` | `results/indel_events.tsv`, `polymerase_frames.tsv`: the insertions and deletions between the consensus of the raw reads and that of the `deletions-only` arm, of every length (aligned as in the tables of changes; only the columns the tables list), and, for the three polymerase segments of influenza A, the longest open reading frame of each consensus and its state (`intact`: at least 98% of the residues of the protein; `short`: the consensus is shorter than 98% of the coding sequence; `frame broken`: long enough, with a frameshift or a stop codon) |
-| `counts` | `results/deletions_*.tsv`, the changes of the `deletions-only` arm counted by group: `totals`, `by_location` (the positions next to a deleted region of 10 or more missing bases, elsewhere in a segment with one, or in a segment without), `by_gene`, `deleted regions`, `event_counts` (by length, frame and homopolymer of four bases or more), `frame_counts`, `codons` and `codons_by_gene` (residues that change, and how many lie within 150 residues of an end of the protein), `substitutions` (the share of the arm's base among the reads of each assembly) and `markers`, `markers_by_group` (what each consensus reads) |
+| `counts` | `results/deletions_*.tsv`, the changes of the `deletions-only` arm counted by group: `totals`, `by_location` (the positions next to a deleted region, a run of 10 or more alignment columns where one consensus has bases and the other a gap, elsewhere in a segment with one, or in a segment without), `by_gene`, `regions`, `event_counts` (by length, frame and homopolymer of four bases or more), `frame_counts`, `codons` and `codons_by_gene` (residues that change, and how many lie within 150 residues of an end of the protein), `substitutions` (the share of the arm's base among the reads of each assembly) and `markers`, `markers_by_group` (what each consensus reads) |
 | `site` | run apart, on datasets of influenza A: `site_outcomes.tsv`, the residue of each site of `settings.yaml` (`sites`: HA 351 and 374, PA 488 to 490) before and after the default run, for each sample, with the outcome: `fixed` (the fixing of internal priming makes the change and the residue changes), `same residue`, `no call` (an N in the codon), `not internal priming` (the default run changes the site, but the arm does not) or `unchanged` |
 | `check` | run apart, on the samples that also have the check arms (below): `check_by_change.tsv` and `check_by_sample.tsv` |
 
 The dataset gives `sample` and `consensus_dir` for each sample, and optionally `group` (the tables
 of the default run, in a directory named `IRMA-flucut-default`).
 `settings.yaml` names the pair and the two arms.
+
+The length from which a gap run is a deleted region is 10 columns; the
+dataset can name another for an arm (`pipeline: long_indel:` in its
+`dataset.yaml`, read by sample-runner and by this study; see
+[dataset.md](../../eval-tools/sample-runner/docs/dataset.md)). The datasets give
+1000 for `internal-primers-only`, so that every gap run there counts as a
+changed position.
 
 ## The table by site
 
