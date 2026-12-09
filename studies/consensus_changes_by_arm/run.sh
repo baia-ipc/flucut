@@ -29,8 +29,7 @@
 #               relative to the deleted regions, by gene, the deleted regions, the
 #               insertions and deletions, the reading frames, the markers,
 #               the codons and the substituted bases, and the positions
-#               themselves (deletions_positions.tsv) with those changed in
-#               the most samples (deletions_common_positions.tsv)
+#               themselves (deletions_positions.tsv)
 #   errors      results/error_*.tsv, errors_by_*.tsv: the differences sorted
 #               into the errors deletion reads cause in the consensus of the
 #               raw reads (a lost region, bases from the flank of a read
@@ -135,11 +134,6 @@ step_counts() {
     --groups "${groups[@]}" --arm "$arm" \
     --support "$OUT/results/support_changes.tsv" \
     --events "$OUT/results/indel_events.tsv" --out "$OUT/results"
-  "$PYTHON" common_positions.py \
-    --positions "$OUT/results/deletions_positions.tsv" \
-    --out "$OUT/results/deletions_common_positions.tsv" \
-    --merge-distance "$(settings_get common_merge_distance)" \
-    --min-samples "$(settings_get common_min_samples)"
 }
 
 step_errors() {
