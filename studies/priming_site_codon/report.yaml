@@ -27,7 +27,7 @@ sections:
   tables:
   - results/site_codon_by_run.tsv
   table_captions:
-    results/site_codon_by_run.tsv: The codon at the priming site in each run. One row is one run; the columns describe the run (platform, project, subtype, protocol) and give the primed and spanning reads with those carrying the primer's or the template's codon, the same after trimming, the read starts around the site and the codon of the consensus without and with trimming.
+    results/site_codon_by_run.tsv: The codon at the priming site in each run. One row is one run; the columns describe the run (platform, project, subtype, protocol) and give the primed and spanning reads with those carrying the primer's or the template's codon, the same after trimming, the read starts around the site and the codon of the consensus without trimming, with trimming and with only the internal primers removed, and what that removal makes of it.
 - title: By group
   text: the same summed by protocol, platform and subtype
   plots:

@@ -56,11 +56,16 @@ def test_find_codon(tmp_path):
       "no assembly"
   assert consensus_codon.find_codon(s, str(tmp_path))[0] == \
       "no HA consensus"
-  (tmp_path / "A_HA_H5.fasta").write_text(
-      ">A_HA_H5\n" + "ATG" + LEFT + "ATA" + RIGHT + "\n")
-  (tmp_path / "A_NA_N1.fasta").write_text(">A_NA_N1\nACGT\n")
+  amended = tmp_path / "amended_consensus"
+  amended.mkdir()
+  (amended / "run_4.fa").write_text(
+      ">run_4\n" + "ATG" + LEFT + "AWA" + RIGHT + "\n")
+  (amended / "run_6.fa").write_text(">run_6\nACGT\n")
   assert consensus_codon.find_codon(s, str(tmp_path)) == \
-      ["A_HA_H5", "I", "ATA", "GGCGATAGCAGG", "protein motif"]
+      ["run_4", "X", "AWA", "GGCGAWAGCAGG", "protein motif"]
+  # the subtype is read from the names of the plain consensus files
+  (tmp_path / "A_HA_H5.fasta").write_text(">A_HA_H5\nACGT\n")
+  (tmp_path / "A_NA_N1.fasta").write_text(">A_NA_N1\nACGT\n")
   assert irma_subtype.subtype(str(tmp_path)) == "H5N1"
   assert irma_subtype.subtype(str(tmp_path / "none")) == "-"
 
@@ -72,11 +77,23 @@ def test_measures():
                "background": {"site_window": 50, "median_window": 4}}
   trimmed = {"primed": {"AAA": 2}, "spanning": {},
              "background": {}}
-  assert site_table.measures(untrimmed, trimmed, "AAA", None, "AAA",
+  assert site_table.measures(untrimmed, trimmed, "AAA", None, "ATA", "AAA",
                              "ATA") == \
-      [10, 9, "90.0", 4, 6, 0, 3, 3, "100.0", 2, 50, 4, "12.5", "AAA", "-"]
+      [10, 9, "90.0", 4, 6, 0, 3, 3, "100.0", 2, 50, 4, "12.5", "AAA", "-",
+       "ATA", "fixed"]
   none = collections.defaultdict(dict)
-  assert site_table.measures(none, none, None, None, "AAA", "ATA")[2] == "-"
+  assert site_table.measures(none, none, None, None, None, "AAA",
+                             "ATA")[2] == "-"
+
+
+def test_effect_of_removing_the_internal_primers():
+  effect = site_table.effect
+  assert effect("AAA", "ATA", "AAA", "ATA") == "fixed"
+  assert effect("AWA", "ATA", "AAA", "ATA") == "fixed"
+  assert effect("AAA", "AWA", "AAA", "ATA") == "changed otherwise"
+  assert effect("ATA", "ATA", "AAA", "ATA") == "unchanged"
+  assert effect("AAA", "-", "AAA", "ATA") == "no call"
+  assert effect("-", "-", "AAA", "ATA") == "no codon"
 
 
 def test_consensus_moves():

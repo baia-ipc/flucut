@@ -35,7 +35,7 @@ code/studies/priming_site_codon/run.sh \
 | step | what it does |
 |---|---|
 | `map` | the untrimmed and the trimmed reads of each sample mapped to the reference of the site with its codon masked, the codon counted by read class and strand (`site-codon` of amplicon-classifier; `work/counts/`, `results/site_reads.tsv`) |
-| `consensus` | the codon in the consensus of both IRMA runs (`results/consensus_codon.tsv`), and IRMA's subtype (`results/irma_subtype.tsv`) |
+| `consensus` | the codon in the consensus of the IRMA runs on the untrimmed reads, on the reads flucut wrote and on the reads of flucut with only the internal primers removed (`results/consensus_codon.tsv`), and IRMA's subtype (`results/irma_subtype.tsv`) |
 | `tables` | `results/site_codon_by_run.tsv`, `results/site_codon_summary.tsv` |
 | `figure` | `results/site_codon_by_run.svg` |
 
@@ -52,7 +52,7 @@ when its step is run again.
 | `sample`, `platform` | the run, and `nanopore` or `illumina` (the minimap2 preset of the settings) |
 | `reads_1` | the reads as sequenced: a FASTQ file, or a directory of them; `reads_2` for the second reads of a pair |
 | `flucut_dir` | flucut's output: the trimmed reads, named as the files of `reads_1` and `reads_2`, or, where `reads_1` is a directory, its one or two FASTQ files |
-| `irma_untrimmed_dir`, `irma_dir` | IRMA on the untrimmed reads and on the reads flucut wrote |
+| `irma_untrimmed_dir`, `irma_dir` | IRMA on the untrimmed reads and on the reads flucut wrote; the run on the reads of flucut with only the internal primers removed is read from the same path with `flucut-default` replaced by `flucut-internal-primers-only` |
 | other columns | written beside each run as the setting `labels` says |
 
 and the resources:
@@ -107,7 +107,7 @@ does not reach, provided the bases in the gap are the reference's.
 | `site_reads.tsv` | per sample and read set (`untrimmed`, `trimmed`): the reads of each class by codon and strand; rows of class `background`: the mapped reads, the read starts in the window of the site and the median window |
 | `consensus_codon.tsv` | per sample and assembly: the consensus record, residue, codon and bases over the site, and how the codon was found (`protein motif`, `downstream template`); where none was found, the record column says why |
 | `irma_subtype.tsv` | the subtype in the names of the consensus files of the untrimmed assembly (`-`: no HA or NA consensus) |
-| `site_codon_by_run.tsv` | one row per run: the labels, the primed reads and those with the primer's codon, the fragment starts, the reads not told apart (`primed_unreached_reads`, `primed_mixed_reads`), the spanning reads and those with the template's codon (with the shares in percent), the primed reads left after trimming, the read starts at the site, the median window and their ratio, and the consensus codon before and after trimming |
+| `site_codon_by_run.tsv` | one row per run: the labels, the primed reads and those with the primer's codon, the fragment starts, the reads not told apart (`primed_unreached_reads`, `primed_mixed_reads`), the spanning reads and those with the template's codon (with the shares in percent), the primed reads left after trimming, the read starts at the site, the median window and their ratio, and the consensus codon before trimming, after trimming and after removing only the internal primers |
 | `site_codon_summary.tsv` | the runs grouped by each column of `group_by`: pooled reads and shares, and how many runs' consensus went from the primer's codon to the template's, stayed the same, changed otherwise, or has no codon in one of the two assemblies |
 | `site_codon_by_run.svg` | the two shares of every run, grouped by `figure_group`; a run with no read in a class is marked rather than drawn as zero |
 

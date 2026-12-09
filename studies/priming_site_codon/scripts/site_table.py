@@ -1,7 +1,7 @@
 """One row per sample: the codon shares at the priming site in the
 untrimmed reads, the primed reads left after trimming, the read starts
 at the site against the median window, and the consensus codon before
-and after trimming.
+trimming, after trimming and after removing only the internal primers.
 
 The labels of each row are the dataset columns named in the setting
 `labels` ("-" where the dataset has no such column or the value is
@@ -22,7 +22,8 @@ MEASURES = ["primed_reads", "primed_primer_codon", "primed_pct",
             "spanning_template_codon", "spanning_pct",
             "primed_reads_trimmed", "site_window_starts",
             "median_window_starts", "start_enrichment",
-            "consensus_untrimmed", "consensus_trimmed"]
+            "consensus_untrimmed", "consensus_trimmed",
+            "consensus_internal_primers_only", "internal_primers_effect"]
 
 
 def counts_by_sample(path):
@@ -42,7 +43,39 @@ def share(counter, codon):
   return total, n, f"{100.0 * n / total:.1f}" if total else "-"
 
 
-def measures(untrimmed, trimmed, before, after, primer, template):
+IUPAC = {"A": "A", "C": "C", "G": "G", "T": "T", "R": "AG", "Y": "CT",
+         "S": "CG", "W": "AT", "K": "GT", "M": "AC", "B": "CGT",
+         "D": "AGT", "H": "ACT", "V": "ACG", "N": "ACGT"}
+
+
+def primer_or_mixture(codon, primer, template):
+  """the primer's codon, or a codon whose bases are each one of the
+  bases the primer's or the template's codon has there"""
+  return len(codon) == 3 and all(
+      set(IUPAC.get(c, "")) & {p, t}
+      for c, p, t in zip(codon, primer, template)) and codon != template
+
+
+def effect(before, after, primer, template):
+  """What removing only the internal primers makes of the consensus
+  codon: `fixed` (the primer's codon, or a mixture of it and the
+  template's, becomes the template's), `no call` (the codon is no longer
+  read), `unchanged`, `no codon` (read in neither), or
+  `changed otherwise`"""
+  read = [c not in (None, "", "-") for c in (before, after)]
+  if not any(read):
+    return "no codon"
+  if before == after:
+    return "unchanged"
+  if not read[1]:
+    return "no call"
+  if read[0] and after == template and primer_or_mixture(
+      before, primer, template):
+    return "fixed"
+  return "changed otherwise"
+
+
+def measures(untrimmed, trimmed, before, after, arm, primer, template):
   bg = untrimmed["background"]
   at_site, median = bg.get("site_window", 0), bg.get("median_window", 0)
   return [*share(untrimmed["primed"], primer),
@@ -52,7 +85,8 @@ def measures(untrimmed, trimmed, before, after, primer, template):
           *share(untrimmed["spanning"], template),
           sum(trimmed["primed"].values()),
           at_site, median, f"{at_site / median:.1f}" if median else "-",
-          before or "-", after or "-"]
+          before or "-", after or "-", arm or "-",
+          effect(before, arm, primer, template)]
 
 
 def main():
@@ -72,6 +106,7 @@ def main():
         + measures(counts[(name, "untrimmed")], counts[(name, "trimmed")],
                    codon.get((name, "untrimmed")),
                    codon.get((name, "trimmed")),
+                   codon.get((name, "internal-primers-only")),
                    site.primer_codon, site.template_codon))
   site_lib.write_tsv(sys.stdout, ["sample"] + labels + MEASURES, rows)
 

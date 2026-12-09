@@ -2,7 +2,8 @@
 # Priming site codon: at one internal priming site, the codon in the
 # reads primed there and in the reads spanning it, the read starts at
 # the site against the rest of the reference, and the codon of the IRMA
-# consensus before and after trimming, run by run (see README.md).
+# consensus before trimming, after trimming and after removing only the
+# internal primers, run by run (see README.md).
 # flucut is not run and nothing is assembled: the evaluation maps the
 # untrimmed and the trimmed reads the dataset gives, and reads its IRMA
 # runs.
@@ -13,7 +14,7 @@
 #   map        the untrimmed and the trimmed reads of each sample mapped
 #              to the reference of the site with its codon masked, the
 #              codon counted by read class (results/site_reads.tsv)
-#   consensus  the codon in the consensus of both IRMA runs, and IRMA's
+#   consensus  the codon in the consensus of the three IRMA runs, and IRMA's
 #              subtype (results/consensus_codon.tsv, irma_subtype.tsv)
 #   tables     site_codon_by_run.tsv and site_codon_summary.tsv
 #   figure     site_codon_by_run.svg

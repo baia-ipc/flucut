@@ -1,6 +1,12 @@
 """The codon at the priming site in the IRMA consensus of each sample,
-assembled from the untrimmed reads (irma_untrimmed_dir) and from the
-reads flucut wrote (irma_dir).
+assembled from the untrimmed reads (irma_untrimmed_dir), from the
+reads flucut wrote (irma_dir) and from the reads flucut wrote when it
+only removed the internal primers (the directory of irma_dir with
+flucut-default replaced by flucut-internal-primers-only).
+
+The consensus is IRMA's amended consensus (amended_consensus/, where a
+mixture of bases is written with an IUPAC code and a position without
+support as N).
 
 The codon is found by the protein motif around the site's residue,
 taken from the reference, in the three frames of the consensus of the
@@ -15,7 +21,6 @@ Output: sample, assembly, record, residue, codon, window, found_by
 
 import glob
 import os
-import re
 import sys
 
 import site_lib
@@ -23,15 +28,26 @@ from Bio import SeqIO
 
 COLUMNS = ["sample", "assembly", "record", "residue", "codon", "window",
            "found_by"]
-ASSEMBLIES = {"untrimmed": "irma_untrimmed_dir", "trimmed": "irma_dir"}
+ASSEMBLIES = {"untrimmed": "irma_untrimmed_dir", "trimmed": "irma_dir",
+              "internal-primers-only": "irma_dir"}
+ARM = ("flucut-default", "flucut-internal-primers-only")
+
+
+def assembly_dir(sample, assembly):
+  """the IRMA output of <assembly> of the sample's row of the dataset"""
+  path = sample[ASSEMBLIES[assembly]]
+  return path.replace(*ARM) if assembly == "internal-primers-only" else path
+
+
+SEGMENTS = ["PB2", "PB1", "PA", "HA", "NP", "NA", "MP", "NS"]
 
 
 def segment_files(irma_dir, segment):
-  """the consensus files of <segment> in an IRMA output (A_HA_H5.fasta
-  and the like; the amended consensus is not read)"""
-  name = re.compile(r"(^|_)" + re.escape(segment) + r"(_|\.)")
-  return [f for f in sorted(glob.glob(os.path.join(irma_dir, "*.fasta")))
-          if name.search(os.path.basename(f))]
+  """the amended consensus file of <segment> in an IRMA output
+  (amended_consensus/<name>_<number of the segment>.fa)"""
+  number = SEGMENTS.index(segment) + 1
+  return sorted(glob.glob(os.path.join(
+      irma_dir, "amended_consensus", f"*_{number}.fa")))
 
 
 def find_codon(site, irma_dir):
@@ -58,8 +74,9 @@ def main():
   site = site_lib.priming_site()
   rows = []
   for s in site_lib.dataset().samples:
-    for assembly, column in ASSEMBLIES.items():
-      rows.append([s["sample"], assembly, *find_codon(site, s[column])])
+    for assembly in ASSEMBLIES:
+      rows.append([s["sample"], assembly,
+                   *find_codon(site, assembly_dir(s, assembly))])
   site_lib.write_tsv(sys.stdout, COLUMNS, rows)
 
 
