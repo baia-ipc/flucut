@@ -135,3 +135,15 @@ def test_a_step_finds_the_programs_of_the_runners_environment(monkeypatch):
     path = environment()["PATH"].split(":")
     assert path[0] == "/usr/bin"
     assert path[-1] == os.path.dirname(sys.executable)
+
+
+def test_the_classifier_reads_the_parameters_of_the_irma_module(tmp_path):
+    from sample_runner.steps import irma_parameter_file
+    modules = tmp_path / "IRMA_RES" / "modules" / "FLU"
+    (modules / "config").mkdir(parents=True)
+    (modules / "init.sh").write_text("MIN_LEN=125\n")
+    (modules / "config" / "FLU-minion.sh").write_text("MIN_LEN=150\n")
+    irma = str(tmp_path / "IRMA")
+    assert irma_parameter_file(irma, "FLU-minion").endswith(
+        "config/FLU-minion.sh")
+    assert irma_parameter_file(irma, "FLU").endswith("FLU/init.sh")

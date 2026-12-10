@@ -44,6 +44,17 @@ def irma_config_path(outdir: str) -> str:
     return os.path.join(outdir, "irma_config.sh")
 
 
+def irma_parameter_file(irma: str, module: str) -> str:
+    """The parameter file of an IRMA module (FLU-minion: config/FLU-minion.sh
+    of the module FLU; a module without one, FLU: the module's init.sh), where
+    the classifier reads the minimum read length of the assembly."""
+    modules = os.path.join(os.path.dirname(os.path.abspath(irma)),
+                           "IRMA_RES", "modules", module.split("-")[0])
+    config = os.path.join(modules, "config", module + ".sh")
+    return config if os.path.exists(config) else \
+        os.path.join(modules, "init.sh")
+
+
 def write_irma_config(outdir: str, settings: Settings) -> None:
     os.makedirs(outdir, exist_ok=True)
     with open(irma_config_path(outdir), "w") as handle:
@@ -208,6 +219,7 @@ class Sample:
 
         def tool(path: str) -> str:
             return f"{TIME} {PYTHON} {q(EVAL_TOOLS + '/' + path)}"
+        module = self.row.get("irma_module") or s.irma_module
         classifier = f"{tool('amplicon-classifier/amplicon-classifier')} " \
             f"-v -j {s.threads['classifier']} " \
             f"-r {q(self.references)} --alignments {q(self.alignments)}"
@@ -219,8 +231,9 @@ class Sample:
                  self._log("alignments"),
                  f"{self.alignments}/alignments.json", exists),
             Step("classifier",
-                 f"{classifier} -o {q(self.classifier)} -n {q(self.name)} "
-                 f"{q(self.raw)}",
+                 f"{classifier} --irma-config "
+                 f"{q(irma_parameter_file(s.irma, module))} "
+                 f"-o {q(self.classifier)} -n {q(self.name)} {q(self.raw)}",
                  self._log("classifier"),
                  f"{self.classifier}/classifier_report.html", exists),
             Step("irma_comparison",
