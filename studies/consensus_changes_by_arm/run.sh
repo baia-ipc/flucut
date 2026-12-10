@@ -63,7 +63,7 @@
 # The settings give the groups of the table of each dataset.
 
 source "$(dirname "$0")/../lib/study.sh"
-STEPS=(support attribute summary table events counts errors split_reads allele_weight priming site check)
+STEPS=(support attribute summary table events counts errors split_reads part_depth allele_weight priming site check)
 DEFAULT_STEPS=(support attribute summary table events counts errors priming)
 
 study_requirements() {
@@ -168,8 +168,18 @@ step_errors() {
     --info "$OUT/run_info/samples.tsv" --labels "${labels[@]}" \
     --out "$OUT/results" \
     $([ -f "$OUT/results/split_read_junctions.tsv" ] &&
-      echo --extra-junctions "$OUT/results/split_read_junctions.tsv")
+      echo --extra-junctions "$OUT/results/split_read_junctions.tsv") \
+    $([ -f "$OUT/results/part_depth.tsv" ] &&
+      echo --part-depth "$OUT/results/part_depth.tsv")
   "$PYTHON" error_counts.py --dir "$OUT/results"
+}
+
+step_part_depth() {
+  scripts
+  "$PYTHON" part_depth.py --samples "$OUT/work/irma_runs.tsv" \
+    --positions "$OUT/results/error_positions.tsv" \
+    --arm "$(settings_get deletion_cutting_arm)" \
+    --out "$OUT/results/part_depth.tsv" --jobs "$JOBS"
 }
 
 step_allele_weight() {

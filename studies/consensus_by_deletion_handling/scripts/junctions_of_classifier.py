@@ -15,11 +15,31 @@ from irma_before_after.align import columns
 from studylib.sequences import fasta_by_name
 
 MIN_READS = 20  # clusters with fewer reads are left out
+BIN = 10  # the classifier rounds positions down to a multiple of this
 
 
 def load(classifier_dir, run, min_reads=MIN_READS):
   """Segment -> list of (from, to, reads), positions on the plain
   consensus of run (an IrmaRun); a side outside the consensus is None."""
+  return _placed(classifier_dir, run, min_reads, lambda d: d["deletions"])
+
+
+def load_short_parts(classifier_dir, run, min_reads=MIN_READS):
+  """Segment -> list of (from, to, reads): the stretches covered by at
+  least min_reads parts of reads cut at their deletions that are shorter
+  than the minimum read length of the assembler (the classifier's
+  `short_parts`), on the plain consensus of run; the end of a stretch is
+  that of its last bin of BIN bases. Empty for a classifier run without a
+  minimum read length."""
+  out = _placed(classifier_dir, run, min_reads,
+                lambda d: (d.get("short_parts") or {}).get("clusters", []))
+  return {n: [(a, None if b is None else b + BIN - 1, r)
+              for a, b, r in stretches] for n, stretches in out.items()}
+
+
+def _placed(classifier_dir, run, min_reads, clusters_of):
+  """The clusters of the summary that clusters_of picks, placed on the
+  consensus."""
   with open(os.path.join(classifier_dir, "classifier_summary.json")) as f:
     d = json.load(f)
   references_fasta = os.path.join(classifier_dir, "references.fasta")
@@ -27,7 +47,7 @@ def load(classifier_dir, run, min_reads=MIN_READS):
   seqs = fasta_by_name(references_fasta)
   maps = {}
   out = {}
-  for c in d["deletions"]:
+  for c in clusters_of(d):
     if c["reads"] < min_reads or c["reference"] not in segment_of:
       continue
     n = segment_of[c["reference"]]
@@ -54,6 +74,14 @@ def _near(m, pos, span=10):
       if p in m:
         return m[p]
   return None
+
+
+def inside(stretches, pos):
+  """The reads of the stretch that contains pos (0 if none)."""
+  for a, b, reads in stretches:
+    if a is not None and b is not None and a <= pos <= b:
+      return reads
+  return 0
 
 
 def distance(junctions, pos):

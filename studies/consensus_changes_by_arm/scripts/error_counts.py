@@ -114,7 +114,8 @@ def by_subtype(samples, positions):
   out = []
   for (group, subtype), n in sorted(total.items()):
     row = {"group": group, "subtype": subtype, "samples": n}
-    for kind in ("region lost", "flank bases", "not at a junction"):
+    for kind in ("region lost", "flank bases", "short_part", "clipped_parts",
+                 "not at a junction"):
       row[kind] = len(kinds[(group, subtype, kind)])
     out.append(row)
   return out
@@ -143,7 +144,7 @@ def main():
          "samples"])
   write(path("errors_by_subtype.tsv"), by_subtype(samples, positions),
         ["group", "subtype", "samples", "region lost", "flank bases",
-         "not at a junction"])
+         "short_part", "clipped_parts", "not at a junction"])
 
 
 if __name__ == "__main__":

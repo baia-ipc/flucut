@@ -23,7 +23,20 @@ The kinds, by where the difference lies in the consensus of the raw reads:
   flank bases         in a segment without such a region, within NEAR
                       columns of a junction of the classifier (at least
                       MIN_READS reads): reads aligned across the junction
-  not at a junction   neither
+  short_part          in a segment without such a region, away from a
+                      junction, in a stretch covered by at least MIN_READS
+                      parts of cut reads that are shorter than the minimum
+                      read length of IRMA (the classifier's short_parts),
+                      or a position that those parts' reads leave below
+                      the consensus support of IRMA (part_depth.py): the
+                      assembler drops them once the reads are cut, and
+                      their bases no longer count as depth
+  clipped_parts       a position that the cut reads turn into N, away from
+                      a junction, that falls below the consensus support of
+                      IRMA once the reads of short parts and those whose
+                      base is soft-clipped in the alignment of the cut
+                      reads (part_depth.py) are taken out
+  not at a junction   none of these
 
 Writes to <dir>:
 
@@ -55,7 +68,9 @@ from protein_effect import complete_frame, effect  # noqa: E402
 from sample_runner import consensus_pairs as cp  # noqa: E402
 
 NEAR = ce.NEAR
-LOST, FLANK, NEITHER = "region lost", "flank bases", "not at a junction"
+LOST, FLANK, SHORT, CLIPPED, NEITHER = (
+    "region lost", "flank bases", "short_part", "clipped_parts",
+    "not at a junction")
 EVENT_COLUMNS = ["sample_id", "segment", "gene", "subtype", "group", "kind",
                  "error", "side", "length", "start", "homopolymer", "frame",
                  "stop", "residues_before", "residues_after", "cut_frame"]
@@ -69,12 +84,45 @@ def read_table(path):
     return list(csv.reader(handle, delimiter="\t"))
 
 
-def error_kind(lost, distance):
+def error_kind(lost, distance, short=False, clipped=False):
   """The kind of a difference in a segment whose raw consensus has (lost) a
-  deleted region or not, at <distance> columns from a junction."""
+  deleted region or not, at <distance> columns from a junction, caused by
+  short parts (short) or by clipped parts (clipped) or neither."""
   if lost:
     return LOST
-  return FLANK if distance is not None and distance <= NEAR else NEITHER
+  if distance is not None and distance <= NEAR:
+    return FLANK
+  if short:
+    return SHORT
+  return CLIPPED if clipped else NEITHER
+
+
+def depth_causes(row):
+  """(short, clipped) for a row of part_depth.tsv: whether the reads in
+  short parts alone leave the position below the consensus support of IRMA,
+  and whether those and the reads clipped in the cut alignment do."""
+  raw, short, clipped = (int(row[k]) for k in ("raw", "short_part",
+                                               "clipped"))
+  floor = int(row["floor"]) if row["floor"] != "" else None
+  if floor is None:
+    return False, False
+  return (short > 0 and raw - short < floor,
+          clipped > 0 and raw - short - clipped < floor)
+
+
+def read_part_depth(path):
+  """{(sample, segment, position): row} of part_depth.tsv."""
+  if not path:
+    return {}
+  with open(path, newline="") as handle:
+    return {(r["sample_id"], r["segment"], r["position"]): r
+            for r in csv.DictReader(handle, delimiter="\t")}
+
+
+def overlaps(stretches, first, last):
+  """Whether the span [first, last] touches one of the stretches."""
+  return any(a is not None and b is not None and a <= last and first <= b
+             for a, b, _ in stretches)
 
 
 def distance_to(juncs, first, last):
@@ -107,7 +155,7 @@ def event_effect(e, seq_raw, seq_arm):
   return effect(seq_arm, cols[0]["near_b"], 0, inserted)
 
 
-def segment_events(base, pa, am_a, pb, am_b, diffs, juncs, info):
+def segment_events(base, pa, am_a, pb, am_b, diffs, juncs, shorts, info):
   """The rows of the events of one segment."""
   events = [e for e in de.event_rows(diffs, pa, pb) if e["kind"] != "end"]
   lost = any(e["kind"] == "deleted region" and e["side"] == "arm"
@@ -121,7 +169,8 @@ def segment_events(base, pa, am_a, pb, am_b, diffs, juncs, info):
     rows.append(base | info | {
         "kind": e["kind"], "side": e["side"], "length": e["length"],
         "start": e["start"], "homopolymer": e["homopolymer"],
-        "error": error_kind(lost, distance_to(juncs, first, last)),
+        "error": error_kind(lost, distance_to(juncs, first, last),
+                            overlaps(shorts, first, last)),
         "frame": frame, "stop": stop, "residues_before": before,
         "residues_after": after,
         "cut_frame": complete_frame(base["gene"], before)})
@@ -142,10 +191,13 @@ def read_extra(path):
 
 
 def sample_events(run, info, classifier, arm, extra=None):
-  """(event rows, {segment: lost}, junctions) of one sample; <extra> are
-  junctions from another source, {segment: [(from, to, reads)]}."""
+  """(event rows, {segment: lost}, junctions, short-part stretches) of one
+  sample; <extra> are junctions from another source, {segment: [(from, to,
+  reads)]}."""
   raw, other = run[1], run[2].replace("flucut-default", "flucut-" + arm)
   juncs = junctions.load(classifier, IrmaRun(raw)) if classifier else {}
+  shorts = junctions.load_short_parts(classifier, IrmaRun(raw)) \
+      if classifier else {}
   for seg, js in (extra or {}).items():
     juncs.setdefault(seg, []).extend(js)
   rows, lost = [], {}
@@ -154,16 +206,20 @@ def sample_events(run, info, classifier, arm, extra=None):
     diffs = de.supported(cp.compare_segment(pa, am_a, pb, am_b), *agree)
     base = {"sample_id": run[0], "segment": n, "gene": gene}
     got, lost[str(n)] = segment_events(base, pa, am_a, pb, am_b, diffs,
-                                       juncs.get(n, []), info)
+                                       juncs.get(n, []), shorts.get(n, []),
+                                       info)
     rows += got
-  return rows, lost, juncs
+  return rows, lost, juncs, shorts
 
 
-def position_rows(rows, lost, juncs, info):
+def position_rows(rows, lost, juncs, shorts, depth, info):
   """The changed positions of one sample with their kind."""
   out = []
   for r in rows:
     p = ce.position(r)
+    short, clipped = depth_causes(depth[(r["sample_id"], r["segment"],
+                                         str(p))]) \
+        if (r["sample_id"], r["segment"], str(p)) in depth else (False, False)
     near = junctions.distance(juncs.get(int(r["segment"]), []), p) if p \
         else (None, 0)
     out.append({"sample_id": r["sample_id"], "segment": r["segment"],
@@ -173,7 +229,11 @@ def position_rows(rows, lost, juncs, info):
                 "effect": r.get("effect", ""),
                 "residue": r.get("residue", ""),
                 "junction_distance": near[0] if near[0] is not None else "",
-                "error": error_kind(lost.get(r["segment"], False), near[0])}
+                "error": error_kind(
+                    lost.get(r["segment"], False), near[0],
+                    bool(p) and bool(junctions.inside(
+                        shorts.get(int(r["segment"]), []), p)) or short,
+                    clipped)}
                | info)
   return out
 
@@ -187,11 +247,15 @@ def main():
   ap.add_argument("--info", required=True)
   ap.add_argument("--labels", nargs="+", required=True)
   ap.add_argument("--out", required=True)
+  ap.add_argument("--part-depth", default="",
+                  help="part_depth.tsv, for the positions that the cut "
+                  "reads turn into N")
   ap.add_argument("--extra-junctions", default="",
                   help="junction table of split_read_junctions.py, for "
                   "samples without a classifier folder")
   args = ap.parse_args()
   extra = read_extra(args.extra_junctions)
+  depth = read_part_depth(args.part_depth)
   grouped = [tuple(r) for r in read_table(args.groups)]
   labels = ce.group_of(grouped, args.labels)
   table = {r["sample"]: r for r in csv.DictReader(open(args.info),
@@ -207,10 +271,11 @@ def main():
       continue
     info = {"subtype": table[sample]["subtype"], "group": labels[sample]}
     classifier = run[3] if len(run) > 3 else ""
-    got, lost, juncs = sample_events(run, info, classifier, args.arm,
-                                     extra.get(sample))
+    got, lost, juncs, shorts = sample_events(run, info, classifier, args.arm,
+                                             extra.get(sample))
     events += got
-    positions += position_rows(by_sample.get(sample, []), lost, juncs, info)
+    positions += position_rows(by_sample.get(sample, []), lost, juncs, shorts,
+                           depth, info)
   os.makedirs(args.out, exist_ok=True)
   write = lambda name, rows, cols: ce.write(os.path.join(args.out, name),
                                             rows, cols)
