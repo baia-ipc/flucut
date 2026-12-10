@@ -8,11 +8,14 @@
 
 # flucut
 
-flucut is a comprehensive QA/QC-tool for influenza whole-genome sequencing. 
-It targeted to Nanopore Flu A sequencings but compatible with Illumina and Flu B, whereas some functionalities
-are not available in them (e.g. marker search in Flu B).
+flucut is a quality-control, filtering and trimming tool for influenza
+whole-genome amplicon sequencing (multisegment RT-PCR). It reads the evidence
+from the raw reads in a single pass, without read mapping or assembly, so it can
+run before an assembler such as IRMA. It is designed for Nanopore influenza A
+reads; Illumina reads and influenza B are supported with fewer functions (see
+"Limitations").
 
-In about 1 minute (for a typical Nanopore run), flucut will:
+In a single pass, flucut will:
 - classify the amplicons, including:
   - those from the entire template, which are the intended ones
   - those originating from inexact internal priming, which can cause wrong base calls in
@@ -28,7 +31,8 @@ In about 1 minute (for a typical Nanopore run), flucut will:
 - classify the subtype of influenza A
 - report reads of a second HA or NA subtype in a sample (a mixed infection, a contamination
   or barcode crosstalk: the reads do not say which)
-- analyze presence of patterns typical of low/high pathogenicity
+- read the HA cleavage site in each read, and report the motif, the share of
+  reads that agree and a verdict (firm, to confirm, unresolved, too few reads)
 - read the amino-acid markers of host adaptation, receptor binding and antiviral
   resistance (PB2 627 and 701, PA 38, NA 275, HA 226/228, M2 31, the NA stalk,
   the NS1 C-terminus and PB1-F2) straight from the reads, with the share of the
@@ -40,9 +44,10 @@ sequences used by IRMA (3) a user-provided reference dataset.
 
 ## Building
 
-Only a C compiler and `make` are needed
+Only a C11 compiler and GNU `make` are needed
 (the source code of all libraries used, i.e. libcbaia,
 edlib, libyaml, zlib, libdeflate is included in the `ext` directory).
+flucut was tested on Linux x86_64.
 
 To compile just run:
 ```
@@ -74,13 +79,24 @@ is under `outdir/flucut_report.html`). A machine-readable version is `flucut_sum
 
 Flucut will determine most parameters by itself, while reading the first reads: the primer scheme,
 the virus (Flu A or B), the sequencing platform (Nanopore or Illumina),
-the error rate (estimated from errors in the known primer sequences). These automatic settings can be overridden (see below).
+the error rate (estimated from errors in the known primer sequences). The error rate
+is valid for the whole run; the reference of each segment and the primer scheme are
+chosen for each sample. These automatic settings can be overridden (see below).
 
 ### Choosing the reference set
 
 There are two common ways of using flucut: on a built-in set of sequences
 (nothing to do, it will download the sequences from Genbank automatically on first usage and cache them), or using the IRMA seed sequences as reference
 (but the UTRs are still from the Genbank sequences, since the IRMA seed sequences lack them).
+
+The built-in set holds 296 influenza A and 32 influenza B complete segments (all
+haemagglutinin subtypes H1-H16 and neuraminidase subtypes N1-N9, and recent H1N1,
+H3N2 and H5N1 lineages). The first run needs network access and `curl`; without
+them flucut runs without references, as with `-r off` (see below).
+The built-in set is the default and gives the most complete results: the IRMA seeds
+name the same subtypes, but read fewer markers correctly.
+Any reference set must hold complete segments including the UTRs, since a terminal
+read is located by the bases just after its primer, which are untranslated.
 
 To use the IRMA sequences, you need to know where IRMA is installed (e.g. `/opt/flu-amd/`) and then use a script included in the scripts directory as follows:
 ```
@@ -145,6 +161,13 @@ the per-segment consensus to `irma/<barcode>/` (`A_HA_*.fasta`,
 
 For Illumina, trim with `flucut` and assemble with the paired `FLU` module of IRMA instead
 of `FLU-minion`.
+
+With the default `--deletions cut`, a short flank beyond a deletion junction can
+be shorter than the minimum read length of IRMA (`MIN_LEN`, 150 in `FLU-minion`)
+and is then dropped by IRMA; at low depth (fewer than 50 reads,
+`MIN_CONS_SUPPORT`) the consensus base becomes N. If a sample with many deletion
+reads has more N after flucut, lower `MIN_LEN` (e.g. to 50) in an IRMA
+configuration file (`--external-config`).
 
 ## flucut during the sequencing (Nanopore live mode)
 
@@ -228,18 +251,27 @@ These options, and `--internal-primers keep` and `--tails keep`, need the refere
   
 ## HA cleavage site and Markers
 
-flucut locates in the reads the cleave site of HA and several markers, i.e. PB2 627 and 701 (replication in a mammalian host), PA 38
+flucut locates in the reads the cleavage site of HA and several markers, i.e. PB2 627 and 701 (replication in a mammalian host), PA 38
 (baloxavir), NA 275 (oseltamivir), HA 226 and 228 (which receptors the virus
-binds), M2 31 (the adamantanes). It will also report the length of the NA stalk, the C-terminus of
-NS1 and the reading frame of PB1-F2.
+binds), M2 31 (the adamantanes). It will also report the length of the NA stalk (the distance
+between two conserved peptides), the C-terminus of NS1 (the residues up to the first stop
+codon) and the length of PB1-F2 (the codons up to its first stop codon).
 
-Each position is found by a short conserved peptide directly beside it, which is searched in the read itself,
+Each position is found by a short conserved peptide directly beside it (the anchor, 24 bases of the
+reference), which is searched in each read itself, on either strand, with at most four edits,
 so no absolute position in the sequence is used and a virus whose numbering is shifted still gives the right results.
 
-What is reported is a distribution, not a call: the marker, the reads it was read
-from, and the share of those reads carrying each value, so that a marker
-present in a part of the dataset is visible instead of being rounded away by a
-consensus.
+For each marker flucut reports the residues found, the number of reads, the share of
+reads carrying the value and a verdict: *firm* (at least 20 reads reach the marker and at
+least 60% agree on the value and at the anchor), *to confirm* (at least 35% agree),
+*unresolved* (fewer agree) or *too few reads* (fewer than 20). The value comes from the reads, not
+from a consensus, so a marker present in only a part of the reads stays visible, and a marker is read
+also where a consensus is frameshifted or lacks the region. A firm verdict measures how firmly the reads
+agree, not whether an assembly is right.
+
+The markers are listed in `metadata/markers.yaml`, which is compiled into the program.
+A marker is added to the table with an anchor sequence beside the residue, without changing the code.
+`--markers off` turns the reading of markers off.
 
 ## Manuals
 
@@ -258,6 +290,7 @@ These are the supported primer schemes:
   either;
 - `uni12-mbt13`: the untailed degenerate Uni12 primer and the tailed
   Uni13 primer, the combination used in practice for influenza A;
+- `uni12-inf13`: the Uni12 primer with the tailed Uni13/Inf1 primer;
 - `mbt`: the tailed primers of the multisegment RT-PCR of influenza A;
 - `uni`: the conserved termini of influenza A used as primers, without
   a tail;
@@ -306,6 +339,21 @@ Advanced user options:
   12 (default 6; higher: smaller and slower; the outputs are compressed
   with libdeflate).
 - `--resume`: resumes an interrupted run, or reconstruct the report
+- `--markers on|off`: read the markers and the cleavage site in the reads (default: on)
+- `--adapters nb,rbk,lsk|none`: the Nanopore adapters searched at read ends
+  without a primer (default: `nb,rbk,lsk`)
+
+Classification against the references:
+- `--probe-len`: bases after the primer that are located in the references
+  (default 32, minimum 16)
+- `--probe-errors`: errors allowed in a probe, a percentage of its length or a
+  fraction (default 20%)
+- `--terminal-window`: a probe within this many bases of the end of its
+  reference is terminal (default 10)
+
+Messages: `-q` (quiet), `-v` (verbose), `-D` (debug), `-L <file>` (messages to
+a file), `-V` (version). In live mode, `--scan-interval` sets the seconds between
+scans of the input directories (default 10).
 
 Developer option:
 - `--exhaustive-search` aligns each read end to every reference, to
@@ -316,9 +364,29 @@ Advanced build settings:
 - `make SYSTEM_LIBS=1` uses the zlib and libyaml of the system instead of
 the included ones
 
+## Limitations
+
+- Illumina: the segment ends are covered less, reads with an internal deletion
+  are seldom recognised (a short read shows the junction only if it crosses it),
+  and markers are limited by the read length: the NA stalk and PB1-F2 are not read.
+- Influenza B: flucut names no lineage, reads no marker, counts no reads of a
+  second subtype, and chooses the primer scheme among those of influenza A only
+  (give `-s ibv-ga2` or use `--virus b`). It is also slower, since each read end
+  is searched for the six primer pairs of IBV-GA2.
+- flucut assigns no clade: this needs a placement on a tree.
+
+## Repository
+
+- `testdata/`: test reads with their expected output (`make test`)
+- `eval-tools/`: the mapping-based classifier (`amplicon-classifier`) and the read
+  simulator (`read-simulation`) used to evaluate flucut
+- `studies/`: the evaluations of flucut
+
 ## Citation
 
-A preprint describing flucut is being prepared. Come back in a week to get its title.
+A manuscript describing flucut is in preparation: *flucut: fast and accurate
+quality control and preprocessing for influenza whole-genome amplicon
+sequencing* (Gonnella, Siegers, Karlsson).
 
 ## License
 
