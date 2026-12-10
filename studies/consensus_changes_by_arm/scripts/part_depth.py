@@ -17,7 +17,11 @@ part is found by sequence). The read counts as
                (MIN_LEN of the run_info.txt of the raw run): IRMA drops it
   clipped      its part is in the BAM of the cut run, and the base is in a
                soft-clipped stretch of the alignment
-  kept         its part is in the BAM of the cut run, the base aligned
+  kept         its part is in the BAM of the cut run, the base aligned at
+               the column of the consensus that the position has there
+  elsewhere    its part is in the BAM of the cut run, the base aligned at
+               another column (the aligner placed the read on the other
+               side of a junction)
   removed      no part of the cut reads contains the base: flucut removed
                it from the end of the read (or wrote no part of the read)
   unplaced     its part is not in the BAM of the cut run, or the base
@@ -49,7 +53,7 @@ from sample_runner import consensus_pairs as cp  # noqa: E402
 
 WINDOW = 7  # bases on each side of a base, to find it in the record of its part
 COLUMNS = ["sample_id", "segment", "gene", "position", "raw", "short_part",
-           "clipped", "kept", "removed", "unplaced", "floor"]
+           "clipped", "kept", "elsewhere", "removed", "unplaced", "floor"]
 _COMPLEMENT = str.maketrans("ACGTN", "TGCAN")
 _BASES = {"A": "A", "C": "C", "G": "G", "T": "T", "R": "AG", "Y": "CT",
           "S": "CG", "W": "AT", "K": "GT", "M": "AC", "B": "CGT",
@@ -117,10 +121,11 @@ def find_part(seq, q, parts):
   return None
 
 
-def base_is_aligned(record, seq, q, lo, hi):
-  """Whether the base q of seq, found in the part's record, is aligned
-  (None if it cannot be found there); the part is seq[lo:hi], and the bases
-  around q that are looked for stay inside it."""
+def base_column(record, seq, q, lo, hi):
+  """(whether the base q of seq, found in the part's record, is aligned,
+  its 1-based column of the reference): None if it cannot be found there;
+  the part is seq[lo:hi], and the bases around q that are looked for stay
+  inside it."""
   start = max(lo, q - WINDOW)
   km = seq[start:min(hi, q + WINDOW + 1)]
   if len(km) < 8:
@@ -132,7 +137,11 @@ def base_is_aligned(record, seq, q, lo, hi):
     offset = len(km) - 1 - offset
   if j < 0:
     return None
-  return record.query_alignment_start <= j + offset < record.query_alignment_end
+  i = j + offset
+  if not record.query_alignment_start <= i < record.query_alignment_end:
+    return False, None
+  ref = dict(record.get_aligned_pairs()).get(i)
+  return True, None if ref is None else ref + 1
 
 
 def sample_rows(job):
@@ -156,6 +165,13 @@ def sample_rows(job):
       at.setdefault(read, []).extend(
           (gene, segment, *x) for x in lst
           if x[1][x[2]].upper() in _BASES.get(called.get(x[0], "N"), ""))
+  columns = {}  # {(gene, segment): column of the raw consensus -> of the arm's}
+  for gene, segment in by_gene:
+    a, b = cp.IrmaRun(raw_dir), cp.IrmaRun(arm_dir)
+    n = int(segment)
+    columns[(gene, segment)] = {
+        i: j for i, j, _, _ in cp.columns(a.plain(n), b.plain(n))
+        if i and j}
   parts = cut_parts(fastq, set(at))
   counts = defaultdict(Counter)
   for read, lst in at.items():
@@ -173,13 +189,18 @@ def sample_rows(job):
       elif record is None:
         c["unplaced"] += 1
       else:
-        aligned = base_is_aligned(record, seq, q, lo, hi)
-        if aligned is None:
+        found_base = base_column(record, seq, q, lo, hi)
+        if found_base is None:
           c["unplaced"] += 1
+        elif not found_base[0]:
+          c["clipped"] += 1
+        elif found_base[1] == columns[(gene, segment)].get(p):
+          c["kept"] += 1
         else:
-          c["kept" if aligned else "clipped"] += 1
+          c["elsewhere"] += 1
   return [[sample, segment, gene, p, c["raw"], c["short_part"],
-           c["clipped"], c["kept"], c["removed"], c["unplaced"], floor]
+           c["clipped"], c["kept"], c["elsewhere"], c["removed"], c["unplaced"],
+           floor]
           for (gene, segment, p), c in sorted(counts.items())]
 
 

@@ -40,6 +40,13 @@ The kinds, by where the difference lies in the consensus of the raw reads:
                       IRMA only once the reads whose base flucut removed
                       (the short end piece of a read cut at two junctions)
                       are taken out as well (part_depth.py)
+  (flank bases also)  a position that the cut reads turn into N that falls
+                      below the consensus support of IRMA only once the
+                      reads that the aligner places at another column in
+                      the cut run (the bases next to a junction that the
+                      raw alignment had put on the other side) are taken
+                      out too (part_depth.py): junctions of fewer than
+                      MIN_READS reads
   not at a junction   none of these
 
 Writes to <dir>:
@@ -88,10 +95,11 @@ def read_table(path):
     return list(csv.reader(handle, delimiter="\t"))
 
 
-def error_kind(lost, distance, short=False, trimmed=False):
+def error_kind(lost, distance, short=False, trimmed=False, moved=False):
   """The kind of a difference in a segment whose raw consensus has (lost) a
   deleted region or not, at <distance> columns from a junction, caused by
-  short parts or clipping (short) or by the trimming of flucut (trimmed) or
+  short parts or clipping (short), by the trimming of flucut (trimmed), by
+  reads that the aligner places on the other side of a junction (moved) or
   neither."""
   if lost:
     return LOST
@@ -99,21 +107,26 @@ def error_kind(lost, distance, short=False, trimmed=False):
     return FLANK
   if short:
     return SHORT
-  return TRIMMED if trimmed else NEITHER
+  if trimmed:
+    return TRIMMED
+  return FLANK if moved else NEITHER
 
 
 def depth_causes(row):
-  """(short, trimmed) for a row of part_depth.tsv: whether the reads in
-  short parts and those clipped in the cut alignment leave the position
-  below the consensus support of IRMA, and whether those and the reads whose
-  base flucut removed do."""
-  raw, short, clipped, removed = (int(row[k]) for k in (
-      "raw", "short_part", "clipped", "removed"))
+  """(short, trimmed, moved) for a row of part_depth.tsv: whether the reads
+  in short parts and those clipped in the cut alignment leave the position
+  below the consensus support of IRMA, whether those and the reads whose
+  base flucut removed do, and whether those and the reads that the aligner
+  places at another column do."""
+  raw, short, clipped, removed, elsewhere = (int(row[k]) for k in (
+      "raw", "short_part", "clipped", "removed", "elsewhere"))
   floor = int(row["floor"]) if row["floor"] != "" else None
   if floor is None:
-    return False, False
+    return False, False, False
   return (short + clipped > 0 and raw - short - clipped < floor,
-          removed > 0 and raw - short - clipped - removed < floor)
+          removed > 0 and raw - short - clipped - removed < floor,
+          elsewhere > 0 and raw - short - clipped - removed - elsewhere
+          < floor)
 
 
 def read_part_depth(path):
@@ -223,9 +236,10 @@ def position_rows(rows, lost, juncs, shorts, depth, info):
   out = []
   for r in rows:
     p = ce.position(r)
-    short, trimmed = depth_causes(depth[(r["sample_id"], r["segment"],
+    short, trimmed, moved = depth_causes(depth[(r["sample_id"], r["segment"],
                                          str(p))]) \
-        if (r["sample_id"], r["segment"], str(p)) in depth else (False, False)
+        if (r["sample_id"], r["segment"], str(p)) in depth \
+        else (False, False, False)
     near = junctions.distance(juncs.get(int(r["segment"]), []), p) if p \
         else (None, 0)
     out.append({"sample_id": r["sample_id"], "segment": r["segment"],
@@ -239,7 +253,7 @@ def position_rows(rows, lost, juncs, shorts, depth, info):
                     lost.get(r["segment"], False), near[0],
                     bool(p) and bool(junctions.inside(
                         shorts.get(int(r["segment"]), []), p)) or short,
-                    trimmed)}
+                    trimmed, moved)}
                | info)
   return out
 
