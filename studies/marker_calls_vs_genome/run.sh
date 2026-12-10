@@ -8,6 +8,8 @@
 #            the cleavage site of each genome (scripts/genome_truth.py,
 #            which reads the genome alone; of a mixture also its minor
 #            genome, as <sample>@minor)
+#   positions results/marker_positions.tsv: where each marker lies on its
+#            segment in each genome (scripts/marker_positions.py)
 #   run      flucut on every sample; only its summary and log are kept
 #            (work/flucut/<sample>/); results/flucut_build.tsv: its
 #            version and checksum
@@ -22,7 +24,7 @@
 # minor_subtype and minor_fraction.
 
 source "$(dirname "$0")/../lib/study.sh"
-STEPS=(truth run compare summary)
+STEPS=(truth positions run compare summary)
 
 study_requirements() {
   require_flucut
@@ -30,14 +32,27 @@ study_requirements() {
 reads_1,expected_subtype_ha,expected_subtype_na
 }
 
-step_truth() {
-  local args=() sample path minor
+genome_arguments() {
+  local sample path minor
   while IFS=$'\t' read -r sample path minor; do
-    args+=("$sample=$path")
-    [ -z "$minor" ] || args+=("$sample@minor=$minor")
+    echo "$sample=$path"
+    [ -z "$minor" ] || echo "$sample@minor=$minor"
   done < <(dataset_samples sample,genome_path minor_genome_path)
+}
+
+step_truth() {
+  local args
+  mapfile -t args < <(genome_arguments)
   "$PYTHON" "$STUDY_DIR/scripts/genome_truth.py" \
     "$REPO/metadata/markers.yaml" "$OUT/work/expected.tsv" \
+    "$(dataset_get virus)" "${args[@]}"
+}
+
+step_positions() {
+  local args
+  mapfile -t args < <(genome_arguments)
+  "$PYTHON" "$STUDY_DIR/scripts/marker_positions.py" \
+    "$REPO/metadata/markers.yaml" "$OUT/results/marker_positions.tsv" \
     "$(dataset_get virus)" "${args[@]}"
 }
 

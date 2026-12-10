@@ -111,3 +111,11 @@ def test_an_influenza_b_genome_has_no_marker_of_influenza_a(tmp_path):
   rows = g.genome_rows("s", str(fasta), markers, site, "B")
   assert {r[2] for r in rows[:-1]} == {g.NOT_PLACEABLE}
   assert rows[-1][1:3] == ["cleavage-site", "NVPSIQSR"]
+
+
+def test_position_of_a_residue_marker():
+  import marker_positions as m
+  seq = "GG" + dna("MMMEQSRMQFSSAAA")
+  # the window is the codon before the anchor: bases 12 to 14 (from 1)
+  assert m.marker_span(seq, RESIDUES) == (12, 14)
+  assert m.marker_span(dna("MMMAAA"), RESIDUES) is None

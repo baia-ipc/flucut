@@ -34,6 +34,7 @@ code/studies/marker_calls_vs_genome/run.sh \
 | step | what it does |
 |---|---|
 | `truth` | `work/expected.tsv`: the expected value of each marker, for each genome |
+| `positions` | `results/marker_positions.tsv`: where each marker lies on its segment in each genome (first and last base of the value read, counted from 1) |
 | `run` | flucut on each sample (`JOBS` at a time, `THREADS` each); its summary and log are kept in `work/flucut/<sample>/`; `results/flucut_build.tsv` gives its version and checksum |
 | `compare` | `marker_calls.tsv` and `subtype_calls.tsv` |
 | `summary` | the tables below |
@@ -58,6 +59,7 @@ the data tree).
 | file | what it holds |
 |---|---|
 | `marker_calls.tsv` | per sample and marker: expected value, placement, value called, reads, verdict, outcome; for a mixture also the expected value of the minor genome and the share of the reads carrying it |
+| `marker_positions.tsv` | per sample and marker the genome has a place for: segment, first and last base of the value read |
 | `subtype_calls.tsv` | per sample: the subtype expected and named, the outcome for the HA and the NA, the second subtype flucut remarks |
 | `marker_by_depth.tsv`, `marker_by_read_length.tsv` | outcomes per marker and number of pairs (series genomes, full read length) or read length (base number of pairs) |
 | `marker_by_factor.tsv`, `subtype_by_factor.tsv` | outcomes per factor |
