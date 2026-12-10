@@ -205,7 +205,18 @@ def _other(s: dict) -> str:
         out.append(fold(
             "Internal deletions",
             table(["segment", "deleted", "bases", "amplicons"], rows),
-            hint="the most frequent, positions in bins of 10"))
+            hint="the 20 most frequent, positions in bins of 10"))
+    short = s["short_parts"]
+    if short and short["parts"]:
+        rows = [[genes[name], v["amplicons"], v["parts"],
+                 v["between_deletions"], v["bases"]]
+                for name, v in short["by_reference"].items()]
+        out.append(fold(
+            "Short parts of cut reads",
+            table(["segment", "amplicons", "parts", "between deletions",
+                   "bases"], rows),
+            hint=f"parts shorter than {short['min_length']} bases when a "
+                 "read is cut at its deletions"))
     if s["fragment_ends"]:
         rows = [[genes[d["reference"]], d["side"], d["position"],
                  d["reads"]] for d in s["fragment_ends"][:15]]

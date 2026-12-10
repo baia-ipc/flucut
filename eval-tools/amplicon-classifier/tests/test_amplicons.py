@@ -440,3 +440,37 @@ def test_3_prime_uni12_beside_the_terminal_template_is_no_terminus(
     aln = exact_alignment(reference, read, 30, 0, 200)
     (unit,), _, _ = units_of(reference, params, [aln])
     assert (unit.right.kind, unit.right.call) == ("12", "undetermined")
+
+
+def test_parts_shorter_than_the_minimum_are_found(reference, params):
+    # a read with two deletions: 150, 60 and 150 bases of the reference
+    read = (FLANK + reference.seq[:150] + reference.seq[250:310]
+            + reference.seq[450:] + FLANK)
+    first = exact_alignment(reference, read, 30, 0, 150)
+    middle = exact_alignment(reference, read, 180, 250, 60)
+    last = exact_alignment(reference, read, 240, 450, 150)
+    (unit,), _, _ = units_of(reference, params, [first, middle, last])
+    assert unit.deletions == [(150, 250), (310, 450)]
+    assert unit.short_parts(150) == [(250, 310, True)]
+    assert unit.short_parts(50) == []
+    assert unit.short_parts(None) == []
+    assert unit.cut_class(150) == "cut_short_between"
+    assert unit.cut_class(50) == "cut"
+    assert unit.cut_class(None) == "cut"
+
+
+def test_a_read_without_deletion_has_no_short_part(reference, params):
+    read = FLANK + reference.seq[:100] + FLANK
+    aln = exact_alignment(reference, read, 30, 0, 100)
+    (unit,), _, _ = units_of(reference, params, [aln])
+    assert unit.short_parts(150) == []
+
+
+def test_a_short_part_at_the_end_of_the_template(reference, params):
+    # 100 bases of the reference, a deletion, then 300
+    read = FLANK + reference.seq[:100] + reference.seq[300:600] + FLANK
+    first = exact_alignment(reference, read, 30, 0, 100)
+    second = exact_alignment(reference, read, 130, 300, 300)
+    (unit,), _, _ = units_of(reference, params, [first, second])
+    assert unit.short_parts(150) == [(0, 100, False)]
+    assert unit.cut_class(150) == "cut_short_end"

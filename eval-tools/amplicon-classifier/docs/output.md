@@ -70,6 +70,7 @@ a read which does not map. Positions are 1-based; `.` is none.
 | `identity` | of the aligned bases to the reference |
 | `template_from`, `template_to` | the template in the read as sequenced (inclusive) |
 | `parts` | the amplicons of the read in the order of the read: unit numbers, `x` for an amplicon joined to them which does not map (e.g. `1,x,2`) |
+| `cut_class` | what cutting the amplicon at its deletions leaves for an assembler that discards reads shorter than its minimum length (`--irma-config`, `--min-part-length`): `uncut` (no deletion), `cut` (every part long enough, or no minimum given), `cut_short_end` (a part at an end of the template is too short), `cut_short_between` (a part between two deletions is too short); `.` for a read which does not map |
 
 Left and right are those of the reference (its plus strand), whatever
 the orientation of the read: left is the 5′ end (Uni12 side), right the
@@ -114,7 +115,7 @@ ends with a primer by side, primer, class and primer errors: at the
 `internal_sites` (those listed), `internal_sites_unlisted` (the sites
 and reads left out, and the limit), `internal_site_spans` (every site,
 listed or not, as reference, side, primer, from, to: predictions-eval
-reads it to tell which sites only flucut reports), `fragment_ends`, `deletions`, `complete_amplicons`,
+reads it to tell which sites only flucut reports), `fragment_ends`, `deletions` (every cluster of at least `--min-junction-reads` reads with the same deletion, positions in bins of 10, the largest first), `cut_classes` (the amplicons by `cut_class`), `short_parts` (the parts too short, by reference, and the clusters of parts at the same interval; absent without a minimum length), `complete_amplicons`,
 `coverage` (for each reference, the depth along it of each of flucut's
 cover classes: `terminal±`, `internal_5p±`, `internal_3p±`,
 `no_primer` for the fragments, `deletion`) and

@@ -37,6 +37,14 @@ Columns (positions 1-based; `.` for none):
     parts                   the amplicons of the read in the order of the
                             read: unit numbers, `x` for an amplicon joined
                             to them which does not map (e.g. `1,x,2`)
+    cut_class               what cutting the amplicon at its deletions
+                            leaves for an assembler that discards reads
+                            shorter than --min-part-length: uncut (no
+                            deletion), cut (every part long enough),
+                            cut_short_end (a part at an end of the
+                            template too short), cut_short_between (a
+                            part between two deletions too short); `.`
+                            for a read which does not map
 """
 
 import gzip
@@ -51,7 +59,7 @@ COLUMNS = ("read", "unit", "units", "read_length", "reference", "strand",
            "left_origin", "left_distance", "right_position", "right_primer",
            "right_primer_errors", "right_origin", "right_distance",
            "template_length", "deletions", "category", "unmapped",
-           "identity", "template_from", "template_to", "parts")
+           "identity", "template_from", "template_to", "parts", "cut_class")
 COL = {name: i for i, name in enumerate(COLUMNS)}
 HEADER = "\t".join(COLUMNS) + "\n"
 # the conserved terminus of each primer (by name): its kind and length
@@ -176,7 +184,8 @@ def read_table(path: str) -> Iterator[TableRead]:
     """The reads of a per-read table, in its order."""
     with gzip.open(path, "rt") as handle:
         header = handle.readline().rstrip("\n").split("\t")
-        if tuple(header) != COLUMNS:
+        # the last column, cut_class, is not read here
+        if tuple(header) not in (COLUMNS, COLUMNS[:-1]):
             raise ValueError(f"{path}: not a per-read table of "
                              "amplicon-classifier (columns differ)")
         name, lines = None, []

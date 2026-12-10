@@ -74,6 +74,18 @@ and deletions are measured all the same, but the primers are gone, so
 the origin of the ends cannot be told from them.
 
 Settings: `--min-deletion` (the smallest internal deletion, 80 bases, as flucut),
+`--irma-config` (the `logs/run_info.txt` of the IRMA run that assembles
+the reads, or the parameter file of its module, e.g. `FLU-minion.sh`; the
+minimum read length `MIN_LEN` is read from it, 150 for `FLU-minion`, and
+differs by platform) or `--min-part-length` (the same, given as a number).
+A read with internal deletions, cut at them, gives parts, and IRMA
+discards those shorter than its minimum length, so their bases no longer
+count as depth. They are counted in the summary (`short_parts`) and in
+the column `cut_class` of the table: `cut_short_end` (a short part at an
+end of the template) and `cut_short_between` (one between two
+deletions). Without a minimum length no part is counted,
+`--min-junction-reads` (the smallest cluster of reads with the same
+deletion that the summary lists, 20),
 `--max-site-mismatches` (an internal priming site whose template differs
 from the primer at more bases is not listed, 5; `all` lists every
 site).

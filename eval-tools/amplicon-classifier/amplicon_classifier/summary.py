@@ -12,6 +12,7 @@ from .ends import (CLIP_SLACK, FLANK_MAX_DIFF, MAX_OUTER_ALIGNED,
                    MIN_PRIMER, NOT_THE_PLACE, TERMINAL_MAX_ERRORS,
                    SITE_PRIMER_END, SITE_PRIMER_END_LEN, SITE_SHIFT,
                    TERMINAL_BASES, TERMINAL_BASES_PER_MISMATCH)
+from .amplicons import CUT_CLASSES
 from .flucut_classes import TERMINAL_WINDOW
 from .primers import MAX_ERRORS
 from .origins import COVER_CLASSES
@@ -180,6 +181,42 @@ def _top(counts: Counter, name: str, fields: tuple, n: int) -> list[dict]:
     return [dict(zip(fields, key), reads=value) for key, value in items[:n]]
 
 
+def _clusters(counts: Counter, name: str, fields: tuple, min_reads: int
+              ) -> list[dict]:
+    """Every cluster counted under `name` with at least `min_reads`, the
+    largest first."""
+    items = sorted(select_counts(counts, name).items(),
+                   key=lambda kv: (-kv[1], kv[0]))
+    return [dict(zip(fields, key), reads=value) for key, value in items
+            if value >= min_reads]
+
+
+def _short_parts(counts: Counter, references: list, min_length: int,
+                 min_reads: int) -> dict:
+    """The parts of the reads cut at their deletions that are shorter than
+    `min_length` bases, as IRMA, which drops reads shorter than its
+    minimum length, would see them: the amplicons with such a part, the
+    parts (those between two deletions apart) and their bases for each
+    reference, and the clusters of at
+    least `min_reads` parts that cover the same interval (in bins of 10)."""
+    by_reference = {
+        ref.name: {"amplicons": counts["short_part_units", ref.name],
+                   "parts": counts["short_part", ref.name],
+                   "between_deletions": counts["short_part_between",
+                                               ref.name],
+                   "bases": counts["short_part_bases", ref.name]}
+        for ref in references if counts["short_part", ref.name]}
+    return {"min_length": min_length,
+            "amplicons": sum(v["amplicons"] for v in by_reference.values()),
+            "parts": sum(v["parts"] for v in by_reference.values()),
+            "between_deletions": sum(v["between_deletions"]
+                                     for v in by_reference.values()),
+            "bases": sum(v["bases"] for v in by_reference.values()),
+            "by_reference": by_reference,
+            "clusters": _clusters(counts, "short_part_at",
+                                  ("reference", "from", "to"), min_reads)}
+
+
 def build_summary(config, params, references, evidence, counts, measured,
                   clusters, subtypes) -> dict:
     """`measured`: the coverage of the amplicons by category; `subtypes`:
@@ -220,6 +257,10 @@ def build_summary(config, params, references, evidence, counts, measured,
             "not_the_place": NOT_THE_PLACE,
             "terminal_window_from": "terminus",
             "min_deletion": params.min_deletion,
+            "min_part_length": params.min_part,
+            "irma_config": config.irma_config,
+            "irma_min_consensus_support": config.irma_min_support,
+            "min_junction_reads": config.min_junction_reads,
             "min_aligned": params.min_aligned,
             "length_bin": LENGTH_BIN, "length_max": LENGTH_MAX,
             "short_fraction": SHORT_FRACTION},
@@ -266,8 +307,12 @@ def build_summary(config, params, references, evidence, counts, measured,
                                  s["from"], s["to"]] for s in all_sites],
         "fragment_ends": _top(counts, "fragment_end",
                               ("reference", "side", "position"), 30),
-        "deletions": _top(counts, "deletion",
-                          ("reference", "from", "to"), 40),
+        "deletions": _clusters(counts, "deletion",
+                               ("reference", "from", "to"),
+                               config.min_junction_reads),
+        "cut_classes": {c: counts["cut_class", c] for c in CUT_CLASSES},
+        "short_parts": None if params.min_part is None else _short_parts(
+            counts, references, params.min_part, config.min_junction_reads),
         "complete_amplicons": _complete(counts, references),
         "coverage": _coverage(references, measured),
         "offtarget": clusters,

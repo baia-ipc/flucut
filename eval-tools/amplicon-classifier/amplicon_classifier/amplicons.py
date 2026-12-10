@@ -31,6 +31,16 @@ class Params:
     tail_len: int = 10           # bases before a primer which are reported
     min_aligned: int = 30        # shorter alignments are ignored
     min_deletion: int = MIN_DELETION
+    # the parts of a cut read shorter than this are counted: the minimum
+    # read length of the assembler (None: not asked)
+    min_part: int | None = None
+
+
+# what cutting an amplicon at its deletions leaves for an assembler that
+# discards reads shorter than a minimum length (IRMA: 150): no deletion;
+# every part long enough; a part at an end of the template too short; a
+# part between two deletions too short
+CUT_CLASSES = ("uncut", "cut", "cut_short_end", "cut_short_between")
 
 
 @dataclass
@@ -93,6 +103,31 @@ class Unit:
         low = self.left.hit.start if self.left.hit else self.left.q
         high = n - self.right.hit.start if self.right.hit else self.right.q
         return (n - high, n - low) if self.reverse else (low, high)
+
+    def short_parts(self, min_part: int | None
+                    ) -> list[tuple[int, int, bool]]:
+        """The parts of the amplicon cut at its deletions that are shorter
+        than `min_part` bases: (from, to, between), the blocks of the
+        reference they cover (the length of a part in the read differs
+        from it by its insertions and deletions) and whether the part lies
+        between two deletions. An amplicon without a deletion is not cut,
+        and with no minimum length no part is short."""
+        if not self.deletions or min_part is None:
+            return []
+        last = len(self.blocks) - 1
+        return [(start, end, 0 < i < last)
+                for i, (start, end) in enumerate(self.blocks)
+                if end - start < min_part]
+
+    def cut_class(self, min_part: int | None) -> str:
+        """One of CUT_CLASSES; a short part between two deletions
+        decides before one at an end."""
+        if not self.deletions:
+            return "uncut"
+        short = self.short_parts(min_part)
+        if any(between for _, _, between in short):
+            return "cut_short_between"
+        return "cut_short_end" if short else "cut"
 
     @property
     def n_primers(self) -> int:

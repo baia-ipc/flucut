@@ -39,7 +39,8 @@ def example_summary(name: str = "one") -> dict:
                    "references": "refs.fasta"},
         "settings": {"primers": [{"name": "Uni12", "sequence": "AGC"}],
                      "max_errors": 2, "terminal_window": 10,
-                     "min_deletion": 100, "length_bin": 10,
+                     "min_deletion": 100, "min_part_length": 150,
+                     "min_junction_reads": 20, "length_bin": 10,
                      "short_fraction": 0.9},
         "references": [{
             "name": "r", "gene": "HA", "segment": 4, "length": LENGTH,
@@ -78,6 +79,13 @@ def example_summary(name: str = "one") -> dict:
                            "position": 77, "reads": 20}],
         "deletions": [{"reference": "r", "from": 100, "to": 300,
                        "reads": 120}],
+        "short_parts": {"min_length": 150, "amplicons": 30, "parts": 30,
+                        "between_deletions": 5, "bases": 2850,
+                        "by_reference": {"r": {"amplicons": 30, "parts": 30,
+                                               "between_deletions": 5,
+                                               "bases": 2850}},
+                        "clusters": [{"reference": "r", "from": 300,
+                                      "to": 390, "reads": 30}]},
         "complete_amplicons": [{
             "reference": "r", "gene": "HA", "reference_length": LENGTH,
             "amplicons": 1000, "main_length": 390, "short": 150,

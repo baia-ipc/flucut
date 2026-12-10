@@ -22,6 +22,7 @@ from .analysis import init_worker, process_batch
 from .kept_alignments import (complete_record, make_alignments,
                               open_alignments, reusable)
 from .mapping import mapping_command, minimap2_running, read_groups
+from .irma_config import read_parameters
 from .offtarget import cluster_offtarget
 from .primers import OLIGOS
 from .reference_choice import read_choice
@@ -49,12 +50,30 @@ class Config:
     threads: int = 8
     minimap2: str = "minimap2"
     min_deletion: int = 80
+    # parts of a read cut at its deletions shorter than this are counted:
+    # the minimum read length of the assembler, given or read from the
+    # parameters of an IRMA run (irma_config); None: not asked
+    min_part_length: int | None = None
+    irma_config: str = ""
+    irma_min_support: int | None = None   # MIN_CONS_SUPPORT of irma_config
+    min_junction_reads: int = 20    # smallest cluster of deletions listed
     max_site_mismatches: int | None = 5   # None: list every site
     command: str = ""
     # a directory of kept alignments: read if they are those a mapping
     # would make, else made and kept there
     alignments: str = ""
     only_align: bool = False   # make the kept alignments, no classification
+
+
+def _irma_parameters(config: Config) -> None:
+    """Take the minimum read length (unless given) and the consensus
+    support from the IRMA parameters of the configuration."""
+    if not config.irma_config:
+        return
+    found = read_parameters(config.irma_config)
+    if config.min_part_length is None:
+        config.min_part_length = found["MIN_LEN"]
+    config.irma_min_support = found.get("MIN_CONS_SUPPORT")
 
 
 class Coverage:
@@ -201,7 +220,9 @@ def run(config: Config) -> dict | None:
         if config.only_align:
             return None
     os.makedirs(config.outdir, exist_ok=True)
-    params = Params(OLIGOS, min_deletion=config.min_deletion)
+    _irma_parameters(config)
+    params = Params(OLIGOS, min_deletion=config.min_deletion,
+                    min_part=config.min_part_length)
     rows_path = os.path.join(config.outdir, READS)
     write_fasta(os.path.join(config.outdir, REFERENCES),
                 [(f"{r.name} {r.description}", r.seq) for r in references])

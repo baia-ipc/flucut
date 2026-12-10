@@ -92,6 +92,18 @@ def _count_unit(result: BatchResult, name: str, k: int, n: int,
             counts["short", ref.name] += 1
     for start, end in unit.deletions:
         counts["deletion", ref.name, start // 10 * 10, end // 10 * 10] += 1
+    min_part = _state["params"].min_part
+    short = unit.short_parts(min_part)
+    cut = unit.cut_class(min_part)
+    counts["cut_class", cut] += 1
+    if short:
+        counts["short_part_units", ref.name] += 1
+    for start, end, between in short:
+        counts["short_part", ref.name] += 1
+        counts["short_part_between", ref.name] += between
+        counts["short_part_bases", ref.name] += end - start
+        counts["short_part_at", ref.name, start // 10 * 10,
+               end // 10 * 10] += 1
     index = _state["index"][ref.name]
     cover = cover_class(category, unit.reverse)
     for start, end in unit.blocks:
@@ -103,7 +115,8 @@ def _count_unit(result: BatchResult, name: str, k: int, n: int,
         f"{name}\t{k}\t{n}\t{unit.read_len}\t{ref.name}"
         f"\t{'-' if unit.reverse else '+'}\t{_end_text(unit.left)}"
         f"\t{_end_text(unit.right)}\t{length}\t{deletions}\t{category}"
-        f"\t.\t{identity:.4f}\t{start + 1}\t{stop}\t{parts}\n")
+        f"\t.\t{identity:.4f}\t{start + 1}\t{stop}\t{parts}"
+        f"\t{cut}\n")
 
 
 def _count_unmapped(result: BatchResult, name: str, seq: str,
@@ -122,7 +135,7 @@ def _count_unmapped(result: BatchResult, name: str, seq: str,
                                  found.template))
     result.rows.append(f"{name}\t0\t0\t{len(seq)}\t.\t." + "\t." * 10
                        + f"\t{found.template_len}\t.\t{found.category}"
-                       f"\t{found.kind}\t.\t.\t.\t.\n")
+                       f"\t{found.kind}\t.\t.\t.\t.\t.\n")
 
 
 def _layout(units: list[Unit], layout: list[Unit | None]) -> str:

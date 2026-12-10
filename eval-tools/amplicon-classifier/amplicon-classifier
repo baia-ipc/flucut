@@ -29,6 +29,20 @@ Options:
                              [default: from the first reads file].
     --min-deletion <n>       Smallest deletion reported as an internal
                              deletion [default: 80].
+    --irma-config <file>     The parameters of the IRMA run that assembles
+                             the reads: its logs/run_info.txt, or the
+                             parameter file of its module (e.g.
+                             FLU-minion.sh). The minimum read length
+                             (MIN_LEN) is read from it: a read with
+                             internal deletions, cut at them, gives
+                             parts, and those shorter than it are
+                             counted (IRMA drops them). Without it, or
+                             --min-part-length, no part is counted.
+    --min-part-length <n>    The minimum read length, instead of the one
+                             of --irma-config.
+    --min-junction-reads <n> Smallest cluster of reads with the same
+                             deletion that the summary lists
+                             [default: 20].
     --max-site-mismatches <n>  An internal priming site whose template
                              differs from the primer terminus at more
                              bases is not listed: the primer cannot have
@@ -103,6 +117,10 @@ if __name__ == "__main__":
         threads=int(args["--threads"]),
         minimap2=args["--minimap2"],
         min_deletion=int(args["--min-deletion"]),
+        min_part_length=(int(args["--min-part-length"])
+                         if args["--min-part-length"] else None),
+        irma_config=args["--irma-config"] or "",
+        min_junction_reads=int(args["--min-junction-reads"]),
         max_site_mismatches=(None if args["--max-site-mismatches"] == "all"
                              else int(args["--max-site-mismatches"])),
         alignments=args["--alignments"] or "",
