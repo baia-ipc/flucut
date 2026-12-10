@@ -124,6 +124,10 @@ def build_summary(config, classified, counts: Counter, predicted, shown,
         "primer_both_internal": nested_counts(counts,
                                               "primer_both_internal"),
         "category": nested_counts(counts, "category"),
+        # the same by the primer flucut found at the right end (fr, ff,
+        # none)
+        "category_by_right_primer": nested_counts(
+            counts, "category_by_right_primer"),
         "trim": nested_counts(counts, "trim"),
         "primer_bases_left": {str(k): v for k, v in sorted(
             select_counts(counts, "primer_bases_left").items())},

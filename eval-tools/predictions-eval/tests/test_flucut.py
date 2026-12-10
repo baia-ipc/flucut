@@ -205,6 +205,8 @@ def test_uni12_primer_at_the_right_end(reference, params):
     assert counts["position", "right", "0"] == 1
     assert counts["flucut_site", "ref", "right", "12", 400] == 1
     assert counts["category", "terminal_5p", "internal_3p"] == 1
+    assert counts["category_by_right_primer", "terminal_5p", "ff",
+                  "internal_3p"] == 1
     # the 3' end by the mapping's primer, and the primers of an end both
     # call internal
     assert counts["origin_3p_by_primer", "Uni12", "internal",

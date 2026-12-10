@@ -9,8 +9,9 @@ Usage:
     count_tables.py <results_dir>
 
 Writes end_origin_counts.tsv, end_origin_pooled.tsv,
-read_class_counts.tsv, read_class_pooled.tsv and
-read_origin_pooled.tsv.
+read_class_counts.tsv, read_class_pooled.tsv, read_origin_pooled.tsv and
+read_origin_by_primer_pooled.tsv (the same as read_origin_pooled.tsv with
+the class internal_3p split by the primer flucut found at its 3' end).
 """
 
 import sys
@@ -32,8 +33,20 @@ def mapping_outcome(truth: str) -> str:
   return truth
 
 
-def sample_counts(sid: str, f: dict) -> tuple[list, list]:
-  ends, classes = [], []
+# the primer flucut found at the 3' end of a read: the tag of its report
+PRIMER_OF_TAG = {"fr": "Uni13", "ff": "Uni12"}
+
+
+def origin_by_primer(origin: str, tag: str) -> str:
+  """The origin of a flucut class, the class internal_3p followed by the
+  primer of its 3' end."""
+  if origin != "internal_3p":
+    return origin
+  return f"{origin} ({PRIMER_OF_TAG.get(tag, tag)})"
+
+
+def sample_counts(sid: str, f: dict) -> tuple[list, list, list]:
+  ends, classes, by_primer = [], [], []
   for end, table in f["origin"].items():
     for said, row in table.items():
       for truth, n in row.items():
@@ -48,7 +61,14 @@ def sample_counts(sid: str, f: dict) -> tuple[list, list]:
                       "flucut_origin": CATEGORY_ORIGIN[said],
                       "mapping_origin": mapping_outcome(truth),
                       "amplicons": n})
-  return ends, classes
+  for said, by_tag in f.get("category_by_right_primer", {}).items():
+    for tag, row in by_tag.items():
+      for truth, n in row.items():
+        by_primer.append({
+            "sample_id": sid,
+            "flucut_origin": origin_by_primer(CATEGORY_ORIGIN[said], tag),
+            "mapping_origin": mapping_outcome(truth), "amplicons": n})
+  return ends, classes, by_primer
 
 
 def pooled(table: pd.DataFrame, rows: str, columns: str, values: str,
@@ -66,12 +86,14 @@ def pooled(table: pd.DataFrame, rows: str, columns: str, values: str,
 
 
 def main(out: str) -> None:
-  ends, classes = [], []
+  ends, classes, by_primer = [], [], []
   for row, s in load_summaries():
-    e, c = sample_counts(row["sample_id"], s["flucut"])
+    e, c, p = sample_counts(row["sample_id"], s["flucut"])
     ends += e
     classes += c
+    by_primer += p
   ends, classes = pd.DataFrame(ends), pd.DataFrame(classes)
+  by_primer = pd.DataFrame(by_primer)
   ends.to_csv(f"{out}/end_origin_counts.tsv", sep="\t", index=False)
   classes.to_csv(f"{out}/read_class_counts.tsv", sep="\t", index=False)
   # flucut's calls (rows) and the mapping's, which has no not located
@@ -93,6 +115,11 @@ def main(out: str) -> None:
   pooled(classes, "flucut_origin", "mapping_origin", "amplicons",
          ORIGINS, ORIGINS + ["undetermined"]).to_csv(
       f"{out}/read_origin_pooled.tsv", sep="\t", index=False)
+  rows = [origin_by_primer(o, t) for o in ORIGINS
+          for t in (PRIMER_OF_TAG if o == "internal_3p" else [""])]
+  pooled(by_primer, "flucut_origin", "mapping_origin", "amplicons",
+         rows, ORIGINS + ["undetermined"]).to_csv(
+      f"{out}/read_origin_by_primer_pooled.tsv", sep="\t", index=False)
   print(f"count tables written to {out}")
 
 

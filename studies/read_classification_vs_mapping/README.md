@@ -62,6 +62,7 @@ outputs. The bootstrap seed is fixed (`scripts/end_call_tables.py`).
 | `summary_correlations.tsv` | rank correlation of each measure with those properties |
 | `end_origin_counts.tsv`, `end_origin_pooled.tsv` | call of each amplicon end (terminal, internal, no primer; not located for flucut, undetermined for the mapping): flucut against the mapping, per sample and pooled |
 | `read_class_counts.tsv`, `read_class_pooled.tsv`, `read_origin_pooled.tsv` | class of each amplicon: flucut against the mapping, per sample, pooled by category and pooled by the four read origins of the flucut report |
+| `read_origin_by_primer_pooled.tsv` | the same pooled by read origin, with the class `internal_3p` split by the primer flucut found at its 3' end (Uni13 or Uni12) |
 | `internal_sites.tsv` | the 200 largest internal priming sites of each sample, with their primer (Uni13 or Uni12) and the reads flucut reports there |
 | `recurrent_sites.tsv` | the sites merged over the samples (same reference, end and primer, at most 5 bases apart) |
 | `sites_only_flucut.tsv` | sites flucut reports where the mapping has none |

@@ -55,7 +55,7 @@ At least one of `-f` and `-s` is needed.
 
 | file | content |
 |---|---|
-| `predictions_summary.json` | the comparison: read by read (`flucut`; its `origin_3p_by_primer` and `scores_3p_by_primer` split the 3′ ends by the mapping's primer, `primer_both_internal` gives the primers of the ends both call internal), flucut's reads at each measured site (`site_reads`), its complete amplicons, its coverage and the agreement of the depth (`coverage`), the subtype (`subtype`) |
+| `predictions_summary.json` | the comparison: read by read (`flucut`; its `origin_3p_by_primer` and `scores_3p_by_primer` split the 3′ ends by the mapping's primer, `primer_both_internal` gives the primers of the ends both call internal, `category_by_right_primer` splits the class table by the primer flucut found at the 3′ end), flucut's reads at each measured site (`site_reads`), its complete amplicons, its coverage and the agreement of the depth (`coverage`), the subtype (`subtype`) |
 | `predictions_report.html` | the report; it links to the classifier's report |
 
 `predictions-eval-overview` writes `overview.html` and `overview.tsv`

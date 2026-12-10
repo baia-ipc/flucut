@@ -10,7 +10,7 @@ from amplicon_classifier.table import TableRead, TableUnit
 
 from .end_pairs import flucut_ends, paired_ends
 from .flucut_names import CT_OF_COVER, OL_INTERNAL
-from .flucut_tags import SIDE_TAGS, parse_part, predicted_spans
+from .flucut_tags import SIDE_TAGS, flucut_end, parse_part, predicted_spans
 
 
 def _delta_bucket(delta: int) -> str:
@@ -43,6 +43,12 @@ def _flucut_category(part: dict, cover: str) -> str:
     return part.get("ct") or CT_OF_COVER.get(cover, cover)
 
 
+def _right_primer(part: dict) -> str:
+    """The primer flucut found at the right (3') end of a part: its tag
+    (fr: Uni13 side, ff: Uni12 side), or none."""
+    return flucut_end(part, "right")[0] or "none"
+
+
 def _compare_unit(part: dict, category: str, unit: TableUnit,
                   single: bool, counts: Counter, trimmed: bool) -> None:
     for pair in paired_ends(part, unit, trimmed):
@@ -64,6 +70,8 @@ def _compare_unit(part: dict, category: str, unit: TableUnit,
                 if ref == unit.reference else "other reference"
             counts["position", pair.side, bucket] += 1
     counts["category", category, unit.category] += 1
+    counts["category_by_right_primer", category, _right_primer(part),
+           unit.category] += 1
     if not single or trimmed:
         return
     start, stop = unit.read_span
@@ -125,6 +133,8 @@ def compare_read(parts: list[str] | None, read: TableRead,
         else:
             other = "split differently"
         counts["category", category, other] += 1
+        counts["category_by_right_primer", category, _right_primer(part),
+               other] += 1
         end_other = truth_class if unmapped else other
         for side, _, call in flucut_ends(part):
             counts["origin", side, call, end_other] += 1
