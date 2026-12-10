@@ -5,7 +5,7 @@ For each simulated read, compare what flucut says of its two ends (tags
 fl and ol for the 5' end; fr and or for the 3' end, or ff and of for a
 Uni12 primer found at the right end) and of the read (tag ct) with the
 truth of the simulation (ends.tsv.gz, truth.tsv.gz): the origin of each
-end (terminal, internal, no primer) and the category of the read (full,
+end (terminal, internal, no primer) and the category of the read (terminal_5p,
 internal_5p, internal_3p, fragment, unplaced_fragment). Primer dimers
 and joined reads are left out. A read flucut did not write is counted as
 `not written`; one it wrote as several reads (run flucut with
@@ -32,10 +32,19 @@ NOT_WRITTEN = "not written"
 SPLIT = "split"
 NO_PRIMER = "no primer"
 INTERNAL = "internal"
-CATEGORIES = ["full", "internal_5p", "internal_3p", "fragment",
+CATEGORIES = ["terminal_5p", "internal_5p", "internal_3p", "fragment",
               "unplaced_fragment"]
+# other spellings of a category in truth tables and reads of flucut, with
+# its present name
+STORED_CATEGORIES = {"full": "terminal_5p"}
 END_NAMES = {"5p": ("fl", "ol", None, None),
              "3p": ("fr", "or", "ff", "of")}
+
+
+def present_category(name):
+  """The present name of a category, whichever spelling a truth table or
+  a read of flucut has."""
+  return STORED_CATEGORIES.get(name, name)
 
 
 def read_tags(path):
@@ -70,7 +79,7 @@ def calls(records):
     right = "Uni12 " + t.get("of", "unknown")
   else:
     right = NO_PRIMER
-  return left, right, t.get("ct", "none")
+  return left, right, present_category(t.get("ct", "none"))
 
 
 def load_truth(simdir):
@@ -82,7 +91,7 @@ def load_truth(simdir):
     for t in csv.DictReader(f, delimiter="\t"):
       if t["kind"] not in ("dimer", "joined"):
         reads[t["read"]] = {"segment": t["segment"], "kind": t["kind"],
-                            "category": t["category"]}
+                            "category": present_category(t["category"])}
   with gzip.open(simdir + "/ends.tsv.gz", "rt") as f:
     for e in csv.DictReader(f, delimiter="\t"):
       if e["read"] in reads:

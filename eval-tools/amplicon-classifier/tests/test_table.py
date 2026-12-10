@@ -60,3 +60,29 @@ def test_ends_in_the_order_of_the_read(tmp_path):
         ("right", "internal", "fr")
     assert (end.side, end.call, end.flucut_primer) == \
         ("left", "terminal", "fl")
+
+
+def test_the_stored_spelling_of_a_category_is_read_by_its_present_name(
+        tmp_path):
+    """Tables written with the category `full` give `terminal_5p`."""
+    row = ("r\t1\t1\t900\tref\t+\t13\tUni12\t0\tterminal\t0\t400\t."
+           "\t.\t.\t186\t388\t.\t{category}\t.\t0.99\t13\t400\t1\n")
+    for category in ("full", "terminal_5p"):
+        read = next(read_table(_write(tmp_path,
+                                      [row.format(category=category)])))
+        assert read.units[0].category == "terminal_5p"
+        assert read.truth == "terminal_5p"
+    unmapped = ("u\t0\t0\t120\t.\t.\t.\t.\t.\t.\t.\t.\t.\t.\t.\t.\t."
+                "\t.\tfull\tdimer\t.\t.\t.\t.\t.\n")
+    assert next(read_table(_write(tmp_path, [unmapped]))).truth \
+        == "terminal_5p"
+
+
+def test_the_stored_spelling_in_a_summary_is_present_in_both():
+    from amplicon_classifier.flucut_classes import present_summary
+    summary = {"amplicons": {"categories": {"full": 5, "deletion": 2}}}
+    present_summary(summary)
+    assert summary["amplicons"]["categories"] == {"terminal_5p": 5,
+                                                  "deletion": 2}
+    present_summary(summary)
+    assert summary["amplicons"]["categories"]["terminal_5p"] == 5

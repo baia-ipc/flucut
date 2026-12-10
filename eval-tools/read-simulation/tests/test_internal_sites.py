@@ -127,7 +127,7 @@ def test_truth_tables_name_origins_and_categories(genome, tmp_path):
                          0.3, "--internal-3p-share", 0.3)
   assert len(ends) == 2 * len(truth)
   assert {t["category"] for t in truth} <= {
-      "full", "internal_5p", "internal_3p", "fragment",
+      "terminal_5p", "internal_5p", "internal_3p", "fragment",
       "unplaced_fragment"}
   assert {e["origin"] for e in ends} <= {"terminal", "internal", "no primer"}
   for t, left, right in zip(truth, ends[0::2], ends[1::2]):
@@ -140,7 +140,7 @@ def test_truth_tables_name_origins_and_categories(genome, tmp_path):
     elif right["origin"] == "internal":
       assert t["category"] == "internal_3p"
     elif left["origin"] == "terminal":
-      assert t["category"] == "full"
+      assert t["category"] == "terminal_5p"
     else:
       assert t["category"] == "fragment"
     for e in (left, right):
@@ -184,7 +184,7 @@ def test_parse_right_tails(tails):
 
 def fake_flucut(simdir, path, wrong_read=None):
   """Reads with the tags flucut would write if it agreed with the truth
-  (all but <wrong_read>, which gets terminal ends and the category full)."""
+  (all but <wrong_read>, which gets terminal ends and the category terminal_5p)."""
   truth, ends = table(simdir / "truth.tsv.gz"), table(simdir / "ends.tsv.gz")
   with gzip.open(path, "wt") as f:
     for t, left, right in zip(truth, ends[0::2], ends[1::2]):
@@ -198,7 +198,7 @@ def fake_flucut(simdir, path, wrong_read=None):
           origin = e["origin"]
         if origin:
           tags += ["%s:Z:x" % side, "o%s:Z:%s" % (end, origin)]
-      category = "full" if t["read"] == wrong_read else t["category"]
+      category = "terminal_5p" if t["read"] == wrong_read else t["category"]
       f.write("@%s\t%s\tct:Z:%s\nACGT\n+\nIIII\n"
               % (t["read"], "\t".join(tags), category))
 
@@ -224,3 +224,20 @@ def test_score_end_calls(genome, tmp_path):
   assert (tmp_path / "scores" / "confusion.tsv").exists()
   per_read = (tmp_path / "scores" / "per_read.tsv").read_text()
   assert "5p_distance" in per_read.split("\n")[0]
+
+
+def test_stored_spelling_of_the_5p_terminal_category(tmp_path):
+  """A truth table or a read of flucut with the category `full` is read
+  as `terminal_5p`."""
+  from read_simulation import score_end_calls as score
+  sim = tmp_path / "sim"
+  with gzip.open(tmp_path / "t.fastq.gz", "wt") as f:
+    f.write("@a\tfl:Z:x\tol:Z:terminal\tct:Z:full\nACGT\n+\nIIII\n")
+  tags = score.read_tags(str(tmp_path / "t.fastq.gz"))
+  assert score.calls(tags["a"])[2] == "terminal_5p"
+  sim.mkdir()
+  with gzip.open(sim / "truth.tsv.gz", "wt") as f:
+    f.write("read\tsegment\tkind\tcategory\na\t4\tfull\tfull\n")
+  with gzip.open(sim / "ends.tsv.gz", "wt") as f:
+    f.write("read\tend\torigin\tsite\tdistance\tmismatches\ttail\tkept\n")
+  assert score.load_truth(str(sim))["a"]["category"] == "terminal_5p"

@@ -10,27 +10,28 @@ or add a class, and only this module follows it. The mapping
 (amplicon_classifier.origins.COVER_CLASSES), so that the two are
 compared name by name.
 
-Outputs of flucut written before its categories were renamed carry the
-names of STORED_NAMES; the readers of this package (flucut_tags,
-flucut_summary) translate them through it, so that results of both
-spellings can be read side by side.
+Outputs written with other spellings of a name are translated by
+STORED_NAMES; the readers of this package (flucut_tags, flucut_summary)
+pass every name through it, so that outputs of either spelling are read
+side by side.
 """
 
 # values of the tag `ct`: the category flucut gave a read
-CT_FULL = "full"
+CT_TERMINAL_5P = "terminal_5p"  # primed at a terminus, 5' end
 CT_INTERNAL_5P = "internal_5p"  # primed inside the segment at the 5' end
 CT_INTERNAL_3P = "internal_3p"  # at the 3' end, the 5' end not internal
 CT_DELETION = "deletion"
 CT_FRAGMENT = "fragment"
 # placed on no segment: a complete amplicon, any other read
 CT_UNPLACED = ("unplaced_amplicon", "unplaced_fragment")
-CT_VALUES = (CT_FULL, CT_INTERNAL_5P, CT_INTERNAL_3P, CT_DELETION,
+CT_VALUES = (CT_TERMINAL_5P, CT_INTERNAL_5P, CT_INTERNAL_3P, CT_DELETION,
              CT_FRAGMENT, *CT_UNPLACED)
 
-# the names of the categories, of the coverage classes and of the shares
-# of a segment in outputs written before flucut renamed them, and the
-# present name of each
-STORED_NAMES = {"internal": CT_INTERNAL_5P,
+# other spellings of the names of the categories, of the coverage classes
+# and of the shares of a segment, with the present name of each
+STORED_NAMES = {"full": CT_TERMINAL_5P,
+                "median_full_depth": "median_terminal_5p_depth",
+                "internal": CT_INTERNAL_5P,
                 "unplaced": "unplaced_amplicon",
                 "unknown": "unplaced_fragment",
                 "internal_plus": "internal_5p_plus",
@@ -67,7 +68,7 @@ NO_PRIMER = "no_primer"
 DELETION = "deletion"
 # the kind (cover class without strand) of the values of `ct` which name
 # a stranded cover class, and of a 5' end by its origin
-CT_CATEGORIES = {CT_FULL: "terminal", CT_INTERNAL_5P: "internal_5p",
+CT_CATEGORIES = {CT_TERMINAL_5P: "terminal", CT_INTERNAL_5P: "internal_5p",
                  CT_INTERNAL_3P: "internal_3p"}
 KIND_OF_ORIGIN = {OL_TERMINAL: "terminal", OL_INTERNAL: "internal_5p"}
 # the classes of the coverage in flucut_summary.json, as cover classes
@@ -95,7 +96,7 @@ def stranded(kind: str, minus: bool) -> str:
 
 # the cover classes and the categories by origin (see
 # amplicon_classifier.origins.ORIGINS)
-PREDICTED_ORIGIN = {CT_FULL: "full", CT_INTERNAL_5P: "int",
+PREDICTED_ORIGIN = {CT_TERMINAL_5P: "full", CT_INTERNAL_5P: "int",
                     CT_INTERNAL_3P: "int", CT_DELETION: "del",
                     CT_FRAGMENT: "oth", CT_UNPLACED[0]: "oth",
                     CT_UNPLACED[1]: "oth", "terminal+": "full",
@@ -106,7 +107,7 @@ PREDICTED_ORIGIN = {CT_FULL: "full", CT_INTERNAL_5P: "int",
                     "not_located": "oth"}
 # the categories of `written_by_category` in flucut_summary.json, by
 # origin: the fragments and the reads placed on no segment are "other"
-WRITTEN_BY_ORIGIN = {"full": (CT_FULL,),
+WRITTEN_BY_ORIGIN = {"full": (CT_TERMINAL_5P,),
                      "int": (CT_INTERNAL_5P, CT_INTERNAL_3P),
                      "del": (CT_DELETION,),
                      "oth": (CT_FRAGMENT, *CT_UNPLACED)}
@@ -117,7 +118,7 @@ SUMMARY_ENDS = {("left", "12"): "left", ("right", "13"): "right",
                 ("right", "12"): "right_left_primer"}
 # the category of a read from its cover class, for outputs of flucut
 # without the tag `ct`
-CT_OF_COVER = {"terminal+": CT_FULL, "terminal-": CT_FULL,
+CT_OF_COVER = {"terminal+": CT_TERMINAL_5P, "terminal-": CT_TERMINAL_5P,
                "internal_5p+": CT_INTERNAL_5P,
                "internal_5p-": CT_INTERNAL_5P,
                "internal_3p+": CT_INTERNAL_3P,

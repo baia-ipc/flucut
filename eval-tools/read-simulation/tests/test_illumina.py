@@ -62,7 +62,7 @@ LABELS = "ttppppppppppTTTTTTTTTTTTTTTTTTTTppppppptt"
 
 
 def contig(kind="full"):
-  amp = Amplicon("A" * len(LABELS), LABELS, kind, "full", [])
+  amp = Amplicon("A" * len(LABELS), LABELS, kind, "terminal_5p", [])
   return Contig("a1", "seg", amp, None, 1000)
 
 

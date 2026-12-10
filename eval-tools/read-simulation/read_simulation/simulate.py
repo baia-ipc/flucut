@@ -67,7 +67,7 @@ Outputs, in <outdir>:
                    --wrong-pair-share), T template), the
                    barcode (or none), the number of amplicons in
                    the read (2 if joined) and its category (flucut's:
-                   full, internal_5p, internal_3p, fragment,
+                   terminal_5p, internal_5p, internal_3p, fragment,
                    unplaced_fragment)
   ends.tsv.gz      for each end of each read (5p, 3p): origin (terminal,
                    internal, no primer), site, position, distance from

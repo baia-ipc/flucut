@@ -112,10 +112,10 @@ def primed_fraction_slopes(samples: pd.DataFrame, rules):
 
 
 # flucut's categories, as in its reports (columns cat_<category>)
-CLASS_KEYS = ["cat_full", "cat_internal_5p", "cat_internal_3p",
+CLASS_KEYS = ["cat_terminal_5p", "cat_internal_5p", "cat_internal_3p",
               "cat_deletion", "cat_fragment", "cat_unplaced_amplicon",
               "cat_unplaced_fragment"]
-CLASS_LABELS = {"cat_full": "5' terminal",
+CLASS_LABELS = {"cat_terminal_5p": "5' terminal",
                 "cat_internal_5p": "internally primed (5′)",
                 "cat_internal_3p": "internally primed (3′)",
                 "cat_deletion": "internal deletion",

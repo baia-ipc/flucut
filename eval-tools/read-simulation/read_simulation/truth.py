@@ -3,7 +3,7 @@
 
 truth.tsv.gz has a line for each read: name, segment, kind, strand, the
 origin of each base (labels), barcode, number of amplicons and category
-(the category flucut should give the read: full, internal_5p,
+(the category flucut should give the read: terminal_5p, internal_5p,
 internal_3p, fragment or unplaced_fragment).
 
 ends.tsv.gz has a line for each end of each read, 5p (the Uni12 end of

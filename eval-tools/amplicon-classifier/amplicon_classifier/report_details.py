@@ -7,7 +7,7 @@ from .report_segments import COMPLETE_FRACTION, MIN_DEPTH
 
 # flucut's categories, as the mapping defines them
 CATEGORY_LABELS = {
-    "full": "primer at the 5′ end, at the terminus",
+    "terminal_5p": "primer at the 5′ end, at the terminus",
     "internal_5p": "primer at the 5′ end, inside the segment",
     "internal_3p": "primer at the 3′ end inside the segment, the 5′ end "
                    "not",
@@ -28,7 +28,7 @@ UNMAPPED_LABELS = {"dimer": "primer dimer",
 SHORT_LABELS = dict(READ_LABELS)
 SHORT_LABELS.update(UNMAPPED_LABELS)
 SHORT_LABELS.update({
-    "full": "5′ terminal",
+    "terminal_5p": "5′ terminal",
     "internal_5p": "internally primed at the 5′ end",
     "internal_3p": "internally primed at the 3′ end",
     "fragment": "fragment"})

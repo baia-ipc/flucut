@@ -41,16 +41,29 @@ def _present_names(section: dict) -> None:
     present names (flucut_names.STORED_NAMES), and each segment the share
     `internal` the mapping is compared with: internally primed at either
     end."""
-    for key in ("written_by_category", "filtered_by_category"):
-        if section.get(key):
-            section[key] = {present_name(k): v
-                            for k, v in section[key].items()}
+    present_category_counts(section)
     for segment in (section.get("sample") or {}).get("segments", []):
         for key in [k for k in segment if k in STORED_NAMES]:
             segment[present_name(key)] = segment.pop(key)
         shares = [segment[k] for k in SEGMENT_INTERNAL_SHARES
                   if segment.get(k) is not None]
         segment["internal"] = sum(shares) if shares else None
+
+
+def present_category_counts(section: dict) -> None:
+    """Give the counts by category of a section of a summary of flucut
+    (`written_by_category`, `filtered_by_category`) their present names."""
+    for key in ("written_by_category", "filtered_by_category"):
+        if section.get(key):
+            section[key] = present_counts(section[key])
+
+
+def present_counts(counts: dict) -> dict:
+    """Counts by category or class with their present names."""
+    out: dict = {}
+    for name, n in counts.items():
+        out[present_name(name)] = out.get(present_name(name), 0) + n
+    return out
 
 
 def _find_group(data: dict, group: str | None, name: str, path: str) -> dict:

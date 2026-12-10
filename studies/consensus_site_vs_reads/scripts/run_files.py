@@ -7,6 +7,7 @@ environment, as the other evaluations do.
 
 import os
 
+from predictions_eval.flucut_names import STORED_NAMES, present_name
 from site_motif import Site
 from studylib.dataset import Dataset
 from studylib.settings import load
@@ -49,3 +50,11 @@ def by_sample(name, *parts):
 
 def classes(conf):
   return list(conf["reads"]["classes"])
+
+
+def flucut_names(cls):
+  """The names under which flucut's files and columns of a class can be:
+  its present name and the other spellings (STORED_NAMES)."""
+  present = present_name(cls)
+  return [present] + [old for old, new in STORED_NAMES.items()
+                      if new == present]

@@ -46,7 +46,8 @@ from collections import Counter
 sys.path.insert(0, os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "..", "..",
     "predictions-eval"))
-from predictions_eval.flucut_names import CT_DELETION  # noqa: E402
+from predictions_eval.flucut_names import (CT_DELETION,  # noqa: E402
+                                           present_name)
 
 SEGMENTS = {"1": "PB2", "2": "PB1", "3": "PA", "4": "HA", "5": "NP",
             "6": "NA", "7": "M", "8": "NS"}
@@ -105,7 +106,7 @@ def main():
              for r in read_tsv(s["truth"])}
     category = {}
     for r in read_tsv(s["dir"] + "/classes.tsv.gz"):
-      category.setdefault(r["read"], r["category"])
+      category.setdefault(r["read"], present_name(r["category"]))
     junction = {}
     for r in read_tsv(s["dir"] + "/junctions.tsv.gz"):
       if r["part"] == "1":

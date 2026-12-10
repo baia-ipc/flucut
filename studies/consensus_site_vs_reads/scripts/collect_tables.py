@@ -47,11 +47,12 @@ def flucut_classes(directory, classes):
   row = read_tsv(path)[0]
   out = {"reads_written": int(row["reads_out"])}
   for cls in classes:
-    column = f"out_{cls}"
-    if column not in row:
-      raise KeyError(f"{path}: no column {column} (class {cls}); "
+    columns = [f"out_{n}" for n in run_files.flucut_names(cls)
+               if f"out_{n}" in row]
+    if not columns:
+      raise KeyError(f"{path}: no column out_{cls} (class {cls}); "
                      f"columns: {', '.join(row)}")
-    out[cls] = int(row[column])
+    out[cls] = int(row[columns[0]])
   return out
 
 

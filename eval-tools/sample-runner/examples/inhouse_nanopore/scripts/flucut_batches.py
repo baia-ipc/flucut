@@ -64,6 +64,11 @@ def run_inputs(manifest: str) -> dict:
     return runs
 
 
+# the member of a segment in a complete summary, in either spelling
+# (see predictions_eval.flucut_names.STORED_NAMES)
+DEPTH_KEYS = ("median_terminal_5p_depth", "median_full_depth")
+
+
 def outdir(results: str, run: str) -> str:
     return os.path.join(results, run, "flucut_batch")
 
@@ -73,8 +78,9 @@ def finished(results: str, run: str) -> bool:
         with open(os.path.join(outdir(results, run),
                                "flucut_summary.json")) as handle:
             text = handle.read()
-        return json.loads(text).get("running") is False and \
-            "median_full_depth" in text
+        # the per-segment depths are written when the summary is complete
+        return json.loads(text).get("running") is False and any(
+            key in text for key in DEPTH_KEYS)
     except (OSError, ValueError):
         return False
 

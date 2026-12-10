@@ -2,8 +2,8 @@
 tables: one row per read file (input group), one per read file and
 segment, and one per internal priming site flucut lists. `internal_share` of a
 segment is the share of its depth from reads internally primed at either
-end. Outputs written before the rename of the categories are read as
-well (STORED_NAMES).
+end. Outputs written with other spellings of a name are read as well
+(STORED_NAMES).
 
 Command line:
 

@@ -31,7 +31,9 @@ arms:
     description: IRMA on the 5' terminal reads only
 
 reads:
-  # the classes flucut writes, as its file names spell them
+  # the classes flucut writes, named in the tables of this study (`full`:
+  # the 5' terminal reads, flucut's category terminal_5p; its files and
+  # columns are found under either name, run_files.flucut_names)
   classes: [full, internal_5p, internal_3p, deletion, fragment,
             unplaced_amplicon, unplaced_fragment]
   # the class the motif of the reads is taken from: the one that crosses

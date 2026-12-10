@@ -122,7 +122,7 @@ def test_whole_run_and_dry_run(tmp_path, dry_run):
         "sample": "s", "settings": {"min_deletion": 80},
         "references": [{"name": "r", "adapted_bases": 0}]}))
     row = ("f{k}\t1\t1\t300\tr\t+\t13\tUni12\t0\tterminal\t0\t288\tUni13"
-           "\t0\tterminal\t0\t276\t.\tfull\t.\t0.99\t13\t288\t1\n")
+           "\t0\tterminal\t0\t276\t.\tterminal_5p\t.\t0.99\t13\t288\t1\n")
     with gzip.open(classifier / "reads.tsv.gz", "wt") as handle:
         handle.write(HEADER + "".join(row.format(k=k) for k in range(3)))
     result = correct.run(correct.Config(

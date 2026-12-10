@@ -168,11 +168,12 @@ def mapped_reads(reference, reads, threads):
 def class_reads(directory, cls):
   """The reads flucut wrote for one of its classes. flucut writes a file
   for every class, so a missing one is an error."""
-  found = sorted(glob.glob(os.path.join(directory, f"*.{cls}.fastq.gz")))
-  if not found:
-    raise FileNotFoundError(f"{directory}: no *.{cls}.fastq.gz for class "
-                            f"{cls}")
-  return found[0]
+  for name in run_files.flucut_names(cls):
+    found = sorted(glob.glob(os.path.join(directory, f"*.{name}.fastq.gz")))
+    if found:
+      return found[0]
+  raise FileNotFoundError(f"{directory}: no *.{cls}.fastq.gz for class "
+                          f"{cls}")
 
 
 def modal_share(counter):

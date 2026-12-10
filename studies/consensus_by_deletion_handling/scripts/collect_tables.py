@@ -28,7 +28,7 @@ import sys
 
 import pandas as pd
 from predictions_eval.flucut_names import (
-  CT_DELETION, CT_FULL, CT_INTERNAL_5P, present_name)
+  CT_DELETION, CT_INTERNAL_5P, CT_TERMINAL_5P, present_name)
 
 import layout as arms
 from attribution import correct_shifts
@@ -111,7 +111,7 @@ def read_classes(row):
   with open(path) as f:
     written = {present_name(k): v for k, v in
                json.load(f)["all"]["written_by_category"].items()}
-  named = {"full": CT_FULL, "internal": CT_INTERNAL_5P,
+  named = {"full": CT_TERMINAL_5P, "internal": CT_INTERNAL_5P,
            "deletion": CT_DELETION}
   out = {k: written.get(c, 0) for k, c in named.items()}
   out["other"] = sum(v for k, v in written.items()

@@ -111,3 +111,18 @@ def test_junctions_come_from_the_classifier_directory(tmp_path):
   conf = {"junctions": {"min_reads": 2}}
   empty = {"classifier_dir": str(tmp_path)}
   assert sc.junction_rows("s", empty, None, None, 10, conf) == []
+
+
+def test_files_of_a_class_are_found_under_either_spelling(tmp_path):
+  import run_files
+  import site_in_reads
+  assert run_files.flucut_names("full") == ["terminal_5p", "full"]
+  assert run_files.flucut_names("terminal_5p") == ["terminal_5p", "full"]
+  assert run_files.flucut_names("deletion") == ["deletion"]
+  for spelling in ("full", "terminal_5p"):
+    folder = tmp_path / spelling
+    folder.mkdir()
+    (folder / f"g.{spelling}.fastq.gz").write_text("")
+    for cls in ("full", "terminal_5p"):
+      assert site_in_reads.class_reads(str(folder), cls).endswith(
+        f"g.{spelling}.fastq.gz")

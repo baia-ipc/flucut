@@ -94,3 +94,20 @@ def test_caption_from_the_tables():
   assert "the eleven genomes of the truth" in text
   assert "deletions of 196 to 1,704 bases" in text
   assert latex_table.word(25) == "25"
+
+
+def test_outputs_of_flucut_with_either_spelling_of_the_5p_terminal_name(
+        tmp_path):
+  import gzip
+  (tmp_path / "summary.tsv").write_text(
+    "output\tout_full\tout_deletion\nx\t7\t2\n")
+  table = flucut_outputs.summary_table(str(tmp_path))
+  assert table.loc[0, "out_terminal_5p"] == 7
+  assert table.loc[0, "out_deletion"] == 2
+  for spelling in ("full", "terminal_5p"):
+    folder = tmp_path / spelling
+    folder.mkdir()
+    with gzip.open(folder / f"g.{spelling}.fastq.gz", "wt") as handle:
+      handle.write("@r1\tfl:Z:x\nACGT\n+\nIIII\n")
+    found = list(flucut_outputs.read_classes(str(folder), "g"))
+    assert found == [("r1", "full", 1)]

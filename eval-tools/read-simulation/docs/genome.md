@@ -102,7 +102,7 @@ weight 2^-mismatches.
 
 `truth.tsv.gz` has a line for each read: `read`, `segment`, `kind`,
 `strand`, `labels` (the origin of each base), `barcode`, `amplicons` and
-`category`, the category flucut should give the read: `full`,
+`category`, the category flucut should give the read: `terminal_5p`,
 `internal_5p`, `internal_3p`, `fragment` or `unplaced_fragment` (a
 primer dimer).
 
@@ -122,4 +122,4 @@ strand of the read:
 
 The category follows the ends: a dimer is `unplaced_fragment`; an
 internal 5' end gives `internal_5p`; else an internal 3' end gives
-`internal_3p`; else a terminal 5' end gives `full`; else `fragment`.
+`internal_3p`; else a terminal 5' end gives `terminal_5p`; else `fragment`.

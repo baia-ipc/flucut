@@ -15,13 +15,22 @@ UNMAPPED = "{name}\t0\t0\t50\t.\t.\t.\t.\t.\t.\t.\t.\t.\t.\t.\t.\t30\t.\t" \
 def test_reads_assembled_by_class(tmp_path):
     path = tmp_path / "reads.tsv.gz"
     with gzip.open(path, "wt") as handle:
-        handle.write(HEADER + ROW.format(name="a", category="full")
+        handle.write(HEADER + ROW.format(name="a", category="terminal_5p")
                      + ROW.format(name="b", category="deletion")
                      + UNMAPPED.format(name="c"))
     run = IrmaRun("after", "x", used={"a": "HA", "b": "NA"})
     counts = count_usage(str(path), {"r": "HA"}, [run])
-    assert counts["irma", "after", "full", True] == 1
+    assert counts["irma", "after", "terminal_5p", True] == 1
     assert counts["irma", "after", "deletion", True] == 1
     assert counts["irma", "after", "unplaced_fragment", False] == 1
     assert counts["irma_segment", "after", True] == 1
     assert counts["irma_segment", "after", False] == 1
+
+
+def test_the_stored_spelling_of_the_5p_terminal_category(tmp_path):
+    path = tmp_path / "reads.tsv.gz"
+    with gzip.open(path, "wt") as handle:
+        handle.write(HEADER + ROW.format(name="a", category="full"))
+    run = IrmaRun("after", "x", used={"a": "HA"})
+    counts = count_usage(str(path), {"r": "HA"}, [run])
+    assert counts["irma", "after", "terminal_5p", True] == 1

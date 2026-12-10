@@ -23,7 +23,7 @@ Columns (positions 1-based; `.` for none):
                             from the conserved terminus of that side
     template_length         bases of the read between the two ends
     deletions               deleted intervals of the reference, inclusive
-    category                flucut's category of the amplicon (full,
+    category                flucut's category of the amplicon (terminal_5p,
                             internal_5p, internal_3p, deletion, fragment,
                             undetermined)
                             or of a read which does not map
@@ -51,7 +51,7 @@ import gzip
 from dataclasses import dataclass, field
 from typing import Iterator
 
-from .flucut_classes import end_call, flucut_primer_tag
+from .flucut_classes import end_call, flucut_primer_tag, present_category
 from .primers import OLIGOS
 
 COLUMNS = ("read", "unit", "units", "read_length", "reference", "strand",
@@ -161,13 +161,14 @@ def _read(name: str, lines: list[list[str]]) -> TableRead:
     read = TableRead(name, int(first[COL["read_length"]]))
     if first[COL["unit"]] == "0":
         read.unmapped = first[COL["unmapped"]]
-        read.category = first[COL["category"]]
+        read.category = present_category(first[COL["category"]])
         return read
     for f in lines:
         read.units.append(TableUnit(
             f[COL["reference"]], f[COL["strand"]] == "-", _end(f, "left"),
             _end(f, "right"), int(f[COL["read_length"]]),
-            f[COL["category"]], int(f[COL["template_from"]]) - 1,
+            present_category(f[COL["category"]]),
+            int(f[COL["template_from"]]) - 1,
             int(f[COL["template_to"]])))
     read.layout = [None if k == "x" else read.units[int(k) - 1]
                    for k in first[COL["parts"]].split(",")]

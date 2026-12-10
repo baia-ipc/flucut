@@ -16,7 +16,7 @@ from .primers import resolve
 TERMINAL = "terminal"
 INTERNAL = "internal"
 NO_PRIMER = "no primer"
-FULL = "full"
+TERMINAL_5P = "terminal_5p"
 INTERNAL_5P = "internal_5p"
 INTERNAL_3P = "internal_3p"
 FRAGMENT = "fragment"
@@ -39,7 +39,7 @@ def read_category(left, right, dimer):
     return INTERNAL_5P
   if right == INTERNAL:
     return INTERNAL_3P
-  return FULL if left == TERMINAL else FRAGMENT
+  return TERMINAL_5P if left == TERMINAL else FRAGMENT
 
 
 def ends_of(labels, pair, site5, site3, dimer):

@@ -12,6 +12,9 @@ from predictions_eval.flucut_summary import (load_group, on_references,
 from predictions_eval.flucut_tags import (load_flucut_reads, parse_part,
                                           predicted_spans,
                                           read_categories)
+from predictions_eval.summary import merge
+from predictions_example import example_predictions
+from report_example import example_summary
 from testing import (UNI12, classified_read, exact_alignment, random_seq,
                      revcomp)
 
@@ -63,7 +66,7 @@ def test_category_tag_is_used_when_present():
     assert predicted_spans(part, LENGTHS)[0] == "internal_3p-"
     # an end located: the span from its position, the category from the tag
     part = parse_part("575\tfs:Z:+\tfl:Z:u\tol:Z:terminal\tml:Z:ref:13:+"
-                      "\tct:Z:full")
+                      "\tct:Z:terminal_5p")
     assert predicted_spans(part, LENGTHS) == ("terminal+", "ref",
                                               [(12, 587)])
     part = parse_part("300\tfs:Z:+\tml:Z:ref:13:+\tct:Z:fragment")
@@ -173,11 +176,11 @@ def test_scores_count_missed_and_false_primers():
 
 def test_categories_of_the_reads(tmp_path):
     path = tmp_path / "reads.fastq"
-    path.write_text("@a x\tfs:Z:+\tct:Z:full\nACGT\n+\nIIII\n"
+    path.write_text("@a x\tfs:Z:+\tct:Z:terminal_5p\nACGT\n+\nIIII\n"
                     "@b\tfs:Z:.\tct:Z:unplaced_fragment\nACGT\n+\nIIII\n"
                     "@c\nACGT\n+\nIIII\n")
     assert read_categories(str(path)) == {
-        "a": "full", "b": "unplaced_fragment", "c": None}
+        "a": "terminal_5p", "b": "unplaced_fragment", "c": None}
 
 
 def test_uni12_primer_at_the_right_end(reference, params):
@@ -195,13 +198,13 @@ def test_uni12_primer_at_the_right_end(reference, params):
     assert classified.units[0].right.kind == "12"
     counts: Counter = Counter()
     tags = ("412\tfs:Z:+\tfl:Z:uni12r\tol:Z:terminal\tml:Z:ref:13:+"
-            "\tff:Z:uni12r\tof:Z:internal\tmf:Z:ref:400:-\tct:Z:full")
+            "\tff:Z:uni12r\tof:Z:internal\tmf:Z:ref:400:-\tct:Z:terminal_5p")
     compare_read([tags], classified, LENGTHS, {}, counts)
     assert counts["origin", "right", "internal", "internal"] == 1
     assert counts["primer", "right", "ff", "ff"] == 1
     assert counts["position", "right", "0"] == 1
     assert counts["flucut_site", "ref", "right", "12", 400] == 1
-    assert counts["category", "full", "internal_3p"] == 1
+    assert counts["category", "terminal_5p", "internal_3p"] == 1
     # the 3' end by the mapping's primer, and the primers of an end both
     # call internal
     assert counts["origin_3p_by_primer", "Uni12", "internal",
@@ -284,3 +287,39 @@ def test_undetermined_ends_never_enter_the_scores():
     assert sc["internal_fpr"] == 0 / 100
     assert sc["terminal_fpr"] == 2 / 20
     assert sc["terminal_precision"] == 90 / 92
+
+
+def test_the_stored_spelling_of_the_5p_terminal_category(tmp_path):
+    """The category written as `full` is read as `terminal_5p`: in the
+    tag, in the counts of the summary, in the depth of a segment and in
+    a summary of a comparison laid over the classifier's."""
+    assert parse_part("575\tfs:Z:+\tct:Z:full")["ct"] == "terminal_5p"
+    path = tmp_path / "reads.fastq"
+    path.write_text("@a\tfs:Z:+\tct:Z:full\nACGT\n+\nIIII\n"
+                    "@b\tfs:Z:+\tct:Z:terminal_5p\nACGT\n+\nIIII\n")
+    assert read_categories(str(path)) == {"a": "terminal_5p",
+                                          "b": "terminal_5p"}
+    path = tmp_path / "flucut_summary.json"
+    path.write_text(json.dumps({"groups": [{
+        "name": "s", "processed": True,
+        "written_by_category": {"full": 7, "deletion": 1},
+        "filtered_by_category": {"full": 2},
+        "sample": {"segments": [{"segment": 4, "median_full_depth": 41}]},
+        }]}))
+    section = load_group(str(path), None, "s")
+    assert section["written_by_category"] == {"terminal_5p": 7,
+                                              "deletion": 1}
+    assert section["filtered_by_category"] == {"terminal_5p": 2}
+    assert section["sample"]["segments"][0]["median_terminal_5p_depth"] \
+        == 41
+    classified = example_summary("one")
+    classified["amplicons"]["categories"] = {"full": 3}
+    predictions = example_predictions(1.0, "one")
+    predictions["flucut"]["category"] = {"full": {"full": 5}}
+    predictions["flucut"]["summary"]["written_by_category"] = {"full": 9}
+    merged = merge(classified, predictions)
+    assert merged["amplicons"]["categories"] == {"terminal_5p": 3}
+    assert merged["flucut"]["category"] == {"terminal_5p":
+                                            {"terminal_5p": 5}}
+    assert merged["flucut"]["summary"]["written_by_category"] \
+        == {"terminal_5p": 9}

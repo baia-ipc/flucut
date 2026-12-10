@@ -145,7 +145,7 @@ arm_reads() {
   local sid=$1 arm=$2 keep cls
   keep=$(field "$sid" flucut_keep)
   case $arm in
-    B) cat "$keep"/*.full.fastq.gz ;;
+    B) cat "$keep"/*.terminal_5p.fastq.gz ;;
     C) cat "$(field "$sid" flucut_cut)"/*.fastq.gz ;;
     A|D)
       for cls in "$keep"/*.*.fastq.gz; do
@@ -241,21 +241,25 @@ left_out_one() {
   keep=$(field "$sid" flucut_keep)
   mkdir -p "$out"
   cat "$(field "$sid" irma_a)"/A_*.fasta > "$out/arm_a_consensus.fasta"
-  # the names of the categories (those of outputs written before the
-  # rename of the categories too), from flucut_names.py
-  local full deletion internal
-  read -r full deletion internal < <("$PYTHON" -c '
+  # the names of the categories (with the other spellings of the names
+  # in STORED_NAMES), from flucut_names.py
+  local terminal deletion internal
+  read -r deletion terminal internal < <("$PYTHON" -c '
 from predictions_eval.flucut_names import *
-print(CT_FULL, CT_DELETION, CT_INTERNAL_5P, *(
-    k for k, v in STORED_NAMES.items() if v == CT_INTERNAL_5P))')
+def names(c):
+    return [c] + [k for k, v in STORED_NAMES.items() if v == c]
+print(CT_DELETION, ",".join(names(CT_TERMINAL_5P)),
+      ",".join(names(CT_INTERNAL_5P)))')
+  terminal=" ${terminal//,/ } "
+  internal=" ${internal//,/ } "
   for cls in deletion internal other; do
     for f in "$keep"/*.*.fastq.gz; do
       category=${f%.fastq.gz}
       category=${category##*.}
-      if [ "$category" = "$full" ]; then continue
+      if [[ "$terminal" == *" $category "* ]]; then continue
       elif [ "$category" = "$deletion" ]; then
         [ "$cls" = deletion ] && cat "$f"
-      elif [[ " $internal " == *" $category "* ]]; then
+      elif [[ "$internal" == *" $category "* ]]; then
         [ "$cls" = internal ] && cat "$f"
       else
         [ "$cls" = other ] && cat "$f"

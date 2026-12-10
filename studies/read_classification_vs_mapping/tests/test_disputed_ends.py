@@ -24,7 +24,7 @@ def _unit() -> TableUnit:
   from flucut's tags."""
   left = TableEnd("left", 20, "Uni12", 0, "terminal", 2)
   right = TableEnd("right", 280, "Uni13", 0, "internal", 25)
-  return TableUnit("R1", False, left, right, 200, "full", 0, 200)
+  return TableUnit("R1", False, left, right, 200, "terminal_5p", 0, 200)
 
 
 def _read(name: str, layout: list) -> TableRead:

@@ -10,7 +10,7 @@ takes the time flucut does not: it maps every read base by base to
 complete segment references and classifies, from the alignment, each
 amplicon end (the primer at it; terminal, internal, or undetermined
 where the mapping cannot place it) and each amplicon, in flucut's own
-categories (`full`, `internal_5p`,
+categories (`terminal_5p`, `internal_5p`,
 `internal_3p`, `deletion`, `fragment`, `unplaced_amplicon`,
 `unplaced_fragment`), so that the two compare name by name. It shares
 with flucut only the definitions of these classes; it detects them by

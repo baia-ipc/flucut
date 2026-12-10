@@ -8,8 +8,8 @@ from collections.abc import Iterator
 
 import pandas as pd
 from predictions_eval.flucut_names import (
-  CT_DELETION, CT_FRAGMENT, CT_FULL, CT_INTERNAL_3P, CT_INTERNAL_5P,
-  CT_UNPLACED, CT_VALUES, DELETION, SEGMENT_INTERNAL_SHARES, STORED_NAMES,
+  CT_DELETION, CT_FRAGMENT, CT_INTERNAL_3P, CT_INTERNAL_5P,
+  CT_TERMINAL_5P, CT_UNPLACED, CT_VALUES, DELETION, SEGMENT_INTERNAL_SHARES, STORED_NAMES,
   present_name)
 
 from studylib.sequences import fastq_pairs
@@ -20,7 +20,7 @@ from studylib.sequences import fastq_pairs
 # primer at their start (fragment) and the reads on no segment
 # (unplaced_amplicon, unplaced_fragment)
 CLASSES = ("full", "internal", "deletion", "other")
-CATEGORIES = {"full": (CT_FULL,),
+CATEGORIES = {"full": (CT_TERMINAL_5P,),
               "internal": (CT_INTERNAL_5P, CT_INTERNAL_3P),
               "deletion": (CT_DELETION,),
               "other": (CT_FRAGMENT, *CT_UNPLACED)}
@@ -28,7 +28,7 @@ CATEGORIES = {"full": (CT_FULL,),
 
 def summary_table(outdir: str) -> pd.DataFrame:
   """summary.tsv, with the columns out_<category> of every category;
-    those of outputs written before the rename are translated
+    those of outputs written with other spellings are translated
     (STORED_NAMES) and a category they lack counts 0."""
   table = pd.read_csv(os.path.join(outdir, "summary.tsv"), sep="\t")
   table = table.rename(columns={
@@ -41,7 +41,7 @@ def summary_table(outdir: str) -> pd.DataFrame:
 
 def category_names(category: str) -> list[str]:
   """The names under which the files of a category can be: its own and
-    those of outputs written before the rename (STORED_NAMES)."""
+    those of outputs written with other spellings (STORED_NAMES)."""
   return [category] + [old for old, new in STORED_NAMES.items()
                        if new == category]
 

@@ -6,6 +6,7 @@ import json
 import os
 from dataclasses import dataclass
 
+from .flucut_classes import present_summary
 from .pipeline import READS, REFERENCES, SUMMARY
 from .references import Reference, load_references
 
@@ -34,6 +35,7 @@ def load_classified(path: str) -> Classified:
                              "of amplicon-classifier?")
     with open(os.path.join(path, SUMMARY)) as handle:
         summary = json.load(handle)
+    present_summary(summary)
     references = load_references(os.path.join(path, REFERENCES))
     by_name = {r["name"]: r for r in summary["references"]}
     for ref in references:

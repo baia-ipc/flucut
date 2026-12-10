@@ -10,8 +10,8 @@ from predictions_eval.flucut_names import WRITTEN_BY_ORIGIN, present_name
 import study_context as ctx
 
 # flucut's categories of written reads, in the order of its reports
-CATEGORIES = ["full", "internal_5p", "internal_3p", "deletion", "fragment",
-              "unplaced_amplicon", "unplaced_fragment"]
+CATEGORIES = ["terminal_5p", "internal_5p", "internal_3p", "deletion",
+              "fragment", "unplaced_amplicon", "unplaced_fragment"]
 
 LABELS = ["no_flucut", "flucut"]
 SITE_FIELDS = ["aa", "codon", "motif", "status", "origin",

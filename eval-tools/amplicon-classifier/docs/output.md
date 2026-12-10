@@ -82,7 +82,7 @@ from the mapping and taken in flucut's order (the first that applies):
 | `deletion` | at least `--min-deletion` bases of the reference missing | internal deletion |
 | `internal_5p` | a Uni12-side primer at the 5′ end, inside the segment | internally primed |
 | `internal_3p` | a primer at the 3′ end (Uni13-side, or Uni12-side on the other strand), inside the segment; the 5′ end not | internally primed |
-| `full` | a Uni12-side primer at the 5′ end, at the terminus; the 3′ end may be missing | 5′ terminal |
+| `terminal_5p` | a Uni12-side primer at the 5′ end, at the terminus; the 3′ end may be missing | 5′ terminal |
 | `fragment` | mapped, without a 5′ primer | other |
 | `undetermined` | mapped, but the end that decides the category is undetermined (see [How it works](method.md)) | other |
 | `unplaced_amplicon` | not mapped: a primer at both ends, the length of one segment | other |

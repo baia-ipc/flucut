@@ -63,7 +63,8 @@ COLOURS = {"fixed": "#008300", "unchanged correct": "#1baf7a",
            "no call (low depth)": "#b8b6ae", "failed": "#8c8c88"}
 # flucut's read classes (as in flucut's report)
 # the colours of flucut's reports (src/reports/html/html-report-style.html)
-CLASS_COLOURS = {"full": "#2a78d6", "internal": "#d55181",
+CLASS_COLOURS = {"full": "#2a78d6", "terminal_5p": "#2a78d6",
+                 "internal": "#d55181",
                  "internal_5p": "#d55181", "internal_3p": "#eba1c0",
                  "deletion": "#6250d6", "no_primer": "#8a8983",
                  "fragment": "#b9b8b2", "unplaced_amplicon": "#9a7b4f",

@@ -50,7 +50,7 @@ Output, in `corrected/sample1_flucut_IRMA_corrected/`:
    IRMA gives a read: **DI reads** are those the mapping calls
    `deletion` (at least `--min-deletion` bases of the reference missing
    between two aligned parts of one template, 80 by default, the floor
-   flucut uses), whole or as flanks; **5′ terminal reads** are `full` (a
+   flucut uses), whole or as flanks; **5′ terminal reads** are `terminal_5p` (a
    primer at the 5′ end, at the terminus; the 3′ end may be missing); the rest
    are the other reads. A read flucut split takes the class of its
    amplicon; a read written whole with several amplicons takes the class

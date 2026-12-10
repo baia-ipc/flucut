@@ -22,12 +22,14 @@ import os
 import statistics
 import sys
 
+from predictions_eval.flucut_names import present_name
+
 GENES = ("HA", "NA")
 
 
 def best_match_rows(mapdir, sample):
   for path in sorted(glob.glob(os.path.join(mapdir, sample, "*.best.tsv"))):
-    read_class = os.path.basename(path)[:-len(".best.tsv")]
+    read_class = present_name(os.path.basename(path)[:-len(".best.tsv")])
     groups = {}
     with open(path) as f:
       for r in csv.DictReader(f, delimiter="\t"):
@@ -43,6 +45,7 @@ def best_match_rows(mapdir, sample):
 def support_rows(supportdir, sample):
   for path in sorted(glob.glob(os.path.join(supportdir, sample, "*.tsv"))):
     read_class, _ = os.path.basename(path)[:-len(".tsv")].rsplit(".", 1)
+    read_class = present_name(read_class)
     with open(path) as f:
       reader = csv.reader(f, delimiter="\t")
       next(reader)

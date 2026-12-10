@@ -127,7 +127,7 @@ has *no primer*. Each end is thus terminal, internal, without a
 primer, or undetermined. The amplicon takes flucut's category by
 flucut's precedence: `deletion`; else `internal_5p` (an internal Uni12
 primer at the 5′ end); else `internal_3p` (an internal Uni13 or Uni12
-primer at the 3′ end); else `full` (a terminal primer at the 5′ end);
+primer at the 3′ end); else `terminal_5p` (a terminal primer at the 5′ end);
 else `fragment`; it is `undetermined` when the end that decides is
 undetermined. As in flucut, the 5′ end counts only a Uni12 primer.
 Alignments of fewer than 30 bases are ignored.

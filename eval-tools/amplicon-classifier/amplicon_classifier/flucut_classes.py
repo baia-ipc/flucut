@@ -24,8 +24,30 @@ UNDETERMINED = "undetermined"
 END_CALLS = ("terminal", "internal", "no primer", UNDETERMINED)
 # the categories of an amplicon: flucut's (its tag `ct`), in its order of
 # precedence, then the one of an amplicon the mapping cannot classify
-CATEGORIES = ["full", "internal_5p", "internal_3p", "deletion", "fragment",
-              "unplaced_amplicon", "unplaced_fragment", UNDETERMINED]
+CATEGORIES = ["terminal_5p", "internal_5p", "internal_3p", "deletion",
+              "fragment", "unplaced_amplicon", "unplaced_fragment",
+              UNDETERMINED]
+# other spellings of a category in stored tables and summaries, with its
+# present name
+STORED_CATEGORIES = {"full": "terminal_5p"}
+
+
+def present_category(name: str) -> str:
+    """The present name of a category, whichever spelling a stored table
+    or summary has."""
+    return STORED_CATEGORIES.get(name, name)
+
+
+def present_summary(summary: dict) -> None:
+    """Give the categories counted in a summary of the classifier
+    (amplicons.categories) their present names."""
+    counts = (summary.get("amplicons") or {}).get("categories")
+    if counts:
+        out: dict = {}
+        for name, n in counts.items():
+            name = present_category(name)
+            out[name] = out.get(name, 0) + n
+        summary["amplicons"]["categories"] = out
 
 
 def place_of_distance(distance: int) -> str:
@@ -64,4 +86,4 @@ def category(deletion: bool, left: str, right: str) -> str:
             return UNDETERMINED
         if call == "internal":
             return internal
-    return "full" if left == "terminal" else "fragment"
+    return "terminal_5p" if left == "terminal" else "fragment"

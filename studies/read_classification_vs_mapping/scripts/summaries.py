@@ -21,7 +21,7 @@ ENDS = {"left": "5'", "right": "3'"}
 # flucut's categories (tag ct), which the mapping uses too, as the read
 # origins of the flucut report (internally primed at the 5' and at the
 # 3' end apart)
-CATEGORY_ORIGIN = {"full": "full", "internal_5p": "internal_5p",
+CATEGORY_ORIGIN = {"terminal_5p": "full", "internal_5p": "internal_5p",
                    "internal_3p": "internal_3p", "deletion": "deletion",
                    "fragment": "other", "unplaced_amplicon": "other",
                    "unplaced_fragment": "other"}

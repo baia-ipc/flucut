@@ -9,13 +9,15 @@ from collections import Counter
 
 import numpy as np
 
+from amplicon_classifier.flucut_classes import present_summary
 from amplicon_classifier.summary import (SITE_DISTANCE, cluster_sites,
                                          nested_counts, select_counts)
 
 from . import __version__
 from .agreement import origin_scores
-from .flucut_names import FLUCUT_CATEGORIES
-from .flucut_summary import sample_members
+from .flucut_names import FLUCUT_CATEGORIES, present_name
+from .flucut_summary import (present_category_counts, present_counts,
+                             sample_members)
 
 
 def _site_reads(counts: Counter, sites: list[dict]) -> list[int]:
@@ -148,13 +150,31 @@ def build_summary(config, classified, counts: Counter, predicted, shown,
         "subtype": subtype}
 
 
+def present_comparison(flucut: dict) -> None:
+    """Give the categories of the member `flucut` of a summary of the
+    comparison, which flucut and the mapping both name, their present
+    names (flucut_names.STORED_NAMES): the rows and the columns of
+    `category` and the counts by category of flucut's own summary."""
+    table = flucut.get("category")
+    if table:
+        flucut["category"] = {}
+        for said, row in table.items():
+            into = flucut["category"].setdefault(present_name(said), {})
+            for truth, n in present_counts(row).items():
+                into[truth] = into.get(truth, 0) + n
+    if flucut.get("summary"):
+        present_category_counts(flucut["summary"])
+
+
 def merge(classified: dict, predictions: dict) -> dict:
     """The classifier's summary with the comparison laid over it: the
     members `flucut` and `predictions_subtype`, and, next to what was
     measured, the predicted coverage, its agreement, flucut's complete
     amplicons and its reads at each site."""
     s = copy.deepcopy(classified)
-    s["flucut"] = predictions["flucut"]
+    present_summary(s)
+    s["flucut"] = copy.deepcopy(predictions["flucut"])
+    present_comparison(s["flucut"])
     s["predictions"] = {k: predictions[k] for k in (
         "program", "version", "updated", "command", "inputs",
         "predicted_coverage_from")}

@@ -96,7 +96,7 @@ outputs. The bootstrap seed is fixed (`scripts/end_call_tables.py`).
   places an end is its own, read from the alignment of the whole read
   (`eval-tools/amplicon-classifier/docs/method.md`). An end with a
   primer is *terminal* or *internal*, an end without one has *no
-  primer*; an amplicon is `full`, `internal_5p`, `internal_3p`,
+  primer*; an amplicon is `terminal_5p`, `internal_5p`, `internal_3p`,
   `deletion`, `fragment`, `unplaced_amplicon` or `unplaced_fragment`.
 - **Undetermined ends.** Where the alignment cannot tell the class of an
   end, the mapping calls it *undetermined*: so is an end whose primer

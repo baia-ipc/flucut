@@ -19,7 +19,7 @@ def test_complete_amplicon(reference, params):
     read = FLANK + reference.seq + revcomp(FLANK)
     aln = exact_alignment(reference, read, 30, 0, 600)
     (unit,), _, parts = units_of(reference, params, [aln])
-    assert unit.category == "full" and not unit.reverse
+    assert unit.category == "terminal_5p" and not unit.reverse
     assert (unit.left.kind, unit.left.origin, unit.left.pos) == \
         ("12", "terminal", 12)
     assert (unit.right.kind, unit.right.origin, unit.right.pos) == \
@@ -31,7 +31,7 @@ def test_same_amplicon_read_on_the_minus_strand(reference, params):
     read = FLANK + reference.seq + revcomp(FLANK)
     aln = exact_alignment(reference, read, 30, 0, 600, reverse=True)
     (unit,), _, _ = units_of(reference, params, [aln])
-    assert unit.category == "full" and unit.reverse
+    assert unit.category == "terminal_5p" and unit.reverse
     assert unit.read_span == (43, 618)
 
 
@@ -186,7 +186,7 @@ def test_one_template_aligned_in_two_overlapping_pieces(reference, params):
     first = exact_alignment(reference, read, 30, 0, 450)
     second = exact_alignment(reference, read, 30 + 410, 410, 190)
     (unit,), junctions, _ = units_of(reference, params, [first, second])
-    assert unit.category == "full" and junctions == []
+    assert unit.category == "terminal_5p" and junctions == []
     assert (unit.left.pos, unit.right.pos) == (12, 586)
     assert unit.deletions == [] and unit.blocks == [(0, 600)]
 

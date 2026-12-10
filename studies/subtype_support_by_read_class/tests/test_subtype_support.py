@@ -57,3 +57,13 @@ def test_site_of():
   other = reverse_complement(seq)
   assert read_sites.site_of(other, "GLFGAIAG") == "QRERRRKR"
   assert read_sites.site_of(seq[:40], "GLFGAIAG") is None
+
+
+def test_class_of_a_stored_table_has_its_present_name(tmp_path):
+  import tables
+  sample = tmp_path / "s"
+  sample.mkdir()
+  (sample / "full.best.tsv").write_text(
+    "gene\tsubtype\tidentity\tread_share\nHA\tH3\t0.9\t1.0\n")
+  rows = list(tables.best_match_rows(str(tmp_path), "s"))
+  assert rows[0][:4] == ["s", "terminal_5p", "HA", "H3"]

@@ -14,7 +14,7 @@ For each sample the evaluation measures:
   before the anchor, whether the reading frames before and after the
   site agree, and how the motif reads (`multibasic`, `monobasic`,
   `frameshifted`, `ambiguous`, `truncated`, `other`);
-- **the reads of each flucut class** (`full`, `internal_5p`, `internal_3p`,
+- **the reads of each flucut class** (`full`: the 5' terminal reads, flucut's `terminal_5p`; `internal_5p`, `internal_3p`,
   `deletion`, `fragment`, `unplaced_amplicon`, `unplaced_fragment`), mapped to the consensus of the first arm: how many cross
   the site, the majority motif of the class that crosses it (the motif
   of the reads), how often the reads carry an insertion or a deletion
@@ -57,7 +57,7 @@ dataset columns copied into the per-sample table.
 |---|---|
 | `sample` | required |
 | one column per arm (`settings.yaml`, `arms`) | an IRMA output directory; by default `irma_dir` (all reads) and `irma_full_templates_dir` (the 5' terminal reads only) |
-| `flucut_classes_dir` | the reads flucut wrote by class (`--by-category`: `*.full.fastq.gz`, `*.internal_5p.*`, ...), with flucut's `summary.tsv` |
+| `flucut_classes_dir` | the reads flucut wrote by class (`--by-category`: `*.terminal_5p.fastq.gz`, `*.internal_5p.*`, ...), with flucut's `summary.tsv` |
 | `classifier_dir` | the output of the amplicon classifier: `classifier_summary.json` gives the deletion junctions and `references.fasta` the references they are given on |
 | `run`, `barcode`, `chemistry`, `subtype` | copied into the per-sample table (`settings.yaml`, `sample_columns`); chemistry colours the figures |
 

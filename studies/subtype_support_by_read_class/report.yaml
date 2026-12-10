@@ -22,7 +22,7 @@ sections:
   text: the subtype of the best alignment of each read, by class
   plots:
   - table: results/best_match_by_class.tsv
-    where: read_class=full,gene=HA
+    where: read_class=terminal_5p,gene=HA
     x: subtype
     y:
     - reads
@@ -37,7 +37,7 @@ sections:
   text: the reads of a class aligned to one subtype at a time
   plots:
   - table: results/subtype_support.tsv
-    where: sample=20220503_Influenza_Run_35_porechop/barcode43,read_class=full,gene=HA
+    where: sample=20220503_Influenza_Run_35_porechop/barcode43,read_class=terminal_5p,gene=HA
     x: subtype
     y:
     - reads_aligned

@@ -201,6 +201,7 @@ def test_collect_results_from_a_small_dataset(dataset):
   assert classes.loc[0, ["full", "internal", "deletion", "other"]] \
       .tolist() == [5, 2, 1, 1]
   assert classes.loc[0, "cat_internal_5p"] == 2   # stored name "internal"
+  assert classes.loc[0, "cat_terminal_5p"] == 5   # stored name "full"
   progress = pd.read_csv(out / "progress.tsv", sep="\t",
                          keep_default_na=False)
   assert progress.loc[0, "flucut"] == "✓"

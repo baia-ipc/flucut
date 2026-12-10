@@ -9,7 +9,7 @@ sequences:
 | arm | reads given to IRMA |
 |---|---|
 | A | all reads, the deletion reads whole (`flucut --deletions keep`) |
-| B | the 5' terminal reads only (`--by-category`, class `full`) |
+| B | the 5' terminal reads only (`--by-category`, category `terminal_5p`) |
 | C | all reads, each deletion read cut at its junctions into its flanks (`--deletions cut`) |
 | D | all reads except the deletion reads |
 | E | not an assembly: the consensus of C corrected column by column from the read classes (below) |

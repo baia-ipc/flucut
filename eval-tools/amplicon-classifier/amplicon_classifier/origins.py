@@ -13,11 +13,11 @@ ORIGIN_LABELS = dict(ORIGINS)
 COVER_CLASSES = ["terminal+", "terminal-", "internal_5p+", "internal_5p-",
                  "internal_3p+", "internal_3p-", "no_primer", "deletion",
                  "undetermined"]
-_STRANDED_KIND = {"full": "terminal", "internal_5p": "internal_5p",
+_STRANDED_KIND = {"terminal_5p": "terminal", "internal_5p": "internal_5p",
                   "internal_3p": "internal_3p"}
 # the categories of the amplicons (flucut's) and the cover classes, by
 # origin
-MEASURED_ORIGIN = {"full": "full", "internal_5p": "int",
+MEASURED_ORIGIN = {"terminal_5p": "full", "internal_5p": "int",
                    "internal_3p": "int", "deletion": "del",
                    "fragment": "oth", "unplaced_amplicon": "oth",
                    "unplaced_fragment": "oth", "undetermined": "oth",

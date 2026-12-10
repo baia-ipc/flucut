@@ -2,6 +2,8 @@
 
 import pandas as pd
 
+from predictions_eval.flucut_names import STORED_NAMES
+
 import study_context as ctx
 from outcomes import OUTCOMES, clopper_pearson
 
@@ -22,7 +24,9 @@ def load(summary_dir: str) -> dict:
       "progress": read(f"{summary_dir}/progress.tsv",
                        keep_default_na=False),
       "sites": read(f"{summary_dir}/site_calls.tsv"),
-      "classes": read(f"{summary_dir}/flucut_classes.tsv"),
+      "classes": read(f"{summary_dir}/flucut_classes.tsv").rename(
+          columns={"cat_" + old: "cat_" + new
+                   for old, new in STORED_NAMES.items()}),
       "subtypes": read(f"{summary_dir}/subtypes.tsv",
                        keep_default_na=False),
       "flucut_subtypes": read(f"{summary_dir}/flucut_subtypes.tsv",

@@ -15,7 +15,7 @@ def summary():
     "reads": {"in": 10, "bases_in": 1000, "bases_written": 990},
     "ends": {"left": {"terminal": 1, "internal": 1, "unknown": 8},
              "right": {"terminal": 0, "internal": 0, "unknown": 10}},
-    "written_by_category": {"full": 1, "internal_5p": 1, "internal_3p": 0,
+    "written_by_category": {"terminal_5p": 1, "internal_5p": 1, "internal_3p": 0,
                             "deletion": 0, "fragment": 8,
                             "unplaced_amplicon": 0, "unplaced_fragment": 0},
     "internal_sites": [{"reference": "R4", "end": "left",
@@ -37,7 +37,7 @@ def test_rows_of_one_sample():
 
 
 
-def test_summary_written_before_the_rename():
+def test_summary_with_other_spellings_of_the_names():
   old = summary()
   group = old["groups"][0]
   group["written_by_category"] = {
@@ -46,6 +46,6 @@ def test_summary_written_before_the_rename():
   group["sample"]["segments"][0]["internal"] = (
     group["sample"]["segments"][0].pop("internal_5p"))
   runs, segments, _ = flucut_tables.rows("s", old)
-  head = flucut_tables.RUNS.index("full")
+  head = flucut_tables.RUNS.index("terminal_5p")
   assert runs[0][head:head + 7] == [1, 1, 0, 0, 8, 0, 0]
   assert segments[0][8] == 0.01

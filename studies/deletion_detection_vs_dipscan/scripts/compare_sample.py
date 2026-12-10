@@ -84,7 +84,7 @@ def class_table(flucut_dir: str) -> pd.DataFrame:
     table["out_" + group] = sum(table["out_" + c]
                                 for c in flucut.CATEGORIES[group])
   columns = ["output", "reads_in", "reads_out", "both_ends", "one_end",
-       "no_end", "out_full", "out_internal", "out_deletion",
+       "no_end", "out_terminal_5p", "out_internal", "out_deletion",
        "out_other"]
   return table[columns].rename(columns={"output": "read_file"})
 

@@ -53,7 +53,8 @@ from collections import Counter, defaultdict
 sys.path.insert(0, os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "..", "..",
     "predictions-eval"))
-from predictions_eval.flucut_names import CT_DELETION, CT_FULL  # noqa: E402
+from predictions_eval.flucut_names import (CT_DELETION,  # noqa: E402
+                                           CT_TERMINAL_5P, present_name)
 
 SEGMENTS = {1: "PB2", 2: "PB1", 3: "PA", 4: "HA", 5: "NP", 6: "NA",
             7: "M", 8: "NS"}
@@ -153,9 +154,10 @@ def main():
         gaps[seg, gap_class(gap), "searched"] += 1
         gaps[seg, gap_class(gap), "clean"] += clean
         shortfall = int(r["distance"]) - int(r["template_len"])
-        rows.append((r["reference"], seg, r["category"], shortfall, gap,
+        category = present_name(r["category"])
+        rows.append((r["reference"], seg, category, shortfall, gap,
                      clean, int(r["left_to"]), int(r["right_from"])))
-        if r["category"] == CT_DELETION:
+        if category == CT_DELETION:
           deletion_today[seg] += 1
     # the junctions of the sample
     by_ref = defaultdict(list)
@@ -171,7 +173,7 @@ def main():
       for lt, rf, cat in items:
         carriers[rep_of[(lt, rf)], cat] += 1
       for rep in sorted(set(rep_of.values())):
-        n_full = carriers[rep, CT_FULL]
+        n_full = carriers[rep, CT_TERMINAL_5P]
         n_del = carriers[rep, CT_DELETION]
         n = sum(v for (r2, _), v in carriers.items() if r2 == rep)
         spanning = terminal_depth(summary, ref, rep[0]) + n_del
