@@ -2650,6 +2650,22 @@ by strand (lines 48–50). An internal priming site shows in the coverage
 plot as a step in the depth of the internal category, up at the 5′ end
 and down at the 3′ end.
 
+The positions of the ends are those of their probes, which begin after
+the primer, so the span above is the template between the primers. At a
+terminal end whose conserved terminus is kept in the written read (the
+policy keeping the terminus, A11), the span is widened by the `k` bases of
+the terminus kept there (WIDEN, line 41), so that the depth counts the
+bases of the written read, and a full template reaches the ends of its
+segment. When both ends are placed, each end moves its side of the span
+out by its `k`; when one end places the span, the span begins at the probe
+and has the length of the whole kept part, which includes the terminus, so
+it moves out as a whole. An end whose position was found from inside the
+read, an end without a kept terminus (an internal one, or any end with the
+policy removing the primers) and the bases of a primer which does not bind
+the segment add nothing. Only the depth is widened; the category, the
+markers and the test of an internal deletion use the span between the
+probes.
+
 > **Source:** `count_cover` in `src/analysis/counter-add.c`
 
 ![Spans of reads by origin and the depth they give](figures/coverage.svg)
@@ -2703,16 +2719,18 @@ COVER(rs, a)
 39      return UNPLACED_AMPLICON // of the length of a segment, on none: not drawn
 40  else return // not drawn (UNPLACED_FRAGMENT)
 41  c = INTERNAL_3P if c ∈ {TERMINAL, NO_PRIMER} and the 3′ end is INTERNAL
+        // the span of the bases written, with the kept conserved terminus
+        (from′, to′) = WIDEN(from, to, a, both)
 42  if both and a.junction ≠ NIL // is the template much shorter than its span? (→ A14)
 43      // ADD_SPAN: one more span of a category on from:to of R (→ D6)
-        ADD_SPAN(rs, R, DELETION, from, a.junction.left_end)
-44      ADD_SPAN(rs, R, DELETION, a.junction.right_start, to)
+        ADD_SPAN(rs, R, DELETION, from′, a.junction.left_end)
+44      ADD_SPAN(rs, R, DELETION, a.junction.right_start, to′)
 45  elseif both and DELETION_CERTAIN(span, to − from + 1)
-46      ADD_SPAN(rs, R, DELETION, from, from + ⌊ span / 2 ⌋ − 1)
-47      ADD_SPAN(rs, R, DELETION, to − ⌈span / 2⌉ + 1, to)
+46      ADD_SPAN(rs, R, DELETION, from′, from + ⌊ span / 2 ⌋ − 1)
+47      ADD_SPAN(rs, R, DELETION, to − ⌈span / 2⌉ + 1, to′)
 48  elseif c == NO_PRIMER
-49      ADD_SPAN(rs, R, c, from, to)
-50  else ADD_SPAN(rs, R, c with the strand of the read (+ or −), from, to)
+49      ADD_SPAN(rs, R, c, from′, to′)
+50  else ADD_SPAN(rs, R, c with the strand of the read (+ or −), from′, to′)
 ```
 
 The depth of category `c` at position `x` is the number of spans begun

@@ -223,6 +223,7 @@ void amplicon_analyze(amplicon_analyzer_t *self, const char *seq, size_t len,
     amplicon_cut_facing_primer(out, other, len, self->policy, self->keep,
                                &from, &to);
   }
+  amplicon_note_kept_termini(out, self->policy, len, from, to);
   /* the positions of the original read: for a read of the minus strand,
      the kept part is mirrored back (the read is not reverse-complemented,
      see amplicon.h) */

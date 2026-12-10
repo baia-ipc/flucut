@@ -10,6 +10,15 @@
    overview from the classification, not a base-by-base mapping: it
    ignores indels.
 
+   The probe of an end begins after its primer, so the span is the
+   template between the primers. The depth of the coverage counts the
+   bases of the written read: where the conserved terminus of a terminal
+   end is kept in it (TRIM_TERMINUS, amplicon.h), the depth span
+   (read_cover_t.depth_from, depth_to) is the span widened by the bases of
+   the terminus kept, so that the depth of a full template reaches the
+   ends of its segment. The category, the markers and the test of an
+   internal deletion use the span between the probes.
+
    A complete amplicon (a primer at both ends) none of whose probes
    mapped is not placed on a segment: nothing in the references says
    which segment it belongs to. Its length may still be that of a
@@ -127,6 +136,13 @@ typedef struct {
   long from, to;
   /* COVER_DELETION: the flanks are [from, left_to) and [right_from, to) */
   long left_to, right_from;
+  /* the bases of the read on the reference, [depth_from, depth_to): the
+     span widened by the bases of the conserved terminus kept at an end
+     located by its probe, which lie between the probe and the terminus of
+     the segment (amplicon_end_t.terminus_kept). The coverage counts these;
+     the flanks of a deletion are [depth_from, left_to) and
+     [right_from, depth_to) */
+  long depth_from, depth_to;
 } read_cover_t;
 
 /*

@@ -275,6 +275,79 @@ static void test_internal_3p(const fasta_t *refs) {
   test_eq_size(c.cover, COVER_DELETION);
 }
 
+/* the bases of the read on the reference, with the conserved terminus
+   kept at the ends placed by their probe */
+static void test_depth_span(const fasta_t *refs) {
+  read_cover_t c;
+  /* without a kept terminus the depth span is the span */
+  amplicon_t a = test_amplicon(1975);
+  test_map(&a.left, 12, ORIGIN_TERMINAL);
+  test_map(&a.right, 1986, ORIGIN_TERMINAL);
+  a.right.ref.reverse = true;
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_FULL);
+  test_eq_long(c.depth_from, c.from);
+  test_eq_long(c.depth_to, c.to);
+  /* both ends placed: each moves its side out by its terminus, to the
+     ends of the reference */
+  a.left.terminus_kept = 12;
+  a.right.terminus_kept = 13;
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_FULL);
+  test_eq_long(c.from, 12);
+  test_eq_long(c.to, 1987);
+  test_eq_long(c.depth_from, 0);
+  test_eq_long(c.depth_to, 2000);
+  /* the same for an amplicon on the minus strand of the reference, whose
+     probes read the other way */
+  a.left.ref.reverse = true;
+  a.right.ref.reverse = false;
+  a.left.ref.ref_start = 1987;
+  a.right.ref.ref_start = 13;
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_FULL);
+  test_eq_long(c.from, 13);
+  test_eq_long(c.to, 1988);
+  test_eq_long(c.depth_from, 0);
+  test_eq_long(c.depth_to, 2000);
+  /* the flanks of a deletion reach the ends too */
+  a = test_amplicon(400);
+  test_map(&a.left, 12, ORIGIN_TERMINAL);
+  test_map(&a.right, 1986, ORIGIN_TERMINAL);
+  a.right.ref.reverse = true;
+  a.left.terminus_kept = 12;
+  a.right.terminus_kept = 13;
+  a.junction = (junction_t){.found = true, .left_to = 100,
+                            .right_from = 1700};
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_DELETION);
+  test_eq_long(c.depth_from, 0);
+  test_eq_long(c.left_to, 100);
+  test_eq_long(c.right_from, 1700);
+  test_eq_long(c.depth_to, 2000);
+  /* one end places the span, whose length includes the terminus: the
+     span moves out as a whole, on either strand */
+  a = test_amplicon(300);
+  test_map(&a.left, 112, ORIGIN_TERMINAL);
+  a.left.terminus_kept = 12;
+  a.right.found = false;
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_FULL);
+  test_eq_long(c.from, 112);
+  test_eq_long(c.to, 412);
+  test_eq_long(c.depth_from, 100);
+  test_eq_long(c.depth_to, 400);
+  a.left.ref.reverse = true;
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_FULL);
+  test_eq_long(c.depth_from, 113 - 300 + 12);
+  test_eq_long(c.depth_to, 113 + 12);
+  /* a position found from inside the read is not the probe of the end:
+     no terminus is added */
+  a = test_amplicon(300);
+  a.left.inner = (reference_hit_t){.mapped = true, .ref_index = 0,
+                                   .ref_len = 2000, .ref_start = 500};
+  a.left.terminus_kept = 12;
+  a.right.found = false;
+  test_category(refs, &a, &c);
+  test_eq_long(c.depth_from, c.from);
+  test_eq_long(c.depth_to, c.to);
+}
+
 void read_cover_test(void) {
   static char seq[2001], seq2[1001];
   memset(seq, 'A', 2000);
@@ -285,4 +358,5 @@ void read_cover_test(void) {
   test_unplaced(&refs, seq, seq2);
   test_five_prime(&refs);
   test_internal_3p(&refs);
+  test_depth_span(&refs);
 }

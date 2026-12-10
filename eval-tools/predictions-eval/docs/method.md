@@ -95,9 +95,11 @@ are counted as predicted on other references.
 From its summary (the member `coverage`, the depth of each class at up
 to 200 positions per segment, interpolated between them), placed on the
 chosen references in the same way. Without the summary it is rebuilt
-from the tags of the reads, which lack the junctions of deletions and
-the position of the reads flucut placed by a probe from inside them
-(their category is known from `ct`, but they are not in the coverage). A
+from the tags of the reads, which lack the junctions of deletions, the
+position of the reads flucut placed by a probe from inside them (their
+category is known from `ct`, but they are not in the coverage) and the
+conserved termini kept at the ends (the span of such a rebuilt read
+begins at the probe, after the terminus). A
 read flucut places on no segment has no position and draws no depth in
 either method.
 

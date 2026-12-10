@@ -182,6 +182,29 @@ void amplicon_compute_keep(const amplicon_t *a, trim_policy_t policy,
   }
 }
 
+void amplicon_note_kept_termini(amplicon_t *a, trim_policy_t policy,
+    size_t len, long from, long to) {
+  a->left.terminus_kept = a->right.terminus_kept = 0;
+  if (policy != TRIM_TERMINUS || to < from)
+    return;
+  if (a->left.found && a->left.keep_terminus) {
+    long first = a->left.hit.terminus_start;
+    if (first < from)
+      first = from;
+    long n = a->left.hit.end + 1 - first;
+    a->left.terminus_kept = n > 0 ? n : 0;
+  }
+  if (a->right.found && a->right.keep_terminus) {
+    long last = a->right.hit.terminus_end;
+    if (last > to + 1)
+      last = to + 1;
+    if (last > (long)len)
+      last = (long)len;
+    long n = last - a->right.hit.start;
+    a->right.terminus_kept = n > 0 ? n : 0;
+  }
+}
+
 /*
    A read can have a primer of the same end of the scheme at both of its
    ends, one of them reverse-complemented: two amplicons joined without

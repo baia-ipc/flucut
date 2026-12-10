@@ -202,6 +202,45 @@ static void set_deletion(const amplicon_t *a, long span, read_cover_t *c) {
   }
 }
 
+/* the bases of the conserved terminus kept at the end <e> if <hit> is the
+   position of its probe (not one found from inside the read) */
+static long terminus_kept_at(const amplicon_end_t *e,
+    const reference_hit_t *hit) {
+  return hit == &e->ref ? e->terminus_kept : 0;
+}
+
+/* move the depth span of <c> out by the <k> kept terminus bases of an end
+   whose probe reads forward (<reverse> false: the end is at the start of
+   the span) or backward (at its stop); <both>: both ends are placed, so
+   only the side of this end moves; else the end places the whole span,
+   whose length includes the terminus, and the span moves as a whole */
+static void move_out(read_cover_t *c, long k, bool reverse, bool both) {
+  long d = reverse ? k : -k;
+  if (!both) {
+    c->depth_from += d;
+    c->depth_to += d;
+  } else if (reverse) {
+    c->depth_to += d;
+  } else {
+    c->depth_from += d;
+  }
+}
+
+/* the bases of the read on the reference: the span <c>, with the kept
+   conserved terminus bases of the end or ends placed by their probe */
+static void set_depth_span(const amplicon_t *a, const reference_hit_t *lp,
+    const reference_hit_t *rp, bool both, read_cover_t *c) {
+  c->depth_from = c->from;
+  c->depth_to = c->to;
+  if (lp != NULL) {
+    move_out(c, terminus_kept_at(&a->left, lp), lp->reverse, both);
+    if (both)
+      move_out(c, terminus_kept_at(&a->right, rp), rp->reverse, both);
+  } else if (rp != NULL) {
+    move_out(c, terminus_kept_at(&a->right, rp), rp->reverse, both);
+  }
+}
+
 bool read_cover_locate(const fasta_t *refs, const reference_set_t *set,
     const amplicon_t *a, read_cover_t *cover) {
   assert(a != NULL);
@@ -237,6 +276,7 @@ bool read_cover_locate(const fasta_t *refs, const reference_set_t *set,
   if (both && (a->junction.found ||
                junction_certain(span, cover->to - cover->from)))
     set_deletion(a, span, cover);
+  set_depth_span(a, lp, rp, both, cover);
   cover->located = true;
   return true;
 }

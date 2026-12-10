@@ -34,6 +34,13 @@ void amplicon_classify_ends(amplicon_analyzer_t *self, const char *seq,
 void amplicon_compute_keep(const amplicon_t *a, trim_policy_t policy,
     keep_settings_t keep, size_t len, long *from, long *to);
 
+/* Set the bases of the conserved terminus kept at each end of <a>
+   (amplicon_end_t.terminus_kept) from the part <from> to <to> of the
+   read kept, in the orientation in which the layout <a> was found, with
+   the policy <policy> */
+void amplicon_note_kept_termini(amplicon_t *a, trim_policy_t policy,
+    size_t len, long from, long to);
+
 /* Limit <from> and <to> (see amplicon_compute_keep()) so that a primer
    of the layout <other>, of the opposite orientation, at an end of the
    read without a primer in <a>, is removed whole: at the right end, the

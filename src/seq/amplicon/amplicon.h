@@ -296,6 +296,12 @@ typedef struct {
      terminal and the primer binds that segment (see primers.h). False
      without references, as no end is then classified. */
   bool keep_terminus;
+  /* the bases of that conserved terminus which are in the kept part of
+     the read: those next to the primer, before the probe (0 unless the
+     terminus is kept, see keep_terminus; fewer if the read begins or
+     ends inside it). On the segment they lie before the position of the
+     probe (reference_hit_t.ref_start) */
+  long terminus_kept;
   reference_hit_t ref; /* the location of the probe (if located) */
   /* the position of the end from a probe further inside the read, if
      the end itself was not located (see "Ends located from inside"

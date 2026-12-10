@@ -66,12 +66,14 @@ static void count_cover(counter_t *self, const read_cover_t *cover) {
   if (!cover->located)
     return;
   if (cover->cover == COVER_DELETION) {
-    add_span(self, cover->ref, COVER_DELETION, cover->from, cover->left_to);
+    add_span(self, cover->ref, COVER_DELETION, cover->depth_from,
+             cover->left_to);
     add_span(self, cover->ref, COVER_DELETION, cover->right_from,
-             cover->to);
+             cover->depth_to);
     return;
   }
-  add_span(self, cover->ref, cover->cover, cover->from, cover->to);
+  add_span(self, cover->ref, cover->cover, cover->depth_from,
+           cover->depth_to);
 }
 
 /* the length of the template of a complete amplicon, in its group (see
