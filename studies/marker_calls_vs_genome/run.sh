@@ -9,7 +9,8 @@
 #            which reads the genome alone; of a mixture also its minor
 #            genome, as <sample>@minor)
 #   positions results/marker_positions.tsv: where each marker lies on its
-#            segment in each genome (scripts/marker_positions.py)
+#            segment in each genome, and results/segment_lengths.tsv: the
+#            length of each segment (scripts/marker_positions.py)
 #   run      flucut on every sample; only its summary and log are kept
 #            (work/flucut/<sample>/); results/flucut_build.tsv: its
 #            version and checksum
@@ -53,6 +54,7 @@ step_positions() {
   mapfile -t args < <(genome_arguments)
   "$PYTHON" "$STUDY_DIR/scripts/marker_positions.py" \
     "$REPO/metadata/markers.yaml" "$OUT/results/marker_positions.tsv" \
+    "$OUT/results/segment_lengths.tsv" \
     "$(dataset_get virus)" "${args[@]}"
 }
 

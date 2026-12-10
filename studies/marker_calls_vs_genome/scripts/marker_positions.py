@@ -9,11 +9,12 @@ residues.
 
 Command line (the arguments of genome_truth.py):
 
-  python marker_positions.py <markers.yaml> <out.tsv> <virus> \
-      <sample>=<genome.fasta>...
+  python marker_positions.py <markers.yaml> <positions.tsv> <lengths.tsv> \
+      <virus> <sample>=<genome.fasta>...
 
 writes a row per sample and marker found in the genome: sample, marker,
-segment, start, end. A marker that is not placeable has no row. Of
+segment, start, end, and a row per sample and segment in lengths.tsv:
+sample, segment, length. A marker that is not placeable has no row. Of
 influenza B genomes no marker is placeable.
 """
 
@@ -64,18 +65,32 @@ def genome_spans(fasta, markers, site):
   return found
 
 
-def main(argv):
-  if len(argv) < 4:
-    sys.exit(__doc__)
-  markers, site = load_definitions(argv[0])
-  with open(argv[1], "w") as out:
+def write_positions(path, markers, site, virus, genomes):
+  with open(path, "w") as out:
     out.write("sample\tmarker\tsegment\tstart\tend\n")
-    if argv[2] == "B":
+    if virus == "B":
       return
-    for arg in argv[3:]:
-      sample, fasta = arg.split("=", 1)
+    for sample, fasta in genomes:
       for marker, segment, start, end in genome_spans(fasta, markers, site):
         out.write(f"{sample}\t{marker}\t{segment}\t{start}\t{end}\n")
+
+
+def write_lengths(path, genomes):
+  with open(path, "w") as out:
+    out.write("sample\tsegment\tlength\n")
+    for sample, fasta in genomes:
+      segments = segment_sequences(read_fasta(fasta))
+      for number in sorted(segments):
+        out.write(f"{sample}\t{number}\t{len(segments[number])}\n")
+
+
+def main(argv):
+  if len(argv) < 5:
+    sys.exit(__doc__)
+  markers, site = load_definitions(argv[0])
+  genomes = [a.split("=", 1) for a in argv[4:]]
+  write_positions(argv[1], markers, site, argv[3], genomes)
+  write_lengths(argv[2], genomes)
 
 
 if __name__ == "__main__":

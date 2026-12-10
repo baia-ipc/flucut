@@ -60,6 +60,7 @@ the data tree).
 |---|---|
 | `marker_calls.tsv` | per sample and marker: expected value, placement, value called, reads, verdict, outcome; for a mixture also the expected value of the minor genome and the share of the reads carrying it |
 | `marker_positions.tsv` | per sample and marker the genome has a place for: segment, first and last base of the value read |
+| `segment_lengths.tsv` | per sample and segment: its length in the genome |
 | `subtype_calls.tsv` | per sample: the subtype expected and named, the outcome for the HA and the NA, the second subtype flucut remarks |
 | `marker_by_depth.tsv`, `marker_by_read_length.tsv` | outcomes per marker and number of pairs (series genomes, full read length) or read length (base number of pairs) |
 | `marker_by_factor.tsv`, `subtype_by_factor.tsv` | outcomes per factor |
