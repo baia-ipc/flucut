@@ -126,3 +126,12 @@ def test_a_value_with_an_ambiguity_code_is_not_placeable():
   assert g.determinate("E", "") == ("E", "")
   assert g.determinate("EX", "") == (None, "ambiguity code in the sequence")
   assert g.determinate(None, "absent") == (None, "absent")
+
+
+def test_an_ambiguity_code_before_the_stop_leaves_the_length_open():
+  window = {"window": 30}
+  seq = dna("MKQ") + "TRG" + dna("AA*")
+  assert g.value_frame_length(seq, window, 0) == (None,
+      "ambiguity code before the stop codon")
+  assert g.value_frame_length(dna("MKQAA*"), window, 0) == ("5", "")
+  assert g.value_to_stop(dna("MKQAA*"), window, 0) == ("KQAA*", "")

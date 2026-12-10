@@ -125,19 +125,31 @@ def value_residues(seq, marker, begin):
   return translate(seq[begin:begin + marker["window"]]), ""
 
 
-def value_to_stop(seq, marker, begin):
-  protein = translate(seq[begin:begin + marker["window"]])
+def _before_the_stop(protein):
+  """(residues before the first stop, or None where there is no stop, or
+  an ambiguity code lies before it: the code may be the stop)."""
   if STOP not in protein:
     return None, "no stop codon within the window"
   before = protein[:protein.index(STOP)]
+  if "X" in before:
+    return None, "ambiguity code before the stop codon"
+  return before, ""
+
+
+def value_to_stop(seq, marker, begin):
+  before, note = _before_the_stop(
+      translate(seq[begin:begin + marker["window"]]))
+  if before is None:
+    return None, note
   return before[-TERMINAL_RESIDUES:] + STOP, ""
 
 
 def value_frame_length(seq, marker, begin):
-  protein = translate(seq[begin:begin + marker["window"]])
-  if STOP not in protein:
-    return None, "no stop codon within the window"
-  return str(protein.index(STOP)), ""
+  before, note = _before_the_stop(
+      translate(seq[begin:begin + marker["window"]]))
+  if before is None:
+    return None, note
+  return str(len(before)), ""
 
 
 def value_span(seq, marker, pos):
