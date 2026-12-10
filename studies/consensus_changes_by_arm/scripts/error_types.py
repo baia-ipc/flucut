@@ -23,19 +23,23 @@ The kinds, by where the difference lies in the consensus of the raw reads:
   flank bases         in a segment without such a region, within NEAR
                       columns of a junction of the classifier (at least
                       MIN_READS reads): reads aligned across the junction
-  short_part          in a segment without such a region, away from a
+  short parts and clipping
+                      in a segment without such a region, away from a
                       junction, in a stretch covered by at least MIN_READS
                       parts of cut reads that are shorter than the minimum
                       read length of IRMA (the classifier's short_parts),
-                      or a position that those parts' reads leave below
-                      the consensus support of IRMA (part_depth.py): the
-                      assembler drops them once the reads are cut, and
-                      their bases no longer count as depth
-  clipped_parts       a position that the cut reads turn into N, away from
+                      or a position that the cut reads turn into N, which
+                      falls below the consensus support of IRMA once the
+                      reads of short parts and those whose base is
+                      soft-clipped in the alignment of the cut reads
+                      (part_depth.py) are taken out: the assembler does
+                      not count their bases as depth
+  flucut junction trimming
+                      a position that the cut reads turn into N, away from
                       a junction, that falls below the consensus support of
-                      IRMA once the reads of short parts and those whose
-                      base is soft-clipped in the alignment of the cut
-                      reads (part_depth.py) are taken out
+                      IRMA only once the reads whose base flucut removed
+                      (the short end piece of a read cut at two junctions)
+                      are taken out as well (part_depth.py)
   not at a junction   none of these
 
 Writes to <dir>:
@@ -68,9 +72,9 @@ from protein_effect import complete_frame, effect  # noqa: E402
 from sample_runner import consensus_pairs as cp  # noqa: E402
 
 NEAR = ce.NEAR
-LOST, FLANK, SHORT, CLIPPED, NEITHER = (
-    "region lost", "flank bases", "short_part", "clipped_parts",
-    "not at a junction")
+LOST, FLANK, SHORT, TRIMMED, NEITHER = (
+    "region lost", "flank bases", "short parts and clipping",
+    "flucut junction trimming", "not at a junction")
 EVENT_COLUMNS = ["sample_id", "segment", "gene", "subtype", "group", "kind",
                  "error", "side", "length", "start", "homopolymer", "frame",
                  "stop", "residues_before", "residues_after", "cut_frame"]
@@ -84,30 +88,32 @@ def read_table(path):
     return list(csv.reader(handle, delimiter="\t"))
 
 
-def error_kind(lost, distance, short=False, clipped=False):
+def error_kind(lost, distance, short=False, trimmed=False):
   """The kind of a difference in a segment whose raw consensus has (lost) a
   deleted region or not, at <distance> columns from a junction, caused by
-  short parts (short) or by clipped parts (clipped) or neither."""
+  short parts or clipping (short) or by the trimming of flucut (trimmed) or
+  neither."""
   if lost:
     return LOST
   if distance is not None and distance <= NEAR:
     return FLANK
   if short:
     return SHORT
-  return CLIPPED if clipped else NEITHER
+  return TRIMMED if trimmed else NEITHER
 
 
 def depth_causes(row):
-  """(short, clipped) for a row of part_depth.tsv: whether the reads in
-  short parts alone leave the position below the consensus support of IRMA,
-  and whether those and the reads clipped in the cut alignment do."""
-  raw, short, clipped = (int(row[k]) for k in ("raw", "short_part",
-                                               "clipped"))
+  """(short, trimmed) for a row of part_depth.tsv: whether the reads in
+  short parts and those clipped in the cut alignment leave the position
+  below the consensus support of IRMA, and whether those and the reads whose
+  base flucut removed do."""
+  raw, short, clipped, removed = (int(row[k]) for k in (
+      "raw", "short_part", "clipped", "removed"))
   floor = int(row["floor"]) if row["floor"] != "" else None
   if floor is None:
     return False, False
-  return (short > 0 and raw - short < floor,
-          clipped > 0 and raw - short - clipped < floor)
+  return (short + clipped > 0 and raw - short - clipped < floor,
+          removed > 0 and raw - short - clipped - removed < floor)
 
 
 def read_part_depth(path):
@@ -217,7 +223,7 @@ def position_rows(rows, lost, juncs, shorts, depth, info):
   out = []
   for r in rows:
     p = ce.position(r)
-    short, clipped = depth_causes(depth[(r["sample_id"], r["segment"],
+    short, trimmed = depth_causes(depth[(r["sample_id"], r["segment"],
                                          str(p))]) \
         if (r["sample_id"], r["segment"], str(p)) in depth else (False, False)
     near = junctions.distance(juncs.get(int(r["segment"]), []), p) if p \
@@ -233,7 +239,7 @@ def position_rows(rows, lost, juncs, shorts, depth, info):
                     lost.get(r["segment"], False), near[0],
                     bool(p) and bool(junctions.inside(
                         shorts.get(int(r["segment"]), []), p)) or short,
-                    clipped)}
+                    trimmed)}
                | info)
   return out
 

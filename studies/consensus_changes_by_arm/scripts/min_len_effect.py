@@ -64,15 +64,28 @@ def main():
   ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
   ap.add_argument("--samples", required=True)
   ap.add_argument("--positions", required=True)
+  ap.add_argument("--part-depth", help="part_depth.tsv: splits the class "
+                  "short parts and clipping into its two causes")
   ap.add_argument("--sample-list", nargs="+", required=True)
   ap.add_argument("--min-lens", nargs="+", type=int, required=True)
   ap.add_argument("--out", required=True)
   args = ap.parse_args()
   runs = {r[0]: r for r in csv.reader(open(args.samples), delimiter="\t")}
+  depth = {}
+  if args.part_depth:
+    for r in csv.DictReader(open(args.part_depth), delimiter="\t"):
+      depth[(r["sample_id"], r["segment"], r["position"])] = r
   cls = defaultdict(dict)
   for r in csv.DictReader(open(args.positions), delimiter="\t"):
     if r["position"]:
-      cls[r["sample_id"]][(r["segment"], int(r["position"]))] = r["error"]
+      kind = r["error"]
+      if kind == "short parts and clipping" and args.part_depth:
+        d = depth.get((r["sample_id"], r["segment"], r["position"]))
+        # clipping where the reads of short parts alone leave enough reads
+        kind += (": clipping" if d and d["floor"] != "" and
+                 int(d["raw"]) - int(d["short_part"]) >= int(d["floor"])
+                 else ": short parts")
+      cls[r["sample_id"]][(r["segment"], int(r["position"]))] = kind
   rows = []
   for sample in args.sample_list:
     raw, default = runs[sample][1], runs[sample][2]

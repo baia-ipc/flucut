@@ -6,8 +6,8 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 from error_counts import by_effect, by_subtype  # noqa: E402
-from error_types import (CLIPPED, FLANK, LOST, NEITHER,  # noqa: E402
-                         SHORT, depth_causes, distance_to, error_kind,
+from error_types import (FLANK, LOST, NEITHER,  # noqa: E402
+                         SHORT, TRIMMED, depth_causes, distance_to, error_kind,
                          overlaps)
 from protein_effect import effect, orf_span  # noqa: E402
 
@@ -74,21 +74,23 @@ class Kinds(unittest.TestCase):
     self.assertFalse(overlaps(stretches, 1610, 1620))
     self.assertFalse(overlaps([], 1, 2))
 
-  def test_clipped_parts_after_short_parts(self):
-    self.assertEqual(error_kind(False, 300, False, True), CLIPPED)
+  def test_trimming_after_short_parts(self):
+    self.assertEqual(error_kind(False, 300, False, True), TRIMMED)
     self.assertEqual(error_kind(False, 300, True, True), SHORT)
     self.assertEqual(error_kind(False, 10, False, True), FLANK)
 
   def test_depth_causes(self):
     row = lambda **k: {"raw": "52", "short_part": "0", "clipped": "0",
-                       "floor": "50", **{a: str(b) for a, b in k.items()}}
+                       "removed": "0", "floor": "50",
+                       **{a: str(b) for a, b in k.items()}}
     self.assertEqual(depth_causes(row()), (False, False))
     self.assertEqual(depth_causes(row(short_part=3)), (True, False))
-    self.assertEqual(depth_causes(row(short_part=1, clipped=2)),
-                     (False, True))
-    self.assertEqual(depth_causes(row(clipped=3)), (False, True))
+    self.assertEqual(depth_causes(row(clipped=3)), (True, False))
+    self.assertEqual(depth_causes(row(short_part=1, clipped=2)), (True, False))
     self.assertEqual(depth_causes(row(clipped=2)), (False, False))
-    self.assertEqual(depth_causes(row(raw=300, clipped=5)), (False, False))
+    self.assertEqual(depth_causes(row(removed=3)), (False, True))
+    self.assertEqual(depth_causes(row(clipped=1, removed=2)), (False, True))
+    self.assertEqual(depth_causes(row(raw=300, removed=5)), (False, False))
     self.assertEqual(depth_causes(row(floor="")), (False, False))
 
   def test_distance_to_the_closest_side(self):
