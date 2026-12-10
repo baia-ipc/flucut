@@ -209,7 +209,7 @@ static void write_reads(html_writer_t *w, const report_t *r,
     const markup_part_t origin[] = {
       /* (the reads filtered out included: the origins of the reads of
          the sample) */
-      {"c-full", "full template", origin_reads(s, READ_CATEGORY_FULL)},
+      {"c-full", "5' terminal", origin_reads(s, READ_CATEGORY_FULL)},
       {"c-int", "5' internally primed",
        origin_reads(s, READ_CATEGORY_INTERNAL_5P)},
       {"c-int3", "3' internally primed",

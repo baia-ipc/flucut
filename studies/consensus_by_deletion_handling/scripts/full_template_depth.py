@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""At what depth does the majority of the full templates stop being a
+"""At what depth does the majority of the 5' terminal reads stop being a
 reliable call?
 
 Usage:
   full_template_depth.py <seed>
-After arm B (IRMA on the full templates).
+After arm B (IRMA on the 5' terminal reads).
 
 At the columns where B is well covered (at least MIN_DEPTH reads, bases
 and deletions) and called (the most frequent of A, C, G, T and the
-deletion is the base of B's plain consensus), the full templates are
+deletion is the base of B's plain consensus), the 5' terminal reads are
 subsampled: n reads are drawn from the counts of the column (with
 replacement; MIN_DEPTH is far above the largest n), REPLICATES times for
 each n, and the most frequent allele of the draw is compared with B's
@@ -147,7 +147,7 @@ def plot(o):
     ax.plot(g.depth, g.wrong_or_tied_share.clip(lower=1e-7), marker="o",
             ms=3, label=name)
   ax.set_yscale("log")
-  ax.set_xlabel("full templates drawn at a column")
+  ax.set_xlabel("5' terminal reads drawn at a column")
   ax.set_ylabel("majority not B's call (wrong or tied)")
   ax.axhline(1e-3, color="0.6", lw=0.6, ls="--")
   ax.axhline(1e-4, color="0.6", lw=0.6, ls=":")

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Score arm E (the consensus of C corrected by read class, from the
-full templates) like the other arms.
+5' terminal reads) like the other arms.
 
 Usage:
   score_correction.py [<jobs>]
@@ -8,7 +8,7 @@ After the correction (irma-before-after correct) and the tables of the arms
 (collect_tables.py).
 
   judge  every column E changes (corrections.tsv) is looked up in B
-         (full templates only) and D (all reads but the deletion reads),
+         (5' terminal reads only) and D (all reads but the deletion reads),
          which have no read of a DI genome: does the judge call E's
          character there ("E"), C's ("C"), another ("other"), or N ("no
          depth")? The column of C is put on B and D by aligning the plain

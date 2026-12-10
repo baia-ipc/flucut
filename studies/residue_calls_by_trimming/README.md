@@ -112,7 +112,7 @@ The call is the amino acid of the codon in IRMA's amended consensus
 | `subtypes.tsv` | the subtype of each sample from the sheet, flucut and IRMA with and without flucut, and whether flucut and IRMA agree |
 | `ha_coverage.tsv.gz`, `coverage_agreement.tsv` | per position of the gene's reference: the depth measured by mapping every read and the depth flucut predicts, by read origin, and the depth of each IRMA run; how well the prediction agrees |
 | `progress.tsv` | per sample and step: `✓` and the time taken, where the step's log has it |
-| `consensus_*.tsv`, `marker_table.tsv` | the whole-genome comparison, for the pairs `trimming` (raw reads against flucut) and `deletion_reads` (all reads against the full templates only): changed positions, by sample, by segment, flucut's markers before and after, the residues the reads of each run carry at the markers, and what produced the numbers (`consensus_provenance.tsv`); see `eval-tools/sample-runner/docs/outputs.md` |
+| `consensus_*.tsv`, `marker_table.tsv` | the whole-genome comparison, for the pairs `trimming` (raw reads against flucut) and `deletion_reads` (all reads against the 5' terminal reads only): changed positions, by sample, by segment, flucut's markers before and after, the residues the reads of each run carry at the markers, and what produced the numbers (`consensus_provenance.tsv`); see `eval-tools/sample-runner/docs/outputs.md` |
 
 `results/report/`: `flucut_report.html` (one page, figures embedded),
 `tables/` (the tables of the page: outcome counts, the confusion of the

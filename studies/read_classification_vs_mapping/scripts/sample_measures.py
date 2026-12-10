@@ -167,10 +167,10 @@ CLASS_MEASURES = {
     "deletion_called_full": (["full_called_mapping_deletion"],
                              ["deletion_measured"],
                              "amplicons with a deletion in the mapping that "
-                             "flucut calls full template"),
+                             "flucut calls 5' terminal"),
     "full_called_deletion": (["deletion_called_mapping_full"],
                              ["full_measured"],
-                             "full-template amplicons in the mapping that "
+                             "5' terminal amplicons in the mapping that "
                              "flucut calls internal deletion"),
     "not_influenza_called_influenza": (
         ["not_influenza_called_full", "not_influenza_called_internal",
@@ -179,7 +179,7 @@ CLASS_MEASURES = {
         "full, internal or deletion class"),
     "full_class_not_influenza": (
         ["not_influenza_called_full"], ["full_class_all"],
-        "amplicons flucut calls full template that do not map to "
+        "amplicons flucut calls 5' terminal that do not map to "
         "influenza"),
 }
 

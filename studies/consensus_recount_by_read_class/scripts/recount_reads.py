@@ -5,7 +5,7 @@ reads, and the alleles of each read class at the changed positions.
 The changes are those of one pair (--pair) of the table --changes: the
 positions where the consensus of all reads (A: IRMA on the trimmed
 reads with the deletion reads left whole,
-irma_uncut_dir) differs from that of the full templates only (B:
+irma_uncut_dir) differs from that of the 5' terminal reads only (B:
 irma_full_templates_dir). For each position, the reads of A are taken
 from its IRMA alignment, at the position in A's consensus; each read is
 put in its flucut class (the class files of flucut_classes_dir), and
@@ -23,11 +23,11 @@ minority alleles may give an ambiguity code is taken from IRMA itself: the
 alleles it called as variants at the position in A or in B
 (`tables/<segment>-variants.txt`), since its variant caller applies
 filters beyond the frequency. The change survives if A' still gets A's
-call, and is undone if A' gets the call of the full templates; indels are
+call, and is undone if A' gets the call of the 5' terminal reads; indels are
 not recounted. This is a recount of IRMA's own alignment, not a new
 assembly: the reads that remain are not realigned.
 
-Read classes. At each position, the alleles of the full templates (IRMA
+Read classes. At each position, the alleles of the 5' terminal reads (IRMA
 alignment of B, at the position in B's consensus) against those of the
 deletion reads; and for pairs of changed positions of a segment at most
 500 bases apart, the two-position haplotypes of each class.
@@ -127,7 +127,8 @@ def read_junctions(junctions: str, sample: str, raws: set[str]
 
 
 def b_bam(irma_full: str, irma_name: str) -> str | None:
-  """IRMA alignment of the same segment in the full-template assembly."""
+  """IRMA alignment of the same segment in the assembly of the 5' terminal
+  reads."""
   if not irma_full or not os.path.isdir(irma_full):
     return None
   exact = os.path.join(irma_full, irma_name + ".bam")
@@ -342,7 +343,7 @@ def main() -> None:
   if not len(ch):
     sys.exit(f"{a.changes} has no rows of the pair '{a.pair}': run the "
              "whole-genome comparison of that pair (all reads against the "
-             "full templates only) first")
+             "5' terminal reads only) first")
   for c in ("pos_before", "pos_after"):
     ch[c] = pd.to_numeric(ch[c], errors="coerce").fillna(0).astype(int)
   print(f"{len(ch)} changed positions in {ch['sample_id'].nunique()} "

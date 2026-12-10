@@ -25,7 +25,7 @@ A tab-separated table, one row per sample:
 | `flucut_options` | optional: options added to the flucut command (`-p illumina`) |
 | `irma_module` | optional: IRMA's module for this sample, in place of the `irma_module` setting (a dataset of Nanopore and Illumina runs: `FLU-minion`, `FLU`) |
 | `irma_untrimmed_dir` | optional: IRMA on the raw reads, made elsewhere; used instead of running step `irma_no_flucut` (it does not depend on flucut) |
-| `irma_full_templates_dir` | optional: IRMA on flucut's full templates only, made elsewhere |
+| `irma_full_templates_dir` | optional: IRMA on flucut's 5' terminal reads only, made elsewhere |
 | `<step>_dir` | optional: where a step writes (`flucut_dir`, `irma_dir`, `alignments_dir`, `classifier_dir`, ..., `site_dir`, `consensus_dir`; see [outputs.md](outputs.md)); without it, under `<out>/<sample>/`. `collect` reads the site and consensus files from the same directories |
 | `full_templates_differences_path` | optional: the positions where that run and IRMA on all of flucut's reads differ, classified elsewhere (`differences.tsv` of `studies/consensus_by_deletion_handling`) |
 

@@ -57,7 +57,7 @@ page, for printing or archiving the run.
 
 In the dashboard the strips of the segments (of a sample, and of the
 HA in all samples) are folded to one line: the name, the state, the
-median depth (and that of the full templates), the share at a depth of
+median depth (and that of the 5' terminal reads), the share at a depth of
 50 or more and the share from internally primed reads. A click opens a strip. In the report they are
 always open.
 
@@ -226,7 +226,7 @@ HA in all samples
 The HA decides the subtype and is where internal priming matters most
 (:doc:`internal_priming`), so it has a view of its own. A table gives,
 for each sample, the state and subtype, the median depth of its HA
-(all reads, and full templates only), the shares of the HA at a depth of 50 or more and covered, the shares of
+(all reads, and 5' terminal reads only), the shares of the HA at a depth of 50 or more and covered, the shares of
 its depth from reads internally primed (at either end) and from reads
 with an internal deletion, and its complete amplicons. Under it, the strip of the HA of
 each sample (see *Segments* below), side by side for comparison. The view is left out when the run or the report is
@@ -336,10 +336,11 @@ of its reference: the one chosen for the segment, as several references
 close to the sample can be kept with it (:doc:`internal_priming`).
 
 * at the left, its state, its reference, and its numbers: median depth;
-  median depth of the full templates only (the reads whose amplicon
-  started at a segment end and was not internally primed at its 3' end,
-  which carry the whole segment: internally primed reads and internal
-  deletions left out); share of the positions at a depth of 50 or more,
+  median depth of the 5' terminal reads only (the reads whose amplicon
+  started at a segment end and was not internally primed at its 3' end;
+  a read of this class may end before the 3' end of the segment, so its
+  depth falls from the 5' to the 3' end; internally primed reads and
+  internal deletions left out); share of the positions at a depth of 50 or more,
   share covered, and the shares of its depth from reads internally
   primed at the 5' end, at the 3' end only, from reads with an internal
   deletion and from reads of the minus strand;

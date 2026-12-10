@@ -1,6 +1,6 @@
 #!/bin/bash
 # Consensus recount by read class: the positions where the consensus of
-# all reads differs from that of the full templates only, recounted from
+# all reads differs from that of the 5' terminal reads only, recounted from
 # IRMA's alignment without the deletion reads whose junction lies near a
 # primer, and the alleles and two-position haplotypes of each read class
 # there (see README.md). Nothing is mapped, assembled or trimmed.
@@ -13,7 +13,7 @@
 #
 # The dataset gives, per sample: sample, irma_uncut_dir (IRMA on all
 # the trimmed reads, the deletion reads left whole),
-# irma_full_templates_dir (IRMA on the full templates only) and
+# irma_full_templates_dir (IRMA on the 5' terminal reads only) and
 # flucut_classes_dir (flucut's reads by class); and the
 # resources consensus_changes (the changed positions of each pair of
 # assemblies) and deletion_junctions (the by_sample directory of

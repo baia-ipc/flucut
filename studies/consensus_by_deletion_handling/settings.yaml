@@ -13,5 +13,5 @@ site_codon:
   segment: 4
   anchor: GLFGA
 
-# the seed of the draws of full templates (step full_depth)
+# the seed of the draws of 5' terminal reads (step full_depth)
 full_depth_seed: 20261128

@@ -10,7 +10,7 @@ peptide `GLFGA` that begins HA2.
 For each sample the evaluation measures:
 
 - **the consensus of each arm** (two or more IRMA runs of the same
-  sample, e.g. on all reads and on the full templates only): the motif
+  sample, e.g. on all reads and on the 5' terminal reads only): the motif
   before the anchor, whether the reading frames before and after the
   site agree, and how the motif reads (`multibasic`, `monobasic`,
   `frameshifted`, `ambiguous`, `truncated`, `other`);
@@ -56,7 +56,7 @@ dataset columns copied into the per-sample table.
 | column | |
 |---|---|
 | `sample` | required |
-| one column per arm (`settings.yaml`, `arms`) | an IRMA output directory; by default `irma_dir` (all reads) and `irma_full_templates_dir` (the full templates only) |
+| one column per arm (`settings.yaml`, `arms`) | an IRMA output directory; by default `irma_dir` (all reads) and `irma_full_templates_dir` (the 5' terminal reads only) |
 | `flucut_classes_dir` | the reads flucut wrote by class (`--by-category`: `*.full.fastq.gz`, `*.internal_5p.*`, ...), with flucut's `summary.tsv` |
 | `classifier_dir` | the output of the amplicon classifier: `classifier_summary.json` gives the deletion junctions and `references.fasta` the references they are given on |
 | `run`, `barcode`, `chemistry`, `subtype` | copied into the per-sample table (`settings.yaml`, `sample_columns`); chemistry colours the figures |

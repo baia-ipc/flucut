@@ -20,7 +20,7 @@ genomes:
   of equal bases supports every column of the run, whatever its length
   (in NA, one extra C ends the frame).
 
-The correction lets the full templates decide such columns. Without DI
+The correction lets the 5′ terminal reads decide such columns. Without DI
 reads it changes nothing.
 
 ## Running it
@@ -32,7 +32,7 @@ reads it changes nothing.
   every read (required);
 - `-f`: the reads flucut wrote (optional), only to count, among the reads
   IRMA aligns across a gap, those flucut placed on no segment;
-- `--min-full 30`: the full templates needed to decide a column;
+- `--min-full 30`: the 5′ terminal reads needed to decide a column;
 - `--dry-run`: write the tables, not the corrected consensus.
 
 Output, in `corrected/sample1_flucut_IRMA_corrected/`:
@@ -41,7 +41,7 @@ Output, in `corrected/sample1_flucut_IRMA_corrected/`:
 |---|---|
 | `amended_consensus/<run>_<n>.fa`, `A_<gene>*.fasta` | the corrected consensus, laid out as an IRMA run so that readers of IRMA runs read it |
 | `corrections.tsv` | one line per column changed or flagged |
-| `segments.tsv` | per segment: the region where DI reads can be, the columns in it with fewer full templates than the floor, the columns changed and flagged, the N before and after |
+| `segments.tsv` | per segment: the region where DI reads can be, the columns in it with fewer 5′ terminal reads than the floor, the columns changed and flagged, the N before and after |
 | `correction.json` | the settings used (`min_full` among them), the counts, the reads not found in the classification, the reads with a long gap |
 
 ## The rule
@@ -50,8 +50,8 @@ Output, in `corrected/sample1_flucut_IRMA_corrected/`:
    IRMA gives a read: **DI reads** are those the mapping calls
    `deletion` (at least `--min-deletion` bases of the reference missing
    between two aligned parts of one template, 80 by default, the floor
-   flucut uses), whole or as flanks; **full templates** are `full` (a
-   primer at the 5′ end, at the terminus); the rest
+   flucut uses), whole or as flanks; **5′ terminal reads** are `full` (a
+   primer at the 5′ end, at the terminus; the 3′ end may be missing); the rest
    are the other reads. A read flucut split takes the class of its
    amplicon; a read written whole with several amplicons takes the class
    of its one amplicon on that segment, and is "rest" if it has several
@@ -71,13 +71,13 @@ Output, in `corrected/sample1_flucut_IRMA_corrected/`:
    the segment end (a junction: at least 20 flanks ending or starting at
    a cut within 10 columns).
 5. **Decide.**
-   - The DI reads and the full templates make the same call: IRMA's call
+   - The DI reads and the 5′ terminal reads make the same call: IRMA's call
      is kept.
-   - They differ, and at least `--min-full` full templates cover the
-     column: the full templates' call. A mixed-base code only from 50
-     full templates, for the bases at 20% or more, and never added where
+   - They differ, and at least `--min-full` 5′ terminal reads cover the
+     column: the 5′ terminal reads' call. A mixed-base code only from 50
+     5′ terminal reads, for the bases at 20% or more, and never added where
      their majority is IRMA's own base.
-   - They differ, and fewer full templates cover it: IRMA's call is kept
+   - They differ, and fewer 5′ terminal reads cover it: IRMA's call is kept
      and the column is **flagged**: the call rests on DI reads. Not N:
      their base is still the most likely one. A column IRMA masked stays
      N.
@@ -97,19 +97,19 @@ Output, in `corrected/sample1_flucut_IRMA_corrected/`:
 | `decision` | `changed`, `insertion changed`, or `flagged: DI reads only` |
 | `reason` | the decision in words, with the floor used |
 
-## Why 30 full templates
+## Why 30 5′ terminal reads
 
-`--min-full` (30 by default) is the number of full templates needed to
+`--min-full` (30 by default) is the number of 5′ terminal reads needed to
 decide a column, and 50 are needed for a mixed-base code. The reasoning
 behind them is about how a majority behaves on a sample of reads.
 
-Draw n reads from the full templates of a column and compare their
+Draw n reads from the 5′ terminal reads of a column and compare their
 majority with the call of all of them. At a column without a real
 minority, the chance that the majority is wrong falls steeply as n
 grows and then reaches a floor, below which more reads change little;
 homopolymers and older chemistries reach that floor at a greater depth
 than other columns. The default is set where this chance stops falling
-with depth, so that a column decided from the full templates is decided
+with depth, so that a column decided from the 5′ terminal reads is decided
 by reads that are enough for it.
 
 At a column with a real minority of 20% or more, no depth is safe: the
@@ -128,5 +128,5 @@ project.
 - Influenza A only, as amplicon-classifier.
 - It needs the reads cut by flucut (`--deletions cut`): without flanks
   no junction is found and nothing is decided.
-- Where the full templates are fewer than the floor (often in the
+- Where the 5′ terminal reads are fewer than the floor (often in the
   polymerase segments) it can only flag.

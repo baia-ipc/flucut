@@ -28,7 +28,7 @@ UNMAPPED_LABELS = {"dimer": "primer dimer",
 SHORT_LABELS = dict(READ_LABELS)
 SHORT_LABELS.update(UNMAPPED_LABELS)
 SHORT_LABELS.update({
-    "full": "full template",
+    "full": "5′ terminal",
     "internal_5p": "internally primed at the 5′ end",
     "internal_3p": "internally primed at the 3′ end",
     "fragment": "fragment"})
@@ -253,7 +253,8 @@ TERMS = [
     ("left, right end", "The start and the end of the plus strand of the "
      "segment; Uni12 is expected at the left (5′), Uni13 at the right "
      "(3′)."),
-    ("full template", "A primer at the 5′ end, at the terminus."),
+    ("5′ terminal", "A primer at the 5′ end, at the terminus; the 3′ end "
+     "may be missing."),
     ("internally primed", "A primer inside the segment, at the 5′ end or, "
      "with the 5′ end at the terminus, at the 3′ end."),
     ("other", "No primer at the 5′ end."),

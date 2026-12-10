@@ -80,7 +80,7 @@ What reaches the site differs between the platforms:
   end. The internally primed reads begin just after the site, because
   the Uni12-like site lies a few bases after it, and the genomes with an
   internal deletion have removed that part of the segment. flucut
-  therefore reads the site from the **full templates** located on an HA
+  therefore reads the site from the **5' terminal reads** located on an HA
   reference of the sample (not from the reads internally primed at
   their 3' end, which end with the primer's bases). A sample can keep
   several HA references as close as the chosen one, and its reads are

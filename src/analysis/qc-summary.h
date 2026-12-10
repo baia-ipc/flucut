@@ -85,7 +85,7 @@ typedef struct {
   size_t ref_len;
   double mean_depth;       /* reads per position */
   size_t median_depth;     /* the depth of half of the positions or more */
-  size_t median_full_depth;  /* ... counting only the full templates (the
+  size_t median_full_depth;  /* ... counting only the 5' terminal reads (the
                               reads whose amplicon started at a segment
                               end, and whose 3' end was not internally
                               primed): the depth which carries the whole
@@ -95,7 +95,7 @@ typedef struct {
                               the depths) */
   double minus;            /* share of the depth from reads on the minus
                               strand (of those whose strand is known:
-                              the full templates and the internally
+                              the 5' terminal reads and the internally
                               primed reads) */
   double covered;          /* share of the positions with a read */
   double well_covered;     /* ... with at least QC_MIN_DEPTH reads */

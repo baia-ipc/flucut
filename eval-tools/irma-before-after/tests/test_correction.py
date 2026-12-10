@@ -1,5 +1,5 @@
 """The consensus corrected by read class, on a small IRMA run: DI flanks
-cut at one junction and full templates which disagree at one column."""
+cut at one junction and 5' terminal reads which disagree at one column."""
 
 import json
 import os
@@ -52,7 +52,7 @@ def _run(tmp_path, n_di, n_full, min_full=30):
     truth = random_seq(LENGTH, 7)
     di_base = "ACGT"[("ACGT".index(truth[COLUMN]) + 1) % 4]
     di = truth[:COLUMN] + di_base + truth[COLUMN + 1:]
-    # the DI reads outvote the full templates: the consensus has their base
+    # the DI reads outvote the 5' terminal reads: the consensus has their base
     consensus = di if n_di > n_full else truth
     reads, names = [], {}
     for k in range(n_di):

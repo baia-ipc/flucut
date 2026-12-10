@@ -9,14 +9,14 @@ sequences:
 | arm | reads given to IRMA |
 |---|---|
 | A | all reads, the deletion reads whole (`flucut --deletions keep`) |
-| B | the full templates only (`--by-category`, class `full`) |
+| B | the 5' terminal reads only (`--by-category`, class `full`) |
 | C | all reads, each deletion read cut at its junctions into its flanks (`--deletions cut`) |
 | D | all reads except the deletion reads |
 | E | not an assembly: the consensus of C corrected column by column from the read classes (below) |
 
 E has no counterpart that judges against all reads but the deletion reads: it is the correction of
 `irma-before-after correct` ([consensus correction](../../eval-tools/irma-before-after/docs/correction.md)),
-from the full templates.
+from the 5' terminal reads.
 
 On real samples no consensus is known to be right, so the arms are
 compared with each other: each arm against A, every pair of arms, and A
@@ -40,7 +40,7 @@ code/studies/consensus_by_deletion_handling/run.sh \
 | `left_out` | the reads B leaves out (deletion, internal and all other classes) mapped with minimap2 to the consensus of A, and their bases counted |
 | `compare` | B, C and D each against A, column by column, every difference given a class (`scripts/compare_sample.py`) |
 | `tables` | the tables over all samples (below) |
-| `full_depth` | how often the majority of n full templates of B is not B's call, by subsampling the well-covered columns (seeded) |
+| `full_depth` | how often the majority of n 5' terminal reads of B is not B's call, by subsampling the well-covered columns (seeded) |
 | `truth` | every arm scored against the truth; only for a dataset with the resource `truth_genomes` |
 | `figures` | the depth along each segment, arm A against B, C, D, one figure per sample |
 | `summary` | `results/summary.tsv`: the measured quantities, from the tables |
@@ -71,7 +71,7 @@ subset of `simulated_nanopore_di_mixtures` and runs these steps.
 | `sample`, `reads_1` | required: the raw reads (a FASTQ file or a directory of them) |
 | `flucut_options` | options of flucut for the sample |
 | `classifier_dir` | amplicon-classifier's output on the raw reads of the sample (arm E takes the classes of the reads from it, and its deletion junctions place the differences relative to a junction); without it, `correct` runs amplicon-classifier on `reads_1` |
-| `subtype`, `chemistry` | written into the tables; the full-template depth is also given for each chemistry |
+| `subtype`, `chemistry` | written into the tables; the depth of the 5' terminal reads is also given for each chemistry |
 | `genome`, `mixture`, `variant` | simulated samples: the genome, the % of reads from the DI genome, and `none`, `di` or `di2` |
 | `flucut_classes_dir`, `flucut_deletions_cut_dir` | flucut's outputs made elsewhere (reads by class; reads with the deletion reads cut): read, not made |
 | `irma_dir`, `irma_full_templates_dir`, `irma_deletions_cut_dir`, `irma_no_deletion_reads_dir` | the IRMA runs of arms A, B, C, D made elsewhere: read, not made |
@@ -125,8 +125,8 @@ full, or ended early by a stop (`check_orfs.py`).
 
 **Arm E.** `irma-before-after correct` counts, in IRMA's alignment of C,
 the reads of deletion genomes (reads the mapping calls `deletion`, whole
-or as flanks) apart from the full templates. Where their majorities
-differ, the full templates decide if at least 30 of them cover the
+or as flanks) apart from the 5' terminal reads. Where their majorities
+differ, the 5' terminal reads decide if at least 30 of them cover the
 column (a mixed-base code only from 50); with fewer, C's call is kept
 and the column flagged. Nothing is masked with N (rule and options in
 the correction's own documentation). E is judged like the other arms

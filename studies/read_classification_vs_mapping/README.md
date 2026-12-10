@@ -131,7 +131,7 @@ outputs. The bootstrap seed is fixed (`scripts/end_call_tables.py`).
   every end as independent.
 - **Read class.** The categories are the same seven on both sides (the
   table is square), and are also reduced to the four read origins of
-  the flucut report: full template, internally primed, internal
+  the flucut report: 5' terminal, internally primed, internal
   deletion, other. An amplicon whose deciding end the mapping leaves
   undetermined is `undetermined`, a column of its own. Only amplicons
   that both methods delimit in the same way are compared; reads that

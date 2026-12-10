@@ -96,9 +96,11 @@ are told apart:
 ===================== ===================================== ===============
 ``ct``                reads                                 in the plot
 ===================== ===================================== ===============
-``full``              full templates: the amplicon started  full template
-                      at a segment end (its 5' end), and    (blue)
-                      its 3' end was not internally primed
+``full``              5' terminal reads: the amplicon       5' terminal
+                      started at a segment end (its 5' end  (blue)
+                      carries a primer there), and its 3'
+                      end was not internally primed; the
+                      read may end before its 3' end
 ``internal_5p``       internally primed at the 5' end: the  internally
                       amplicon started inside the segment   primed
                                                             (magenta)
@@ -152,7 +154,7 @@ is ``full`` or ``fragment`` by its 5' end.
 ``fragment`` means *not shown to be a complete template*, not *short*: a
 read placed on a segment without a primer at its 5' end is a fragment
 however long it is. ``full`` needs only the 5' primer at a terminus, not
-the 3' one: a read broken before its 3' end is still a full template.
+the 3' one: a read broken before its 3' end is still a 5' terminal read.
 
 The first five categories need a segment: the probe after a primer, or
 a probe found inside the read, must map to a reference. A read with a
@@ -164,7 +166,7 @@ are both the reads that are not influenza and the reads of an influenza
 too far from the references, or of a lineage they lack; flucut does not
 tell the two apart. In a sample of influenza these reads are few; in a
 sample whose reads are mostly something else they are the bulk, and
-keeping them out of ``full`` is what keeps the full-template class, the
+keeping them out of ``full`` is what keeps the 5' terminal class, the
 coverage plot and ``<name>.full.fastq.gz`` free of reads that are not
 influenza.
 

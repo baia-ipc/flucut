@@ -135,7 +135,7 @@ static void test_categories(const scheme_t *sc) {
   for (size_t k = 0; k < TRIMMER_MAX_OUTPUTS; k++)
     strbuf_init(out + k);
   counter_t *counts = counter_new(sc, &fa);
-  /* a full template, then an internally primed one: both in the only
+  /* a 5' terminal read, then an internally primed one: both in the only
      output, each with the tag of its category */
   snprintf(read, sizeof(read), "%s%s%s", uni12, interior, rc13);
   one_record(&batch, "whole", read);

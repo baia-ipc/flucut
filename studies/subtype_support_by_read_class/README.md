@@ -1,6 +1,6 @@
 # Subtype support by read class
 
-flucut writes the reads of a sample by read class (full templates,
+flucut writes the reads of a sample by read class (5' terminal reads,
 internally primed, internal deletions, other; `--by-category`). When
 the subtype of a sample is in doubt - two methods or two reference sets
 name it differently - the classes can be looked at one by one, as the

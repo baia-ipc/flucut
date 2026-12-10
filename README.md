@@ -166,7 +166,7 @@ file written by MinKNOW appears, flucut is stopped)
 - here is the list of files:
   | file | reads |
   |---|---|
-  | `<name>.full.fastq.gz` | full templates: the amplicon started at a segment end, and its 3' end was not internally primed |
+  | `<name>.full.fastq.gz` | 5' terminal reads: the amplicon started at a segment end, and its 3' end was not internally primed; the read may end before its 3' end |
   | `<name>.internal_5p.fastq.gz` | internally primed at the 5' end: the amplicon started inside the segment |
   | `<name>.internal_3p.fastq.gz` | internally primed at the 3' end only: a primer annealed inside the segment at the far end of the amplicon |
   | `<name>.deletion.fastq.gz` | internal deletions: the two ends of a segment joined |

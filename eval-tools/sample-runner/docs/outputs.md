@@ -56,7 +56,7 @@ The consensus of two IRMA runs of the sample are aligned segment by
 segment, and every column is read from the amended consensus of both.
 Pairs: `trimming` (raw reads against flucut's reads, compared here) and,
 when the dataset gives it, `deletion_reads` (flucut's reads against its
-full templates only, the positions taken from the comparison the
+5' terminal reads only, the positions taken from the comparison the
 dataset names).
 
 | file | content |

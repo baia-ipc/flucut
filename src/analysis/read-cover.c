@@ -122,8 +122,8 @@ static void locate_by_left(const amplicon_t *a, const reference_hit_t *lp,
    of the reference. With no 5' primer it is a fragment of unknown origin
    (grey); with a 5' primer whose probe did not map (a noisy read start),
    the 5' origin is inferred from where the 5' end falls: within a window
-   of the segment terminus is a full-length (terminal) amplicon, deeper
-   is internal priming */
+   of the segment terminus is a 5' terminal read, deeper is internal
+   priming */
 static void locate_by_right(const amplicon_t *a, const reference_hit_t *rp,
     long span, read_cover_t *c) {
   c->ref = rp->ref_index;

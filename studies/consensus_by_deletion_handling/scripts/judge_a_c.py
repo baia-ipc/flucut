@@ -6,7 +6,7 @@ Usage:
   judge_a_c.py
 After collect_tables.py (results/tables/differences_{b,c,d}.tsv).
 
-B (full templates only) and D (all reads but the deletion reads) contain
+B (5' terminal reads only) and D (all reads but the deletion reads) contain
 no read of a DI genome, so they sample the full genomes directly. Each
 difference between A and C (class base changed, junction misalignment in
 A, mixed-base call changed or DI genome assembled; not those explained by

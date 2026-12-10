@@ -126,8 +126,8 @@ CT_OF_COVER = {"terminal+": CT_FULL, "terminal-": CT_FULL,
 
 # in the report
 FLUCUT_LABELS = {
-    "terminal+": "full template, plus strand",
-    "terminal-": "full template, minus strand",
+    "terminal+": "5′ terminal, plus strand",
+    "terminal-": "5′ terminal, minus strand",
     "internal_5p+": "internally primed at the 5′ end, plus strand",
     "internal_5p-": "internally primed at the 5′ end, minus strand",
     "internal_3p+": "internally primed at the 3′ end, plus strand",

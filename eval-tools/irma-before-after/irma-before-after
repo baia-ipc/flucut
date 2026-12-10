@@ -8,7 +8,7 @@ mapping) each IRMA run assembled, the depth and the consensus of each
 segment, and how the consensus after flucut differs from the one before.
 
 correct: the consensus of an IRMA run corrected column by column from
-the full-template reads, where reads with an internal deletion outvote
+the 5' terminal reads, where reads with an internal deletion outvote
 them (see docs/correction.md).
 
 Usage:
@@ -31,7 +31,7 @@ Options:
     -f --flucut-reads <fq> correct: the reads flucut wrote, to count the
                            reads it placed on no segment among those
                            IRMA aligns across a gap.
-    --min-full <n>         correct: full-template reads needed to decide
+    --min-full <n>         correct: 5' terminal reads needed to decide
                            a column [default: 30].
     --dry-run              correct: write the table of the columns
                            changed and flagged, not the consensus.

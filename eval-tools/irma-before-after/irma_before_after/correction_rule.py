@@ -10,7 +10,8 @@ G, T, deletions, and the insertions after the column):
   di    the reads with an internal deletion (by the mapping: at least
         --min-deletion bases of the reference missing in the amplicon),
         whole or as flanks
-  full  the full templates (a primer at the 5' end, at the terminus)
+  full  the 5' terminal reads (a primer at the 5' end, at the terminus;
+        the 3' end may be missing)
   rest  the other reads (internal priming, fragments, ...)
 
 The class of each read is given by the caller (correct.py takes it from
@@ -22,27 +23,27 @@ one, an insertion where at least INS_T carry it (the thresholds of
 IRMA's FLU-minion module: Nanopore reads often lack a base in a
 homopolymer, and a simple majority of deletions there is not a
 deletion), otherwise its majority base. The DI reads are judged against
-the full templates.
+the 5' terminal reads.
 
 Only the DI region is decided, where a flank can be: from the segment
 start to the last junction start, and from the first junction end to
 the segment end. A junction is a place where at least MIN_CUTS flanks
 end (or start) at a cut, within CUT_BIN columns.
 
-  - the DI reads and the full templates have the same majority: IRMA's
+  - the DI reads and the 5' terminal reads have the same majority: IRMA's
     call is kept (the DI reads only add depth);
-  - they differ and at least `min_full` full templates cover the column:
-    the call of the full templates, below IRMA's 50 reads if need be; a
-    mixed-base code only from MIN_CODE full templates (IRMA's own
+  - they differ and at least `min_full` 5' terminal reads cover the column:
+    the call of the 5' terminal reads, below IRMA's 50 reads if need be; a
+    mixed-base code only from MIN_CODE 5' terminal reads (IRMA's own
     threshold), for the bases at MIN_AMBIG or more, and only where their
     majority is not IRMA's base (IRMA writes a code only for the
     variants it calls; none is added to its base);
-  - they differ and fewer full templates cover it: IRMA's call (that of
+  - they differ and fewer 5' terminal reads cover it: IRMA's call (that of
     the DI reads) is kept, and the column is flagged as resting on the
     DI reads: their base is still the most likely one, so it is not N (a
     column IRMA already masked with N is left as it is).
 
-An insertion is decided the same way: one the full templates call and
+An insertion is decided the same way: one the 5' terminal reads call and
 the DI reads do not is added; a column they call a deletion is removed.
 """
 
@@ -51,8 +52,8 @@ from collections import Counter
 
 import numpy as np
 
-MIN_FULL = 30    # full templates for a majority call (see docs)
-# full templates for a mixed-base code (IRMA's MIN_CONS_SUPPORT)
+MIN_FULL = 30    # 5' terminal reads for a majority call (see docs)
+# 5' terminal reads for a mixed-base code (IRMA's MIN_CONS_SUPPORT)
 MIN_CODE = 50
 MIN_AMBIG = 0.20
 MIN_CUTS = 20    # flank ends at a junction

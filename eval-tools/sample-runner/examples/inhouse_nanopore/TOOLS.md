@@ -186,7 +186,7 @@ described above, with these differences.
   (`82e65ad662ac6a1dc79e0c30afa36dd4ee93f443`), exported and built the
   same way into `.tools/flucut-82e65ad/`. Its trimming is the same as
   that of `21ed02a`; its reports add numbers such as the median depth of
-  the full templates of each segment. The stored flucut output of each
+  the 5' terminal reads of each segment. The stored flucut output of each
   sample was written with it (same command as above), kept only where the
   trimmed reads and read counts were the same as those of `21ed02a`; the
   run reports (`flucut-batches`) use it too. IRMA was not run again.

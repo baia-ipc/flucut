@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """The summaries of the consensus recount: how many changes survive
 without the primer-proximal deletion reads, and how often the deletion
-reads carry the alleles and haplotypes of the full templates.
+reads carry the alleles and haplotypes of the 5' terminal reads.
 
 Reads consensus_recount.tsv and haplotype_pairs.tsv of recount_reads.py
 in --out and writes there consensus_recount_summary.tsv (the outcomes by
 kind of change, at each proximal distance) and read_class_summary.tsv
 (positions and position pairs where the majority allele, or the main
-haplotype, of each class of deletion reads is that of the full
-templates; the median share of each class carrying A's base). A class
+haplotype, of each class of deletion reads is that of the 5' terminal
+reads; the median share of each class carrying A's base). A class
 is compared at a position only with at least MIN_CLASS_READS reads.
 """
 import argparse
@@ -48,13 +48,13 @@ def summarise(pos: pd.DataFrame, pairs: pd.DataFrame, dists: list[int],
            (pos["kind"] != "indel")]
   for grp, g in [("all", ok)] + list(ok.groupby("group")):
     rc.append({"what": "positions, majority of deletion reads = majority "
-               "of full templates", "set": grp, "n": len(g),
+               "of 5' terminal reads", "set": grp, "n": len(g),
                "same": int((g["deletion_majority"]
                             == g["full_majority"]).sum())})
     for label in ("deletion_distal", "deletion_proximal"):
       h = g[g[f"{label}_reads"] >= MIN_CLASS_READS]
       rc.append({"what": f"positions, majority of {label.replace('_', ' ')}"
-                 " reads = majority of full templates", "set": grp,
+                 " reads = majority of 5' terminal reads", "set": grp,
                  "n": len(h), "same": int((h[f"{label}_majority"]
                                            == h["full_majority"]).sum())})
   if len(pairs):
@@ -63,7 +63,7 @@ def summarise(pos: pd.DataFrame, pairs: pd.DataFrame, dists: list[int],
                 (pairs[f"{label}_reads"] >= MIN_CLASS_READS)]
       rc.append({"what": "position pairs, main haplotype of "
                  f"{label.replace('_', ' ')} reads = main haplotype of "
-                 "full templates", "set": "all", "n": len(h),
+                 "5' terminal reads", "set": "all", "n": len(h),
                  "same": int((h[f"{label}_top"] == h["full_top"]).sum())})
   rcdf = pd.DataFrame(rc)
   rcdf["share"] = (rcdf["same"] / rcdf["n"].replace(0, np.nan)).round(4)

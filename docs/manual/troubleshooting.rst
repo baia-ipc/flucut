@@ -74,7 +74,7 @@ Errors in the references file
    stop codon: they are coding sequences (CDS), without the untranslated
    regions (UTRs) of the segments. flucut locates a read by the sequence
    just after its 5' primer, which in a complete segment is the 5' UTR;
-   a CDS reference does not contain it, so the full-length (terminal)
+   a CDS reference does not contain it, so the 5' terminal
    reads cannot be located (they are counted as not located) and only
    the internally primed reads, whose probe falls inside the ORF, map —
    the internal-priming classification and the coverage plot are then

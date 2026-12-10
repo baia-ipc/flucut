@@ -2655,7 +2655,7 @@ the primer, so the span above is the template between the primers. At a
 terminal end whose conserved terminus is kept in the written read (the
 policy keeping the terminus, A11), the span is widened by the `k` bases of
 the terminus kept there (WIDEN, line 41), so that the depth counts the
-bases of the written read, and a full template reaches the ends of its
+bases of the written read, and a 5' terminal read reaches the ends of its
 segment. When both ends are placed, each end moves its side of the span
 out by its `k`; when one end places the span, the span begins at the probe
 and has the length of the whole kept part, which includes the terminus, so

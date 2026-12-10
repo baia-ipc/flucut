@@ -115,7 +115,7 @@ def primed_fraction_slopes(samples: pd.DataFrame, rules):
 CLASS_KEYS = ["cat_full", "cat_internal_5p", "cat_internal_3p",
               "cat_deletion", "cat_fragment", "cat_unplaced_amplicon",
               "cat_unplaced_fragment"]
-CLASS_LABELS = {"cat_full": "full template",
+CLASS_LABELS = {"cat_full": "5' terminal",
                 "cat_internal_5p": "internally primed (5′)",
                 "cat_internal_3p": "internally primed (3′)",
                 "cat_deletion": "internal deletion",

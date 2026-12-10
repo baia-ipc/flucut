@@ -75,7 +75,7 @@ are not compared: their ends and category are counted against
 read which does not map against "unmapped: <what its primers say>",
 under the side flucut takes each end for.
 
-The cover classes are flucut's on both sides: a full template and a
+The cover classes are flucut's on both sides: a 5′ terminal read and a
 read internally primed at its 5′ end (`internal_5p`) or at its 3′ end
 (`internal_3p`) with the strand, a deletion, a fragment (`no_primer`),
 and the reads placed on no segment, which have no position.

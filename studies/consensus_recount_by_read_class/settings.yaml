@@ -1,7 +1,7 @@
 # The consensus recount without the primer-proximal deletion reads.
 
-# the pair of the consensus_changes table: all reads against the full
-# templates only
+# the pair of the consensus_changes table: all reads against the 5' terminal
+# reads only
 pair: deletion_reads
 # a deletion read is primer-proximal if one of its junctions has a
 # breakpoint within this many bases of an internal priming site of its

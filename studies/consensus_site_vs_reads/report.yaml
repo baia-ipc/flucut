@@ -41,7 +41,7 @@ sections:
   - results/figures/indel_rate.png
   - results/figures/depth_by_class.png
   captions:
-    results/figures/error_against.png: Frameshifted consensus against properties of the samples. Each point is one sample, placed on the row for a readable or a frameshifted motif and, along the x axis, by the share of reads of another class, the full-template reads over the site, or the indel rate of those reads at the site; colours give the chemistry.
+    results/figures/error_against.png: Frameshifted consensus against properties of the samples. Each point is one sample, placed on the row for a readable or a frameshifted motif and, along the x axis, by the share of reads of another class, the 5' terminal reads over the site, or the indel rate of those reads at the site; colours give the chemistry.
     results/figures/indel_rate.png: Reads with an insertion or a deletion at the site and in a control window. Each point is one sample; axes are the rate at the site and the rate in a control window of the same width upstream.
     results/figures/depth_by_class.png: Depth around the site, by flucut class. Each line is one sample, drawn as depth divided by the depth upstream of the site against the bases from the site (dashed line); lines of samples with a frameshifted consensus are highlighted; one panel per read class.
 - title: flucut at the site

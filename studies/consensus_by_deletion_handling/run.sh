@@ -9,8 +9,8 @@
 #
 #   trim       flucut on each sample twice: --deletions keep --by-category
 #              (arms A, B, D) and --deletions cut (arm C)
-#   assemble   IRMA on the reads of each arm (A: all reads; B: the full
-#              templates; C: the cut reads; D: all reads but the
+#   assemble   IRMA on the reads of each arm (A: all reads; B: the 5' terminal
+#              reads; C: the cut reads; D: all reads but the
 #              deletion reads)
 #   correct    arm E: the consensus of C corrected by read class
 #              (irma-before-after correct, classes from the mapping of
@@ -22,7 +22,7 @@
 #   tables     the tables over the samples: the arms against A, A against
 #              C judged by B and D, the junction signature, reading
 #              frames, every pair of arms, arm E judged by B and D
-#   full_depth how often a majority of n full templates of B is wrong
+#   full_depth how often a majority of n 5' terminal reads of B is wrong
 #   truth      the consensus of every arm scored against the truth (only
 #              for a dataset with the resource truth_genomes)
 #   figures    the depth along the segments of each sample

@@ -35,15 +35,15 @@ sections:
     where: mixtures=10-40%,variant=di
     title: consensus errors by arm
     caption: Consensus errors of each deletion handling, by arm. Bars are the errors against the simulated genome, all and those at a deletion junction, summed over the assembled consensus sequences of the mixtures with a deletion genome.
-- title: Depth of the full templates
+- title: Depth of the 5' terminal reads
   tables:
   - results/tables/full_template_depth.tsv
   table_captions:
-    results/tables/full_template_depth.tsv: Wrong or tied majorities among columns drawn from full templates at a given depth. One row is one depth, with the columns, the draws, and the draws in which the majority is wrong or tied.
+    results/tables/full_template_depth.tsv: Wrong or tied majorities among columns drawn from 5' terminal reads at a given depth. One row is one depth, with the columns, the draws, and the draws in which the majority is wrong or tied.
   figures:
   - results/figures/full_template_depth.png
   captions:
-    results/figures/full_template_depth.png: Wrong or tied majorities among columns drawn from full templates. Each line is one group of columns (clean or mixed, with or without a homopolymer); the y axis, on a log scale, is the share of draws whose majority is not the call of arm B, against the number of full templates drawn at the column.
+    results/figures/full_template_depth.png: Wrong or tied majorities among columns drawn from 5' terminal reads. Each line is one group of columns (clean or mixed, with or without a homopolymer); the y axis, on a log scale, is the share of draws whose majority is not the call of arm B, against the number of 5' terminal reads drawn at the column.
 - title: Consensus differences between arms
   tables:
   - results/tables/samples_b.tsv

@@ -9,7 +9,7 @@ run is along each segment, how far each consensus covers its segment,
 and what changed in the consensus after flucut.
 
 It also corrects a consensus: where reads with an internal deletion
-outvote the full templates at a column, the full templates decide
+outvote the 5' terminal reads at a column, the 5' terminal reads decide
 ([consensus correction](docs/correction.md)).
 
 ## Install

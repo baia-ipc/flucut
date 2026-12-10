@@ -161,7 +161,7 @@ static void segment_cell(html_writer_t *w, const qc_summary_t *qc, int s,
             q->status == QC_SEGMENT_COMPLETE ? "ok" :
             q->status == QC_SEGMENT_PARTIAL ? "warn" : "bad");
   html_attr(w, "title", "%s: %s at \xe2\x89\xa5%d\xc3\x97, median depth "
-            "%s\xc3\x97 (of full templates %s\xc3\x97)", segments_gene(s),
+            "%s\xc3\x97 (of 5' terminal reads %s\xc3\x97)", segments_gene(s),
             fraction_percent_text(q->well_covered).s, QC_MIN_DEPTH,
             html_num(q->median_depth).s, html_num(q->median_full_depth).s);
   /* (rounded down: 100 only for the whole segment; a little more, as
@@ -213,7 +213,7 @@ static void origin_cell(html_writer_t *w, const counter_reads_t *s) {
   static const char *const cls[READ_N_CATEGORIES] = {
     "c-full", "c-int", "c-int3", "c-del", "c-frag", "c-unpa", "c-unpf"};
   static const char *const name[READ_N_CATEGORIES] = {
-    "full template", "5' internally primed",
+    "5' terminal", "5' internally primed",
     "3' internally primed", "internal deletion", "fragment",
     "unplaced amplicon", "unplaced fragment"};
   char all[250];
@@ -409,7 +409,7 @@ static void write_table(html_writer_t *w, const report_t *r) {
            html_num(QC_FEW_READS).s);
   markup_swatch(w, "t-na", na);
   html_text(w, "Reads by origin: ");
-  markup_swatch(w, "c-full", "full template");
+  markup_swatch(w, "c-full", "5' terminal");
   markup_swatch(w, "c-int", "5' internally primed");
   markup_swatch(w, "c-int3", "3' internally primed");
   markup_swatch(w, "c-del", "internal deletion");

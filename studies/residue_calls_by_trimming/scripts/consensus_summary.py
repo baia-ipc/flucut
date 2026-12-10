@@ -20,7 +20,7 @@ from sample_runner.consensus_tables import (  # noqa: F401
 
 PAIRS = ["trimming", "deletion_reads"]
 PAIR_TEXT = {"trimming": "raw reads against the reads of flucut",
-             "deletion_reads": "all reads against the full templates only"}
+             "deletion_reads": "all reads against the 5' terminal reads only"}
 
 
 def read_sample_tables(samples, rows, name):
@@ -57,7 +57,7 @@ def provenance(changes, segments, markers_table, reference_set,
       ("marker table", f"metadata/markers.yaml of the repository at "
                        f"{commit} ({len(markers_table)} markers)"),
       ("that repository now at", head),
-      ("full templates from", "the irma_full_templates_dir of the dataset"),
+      ("5' terminal reads from", "the irma_full_templates_dir of the dataset"),
       ("IRMA thresholds", "MIN_CONS_SUPPORT 50, MIN_AMBIG 0.20 "
                           "(module FLU-minion)"),
       ("reference set", reference_set),

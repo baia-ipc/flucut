@@ -34,7 +34,7 @@ static void write_numbers(html_writer_t *w, const qc_segment_t *q) {
   snprintf(name, sizeof(name), "at \xe2\x89\xa5%d\xc3\x97", QC_MIN_DEPTH);
   markup_open(w, "dl", "kv");
   number(w, "median depth", depth);
-  number(w, "of full templates", full);
+  number(w, "of 5' terminal reads", full);
   number(w, name, fraction_percent_text(q->well_covered).s);
   number(w, "covered", fraction_percent_text(q->covered).s);
   markup_textf(w, "div", "kh", "share of the depth");
@@ -286,7 +286,7 @@ static void write_across_table(html_writer_t *w, const report_t *r,
   markup_open(w, "div", "scroll");
   markup_open(w, "table", "samples across");
   const char *const cells[] = {"sample", "state", "subtype",
-      "median depth", "of full templates", well, "covered", "int. primed",
+      "median depth", "of 5' terminal reads", well, "covered", "int. primed",
       "int. deletions", "complete amplicons", "short",
       segment == CLEAVAGE_SEGMENT ? "cleavage site" : NULL,
       markers_on_segment(segment) ? "markers" : NULL};
@@ -297,7 +297,7 @@ static void write_across_table(html_writer_t *w, const report_t *r,
   html_close(w);
   if (r->dashboard)
     markup_details_start(w, "how to read the table");
-  markup_note(w, "of full templates: the median depth counting only the "
+  markup_note(w, "of 5' terminal reads: the median depth counting only the "
               "reads whose amplicon started at a segment end and was not "
               "internally primed at its 3' end. "
               "%s: share of the %s positions at a depth of %d or more; "
@@ -313,7 +313,7 @@ static void write_across_table(html_writer_t *w, const report_t *r,
                 "deserves a look (see the sample below).");
   if (segment == CLEAVAGE_SEGMENT)
     markup_note(w, "cleavage site: the residues before the fusion peptide "
-                "as the full templates carry them, read from the reads "
+                "as the 5' terminal reads carry them, read from the reads "
                 "and not from an assembly; the badge says how far they "
                 "can be trusted (see the sample below).");
   if (r->dashboard)

@@ -7,7 +7,7 @@ tiles:
 - label: deletion reads with a junction near a primer (10 b)
   table: results/consensus_recount.tsv
   value: sum:proximal_deletion_reads_10
-- label: positions where deletion reads and full templates agree
+- label: positions where deletion reads and 5' terminal reads agree
   table: results/read_class_summary.tsv
   value: first:share
 bar:
@@ -37,8 +37,8 @@ sections:
   - results/read_class_summary.tsv
   - results/haplotype_pairs.tsv
   table_captions:
-    results/read_class_summary.tsv: Agreement of the majority allele of the deletion reads with that of the full templates. One row is one comparison and set of positions, with the positions and the number and share that agree.
-    results/haplotype_pairs.tsv: Main two-position haplotype of each read class. One row is one pair of changed positions of a segment, with the reads, the top haplotype and its share for the full templates and the deletion reads.
+    results/read_class_summary.tsv: Agreement of the majority allele of the deletion reads with that of the 5' terminal reads. One row is one comparison and set of positions, with the positions and the number and share that agree.
+    results/haplotype_pairs.tsv: Main two-position haplotype of each read class. One row is one pair of changed positions of a segment, with the reads, the top haplotype and its share for the 5' terminal reads and the deletion reads.
   plots:
   - table: results/read_class_summary.tsv
     x: what
@@ -46,5 +46,5 @@ sections:
     - n
     - same
     where: set=all
-    title: positions where the deletion reads agree with the full templates
-    caption: Agreement of the deletion reads with the full templates. Each pair of bars is one comparison; the bars are the positions compared and those at which the majority allele of the deletion reads (all, distal or proximal) equals that of the full templates.
+    title: positions where the deletion reads agree with the 5' terminal reads
+    caption: Agreement of the deletion reads with the 5' terminal reads. Each pair of bars is one comparison; the bars are the positions compared and those at which the majority allele of the deletion reads (all, distal or proximal) equals that of the 5' terminal reads.

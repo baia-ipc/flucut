@@ -254,7 +254,7 @@ static size_t piece_bounds(const amplicon_t *a, long cut, long *bounds) {
    platforms, because what reaches the site differs:
 
    - reads of whole amplicons (Nanopore) reach the site only when they
-     are full templates, as the internally primed ones begin just after
+     are 5' terminal reads, as the internally primed ones begin just after
      it and the genomes with an internal deletion have removed it; they
      are located on a reference, so only those on an HA reference of
      the sample are searched, each with the anchor of the HA reference

@@ -105,7 +105,7 @@ class Sample:
         self.site_dir = row.get("site_dir") or f"{self.base}/site"
         self.consensus_dir = row.get("consensus_dir") or \
             f"{self.base}/consensus"
-        # optional: IRMA on the full templates only, and the positions
+        # optional: IRMA on the 5' terminal reads only, and the positions
         # where it differs from IRMA on flucut's reads, compared elsewhere
         self.irma_full = row.get("irma_full_templates_dir", "")
         self.full_differences = row.get("full_templates_differences_path",
@@ -130,8 +130,8 @@ class Sample:
     def consensus_pairs(self) -> str:
         """The pairs of IRMA runs compared over all segments: trimming (raw
         reads against the reads of flucut), compared here, and, where the
-        dataset gives them, deletion_reads (flucut's reads against its full
-        templates only), whose changed positions are taken from the
+        dataset gives them, deletion_reads (flucut's reads against its 5' terminal
+        reads only), whose changed positions are taken from the
         comparison the dataset names."""
         pairs = [f"trimming={self.irma_raw},{self.irma_flucut}"]
         if self.irma_full and os.path.isdir(self.irma_full) and \

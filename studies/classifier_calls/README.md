@@ -94,7 +94,7 @@ is its segment number; a segment IRMA did not assemble has no file.
 
 `settings.yaml` (the default) compares raw reads with flucut-trimmed
 reads; `settings/trimming_and_full_templates.yaml` adds the pair of all
-reads against the full templates only.
+reads against the 5' terminal reads only.
 
 ```yaml
 pairs:

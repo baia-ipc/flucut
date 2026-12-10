@@ -171,7 +171,7 @@ Options
 
 ``--by-category``
    Write the reads of each input to seven files, one for each category of
-   reads, instead of ``<name>.fastq.gz``: full templates, internally
+   reads, instead of ``<name>.fastq.gz``: 5' terminal reads, internally
    primed at the 5' end, internally primed at the 3' end only, internal
    deletions, fragments (no 5' primer), complete amplicons the
    references place on no segment, and the other reads placed on no

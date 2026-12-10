@@ -13,16 +13,16 @@ most --max-differences of their bases. Within a sample and reference,
 clean junctions of at least --min-gap bases whose two ends are both
 within --tolerance bases of a more frequent one are one junction (the
 most frequent gives the coordinates). Its carriers are its reads; the
-reads spanning it are the full templates over its left end (flucut's
+reads spanning it are the 5' terminal reads over its left end (flucut's
 depth of terminal reads there, which counts the carriers flucut wrote as
-full templates) and its carriers that flucut wrote as deletion reads.
+5' terminal reads) and its carriers that flucut wrote as deletion reads.
 
 Outputs:
   <out>.gaps.tsv       segment, gap class, reads searched, of which clean
                        (pooled over the samples)
   <out>.junctions.tsv  sample, reference, segment, left_to, right_from
                        (the bases [left_to, right_from) are missing, 0-based),
-                       gap, carriers, carriers written as full templates,
+                       gap, carriers, carriers written as 5' terminal reads,
                        as deletion reads, spanning reads, share of the
                        spanning reads that carry it; junctions with at least
                        --min-carriers reads

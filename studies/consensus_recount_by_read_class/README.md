@@ -4,16 +4,16 @@ Leaving the reads with an internal deletion out of an assembly changes
 its consensus at some positions. This evaluation asks how much of that
 change is carried by the deletion reads that look most like
 amplification artefacts, those whose junction lies near a primer, and
-whether the deletion reads carry the alleles of the full templates:
+whether the deletion reads carry the alleles of the 5' terminal reads:
 
 - **Recount.** At each position where the consensus of all reads (A)
-  differs from that of the full templates only (B), the reads of A are
+  differs from that of the 5' terminal reads only (B), the reads of A are
   counted again from IRMA's own alignment, without the deletion reads
   with a primer-proximal junction, and called with IRMA's rules. The
   change *survives* if the recount still gives A's call, and is *undone*
   if it gives B's.
 - **Alleles by read class.** At each position, the majority allele of
-  the full templates against that of the deletion reads, split into
+  the 5' terminal reads against that of the deletion reads, split into
   those with a primer-proximal junction and the others; for pairs of
   changed positions of a segment at most 500 bases apart, the main
   two-position haplotype of each class.
@@ -46,7 +46,7 @@ distances and IRMA's thresholds.
 |---|---|
 | `sample` | required |
 | `irma_uncut_dir` | IRMA on all the trimmed reads with the deletion reads left whole (A), with its alignments and `tables/<segment>-variants.txt`. The default arm cuts those reads at the junction, which empties the class this evaluation counts |
-| `irma_full_templates_dir` | IRMA on the full templates only (B) |
+| `irma_full_templates_dir` | IRMA on the 5' terminal reads only (B) |
 | `flucut_classes_dir` | the same reads written by flucut by class (`--by-category`), with one `*.deletion.fastq.gz` |
 
 Resources:
@@ -81,7 +81,7 @@ alignment, not a new assembly: the remaining reads are not realigned.
 | `consensus_recount.tsv` | one row per changed position: the recount, the calls without the primer-proximal deletion reads at each proximal distance, the outcome, and the alleles of each read class |
 | `consensus_recount_summary.tsv` | the outcomes by kind of change, at each proximal distance |
 | `haplotype_pairs.tsv` | the main two-position haplotype of each read class, for pairs of changed positions |
-| `read_class_summary.tsv` | positions and pairs where each class of deletion reads has the majority allele or haplotype of the full templates; the median share of each class carrying A's base |
+| `read_class_summary.tsv` | positions and pairs where each class of deletion reads has the majority allele or haplotype of the 5' terminal reads; the median share of each class carrying A's base |
 
 ## Scripts
 

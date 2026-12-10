@@ -18,7 +18,7 @@
 /* the bands of the plot: the classes of the reads (COVER_*) gathered in
    the categories of the output (the strands together), in the order in
    which they are stacked, from the bottom: the reads which cover the
-   whole segment evenly first (fragments, full templates), so that
+   whole segment evenly first (fragments, 5' terminal reads), so that
    their bands are flat and the step of the internally primed reads above
    them is seen at its site (at the 5' end, then at the 3' end); the
    reads with an internal deletion, which cover the two ends only, on
@@ -31,7 +31,7 @@ static const int band_of_cover[COVER_N_CATEGORIES] = {
 static const char *const band_class[N_BANDS] = {
   "c-frag", "c-full", "c-int", "c-int3", "c-del"};
 static const char *const band_label[N_BANDS] = {
-  "fragment", "full template", "5' internally primed",
+  "fragment", "5' terminal", "5' internally primed",
   "3' internally primed", "internal deletion"};
 
 void plots_coverage_legend(html_writer_t *w, size_t min_depth) {

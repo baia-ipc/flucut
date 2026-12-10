@@ -8,7 +8,7 @@ classifier's report, where the classes of the reads are explained.
 - *Subtypes*: the one each run assembled (its HA and NA with most
   reads) and the one of the mapping.
 - *Reads assembled by IRMA*: for each class of read (by the mapping:
-  full template, internally primed, internal deletion, other, several
+  5' terminal, internally primed, internal deletion, other, several
   amplicons, not mapped), the share each run assembled. A read is
   assembled if it is in a BAM file of the run; a read flucut split
   counts if any of its parts is. Below: the share of the reads

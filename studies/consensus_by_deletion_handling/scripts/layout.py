@@ -23,7 +23,7 @@ The output directory (the environment variable OUT, set by run.sh) holds:
 The arms:
 
   A  all reads, the deletion reads whole
-  B  the full templates only
+  B  the 5' terminal reads only
   C  all reads, the deletion reads cut at their junctions
   D  all reads except the deletion reads
   E  the consensus of C corrected by read class (irma-before-after correct)
@@ -40,7 +40,7 @@ import re
 
 ARMS = {
   "b": {"left_out": ("deletion", "internal", "other"),
-        "reads": "full templates only"},
+        "reads": "5' terminal reads only"},
   "c": {"left_out": ("deletion",),
         "reads": "all reads, deletion reads cut at their junctions"},
   "d": {"left_out": ("deletion",),

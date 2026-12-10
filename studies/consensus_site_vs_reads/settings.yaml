@@ -28,7 +28,7 @@ arms:
     description: IRMA on all the reads flucut wrote
   - name: B
     directory: irma_full_templates_dir
-    description: IRMA on the full templates only
+    description: IRMA on the 5' terminal reads only
 
 reads:
   # the classes flucut writes, as its file names spell them

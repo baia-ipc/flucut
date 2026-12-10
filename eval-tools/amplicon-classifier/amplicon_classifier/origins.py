@@ -4,7 +4,7 @@ and what the depth by origin says about a segment."""
 import numpy as np
 
 # (key, label), in the order of stacking of the coverage plots
-ORIGINS = [("oth", "other"), ("full", "full template"),
+ORIGINS = [("oth", "other"), ("full", "5′ terminal"),
            ("int", "internally primed"), ("del", "internal deletion")]
 ORIGIN_LABELS = dict(ORIGINS)
 # the cover classes: the bands of the coverage, flucut's (the category

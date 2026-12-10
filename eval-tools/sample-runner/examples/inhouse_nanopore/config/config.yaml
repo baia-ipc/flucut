@@ -17,7 +17,7 @@ flucut_commit: 21ed02acf7430a837e50d564c1028be907af561f
 posthoc: .tools/flucut-21ed02a/posthoc/flucut-posthoc
 # flucut of the reports: commit 82e65ad, built the same way; its trimming
 # is the same as that of 21ed02a, its reports have more numbers (e.g. the
-# median depth of the full templates). The stored flucut reports of the
+# median depth of the 5' terminal reads). The stored flucut reports of the
 # samples were written with it; scripts/flucut_batches.py uses it.
 flucut_reports: .tools/flucut-82e65ad/bin/flucut
 flucut_reports_commit: 82e65ad662ac6a1dc79e0c30afa36dd4ee93f443
@@ -39,7 +39,7 @@ h5_reference_name: QB222559.1
 # The genome-wide comparison of the consensus sequences
 # (scripts/consensus_changes.py). The markers are flucut's own table,
 # metadata/markers.yaml of this repository at this commit; the second
-# consensus pair (all reads against the full templates only) comes from
+# consensus pair (all reads against the 5' terminal reads only) comes from
 # the companion study of the deletion reads, which is only read.
 markers_repository: /home/baia/prj/flucut/code
 markers_commit: f08cebf34e2ed0e472d0a97d8e44166c6888e2e9

@@ -17,7 +17,7 @@ from outcomes import CLASS_COLOURS
 from report_figures import INK, plt, save_png
 from report_html import chip, esc, figure
 
-ORIGINS = [("terminal", "full", "full template"),
+ORIGINS = [("terminal", "full", "5' terminal"),
            ("internal_5p", "internal_5p", "internally primed (5')"),
            ("internal_3p", "internal_3p", "internally primed (3')"),
            ("deletion", "deletion", "internal deletion"),

@@ -1,5 +1,5 @@
 # Two pairs: raw reads against flucut-trimmed reads, and all the reads
-# flucut writes against its full templates only (the reads of genomes
+# flucut writes against its 5' terminal reads only (the reads of genomes
 # with an internal deletion, and the other classes, left out).
 pairs:
   - name: trim
@@ -9,7 +9,7 @@ pairs:
       - {name: flucut, column: irma_dir}
     changes_pair: trimming
   - name: dip
-    title: all reads against full templates only
+    title: all reads against 5' terminal reads only
     arms:
       - {name: all_reads, column: irma_dir}
       - {name: full_only, column: irma_full_templates_dir}

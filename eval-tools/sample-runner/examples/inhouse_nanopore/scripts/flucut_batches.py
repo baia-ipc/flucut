@@ -6,7 +6,7 @@ least two of them, to get the combined report and dashboard of the run
 (flucut_reports in the settings), with the same settings as for each
 sample. Only the reports are kept: the trimmed reads (the same as those
 of each sample) are removed. A run whose batch is finished with that
-flucut (its summary has the median depth of the full templates) is not
+flucut (its summary has the median depth of the 5' terminal reads) is not
 run again.
 
 Usage:

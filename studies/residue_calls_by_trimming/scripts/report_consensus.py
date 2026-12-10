@@ -10,7 +10,7 @@ from report_html import card, details, figure, table, tiles
 PAIRS = [("trimming", "Trimming", "IRMA on the raw reads against IRMA on "
           "the reads of flucut, both on all eight segments"),
          ("deletion_reads", "Deletion reads", "IRMA on all the reads of "
-          "flucut against IRMA on its full templates only "
+          "flucut against IRMA on its 5' terminal reads only "
           "(consensus_by_deletion_handling, the arms with and without "
           "the deletion reads)")]
 MARKER_COLUMNS = ["marker", "read_in_both", "read_only_after",

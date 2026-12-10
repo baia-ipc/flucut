@@ -67,7 +67,7 @@ class ReadClasses:
     (<read>_<k>, the k-th amplicon of the read), a flank of a read flucut
     cut at its junction (<read>_j<k>). A read written whole that holds
     several amplicons takes the class of its amplicon on that segment
-    (a full template joined to a short fragment is a full template
+    (a 5' terminal read joined to a short fragment is a 5' terminal read
     there); with none or several there, it is "rest"."""
 
     def __init__(self, reads_table: str, genes: dict[str, str]):
@@ -118,13 +118,13 @@ def _amended_at(plain: str, amended: str) -> dict[int, str]:
 def _reason(row: dict, min_full: int) -> str:
     di, full = row["majority_di"] or "none", row["majority_full"] or "none"
     if row["decision"] == "changed":
-        return (f"DI reads call {di}, full templates {full}; "
-                f"{row['full_depth']} full templates (>= {min_full})")
+        return (f"DI reads call {di}, 5' terminal reads {full}; "
+                f"{row['full_depth']} 5' terminal reads (>= {min_full})")
     if row["decision"] == "insertion changed":
-        return (f"full templates insert {row['corrected'][1:]}, DI reads "
+        return (f"5' terminal reads insert {row['corrected'][1:]}, DI reads "
                 f"{row['consensus'][1:] or 'nothing'}")
-    return (f"DI reads call {di}, full templates {full}; only "
-            f"{row['full_depth']} full templates (< {min_full}): the "
+    return (f"DI reads call {di}, 5' terminal reads {full}; only "
+            f"{row['full_depth']} 5' terminal reads (< {min_full}): the "
             f"consensus rests on DI reads")
 
 

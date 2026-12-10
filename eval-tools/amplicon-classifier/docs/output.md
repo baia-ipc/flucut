@@ -10,7 +10,7 @@ terms in "Terms used in this page", at its end.
 Conventions:
 
 - **measured** is what the mapping shows.
-- Read origins have the colours of the report of flucut: full template
+- Read origins have the colours of the report of flucut: 5′ terminal
   (blue), internally primed (magenta), internal deletion (violet),
   other (grey).
 - Every percentage names what it is a share of. `0.0%` and `100.0%`
@@ -82,7 +82,7 @@ from the mapping and taken in flucut's order (the first that applies):
 | `deletion` | at least `--min-deletion` bases of the reference missing | internal deletion |
 | `internal_5p` | a Uni12-side primer at the 5′ end, inside the segment | internally primed |
 | `internal_3p` | a primer at the 3′ end (Uni13-side, or Uni12-side on the other strand), inside the segment; the 5′ end not | internally primed |
-| `full` | a Uni12-side primer at the 5′ end, at the terminus | full template |
+| `full` | a Uni12-side primer at the 5′ end, at the terminus; the 3′ end may be missing | 5′ terminal |
 | `fragment` | mapped, without a 5′ primer | other |
 | `undetermined` | mapped, but the end that decides the category is undetermined (see [How it works](method.md)) | other |
 | `unplaced_amplicon` | not mapped: a primer at both ends, the length of one segment | other |
