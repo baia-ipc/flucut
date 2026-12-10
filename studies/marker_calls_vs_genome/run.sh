@@ -22,13 +22,21 @@
 # The dataset gives sample, genome, genome_path, factor, series, pairs,
 # read_length, reads_1, expected_subtype_ha and expected_subtype_na, and
 # optionally reads_2, flucut_options, minor_genome, minor_genome_path,
-# minor_subtype and minor_fraction.
+# minor_subtype and minor_fraction, and flucut_dir: the output of an
+# earlier flucut run of the sample (with its flucut_summary.json), which
+# `run` links instead of running flucut again.
 
 source "$(dirname "$0")/../lib/study.sh"
 STEPS=(truth positions run compare summary)
 
+# whether some sample has no earlier flucut run, so that flucut must run
+needs_flucut() {
+  dataset_samples sample flucut_dir |
+    awk -F'\t' '$2 == "" { found = 1 } END { exit !found }'
+}
+
 study_requirements() {
-  require_flucut
+  ! needs_flucut || require_flucut
   dataset_require sample,genome,genome_path,factor,series,pairs,read_length,\
 reads_1,expected_subtype_ha,expected_subtype_na
 }
@@ -59,12 +67,18 @@ step_positions() {
 }
 
 run_one() {
-  local sample=$1 reads_1 reads_2 extra
-  IFS=$'\t' read -r _ reads_1 reads_2 extra < <(awk -F'\t' -v s="$sample" \
-    '$1 == s' "$OUT/work/samples.tsv")
+  local sample=$1 reads_1 reads_2 extra earlier
+  IFS=$'\t' read -r _ reads_1 reads_2 extra earlier < <(
+    awk -F'\t' -v s="$sample" '$1 == s' "$OUT/work/samples.tsv")
   [ "$reads_2" != - ] || reads_2=
   [ "$extra" != - ] || extra=
   local out=$OUT/work/flucut/$sample
+  if [ -n "$earlier" ] && [ "$earlier" != - ]; then
+    rm -rf "$out"
+    mkdir -p "$(dirname "$out")"
+    ln -s "$earlier" "$out"
+    return
+  fi
   rm -rf "$out"
   mkdir -p "$out"
   # shellcheck disable=SC2086
@@ -76,18 +90,39 @@ run_one() {
 export -f run_one
 
 step_run() {
-  dataset_samples sample,reads_1 reads_2,flucut_options |
-    awk -F'\t' -v OFS='\t' '{ NF = 4; for (i = 1; i <= 4; i++)
+  dataset_samples sample,reads_1 reads_2,flucut_options,flucut_dir |
+    awk -F'\t' -v OFS='\t' '{ NF = 5; for (i = 1; i <= 5; i++)
                                if ($i == "") $i = "-"; print }' \
     > "$OUT/work/samples.tsv"
   cut -f1 "$OUT/work/samples.tsv" |
     xargs -P "$JOBS" -L 1 bash -c 'run_one "$@"' _
   {
     echo -e "item\tvalue"
-    echo -e "program\t$FLUCUT"
-    echo -e "version\t$("$FLUCUT" -V 2>&1 | head -n 1)"
-    echo -e "sha256\t$(sha256sum < "$FLUCUT" | cut -d' ' -f1)"
+    if needs_flucut; then
+      echo -e "program\t$FLUCUT"
+      echo -e "version\t$("$FLUCUT" -V 2>&1 | head -n 1)"
+      echo -e "sha256\t$(sha256sum < "$FLUCUT" | cut -d' ' -f1)"
+    fi
+    earlier_runs_build
   } > "$OUT/results/flucut_build.tsv"
+}
+
+# the program and version the earlier runs (the linked ones) name in
+# their summaries
+earlier_runs_build() {
+  "$PYTHON" - "$OUT/work/flucut" <<'PY'
+import glob, json, os, sys
+found = set()
+for path in glob.glob(sys.argv[1] + "/**/flucut_summary.json",
+                      recursive=True):
+  if not os.path.islink(os.path.dirname(path)):
+    continue
+  d = json.load(open(path))
+  found.add((d.get("command", "").split(" ")[0], d.get("version", "")))
+for program, version in sorted(found):
+  print("earlier_run_program\t" + program)
+  print("earlier_run_version\tflucut " + version)
+PY
 }
 
 step_compare() {

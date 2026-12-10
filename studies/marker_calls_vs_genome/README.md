@@ -43,14 +43,18 @@ The dataset needs the columns `sample`, `genome`, `genome_path` (the FASTA
 of the eight segments), `factor` (base, depth, read_length or mixture),
 `series` (yes for the genomes of the depth and read length series), `pairs`,
 `read_length`, `reads_1`, `expected_subtype_ha`, `expected_subtype_na`,
-and optionally `reads_2`, `flucut_options` and, for a mixture,
+and optionally `reads_2`, `flucut_options`, `flucut_dir` (an earlier flucut run of the sample, with its
+`flucut_summary.json`, which `run` links instead of running flucut) and, for
+a mixture,
 `minor_genome`, `minor_genome_path`, `minor_subtype`, `minor_fraction`.
 `settings.yaml` gives the number of pairs and the read length of the base
 samples. The datasets of this evaluation are
-`code/datasets/simulated_illumina_influenza_a/`, `..._b/` and
+`code/datasets/simulated_illumina_influenza_a/`, `..._b/`,
 `simulated_illumina_circulating_strains/` (three genomes of 2025; a second
 sheet of it runs flucut with the IRMA seed panel, `-r`, from the root of
-the data tree).
+the data tree) and `real_runs_consensus_after_flucut/` (104 Nanopore
+samples and 29 public Illumina runs, with the consensus after flucut and
+IRMA as genome).
 
 ## Results
 

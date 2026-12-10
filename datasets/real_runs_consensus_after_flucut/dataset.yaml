@@ -1,0 +1,10 @@
+name: real_runs_consensus_after_flucut
+description: >-
+  The 104 Nanopore samples of the laboratory (Nanopore-InHouse) and the 29
+  public paired Illumina runs of influenza A, each with the consensus that
+  IRMA assembled from the reads flucut trimmed as the genome of the sample,
+  and the earlier flucut run of the untrimmed reads. To compare the markers
+  flucut reads on the reads with the markers read from this consensus,
+  which is taken as the true value.
+virus: A
+samples: samples.tsv
