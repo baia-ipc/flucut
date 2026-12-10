@@ -59,7 +59,7 @@ tag      meaning
          plus strand)
 ``mr``   the same for the right end
 ``mf``   the same for the primer of ``ff``
-``ct``   with ``-r``: the category of the read: ``full``,
+``ct``   with ``-r``: the category of the read: ``terminal_5p``,
          ``internal_5p``, ``internal_3p``, ``deletion``, ``fragment``,
          ``unplaced_amplicon`` or ``unplaced_fragment`` (see
          :ref:`reads-by-category`)
@@ -96,7 +96,7 @@ are told apart:
 ===================== ===================================== ===============
 ``ct``                reads                                 in the plot
 ===================== ===================================== ===============
-``full``              5' terminal reads: the amplicon       5' terminal
+``terminal_5p``       5' terminal reads: the amplicon       5' terminal
                       started at a segment end (its 5' end  (blue)
                       carries a primer there), and its 3'
                       end was not internally primed; the
@@ -131,7 +131,7 @@ A read has one category, the first of this list that applies:
 3. ``internal_5p``: its 5' end was internally primed, whatever its 3'
    end, so a read internally primed at both ends is ``internal_5p``;
 4. ``internal_3p``: its 3' end was internally primed, its 5' end not;
-5. ``full``: its 5' end is at a segment terminus; otherwise
+5. ``terminal_5p``: its 5' end is at a segment terminus; otherwise
    ``fragment``.
 
 The single category does not hide the other end: the tags ``ol``,
@@ -149,11 +149,11 @@ locations of :doc:`internal_priming`. At the 3' end the primer is the
 Uni13-side primer, or a Uni12-side primer which annealed to the other
 strand (the ``ff`` tag). Where a read ends is not evidence: a read which
 ends inside a segment without a primer there is a broken molecule, and
-is ``full`` or ``fragment`` by its 5' end.
+is ``terminal_5p`` or ``fragment`` by its 5' end.
 
 ``fragment`` means *not shown to be a complete template*, not *short*: a
 read placed on a segment without a primer at its 5' end is a fragment
-however long it is. ``full`` needs only the 5' primer at a terminus, not
+however long it is. ``terminal_5p`` needs only the 5' primer at a terminus, not
 the 3' one: a read broken before its 3' end is still a 5' terminal read.
 
 The first five categories need a segment: the probe after a primer, or
@@ -166,8 +166,8 @@ are both the reads that are not influenza and the reads of an influenza
 too far from the references, or of a lineage they lack; flucut does not
 tell the two apart. In a sample of influenza these reads are few; in a
 sample whose reads are mostly something else they are the bulk, and
-keeping them out of ``full`` is what keeps the 5' terminal class, the
-coverage plot and ``<name>.full.fastq.gz`` free of reads that are not
+keeping them out of ``terminal_5p`` is what keeps the 5' terminal class, the
+coverage plot and ``<name>.terminal_5p.fastq.gz`` free of reads that are not
 influenza.
 
 ``--by-category`` writes the reads of each input to seven files, one for
@@ -175,7 +175,7 @@ each category, instead of ``<name>.fastq.gz``::
 
    flucut --by-category -o trimmed barcode01/
 
-   trimmed/barcode01.full.fastq.gz
+   trimmed/barcode01.terminal_5p.fastq.gz
    trimmed/barcode01.internal_5p.fastq.gz
    trimmed/barcode01.internal_3p.fastq.gz
    trimmed/barcode01.deletion.fastq.gz
@@ -236,7 +236,7 @@ and by more than a tenth of it is a deletion read even when its junction
 is not found.
 
 A shorter deletion is not seen, and stays in the category its ends give
-the read, usually ``full``: below 80 bases, a deletion of the read cannot
+the read, usually ``terminal_5p``: below 80 bases, a deletion of the read cannot
 be told from one that the sample itself has with respect to its
 reference, which all its reads carry (60 bases in the stalk of the
 neuraminidase of many avian viruses, 15 in NS1 of H5N1).
@@ -321,7 +321,7 @@ One line for each input, tab-separated, with a header:
      - with ``-r``: the left and right ends with a primer of that end, by origin (the right ends primed by a Uni12-side primer, tag ``ff``, are counted in the JSON summary); ``NA`` without references
    * - ``short_complete``
      - with ``-r``: complete amplicons shorter than 90% of their reference; ``NA`` without references
-   * - ``out_full``, ``out_internal_5p``, ``out_internal_3p``, ``out_deletion``, ``out_fragment``, ``out_unplaced_amplicon``, ``out_unplaced_fragment``
+   * - ``out_terminal_5p``, ``out_internal_5p``, ``out_internal_3p``, ``out_deletion``, ``out_fragment``, ``out_unplaced_amplicon``, ``out_unplaced_fragment``
      - with ``-r``: the reads written, by category (:ref:`reads-by-category`); their sum is ``reads_out``; ``NA`` without references
    * - ``cleavage_site``, ``cleavage_reads``, ``cleavage_support``, ``cleavage_control``, ``cleavage_multibasic``, ``cleavage_verdict``
      - the cleavage site of the haemagglutinin as the reads carry it

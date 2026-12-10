@@ -139,6 +139,6 @@ Many reads without primers (``no_end`` in ``summary.tsv``)
    not placed as ``unplaced_fragment`` (:ref:`reads-by-category`); they
    are written to ``<name>.unplaced_amplicon.fastq.gz`` and
    ``<name>.unplaced_fragment.fastq.gz`` by ``--by-category``, so
-   ``<name>.full.fastq.gz`` holds only reads placed on a segment. If the sample
+   ``<name>.terminal_5p.fastq.gz`` holds only reads placed on a segment. If the sample
    should be influenza, check that the references cover its subtype and
    its type (``--virus``).

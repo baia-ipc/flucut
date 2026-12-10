@@ -97,8 +97,8 @@ A few conventions hold everywhere:
   more of the read ends not matched to the references (e.g. a sample
   which is not influenza A). In the live mode it is grey as long as
   reads are still being added.
-* **Reads have one of seven origins**, always in the same colours: *full
-  template* (blue: the amplicon started at an end of the segment, and
+* **Reads have one of seven origins**, always in the same colours: *5' terminal*
+  (blue: the amplicon started at an end of the segment, and
   its 3' end was not internally primed), *5' internally primed* (magenta:
   it started inside the segment), *3' internally primed*
   (light magenta: the primer of its other end annealed inside the

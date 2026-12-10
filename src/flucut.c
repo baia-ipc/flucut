@@ -84,7 +84,7 @@ static bool references_look_cds_only(const fasta_t *refs) {
 
 /* the outputs of the groups (see read-outputs.h); an input which would
    be overwritten by an output, or an output file of two groups (e.g.
-   those by category of the group a and the output of a group a.full),
+   those by category of the group a and the output of a group a.terminal_5p),
    are errors */
 static read_outputs_t** group_outputs(const input_group_t *groups,
     size_t n_groups, const options_t *opts, Logger *logger) {

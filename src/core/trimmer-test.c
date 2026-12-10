@@ -144,7 +144,7 @@ static void test_categories(const scheme_t *sc) {
   one_record(&batch, "inside", read);
   trimmer_run(tr, &batch, 0, 1, out, counts);
   strbuf_append_char(out, '\0');
-  test_assert(strstr(out[0].s, "\tct:Z:full\ttl:i:") != NULL);
+  test_assert(strstr(out[0].s, "\tct:Z:terminal_5p\ttl:i:") != NULL);
   test_assert(strstr(out[0].s, "\tct:Z:internal_5p\ttl:i:") != NULL);
   test_eq_size(out[1].len, 0);
   trimmer_delete(tr);
@@ -157,7 +157,7 @@ static void test_categories(const scheme_t *sc) {
   snprintf(read, sizeof(read), "%s%s%s", uni12, interior, rc13);
   one_record(&batch, "whole", read);
   trimmer_run(tr, &batch, 0, 1, out, counts);
-  test_eq_mem(out[READ_CATEGORY_FULL].s, 7, "@whole\t");
+  test_eq_mem(out[READ_CATEGORY_TERMINAL_5P].s, 7, "@whole\t");
   test_eq_mem(out[READ_CATEGORY_INTERNAL_5P].s, 8, "@inside\t");
   test_eq_size(out[READ_CATEGORY_DELETION].len, 0);
   test_eq_size(out[READ_CATEGORY_FRAGMENT].len, 0);
@@ -240,9 +240,9 @@ static void test_categories(const scheme_t *sc) {
      option */
   snprintf(read, sizeof(read), "%s%s%s", uni12, interior, rc13);
   one_record(&batch, "whole", read);
-  strbuf_clear(out + READ_CATEGORY_FULL);
+  strbuf_clear(out + READ_CATEGORY_TERMINAL_5P);
   trimmer_run(tr, &batch, 0, 1, out, counts);
-  test_eq_mem(out[READ_CATEGORY_FULL].s, 7, "@whole\t");
+  test_eq_mem(out[READ_CATEGORY_TERMINAL_5P].s, 7, "@whole\t");
   test_eq_size(counter_reads(counts)->cut, 1);
   /* the read of the minus strand: the flank 1 is the one before the
      junction in the read, the reverse complement of the right flank */
@@ -303,9 +303,9 @@ static void test_categories(const scheme_t *sc) {
   test_eq_size(counter_reads(counts)->filtered[READ_CATEGORY_DELETION], 1);
   snprintf(read, sizeof(read), "%s%s%s", uni12, interior, rc13);
   one_record(&batch, "whole", read);
-  strbuf_clear(out + READ_CATEGORY_FULL);
+  strbuf_clear(out + READ_CATEGORY_TERMINAL_5P);
   trimmer_run(tr, &batch, 0, 1, out, counts);
-  test_eq_mem(out[READ_CATEGORY_FULL].s, 7, "@whole\t");
+  test_eq_mem(out[READ_CATEGORY_TERMINAL_5P].s, 7, "@whole\t");
   trimmer_delete(tr);
   /* Marker work can be disabled without affecting trimming. */
   config.filtered = NULL;

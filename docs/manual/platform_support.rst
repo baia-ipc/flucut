@@ -6,7 +6,7 @@ not fully supported**: paired fragments can be trimmed, but without
 placement most read categories, segment-specific marker interpretation,
 and deletion-junction analysis are unavailable or behave differently.
 The read
-categories are ``full``, ``internal_5p``, ``internal_3p``, ``deletion``,
+categories are ``terminal_5p``, ``internal_5p``, ``internal_3p``, ``deletion``,
 ``fragment``, ``unplaced_amplicon`` and ``unplaced_fragment``; the last
 two are the complete amplicons of the length of a segment which the
 references place on no segment, and all other reads placed on no
@@ -36,7 +36,7 @@ next to the repository.
      - supported and measured: -s auto observes sparse terminal reads
      - supported and measured: B-only uses IBV-GA2; both adds B to chosen A scheme
    * - Read handling and categories
-     - supported and measured: placed reads; full/internal/internal_3p/deletion/fragment plus unplaced_amplicon/unplaced_fragment
+     - supported and measured: placed reads; terminal_5p/internal_5p/internal_3p/deletion/fragment plus unplaced_amplicon/unplaced_fragment
      - supported and measured: placed B amplicons; B segment numbering
      - supported and measured: fragments; seed search; a minority of reads placed
      - supported and measured: fragments
@@ -46,7 +46,7 @@ next to the repository.
      - supported and measured: --markers off skips anchors
      - not applicable: influenza A markers; not useful for B sample
    * - HA cleavage site
-     - supported and measured: full located reads on HA cleavage reference
+     - supported and measured: 5' terminal located reads on HA cleavage reference
      - not applicable: influenza B HA has no polybasic cleavage site
      - supported and measured: every read searched for HA anchor
      - not applicable: influenza B HA has no polybasic cleavage site
@@ -80,7 +80,7 @@ Illumina is narrower because fragments usually lack primer ends and a
 single coordinate on a segment. Junction calls require the distance
 between mapped ends, so deletion junctions cannot generally be inferred
 from a fragment. Cleavage-site search in the Illumina mode scans every
-read; in the Nanopore mode it scans only full reads placed on the HA
+read; in the Nanopore mode it scans only 5' terminal reads placed on the HA
 cleavage reference. The nine markers are influenza A markers.
 
 Markers are read only in reads located on a segment, on either platform,

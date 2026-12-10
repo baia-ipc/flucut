@@ -192,7 +192,7 @@ void counter_test(void) {
   test_eq_size(r->bases_in, 260);
   test_eq_size(r->reads_out, 1);
   test_eq_size(r->written[READ_CATEGORY_INTERNAL_5P], 1);
-  test_eq_size(r->written[READ_CATEGORY_FULL], 0);
+  test_eq_size(r->written[READ_CATEGORY_TERMINAL_5P], 0);
   test_eq_size(r->n_ends[2], 2);
   test_eq_size(r->dimers, 1);
   test_eq_size(r->too_short, 1);

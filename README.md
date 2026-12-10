@@ -166,7 +166,7 @@ file written by MinKNOW appears, flucut is stopped)
 - here is the list of files:
   | file | reads |
   |---|---|
-  | `<name>.full.fastq.gz` | 5' terminal reads: the amplicon started at a segment end, and its 3' end was not internally primed; the read may end before its 3' end |
+  | `<name>.terminal_5p.fastq.gz` | 5' terminal reads: the amplicon started at a segment end, and its 3' end was not internally primed; the read may end before its 3' end |
   | `<name>.internal_5p.fastq.gz` | internally primed at the 5' end: the amplicon started inside the segment |
   | `<name>.internal_3p.fastq.gz` | internally primed at the 3' end only: a primer annealed inside the segment at the far end of the amplicon |
   | `<name>.deletion.fastq.gz` | internal deletions: the two ends of a segment joined |
@@ -174,14 +174,14 @@ file written by MinKNOW appears, flucut is stopped)
   | `<name>.unplaced_amplicon.fastq.gz` | complete amplicons of the length of a segment, which the references place on no segment |
   | `<name>.unplaced_fragment.fastq.gz` | the other reads the references place on no segment: reads that are not influenza, and influenza too far from the references (flucut does not tell these apart) |
 - a read has one category, the first that applies in the order
-  unplaced, `deletion`, `internal_5p`, `internal_3p`, then `full` or
+  unplaced, `deletion`, `internal_5p`, `internal_3p`, then `terminal_5p` or
   `fragment`: a read internally primed at both ends is `internal_5p`. The
   `ol`/`or` tags still give the origin of each end
 - the first five are the colours of the coverage plot of the report: a
   read is written there only if the references say which segment it is.
   A read with a primer at both ends whose probes did not map goes to
   `unplaced_amplicon`, even where its length is that of a segment, so
-  that `<name>.full.fastq.gz` holds influenza reads only
+  that `<name>.terminal_5p.fastq.gz` holds influenza reads only
 - command line example
   ```
   flucut --by-category -o trimmed barcode01/
@@ -284,7 +284,7 @@ read which was split, see below), `ff` (a Uni12-side primer found at the
 right end, where it primed the 3' end of the amplicon); with references
 also `ol`/`or`/`of` (origin of the end: terminal, internal or unknown),
 `ml`/`mr`/`mf` (where the bases after the primer mapped:
-reference:position:strand) and `ct` (the category of the read: `full`,
+reference:position:strand) and `ct` (the category of the read: `terminal_5p`,
 `internal_5p`, `internal_3p`, `deletion`, `fragment`, `unplaced_amplicon`
 or `unplaced_fragment`).
 

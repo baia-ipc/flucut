@@ -128,7 +128,7 @@ void qc_references(const fasta_t *refs, const counter_t *c,
     qsort(sums.total, len, sizeof(size_t), size_cmp);
     q->median_depth = sums.total[len / 2];
     qsort(sums.full, len, sizeof(size_t), size_cmp);
-    q->median_full_depth = sums.full[len / 2];
+    q->median_terminal_5p_depth = sums.full[len / 2];
   }
   q->bases = sums.sum;
   q->minus = sums.stranded > 0 ? sums.minus / sums.stranded : 0;
@@ -342,7 +342,7 @@ static void test_two_references(void) {
   test_eq_size(np->ref, 1);
   test_eq_size(np->n_refs, 2);
   test_eq_size(np->complete, 55);
-  test_eq_size(np->median_full_depth, 55);
+  test_eq_size(np->median_terminal_5p_depth, 55);
   test_eq_size(np->status, QC_SEGMENT_COMPLETE);
   /* without a choice: the reference with most complete amplicons */
   counter_clear(c);

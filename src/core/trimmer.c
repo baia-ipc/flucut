@@ -273,7 +273,7 @@ static void read_cleavage_site(trimmer_t *self, const char *seq, size_t len,
     return;
   const cleavage_reference_t *site = self->cleavage;
   if (!self->config->illumina) {
-    if (!cover->located || category != READ_CATEGORY_FULL)
+    if (!cover->located || category != READ_CATEGORY_TERMINAL_5P)
       return;
     site = cleavage_anchors_of_read(self->config->cleavage, self->cleavage,
                                     (long)cover->ref);

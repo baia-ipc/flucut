@@ -30,7 +30,7 @@ static void write_numbers(html_writer_t *w, const qc_segment_t *q) {
   snprintf(depth, sizeof(depth), "%s\xc3\x97",
            html_num(q->median_depth).s);
   snprintf(full, sizeof(full), "%s\xc3\x97",
-           html_num(q->median_full_depth).s);
+           html_num(q->median_terminal_5p_depth).s);
   snprintf(name, sizeof(name), "at \xe2\x89\xa5%d\xc3\x97", QC_MIN_DEPTH);
   markup_open(w, "dl", "kv");
   number(w, "median depth", depth);
@@ -99,7 +99,7 @@ static void write_strip(html_writer_t *w, const report_t *r,
     markup_textf(w, "span", "sbrief", "median depth %s\xc3\x97 (full "
                  "templates %s\xc3\x97) \xc2\xb7 %s at \xe2\x89\xa5%d\xc3\x97 "
                  "\xc2\xb7 internally primed %s", html_num(q->median_depth).s,
-                 html_num(q->median_full_depth).s,
+                 html_num(q->median_terminal_5p_depth).s,
                  fraction_percent_text(q->well_covered).s, QC_MIN_DEPTH,
                  fraction_percent_text(qc_internal_share(q)).s);
     html_close(w);
@@ -263,7 +263,7 @@ static void across_row(html_writer_t *w, const report_t *r, size_t i,
   html_close(w);
   markup_td(w, "%s", sample_subtype(&qc).s);
   markup_td(w, "%s\xc3\x97", html_num(q->median_depth).s);
-  markup_td(w, "%s\xc3\x97", html_num(q->median_full_depth).s);
+  markup_td(w, "%s\xc3\x97", html_num(q->median_terminal_5p_depth).s);
   markup_td(w, "%s", fraction_percent_text(q->well_covered).s);
   markup_td(w, "%s", fraction_percent_text(q->covered).s);
   markup_td(w, "%s", fraction_percent_text(qc_internal_share(q)).s);

@@ -16,8 +16,8 @@
    end is kept in it (TRIM_TERMINUS, amplicon.h), the depth span
    (read_cover_t.depth_from, depth_to) is the span widened by the bases of
    the terminus kept, so that the depth of a read reaches the end of its
-   segment where the read reaches it. The category, the markers and the test of an
-   internal deletion use the span between the probes.
+   segment where the read reaches it. The category, the markers and the
+   test of an internal deletion use the span between the probes.
 
    A complete amplicon (a primer at both ends) none of whose probes
    mapped is not placed on a segment: nothing in the references says
@@ -107,7 +107,7 @@ enum { COVER_TERMINAL_PLUS,   /* started at a segment end, plus strand */
 
 /* the categories of a read in the output (see above for which one a
    read gets) */
-enum { READ_CATEGORY_FULL,      /* a 5' terminal read (any strand) */
+enum { READ_CATEGORY_TERMINAL_5P,      /* a 5' terminal read (any strand) */
        READ_CATEGORY_INTERNAL_5P,  /* the 5' end internally primed (any
                                    strand) */
        READ_CATEGORY_INTERNAL_3P,  /* the 3' end internally primed, the

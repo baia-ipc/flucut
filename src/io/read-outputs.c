@@ -200,14 +200,14 @@ void read_outputs_test(const char *tmpdir) {
   test_eq_str(o->paths[0], "out/bc01.fastq.gz");
   test_eq_str(o->label, "out/bc01.fastq.gz");
   test_assert(read_outputs_has_path(o, "out/bc01.fastq.gz"));
-  test_assert(!read_outputs_has_path(o, "out/bc01.full.fastq.gz"));
+  test_assert(!read_outputs_has_path(o, "out/bc01.terminal_5p.fastq.gz"));
   read_outputs_delete(o);
   /* a file for each category: all created, written, appended to and
      removed */
   o = read_outputs_new(tmpdir, "bc01", true, NULL);
   test_eq_size(o->n, READ_N_CATEGORIES);
-  test_assert(strstr(o->paths[READ_CATEGORY_FULL],
-                     "/bc01.full.fastq.gz") != NULL);
+  test_assert(strstr(o->paths[READ_CATEGORY_TERMINAL_5P],
+                     "/bc01.terminal_5p.fastq.gz") != NULL);
   test_assert(strstr(o->paths[READ_CATEGORY_INTERNAL_3P],
                      "/bc01.internal_3p.fastq.gz") != NULL);
   test_assert(strstr(o->paths[READ_CATEGORY_UNPLACED_AMPLICON],
@@ -215,7 +215,7 @@ void read_outputs_test(const char *tmpdir) {
   test_assert(strstr(o->paths[READ_CATEGORY_UNPLACED_FRAGMENT],
                      "/bc01.unplaced_fragment.fastq.gz") != NULL);
   test_assert(strstr(o->label,
-      "/bc01.{full,internal_5p,internal_3p,deletion,fragment,"
+      "/bc01.{terminal_5p,internal_5p,internal_3p,deletion,fragment,"
       "unplaced_amplicon,unplaced_fragment}.fastq.gz") != NULL);
   test_assert(read_outputs_has_path(o, o->paths[READ_CATEGORY_DELETION]));
   read_outputs_open(o, false, logger);
@@ -223,12 +223,12 @@ void read_outputs_test(const char *tmpdir) {
   read_outputs_close(o, logger);
   test_eq_long(test_size(o->paths[READ_CATEGORY_INTERNAL_5P]), 3);
   /* (a file without reads: an empty gzip member, written once) */
-  test_eq_long(test_size(o->paths[READ_CATEGORY_FULL]), 20);
+  test_eq_long(test_size(o->paths[READ_CATEGORY_TERMINAL_5P]), 20);
   read_outputs_open(o, true, logger);
   read_outputs_write(o, READ_CATEGORY_INTERNAL_5P, "de", 2, logger);
   read_outputs_close(o, logger);
   test_eq_long(test_size(o->paths[READ_CATEGORY_INTERNAL_5P]), 5);
-  test_eq_long(test_size(o->paths[READ_CATEGORY_FULL]), 20);
+  test_eq_long(test_size(o->paths[READ_CATEGORY_TERMINAL_5P]), 20);
   read_outputs_remove(o, logger);
   test_eq_long(test_size(o->paths[READ_CATEGORY_INTERNAL_5P]), -1);
   read_outputs_remove(o, logger);   /* (already removed) */
@@ -239,12 +239,12 @@ void read_outputs_test(const char *tmpdir) {
   o = read_outputs_new(tmpdir, "bc01", true, filtered);
   test_assert(o->paths[READ_CATEGORY_DELETION] == NULL);
   test_assert(strstr(o->label,
-      "/bc01.{full,internal_5p,internal_3p,fragment,unplaced_amplicon,"
+      "/bc01.{terminal_5p,internal_5p,internal_3p,fragment,unplaced_amplicon,"
       "unplaced_fragment}.fastq.gz") != NULL);
   read_outputs_open(o, false, logger);
   read_outputs_write(o, READ_CATEGORY_DELETION, "", 0, logger);
   read_outputs_close(o, logger);
-  test_eq_long(test_size(o->paths[READ_CATEGORY_FULL]), 20);
+  test_eq_long(test_size(o->paths[READ_CATEGORY_TERMINAL_5P]), 20);
   read_outputs_remove(o, logger);
   read_outputs_delete(o);
   /* the actions on the reads */
@@ -272,6 +272,6 @@ void read_outputs_test(const char *tmpdir) {
   test_assert(!by_action[READ_CATEGORY_UNPLACED_FRAGMENT]);
   unplaced_action_apply(UNPLACED_FILTER, by_action);
   test_assert(by_action[READ_CATEGORY_UNPLACED_FRAGMENT]);
-  test_assert(!by_action[READ_CATEGORY_FULL]);
+  test_assert(!by_action[READ_CATEGORY_TERMINAL_5P]);
   delete_logger(logger);
 }

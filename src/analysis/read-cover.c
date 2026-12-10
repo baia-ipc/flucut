@@ -289,7 +289,7 @@ size_t read_cover_category(const read_cover_t *cover) {
   switch (cover->cover) {
     case COVER_TERMINAL_PLUS:
     case COVER_TERMINAL_MINUS:
-      return READ_CATEGORY_FULL;
+      return READ_CATEGORY_TERMINAL_5P;
     case COVER_INTERNAL_5P_PLUS:
     case COVER_INTERNAL_5P_MINUS:
       return READ_CATEGORY_INTERNAL_5P;
@@ -305,7 +305,7 @@ size_t read_cover_category(const read_cover_t *cover) {
 
 const char* read_category_name(size_t category) {
   static const char *const names[READ_N_CATEGORIES] = {
-      "full", "internal_5p", "internal_3p", "deletion", "fragment",
+      "terminal_5p", "internal_5p", "internal_3p", "deletion", "fragment",
       "unplaced_amplicon", "unplaced_fragment"};
   assert(category < READ_N_CATEGORIES);
   return names[category];

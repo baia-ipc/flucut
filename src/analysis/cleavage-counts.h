@@ -11,8 +11,8 @@
 
    Which reads are read is left to the caller, because it is not the
    same on the two platforms (see trimmer.c): the reads of whole
-   amplicons (Nanopore) reach the site only when they are full
-   templates, as the internally primed ones begin just after the site
+   amplicons (Nanopore) reach the site only when they are 5' terminal
+   reads, as the internally primed ones begin just after the site
    and the genomes with an internal deletion have removed it, while a
    read of a fragment (Illumina) which covers the site usually carries
    no primer at all and has no category, so there every read is

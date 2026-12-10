@@ -38,7 +38,7 @@ static size_t test_category(const fasta_t *refs, const amplicon_t *a,
 }
 
 static void test_names(void) {
-  test_eq_str(read_category_name(READ_CATEGORY_FULL), "full");
+  test_eq_str(read_category_name(READ_CATEGORY_TERMINAL_5P), "terminal_5p");
   test_eq_str(read_category_name(READ_CATEGORY_INTERNAL_5P), "internal_5p");
   test_eq_str(read_category_name(READ_CATEGORY_INTERNAL_3P), "internal_3p");
   test_eq_str(read_category_name(READ_CATEGORY_DELETION), "deletion");
@@ -105,10 +105,10 @@ static void test_five_prime(const fasta_t *refs) {
   amplicon_t a = test_amplicon(2000);
   test_map(&a.left, 0, ORIGIN_TERMINAL);
   test_map(&a.right, 1999, ORIGIN_TERMINAL);
-  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_FULL);
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_TERMINAL_5P);
   test_eq_size(c.cover, COVER_TERMINAL_PLUS);
   a.strand = STRAND_MINUS;
-  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_FULL);
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_TERMINAL_5P);
   test_eq_size(c.cover, COVER_TERMINAL_MINUS);
   /* much farther apart than the template: a deletion, half of the
      template on each side, or the flanks up to the junction */
@@ -151,7 +151,7 @@ static void test_five_prime(const fasta_t *refs) {
   test_eq_long(c.from, 100);
   test_eq_long(c.to, 400);
   a.right.ref.ref_start = 1690;
-  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_FULL);
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_TERMINAL_5P);
   a.left.found = false;
   test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_FRAGMENT);
   /* placed by a probe from inside the read */
@@ -161,7 +161,7 @@ static void test_five_prime(const fasta_t *refs) {
   test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_INTERNAL_5P);
   a.placement.from = 10;
   a.placement.to = 310;
-  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_FULL);
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_TERMINAL_5P);
   a.left.found = false;
   test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_FRAGMENT);
 }
@@ -197,24 +197,24 @@ static void test_internal_3p(const fasta_t *refs) {
   a = test_three_prime(ORIGIN_TERMINAL);
   a.right.ref.ref_start = 1999;
   a.keep_to = a.keep_from + 1999;
-  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_FULL);
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_TERMINAL_5P);
   /* a 3' primer whose probe did not map: unknown origin, whatever the
      position the length gives the end (here 1200 bases in) */
   a = test_three_prime(ORIGIN_UNKNOWN);
   a.right.ref.mapped = false;
-  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_FULL);
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_TERMINAL_5P);
   test_eq_size(c.cover, COVER_TERMINAL_PLUS);
   test_eq_long(c.to, 1200);
   /* ... also where it was located from inside the read */
   a.right.inner = a.left.ref;
   a.right.inner.ref_start = 1199;
   a.right.inner.reverse = true;
-  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_FULL);
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_TERMINAL_5P);
   test_eq_long(c.to, 1200);
   /* no 3' primer: a read ending inside the segment is a broken
      molecule, not an internally primed one */
   a.right.found = false;
-  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_FULL);
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_TERMINAL_5P);
   /* no 5' primer: a fragment, unless the 3' end was internally primed */
   a = test_three_prime(ORIGIN_INTERNAL);
   a.left.found = false;
@@ -257,9 +257,9 @@ static void test_internal_3p(const fasta_t *refs) {
   a = test_three_prime(ORIGIN_INTERNAL);
   a.right.found = false;
   a.facing = (amplicon_facing_t){.found = true, .origin = ORIGIN_TERMINAL};
-  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_FULL);
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_TERMINAL_5P);
   a.facing.origin = ORIGIN_UNKNOWN;
-  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_FULL);
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_TERMINAL_5P);
   /* the primer of the right end decides where there is one */
   a = test_three_prime(ORIGIN_TERMINAL);
   a.right.ref.ref_start = 1999;
@@ -267,7 +267,7 @@ static void test_internal_3p(const fasta_t *refs) {
   a.facing = (amplicon_facing_t){.found = true, .origin = ORIGIN_INTERNAL,
                                  .ref = a.right.ref};
   a.facing.ref.ref_start = 1199;
-  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_FULL);
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_TERMINAL_5P);
   /* an internal deletion decides over an internal 3' end */
   a = test_three_prime(ORIGIN_INTERNAL);
   a.keep_to = a.keep_from + 399;
@@ -284,14 +284,14 @@ static void test_depth_span(const fasta_t *refs) {
   test_map(&a.left, 12, ORIGIN_TERMINAL);
   test_map(&a.right, 1986, ORIGIN_TERMINAL);
   a.right.ref.reverse = true;
-  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_FULL);
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_TERMINAL_5P);
   test_eq_long(c.depth_from, c.from);
   test_eq_long(c.depth_to, c.to);
   /* both ends placed: each moves its side out by its terminus, to the
      ends of the reference */
   a.left.terminus_kept = 12;
   a.right.terminus_kept = 13;
-  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_FULL);
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_TERMINAL_5P);
   test_eq_long(c.from, 12);
   test_eq_long(c.to, 1987);
   test_eq_long(c.depth_from, 0);
@@ -302,7 +302,7 @@ static void test_depth_span(const fasta_t *refs) {
   a.right.ref.reverse = false;
   a.left.ref.ref_start = 1987;
   a.right.ref.ref_start = 13;
-  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_FULL);
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_TERMINAL_5P);
   test_eq_long(c.from, 13);
   test_eq_long(c.to, 1988);
   test_eq_long(c.depth_from, 0);
@@ -327,13 +327,13 @@ static void test_depth_span(const fasta_t *refs) {
   test_map(&a.left, 112, ORIGIN_TERMINAL);
   a.left.terminus_kept = 12;
   a.right.found = false;
-  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_FULL);
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_TERMINAL_5P);
   test_eq_long(c.from, 112);
   test_eq_long(c.to, 412);
   test_eq_long(c.depth_from, 100);
   test_eq_long(c.depth_to, 400);
   a.left.ref.reverse = true;
-  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_FULL);
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_TERMINAL_5P);
   test_eq_long(c.depth_from, 113 - 300 + 12);
   test_eq_long(c.depth_to, 113 + 12);
   /* a position found from inside the read is not the probe of the end:

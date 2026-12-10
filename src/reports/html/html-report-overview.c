@@ -163,7 +163,8 @@ static void segment_cell(html_writer_t *w, const qc_summary_t *qc, int s,
   html_attr(w, "title", "%s: %s at \xe2\x89\xa5%d\xc3\x97, median depth "
             "%s\xc3\x97 (of 5' terminal reads %s\xc3\x97)", segments_gene(s),
             fraction_percent_text(q->well_covered).s, QC_MIN_DEPTH,
-            html_num(q->median_depth).s, html_num(q->median_full_depth).s);
+            html_num(q->median_depth).s,
+            html_num(q->median_terminal_5p_depth).s);
   /* (rounded down: 100 only for the whole segment; a little more, as
      e.g. 100 * 0.29 is slightly less than 29 in floating point) */
   html_textf(w, "%d", (int)(100 * q->well_covered + 1e-9));

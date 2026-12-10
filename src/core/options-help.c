@@ -93,7 +93,8 @@
   "                          (not written)\n" \
   "   --by-category          write the reads of each input to seven files,\n" \
   "                          by category (the tag ct), instead of one:\n" \
-  "                          <name>.full.fastq.gz (5' terminal reads),\n" \
+  "                          <name>.terminal_5p.fastq.gz (5' terminal\n" \
+  "                          reads),\n" \
   "                          <name>.internal_5p.fastq.gz (internally\n" \
   "                          primed at the 5' end),\n" \
   "                          <name>.internal_3p.fastq.gz\n" \

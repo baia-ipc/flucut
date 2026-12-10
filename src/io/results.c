@@ -26,7 +26,7 @@ static void summary_header(FILE *f) {
         "left_internal\t"
         "left_unknown\tright_terminal\tright_internal\tright_unknown\t"
         "short_complete", f);
-  /* the reads written by category, named after it (out_full, ...) */
+  /* the reads written by category, named after it (out_terminal_5p, ...) */
   for (size_t k = 0; k < READ_N_CATEGORIES; k++)
     fprintf(f, "\tout_%s", read_category_name(k));
   fputs("\tcleavage_site\tcleavage_reads\t"

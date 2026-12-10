@@ -6,37 +6,37 @@ SUCCESS | OUTDIR/reads-two-subtypes.fastq.gz: 14 of 16 reads written (14 with bo
 WARNING | OUTDIR/reads-two-subtypes.fastq.gz: HA segment: 4 of 13 complete amplicons shorter than the closest reference (NC_004908.1, 1714 bases), most at 1000-1009 bases: internal priming or deletions
 SUCCESS | Reports written: OUTDIR/flucut_report.html, OUTDIR/flucut_dashboard.html, OUTDIR/flucut_summary.json
 == reads-two-subtypes.fastq.gz ==
-md5: 3316af204826b27f520c2629e87956e9
-@full_plus simulated	fs:Z:+	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:12:+	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:full	tl:i:0	tr:i:10
+md5: e873e47ee66bd6ae204836076f56440a
+@full_plus simulated	fs:Z:+	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:12:+	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:terminal_5p	tl:i:0	tr:i:10
 1728 AGCAAAAGCAGGGGA...AACCTTGTTTCTACT
-@full_minus simulated	fs:Z:-	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:12:+	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:full	tl:i:10	tr:i:0
+@full_minus simulated	fs:Z:-	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:12:+	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:terminal_5p	tl:i:10	tr:i:0
 1728 AGTAGAAACAAGGTT...TCCCCTGCTTTTGCT
-@flanked_plus simulated	fs:Z:+	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:12:+	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:full	tl:i:15	tr:i:20
+@flanked_plus simulated	fs:Z:+	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:12:+	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:terminal_5p	tl:i:15	tr:i:20
 1728 AGCAAAAGCAGGGGA...AACCTTGTTTCTACT
-@errors_plus simulated	fs:Z:+	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:12:+	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:full	tl:i:0	tr:i:10
+@errors_plus simulated	fs:Z:+	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:12:+	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:terminal_5p	tl:i:0	tr:i:10
 1728 AGCAAAAGCAGGGGA...AACTGGGTTTCTACT
-@partial_left simulated	fs:Z:+	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:12:+	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:full	tl:i:0	tr:i:10
+@partial_left simulated	fs:Z:+	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:12:+	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:terminal_5p	tl:i:0	tr:i:10
 1723 AAGCAGGGGAATTAC...AACCTTGTTTCTACT
 @internal12_plus simulated	fs:Z:+	fl:Z:uni12r	ol:Z:internal	ml:Z:NC_004908.1:712:+	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:internal_5p	tl:i:12	tr:i:10
 1016 AAGGCCCCTTGTCAA...AACCTTGTTTCTACT
 @internal12_minus simulated	fs:Z:-	fl:Z:uni12r	ol:Z:internal	ml:Z:NC_004908.1:712:+	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:internal_5p	tl:i:22	tr:i:12
 1016 AGTAGAAACAAGGTT...TTGACAAGGGGCCTT
-@internal13_plus simulated	fs:Z:+	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:12:+	fr:Z:mbtuni-13	or:Z:unknown	ct:Z:full	tl:i:0	tr:i:23
+@internal13_plus simulated	fs:Z:+	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:12:+	fr:Z:mbtuni-13	or:Z:unknown	ct:Z:terminal_5p	tl:i:0	tr:i:23
 912 AGCAAAAGCAGGGGA...AATGTCAGACTGAAA
 @no_primer simulated	fs:Z:.	ct:Z:fragment	tl:i:0	tr:i:0
 300 AACAAACTCCACAGA...TTTTAGTTCCGCTAG
-@left_only simulated	fs:Z:+	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:12:+	ct:Z:full	tl:i:0	tr:i:0
+@left_only simulated	fs:Z:+	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:12:+	ct:Z:terminal_5p	tl:i:0	tr:i:0
 512 AGCAAAAGCAGGGGA...TACAGGAGTATGAGA
-@full_plus_h3 simulated	fs:Z:+	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:11:+	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:full	tl:i:12	tr:i:10
+@full_plus_h3 simulated	fs:Z:+	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:11:+	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:terminal_5p	tl:i:12	tr:i:10
 1716 GGAATTACTTAACTA...AACCTTGTTTCTACT
-@full_minus_h3 simulated	fs:Z:-	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:11:+	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:full	tl:i:10	tr:i:12
+@full_minus_h3 simulated	fs:Z:-	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:11:+	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:terminal_5p	tl:i:10	tr:i:12
 1716 AGTAGAAACAAGGTT...TAGTTAAGTAATTCC
-@flanked_plus_h3 simulated	fs:Z:+	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:11:+	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:full	tl:i:27	tr:i:20
+@flanked_plus_h3 simulated	fs:Z:+	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:11:+	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:terminal_5p	tl:i:27	tr:i:20
 1716 GGAATTACTTAACTA...AACCTTGTTTCTACT
-@errors_plus_h3 simulated	fs:Z:+	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:11:+	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:full	tl:i:12	tr:i:10
+@errors_plus_h3 simulated	fs:Z:+	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:11:+	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:terminal_5p	tl:i:12	tr:i:10
 1716 GGAATTACTTAACTA...AACTGGGTTTCTACT
 == summary.tsv ==
-output	reads_in	bases_in	reads_out	bases_out	both_ends	one_end	no_end	minus_strand	dimers	too_short	filtered	with_internal_match	split	cut_at_junction	cut_again	left_terminal	left_internal	left_unknown	right_terminal	right_internal	right_unknown	short_complete	out_full	out_internal_5p	out_internal_3p	out_deletion	out_fragment	out_unplaced_amplicon	out_unplaced_fragment	cleavage_site	cleavage_reads	cleavage_support	cleavage_control	cleavage_multibasic	cleavage_verdict	pb2_627	pb2_701	pa_38	na_275	ha_226_228	m2_31	na_stalk	ns1_tail	pb1_f2	markers_attention
+output	reads_in	bases_in	reads_out	bases_out	both_ends	one_end	no_end	minus_strand	dimers	too_short	filtered	with_internal_match	split	cut_at_junction	cut_again	left_terminal	left_internal	left_unknown	right_terminal	right_internal	right_unknown	short_complete	out_terminal_5p	out_internal_5p	out_internal_3p	out_deletion	out_fragment	out_unplaced_amplicon	out_unplaced_fragment	cleavage_site	cleavage_reads	cleavage_support	cleavage_control	cleavage_multibasic	cleavage_verdict	pb2_627	pb2_701	pa_38	na_275	ha_226_228	m2_31	na_stalk	ns1_tail	pb1_f2	markers_attention
 reads-two-subtypes	16	19612	14	19255	14	1	1	3	1	2	0	0	0	0	0	12	2	1	11	0	3	4	11	2	0	0	1	0	0	NVPARSSR	5	0.8000	0.8000	0.0000	too few reads	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA
 == lengths.tsv ==
 output	group	length	reads
@@ -131,8 +131,8 @@ reads-two-subtypes	NC_004908.1	1700	9
       "adapter_start": 0,
       "adapter_end": 0
     },
-    "written_by_category": {"full": 11, "internal_5p": 2, "internal_3p": 0, "deletion": 0, "fragment": 1, "unplaced_amplicon": 0, "unplaced_fragment": 0},
-    "filtered_by_category": {"full": 0, "internal_5p": 0, "internal_3p": 0, "deletion": 0, "fragment": 0, "unplaced_amplicon": 0, "unplaced_fragment": 0},
+    "written_by_category": {"terminal_5p": 11, "internal_5p": 2, "internal_3p": 0, "deletion": 0, "fragment": 1, "unplaced_amplicon": 0, "unplaced_fragment": 0},
+    "filtered_by_category": {"terminal_5p": 0, "internal_5p": 0, "internal_3p": 0, "deletion": 0, "fragment": 0, "unplaced_amplicon": 0, "unplaced_fragment": 0},
     "read_lengths": {"input": {"reads": 16, "bases": 19612, "min": 35, "max": 1763, "mean": 1225, "median": 1737, "n50": 1737}, "written": {"reads": 14, "bases": 19255, "min": 300, "max": 1728, "mean": 1375, "median": 1716, "n50": 1716}},
     "read_quality": {"input": {"reads": 16, "median": 11.5, "q10": 1.0000, "q20": 0.0000}, "written": {"reads": 14, "median": 11.5, "q10": 1.0000, "q20": 0.0000}},
     "sequencing": {"flow_cell": null, "run": null, "basecall_model": null, "sample": null, "experiment": null, "instrument": null, "start_time": null},
@@ -154,7 +154,7 @@ reads-two-subtypes	NC_004908.1	1700	9
         {"segment": 1, "gene": "PB2", "state": "missing"},
         {"segment": 2, "gene": "PB1", "state": "missing"},
         {"segment": 3, "gene": "PA", "state": "missing"},
-        {"segment": 4, "gene": "HA", "state": "low", "reference": "NC_004908.1", "references_summed": 1, "length": 1714, "mean_depth": 11.2, "median_depth": 11, "median_full_depth": 10, "covered": 1.0000, "well_covered": 0.0000, "internal_5p": 0.1048, "internal_3p": 0.0000, "deletion": 0.0000, "minus_strand": 0.2346, "complete_amplicons": 13, "short_complete": 4},
+        {"segment": 4, "gene": "HA", "state": "low", "reference": "NC_004908.1", "references_summed": 1, "length": 1714, "mean_depth": 11.2, "median_depth": 11, "median_terminal_5p_depth": 10, "covered": 1.0000, "well_covered": 0.0000, "internal_5p": 0.1048, "internal_3p": 0.0000, "deletion": 0.0000, "minus_strand": 0.2346, "complete_amplicons": 13, "short_complete": 4},
         {"segment": 5, "gene": "NP", "state": "missing"},
         {"segment": 6, "gene": "NA", "state": "missing"},
         {"segment": 7, "gene": "M", "state": "missing"},
@@ -265,8 +265,8 @@ reads-two-subtypes	NC_004908.1	1700	9
         "adapter_start": 0,
         "adapter_end": 0
       },
-      "written_by_category": {"full": 11, "internal_5p": 2, "internal_3p": 0, "deletion": 0, "fragment": 1, "unplaced_amplicon": 0, "unplaced_fragment": 0},
-      "filtered_by_category": {"full": 0, "internal_5p": 0, "internal_3p": 0, "deletion": 0, "fragment": 0, "unplaced_amplicon": 0, "unplaced_fragment": 0},
+      "written_by_category": {"terminal_5p": 11, "internal_5p": 2, "internal_3p": 0, "deletion": 0, "fragment": 1, "unplaced_amplicon": 0, "unplaced_fragment": 0},
+      "filtered_by_category": {"terminal_5p": 0, "internal_5p": 0, "internal_3p": 0, "deletion": 0, "fragment": 0, "unplaced_amplicon": 0, "unplaced_fragment": 0},
       "read_lengths": {"input": {"reads": 16, "bases": 19612, "min": 35, "max": 1763, "mean": 1225, "median": 1737, "n50": 1737}, "written": {"reads": 14, "bases": 19255, "min": 300, "max": 1728, "mean": 1375, "median": 1716, "n50": 1716}},
       "read_quality": {"input": {"reads": 16, "median": 11.5, "q10": 1.0000, "q20": 0.0000}, "written": {"reads": 14, "median": 11.5, "q10": 1.0000, "q20": 0.0000}},
       "sequencing": {"flow_cell": null, "run": null, "basecall_model": null, "sample": null, "experiment": null, "instrument": null, "start_time": null},
@@ -288,7 +288,7 @@ reads-two-subtypes	NC_004908.1	1700	9
           {"segment": 1, "gene": "PB2", "state": "missing"},
           {"segment": 2, "gene": "PB1", "state": "missing"},
           {"segment": 3, "gene": "PA", "state": "missing"},
-          {"segment": 4, "gene": "HA", "state": "low", "reference": "NC_004908.1", "references_summed": 1, "length": 1714, "mean_depth": 11.2, "median_depth": 11, "median_full_depth": 10, "covered": 1.0000, "well_covered": 0.0000, "internal_5p": 0.1048, "internal_3p": 0.0000, "deletion": 0.0000, "minus_strand": 0.2346, "complete_amplicons": 13, "short_complete": 4},
+          {"segment": 4, "gene": "HA", "state": "low", "reference": "NC_004908.1", "references_summed": 1, "length": 1714, "mean_depth": 11.2, "median_depth": 11, "median_terminal_5p_depth": 10, "covered": 1.0000, "well_covered": 0.0000, "internal_5p": 0.1048, "internal_3p": 0.0000, "deletion": 0.0000, "minus_strand": 0.2346, "complete_amplicons": 13, "short_complete": 4},
           {"segment": 5, "gene": "NP", "state": "missing"},
           {"segment": 6, "gene": "NA", "state": "missing"},
           {"segment": 7, "gene": "M", "state": "missing"},
