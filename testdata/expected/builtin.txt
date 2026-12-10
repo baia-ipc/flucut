@@ -40,7 +40,7 @@ reads	NC_004908.1	1700	5
 {
   "format": 1,
   "program": "flucut",
-  "version": "0.7",
+  "version": "1.0rc1",
   "updated": "DATE",
   "running": false,
   "command": "bin/flucut -o OUTDIR testdata/reads.fastq",

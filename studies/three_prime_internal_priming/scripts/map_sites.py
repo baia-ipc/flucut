@@ -149,7 +149,8 @@ def main(samples, sites_path, changes_path, out_dir) -> None:
   os.makedirs(out_dir, exist_ok=True)
   samples_df = read_table(samples)
   irma_dirs = dict(zip(samples_df["sample"], samples_df["irma_untrimmed_dir"]))
-  classifier_dirs = dict(zip(samples_df["sample"], samples_df["classifier_dir"]))
+  classifier_dirs = dict(zip(samples_df["sample"],
+                             samples_df["classifier_dir"]))
   sites = read_table(sites_path)
   sites = sites[sites["end"] == "3'"]
   require_rows(sites, "3' sites in the table of listed sites")

@@ -39,7 +39,8 @@ for ((r = 1; r <= rounds; r++)); do
       "${b#*=}" -j "$THREADS" -o "$work/out" -L "$work/out.log" $options \
         "$reads_1" ${reads_2:+"$reads_2"} > /dev/null 2>&1
       end=$(date +%s.%N)
-      echo -e "$r\t$input\t${b%%=*}\t$(echo "$end - $start" | bc)\t$load\t$(hostname -s)" \
+      secs=$(echo "$end - $start" | bc)
+      echo -e "$r\t$input\t${b%%=*}\t$secs\t$load\t$(hostname -s)" \
         >> "$table"
     done
   done < "$inputs"

@@ -16,15 +16,21 @@ set -euo pipefail
 processed=$(realpath "$1"); irma=$2; min_len=$3; shift 3
 arm=$processed/IRMA/flucut-deletions-only-min-len-$min_len
 mkdir -p "$arm"
-printf '# IRMA settings of this arm (--external-config): the module FLU-minion with\n# a minimum read length of %s bases instead of 150\nTMP=/dev/shm\nMIN_LEN=%s\n' \
-  "$min_len" "$min_len" > "$arm/irma_config.sh"
+cat > "$arm/irma_config.sh" <<CONFIG
+# IRMA settings of this arm (--external-config): the module FLU-minion with
+# a minimum read length of $min_len bases instead of 150
+TMP=/dev/shm
+MIN_LEN=$min_len
+CONFIG
 for sample in "$@"; do
   run=${sample%/*}; barcode=${sample#*/}
   dir=$arm/inhouse_nanopore/$run
   [ -d "$dir/$barcode" ] && continue
-  reads=$processed/flucut-deletions-only/raw/inhouse_nanopore/$run/$barcode/${run}_$barcode.fastq.gz
+  reads=$processed/flucut-deletions-only/raw/inhouse_nanopore/$run/$barcode
+  reads=$reads/${run}_$barcode.fastq.gz
   mkdir -p "$dir"
   (cd "$dir" && /usr/bin/time -v -o "$barcode.time.log" \
-     "$irma" FLU-minion "$reads" "$barcode" --external-config "$arm/irma_config.sh" \
+     "$irma" FLU-minion "$reads" "$barcode" \
+     --external-config "$arm/irma_config.sh" \
      > "$barcode.irma.log" 2>&1)
 done

@@ -4,7 +4,8 @@
 ReSeq (illuminaPE mode) cuts fragments from each contig and reads both
 ends with the errors and qualities of a profile. It names a pair
 
-  ReseqRead<n>_<m>:<5' end of read 1>:<contig>:<5' end of read 2>:0:1337:1337 <CIGAR> E<errors>
+  ReseqRead<n>_<m>:<5' end of read 1>:<contig>:<5' end of read 2>:0:1337:1337
+      <CIGAR> E<errors>
 
 (positions 1-based on the contig; the CIGAR of each read follows its
 name, so mate 1 and mate 2 differ there), so the origin of every pair

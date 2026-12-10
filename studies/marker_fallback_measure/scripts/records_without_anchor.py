@@ -8,10 +8,10 @@ Reads, for each build, <output dir>/results/anchors/<build>.log (the
 messages of `flucut -D`, which name the reference FASTA and every
 reference a marker is not read from), the descriptions of that FASTA,
 and the reference chosen for each segment in the summaries of its runs
-(sample.segments of flucut_summary.json). Writes to standard output one row per build, marker
-and record without its anchor: its description, the samples that chose
-it, and the classes of the marker's calls in those samples (from
-<calls.tsv>, score_calls.py) as class:count.
+(sample.segments of flucut_summary.json). Writes to standard output one row
+per build, marker and record without its anchor: its description, the
+samples that chose it, and the classes of the marker's calls in those
+samples (from <calls.tsv>, score_calls.py) as class:count.
 Records of influenza B are left out (they hold no influenza A anchor).
 """
 

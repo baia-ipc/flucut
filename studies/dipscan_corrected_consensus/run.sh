@@ -255,6 +255,6 @@ step_summary() {
   "$PYTHON" summary.py
 }
 
-export -f die has_resource dataset_get dataset_tool settings_get field fail flucut_done \
-  after_reads irma_one before_one after_one flucut_one samples
+export -f die has_resource dataset_get dataset_tool settings_get field fail \
+  flucut_done after_reads irma_one before_one after_one flucut_one samples
 study_main "$@"

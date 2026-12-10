@@ -31,7 +31,8 @@ from docopt import docopt
 
 SHEETS = [("code/datasets/public_protocol_runs/samples.tsv", "h5n1"),
           ("code/datasets/public_runs_non_h5n1/samples.tsv", "other")]
-EXTRA_RUNS = ["SRR34913296"]      # a further Illumina run, grouped with the others
+# a further Illumina run, grouped with the others
+EXTRA_RUNS = ["SRR34913296"]
 EXTRA_GROUP = "other"
 IRMA_DIR = "processed/IRMA/raw/public_runs"
 READS_DIR = "datasets/public_runs/readsets"

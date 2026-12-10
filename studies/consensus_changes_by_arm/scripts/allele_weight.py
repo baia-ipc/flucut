@@ -15,11 +15,12 @@ counted separately for the reads that amplicon-classifier calls `deletion`
 and for all the others. Writes to <dir>:
 
   allele_weight_positions.tsv   (with --shard i/n: ...positions.<i>of<n>.tsv;
-      `--merge <dir>` puts the n files together) a row for each tested position and for
-      CONTROLS positions of each tested segment that no arm changes: the
-      reads covering it, the share of deletion reads, the bases of each
-      read set, the call of IRMA's rule from all the reads (`call_all`),
-      from the reads without a deletion (`call_other`), and the outcome.
+      `--merge <dir>` puts the n files together) a row for each tested
+      position and for CONTROLS positions of each tested segment that no
+      arm changes: the reads covering it, the share of deletion reads, the
+      bases of each read set, the call of IRMA's rule from all the reads
+      (`call_all`), from the reads without a deletion (`call_other`), and
+      the outcome.
 
 The call is IRMA's rule (call_from_counts): N when the commonest base has
 fewer than MIN_SUPPORT reads, otherwise the code of the bases with a share

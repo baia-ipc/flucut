@@ -4,9 +4,10 @@ run's records (minimap2, sorted and indexed with samtools).
 
 For each run of ../samples.tsv: `reads_1` (and `reads_2`) are mapped to the
 records `isolate_path`, giving `untrimmed_bam_path`; the reads in
-`flucut_dir` (a file for each of `reads_1`, `reads_2`, of the same name) give `flucut_bam_path`. Nanopore reads are mapped
-with `-ax map-ont`, Illumina read pairs with `-ax sr`; unmapped reads are
-left out. A mapping already there is not made again.
+`flucut_dir` (a file for each of `reads_1`, `reads_2`, of the same name)
+give `flucut_bam_path`. Nanopore reads are mapped with `-ax map-ont`,
+Illumina read pairs with `-ax sr`; unmapped reads are left out. A mapping
+already there is not made again.
 
 Usage: python3 map_reads.py <samples.tsv> <minimap2> <samtools>
            [--jobs J] [--threads T]

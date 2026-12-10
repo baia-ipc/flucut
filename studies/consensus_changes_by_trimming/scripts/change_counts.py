@@ -1,8 +1,9 @@
 """How many runs and positions change, by platform and influenza virus.
 
-Reads results/consensus_differences.tsv and summary_by_position.tsv and counts, for every group of runs (platform of
-the dataset's column `platform`, and influenza A or B, from the names of
-the IRMA files) and for all runs:
+Reads results/consensus_differences.tsv and summary_by_position.tsv and
+counts, for every group of runs (platform of the dataset's column
+`platform`, and influenza A or B, from the names of the IRMA files) and for
+all runs:
 
   runs                      runs of the group
   runs_with_change          runs with at least one changed position

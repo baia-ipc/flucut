@@ -112,7 +112,8 @@ class Counts(unittest.TestCase):
            "frame": "in frame", "stop": "no new stop", "cut_frame": "complete",
            "residues_before": "100", "residues_after": "90"},
           {"group": "g", "error": LOST, "side": "arm", "length": "31",
-           "frame": "shifts frame", "stop": "premature stop", "cut_frame": "complete",
+           "frame": "shifts frame", "stop": "premature stop",
+           "cut_frame": "complete",
            "residues_before": "100", "residues_after": "40"}]
     rows = by_effect(ev)
     self.assertEqual(sorted(r["events"] for r in rows), [1, 1])

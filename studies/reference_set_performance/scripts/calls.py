@@ -7,7 +7,8 @@ import os
 import re
 import sys
 
-REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
+REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                    "..", "..", "..")
 sys.path.insert(0, os.path.join(REPO, "studies", "marker_calls_vs_genome",
                                 "scripts"))
 from flucut_calls import marker_calls, section, split_subtype  # noqa: E402

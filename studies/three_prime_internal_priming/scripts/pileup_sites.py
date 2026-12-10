@@ -6,8 +6,8 @@ against the reads that span it, in the untrimmed IRMA alignment of each
 sample, with the primer's fit to the template and the share of soft-clips.
 
 A site is recurrent when it lies beyond the terminal window (the places of
-site_places.py) and is found in at least MIN_SAMPLES samples or has at least MIN_READS reads.
-The five samples with most reads at each site are examined.
+site_places.py) and is found in at least MIN_SAMPLES samples or has at least
+MIN_READS reads. The five samples with most reads at each site are examined.
 
 Usage:
     pileup_sites.py [-j <workers>] <samples.tsv> <listed_sites.tsv> <out_dir>

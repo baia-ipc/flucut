@@ -26,10 +26,10 @@
 #               and the reading frame of each polymerase segment in both
 #   counts      results/deletions_*.tsv: what the deletions-only arm
 #               changes, counted by group: positions by where they lie
-#               relative to the deleted regions, by gene, the deleted regions, the
-#               insertions and deletions, the reading frames, the markers,
-#               the codons and the substituted bases, and the positions
-#               themselves (deletions_positions.tsv)
+#               relative to the deleted regions, by gene, the deleted
+#               regions, the insertions and deletions, the reading frames,
+#               the markers, the codons and the substituted bases, and the
+#               positions themselves (deletions_positions.tsv)
 #   errors      results/error_*.tsv, errors_by_*.tsv: the differences sorted
 #               into the errors deletion reads cause in the consensus of the
 #               raw reads (a lost region, bases from the flank of a read
@@ -39,7 +39,8 @@
 #               classifier folder (Illumina), the junctions at the changed
 #               positions, from the reads that split there; run errors, then
 #               split_reads, then errors again, which then uses them
-#   allele_weight  results/allele_weight_positions.tsv, allele_weight_summary.tsv:
+#   allele_weight  results/allele_weight_positions.tsv,
+#               allele_weight_summary.tsv:
 #               at the changed positions and at control positions, the bases of
 #               the deletion reads and of the other reads in the IRMA alignment
 #               of the raw reads, and whether the other reads alone give the
@@ -63,7 +64,8 @@
 # The settings give the groups of the table of each dataset.
 
 source "$(dirname "$0")/../lib/study.sh"
-STEPS=(support attribute summary table events counts errors split_reads part_depth allele_weight priming site check)
+STEPS=(support attribute summary table events counts errors split_reads
+       part_depth allele_weight priming site check)
 DEFAULT_STEPS=(support attribute summary table events counts errors priming)
 
 study_requirements() {
@@ -120,7 +122,8 @@ step_table() {
 
 step_events() {
   scripts
-  dataset_samples sample,irma_untrimmed_dir,irma_dir > "$OUT/work/irma_runs_events.tsv"
+  dataset_samples sample,irma_untrimmed_dir,irma_dir \
+    > "$OUT/work/irma_runs_events.tsv"
   "$PYTHON" deletion_events.py --samples "$OUT/work/irma_runs_events.tsv" \
     --arm "$(settings_get deletion_cutting_arm)" --dataset "$DATASET" \
     --events "$OUT/results/indel_events.tsv" \
@@ -207,7 +210,8 @@ step_site() {
   while IFS=$'\t' read -r gene residue; do
     sites+=("$gene:$residue")
   done < <(settings_list sites gene,residue)
-  "$PYTHON" site_outcomes.py --attributed "$OUT/results/attributed_changes.tsv" \
+  "$PYTHON" site_outcomes.py \
+    --attributed "$OUT/results/attributed_changes.tsv" \
     --samples "$OUT/work/groups.tsv" --sites "${sites[@]}" \
     --out "$OUT/results/site_outcomes.tsv"
 }

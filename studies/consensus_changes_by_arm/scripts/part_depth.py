@@ -9,9 +9,9 @@ position its base in the IRMA run of the raw reads.
 For each position that the cut reads turn into N (kind support_lost, not at
 a junction), every read of the BAM of the raw run that has the base of the
 raw consensus there (any of its bases, where the consensus has an ambiguity
-code) is followed to the part of it that the cut reads contain (flucut writes the
-parts of a read cut at its deletions as <read>_j1, <read>_j2, ...; the
-part is found by sequence). The read counts as
+code) is followed to the part of it that the cut reads contain (flucut
+writes the parts of a read cut at its deletions as <read>_j1, <read>_j2,
+...; the part is found by sequence). The read counts as
 
   short_part   its part is shorter than the minimum read length of IRMA
                (MIN_LEN of the run_info.txt of the raw run): IRMA drops it
@@ -28,8 +28,9 @@ part is found by sequence). The read counts as
                cannot be found in the record of the part
 
 Writes a row for each position: sample, segment, gene, position, raw (the
-reads with the base of the raw consensus there), the five counts above, and floor (MIN_CONS_SUPPORT
-of the raw run: a position with fewer agreeing reads is masked with N).
+reads with the base of the raw consensus there), the five counts above, and
+floor (MIN_CONS_SUPPORT of the raw run: a position with fewer agreeing reads
+is masked with N).
 """
 
 import argparse

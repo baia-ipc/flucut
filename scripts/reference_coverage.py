@@ -16,9 +16,10 @@ Output (tab-separated, one row per record and set):
 
 Usage:
 
-  python3 -I scripts/reference_coverage.py --public ../references/recent_segments \\
+  REFS=../references
+  python3 -I scripts/reference_coverage.py --public $REFS/recent_segments \\
       --set builtin=~/.cache/flucut/flu-ab-references-v5-v1.fasta \\
-      --set irma_panel=../references/irma_seed_panel/irma-flu-references.fasta \\
+      --set irma_panel=$REFS/irma_seed_panel/irma-flu-references.fasta \\
       --sample 300 --output coverage.tsv
 
 Reference sets with influenza B records are used as they are: the

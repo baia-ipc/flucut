@@ -32,7 +32,7 @@ adapters	all	1700	6
 {
   "format": 1,
   "program": "flucut",
-  "version": "0.7",
+  "version": "1.0rc1",
   "updated": "DATE",
   "running": false,
   "command": "bin/flucut -o OUTDIR -r off testdata/adapters.fastq",

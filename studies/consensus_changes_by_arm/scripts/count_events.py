@@ -11,8 +11,9 @@ deletions, and the reading frames.
 
 <samples.tsv>: sample, consensus_dir, group (as run.sh writes it);
 <events.tsv> and <frames.tsv> are written by deletion_events.py
-(indel_events.tsv, polymerase_frames.tsv). The changed positions are the rows of the arm's changes.tsv and its positions
-that become N (support_changes.py). Writes to <dir>:
+(indel_events.tsv, polymerase_frames.tsv). The changed positions are the
+rows of the arm's changes.tsv and its positions that become N
+(support_changes.py). Writes to <dir>:
 
   deletions_totals.tsv          samples, samples with a change, positions
   deletions_by_location.tsv     positions by class and kind, and by where they

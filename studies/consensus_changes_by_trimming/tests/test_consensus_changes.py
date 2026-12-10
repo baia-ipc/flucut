@@ -121,6 +121,7 @@ def test_counts_of_changes():
 
 
 def test_a_run_with_consensus_records_is_not_an_isolate(monkeypatch):
-  rows = {"r1": {"records": "consensus"}, "r2": {}, "r3": {"records": "isolate"}}
+  rows = {"r1": {"records": "consensus"}, "r2": {},
+          "r3": {"records": "isolate"}}
   monkeypatch.setattr(tr, "_sample", lambda run: rows[run])
   assert [other_isolates.has_isolate(r) for r in rows] == [False, True, True]

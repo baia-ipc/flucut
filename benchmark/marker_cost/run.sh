@@ -73,18 +73,21 @@ printf 'set\treads\tbases\n' > "$res/inputs.tsv"
 for s in "${sets[@]}"; do
   first=${set_inputs[$s]%% *}
   reads=$(zcat -f "$first" | awk 'END { print NR / 4 }')
-  bases=$(zcat -f ${set_inputs[$s]} | awk 'NR % 4 == 2 { n += length($0) } END { print n }')
+  bases=$(zcat -f ${set_inputs[$s]} |
+          awk 'NR % 4 == 2 { n += length($0) } END { print n }')
   printf '%s\t%s\t%s\n' "$s" "$reads" "$bases" >> "$res/inputs.tsv"
 done
 python3 -I - "$res" <<'PY'
 import csv, statistics, sys
 res = sys.argv[1]
-size = {r["set"]: r for r in csv.DictReader(open(res + "/inputs.tsv"), delimiter="\t")}
+size = {r["set"]: r
+        for r in csv.DictReader(open(res + "/inputs.tsv"), delimiter="\t")}
 walls = {}
 for r in csv.DictReader(open(res + "/times.tsv"), delimiter="\t"):
   walls.setdefault((r["set"], r["config"]), []).append(float(r["wall_s"]))
 with open(res + "/medians.tsv", "w") as out:
-  out.write("set\tconfig\trounds\treads\tmegabases\tmedian_wall_s\tmegabases_per_s\n")
+  out.write("set\tconfig\trounds\treads\tmegabases\tmedian_wall_s\t"
+            "megabases_per_s\n")
   for (s, c), w in sorted(walls.items()):
     m = statistics.median(w)
     mb = int(size[s]["bases"]) / 1e6

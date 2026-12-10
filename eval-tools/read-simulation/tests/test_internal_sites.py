@@ -184,7 +184,8 @@ def test_parse_right_tails(tails):
 
 def fake_flucut(simdir, path, wrong_read=None):
   """Reads with the tags flucut would write if it agreed with the truth
-  (all but <wrong_read>, which gets terminal ends and the category terminal_5p)."""
+  (all but <wrong_read>, which gets terminal ends and the category
+  terminal_5p)."""
   truth, ends = table(simdir / "truth.tsv.gz"), table(simdir / "ends.tsv.gz")
   with gzip.open(path, "wt") as f:
     for t, left, right in zip(truth, ends[0::2], ends[1::2]):

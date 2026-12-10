@@ -25,6 +25,8 @@ mkdir -p "$root/datasets/$name/readsets" "$root/scratch"
 python3 "$here/simulate_samples.py" "$here/samples.tsv" "$root" a \
   "$root/references/simulated_illumina/SRR9678394.reseq"
 
+strains=references/simulated_mixed_strains/genomes/
+panel=references/subtype_panel_genomes/
 cat > "$root/datasets/$name/readsets.yaml" <<YAML
 # Simulated Illumina read pairs of influenza A genomes.
 description: >
@@ -36,7 +38,7 @@ description: >
   (pairs.tsv.gz has a last column, source: major or minor).
 made:
   by: code/datasets/$name/make_dataset.sh
-  from: references/simulated_mixed_strains/genomes/, references/subtype_panel_genomes/
+  from: $strains, $panel
   profile: references/simulated_illumina/SRR9678394.reseq
   samples: code/datasets/$name/samples.tsv
 YAML

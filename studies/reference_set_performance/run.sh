@@ -4,7 +4,8 @@
 # the read ends (the mapping check), the subtype and the chosen references,
 # and the markers (see README.md).
 #
-# Usage: run.sh [--settings <settings.yaml>] <dataset.yaml> <output-dir> [step ...]
+# Usage: run.sh [--settings <settings.yaml>] <dataset.yaml> <output-dir>
+#               [step ...]
 #
 #   run       flucut on every sample with each reference set of
 #             settings.yaml (work/flucut/<set>/<sample>/); the trimmed

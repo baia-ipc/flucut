@@ -27,7 +27,7 @@ deletion	NC_004908.1	550	2
 {
   "format": 1,
   "program": "flucut",
-  "version": "0.7",
+  "version": "1.0rc1",
   "updated": "DATE",
   "running": false,
   "command": "bin/flucut -o OUTDIR --deletions filter --by-category -r testdata/ref-ha.fasta testdata/deletion.fastq",

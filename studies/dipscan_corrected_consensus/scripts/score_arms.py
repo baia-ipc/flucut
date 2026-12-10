@@ -5,9 +5,10 @@ Usage:
   score_arms.py <genomes.tsv> [<jobs>]
 After the arms have run. All arms of a sample are scored on the columns
 the arm irma_before reaches (scoring.py), and the other arms are cut to the
-part that aligns with its consensus. <genomes.tsv> describes the genomes the samples
-were simulated from (genome, segment, segment_number, deletion,
-substitutions: see datasets/simulated_illumina_deletions/README.md);
+part that aligns with its consensus. <genomes.tsv> describes the genomes
+the samples were simulated from (genome, segment, segment_number,
+deletion, substitutions: see
+datasets/simulated_illumina_deletions/README.md);
 <genome>.full.fasta beside it is the truth.
 
 Writes, in results/tables/:

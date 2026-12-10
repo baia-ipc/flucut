@@ -11,9 +11,9 @@ Usage:
 
 Writes, in manuscript/:
   end_calls.tex           the cross-table of the end calls; TPR, FPR,
-                          precision and F1 of each class, over the ends the mapping
-                          classifies; the ends it leaves undetermined
-                          (label tab:end_calls)
+                          precision and F1 of each class, over the ends
+                          the mapping classifies; the ends it leaves
+                          undetermined (label tab:end_calls)
   read_end_rows.tex       rows of a table of agreement: the read ends
   measures.tex            the definition of every measure (measures.tsv;
                           label tab:measures)

@@ -2,11 +2,11 @@
 
 The primary alignments of the untrimmed reads and of the reads trimmed
 by flucut (the arm given the isolate's records, else the trimmed arm of
-the settings; both mapped to the records) are piled up; at each position the share of each base
-(A, C, G, T; deletions are not counted) is computed. A position is
-written when both piles have at least pileup_min_depth reads and the
-share of some base differs by at least pileup_min_shift between them
-(settings). Columns: the bases with the largest share in each
+the settings; both mapped to the records) are piled up; at each position
+the share of each base (A, C, G, T; deletions are not counted) is computed.
+A position is written when both piles have at least pileup_min_depth reads
+and the share of some base differs by at least pileup_min_shift between
+them (settings). Columns: the bases with the largest share in each
 pile and the largest shift. majority_changes is yes when these bases differ.
 
 Usage: python3 pileup_changes.py > results/pileup_changes.tsv

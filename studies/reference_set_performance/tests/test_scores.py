@@ -63,7 +63,8 @@ def test_end_counts_and_rates():
   table = ends([
       ("5'", "internal", "internal", 6), ("5'", "terminal", "internal", 2),
       ("5'", "internal", "terminal", 1), ("5'", "terminal", "terminal", 90),
-      ("5'", "not located", "internal", 1), ("5'", "internal", "undetermined", 5),
+      ("5'", "not located", "internal", 1),
+      ("5'", "internal", "undetermined", 5),
       ("3'", "terminal", "terminal", 50)])
   c = end_scores.counts_of(table, "5'", "internal")
   assert (c["tp"], c["fp"], c["fn"], c["tn"]) == (6, 1, 3, 90)

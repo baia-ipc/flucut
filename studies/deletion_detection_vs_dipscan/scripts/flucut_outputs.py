@@ -9,8 +9,8 @@ from collections.abc import Iterator
 import pandas as pd
 from predictions_eval.flucut_names import (
   CT_DELETION, CT_FRAGMENT, CT_INTERNAL_3P, CT_INTERNAL_5P,
-  CT_TERMINAL_5P, CT_UNPLACED, CT_VALUES, DELETION, SEGMENT_INTERNAL_SHARES, STORED_NAMES,
-  present_name)
+  CT_TERMINAL_5P, CT_UNPLACED, CT_VALUES, DELETION, SEGMENT_INTERNAL_SHARES,
+  STORED_NAMES, present_name)
 
 from studylib.sequences import fastq_pairs
 

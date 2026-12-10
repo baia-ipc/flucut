@@ -56,6 +56,7 @@ def test_simulated_reads(tmp_path):
     # priming at the 5' end only, no deletions) are called
     called = {u.category for r in reads for u in r.units} | \
         {r.category for r in reads if r.unmapped}
-    assert {"terminal_5p", "internal_5p", "fragment", "unplaced_fragment"} <= called
+    assert {"terminal_5p", "internal_5p", "fragment",
+            "unplaced_fragment"} <= called
     assert sum(1 for r in reads if not r.unmapped) == \
         summary["reads"]["classes"]["influenza"]

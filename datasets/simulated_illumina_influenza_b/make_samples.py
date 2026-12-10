@@ -12,8 +12,8 @@ Factors (column factor):
   read_length  the SERIES genome at READ_LENGTHS bases, PAIRS_BASE pairs
 
 flucut names the type of an influenza B sample ("B"), not its lineage:
-that is the expected subtype of both genes; `subtype` adds the lineage, where the
-genome has one.
+that is the expected subtype of both genes; `subtype` adds the lineage,
+where the genome has one.
 
 Column series is yes for the samples of the SERIES genome.
 
@@ -55,7 +55,8 @@ def subtype(lineage):
 
 def row(sample, factor, genome, lineage, pairs, read_length):
   readsets = "datasets/%s/readsets/%s" % (SET, sample)
-  return [sample, genome, subtype(lineage), factor, "yes" if genome in SERIES else "no",
+  return [sample, genome, subtype(lineage), factor,
+          "yes" if genome in SERIES else "no",
           pairs, read_length, 1, readsets + "/reads_1.fastq.gz",
           readsets + "/reads_2.fastq.gz", FLUCUT_OPTIONS,
           readsets + "/pairs.tsv.gz",

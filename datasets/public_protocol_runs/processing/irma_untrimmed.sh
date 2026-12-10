@@ -36,7 +36,9 @@ check_columns() {
     NR == 1 { n = split(want, w, ",")
               for (i = 1; i <= NF; i++) h[$i] = 1
               for (i = 1; i <= n; i++) if (!(w[i] in h)) m = m " " w[i]
-              if (m != "") { print "the sheet lacks the column(s)" m > "/dev/stderr"; exit 1 }
+              if (m != "") {
+                print "the sheet lacks the column(s)" m > "/dev/stderr"
+                exit 1 }
               exit 0 }' "$SHEET"
 }
 check_columns sample,platform,reads_1,reads_2,irma_untrimmed_dir || exit 1

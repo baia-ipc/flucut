@@ -130,8 +130,8 @@ class Sample:
     def consensus_pairs(self) -> str:
         """The pairs of IRMA runs compared over all segments: trimming (raw
         reads against the reads of flucut), compared here, and, where the
-        dataset gives them, deletion_reads (flucut's reads against its 5' terminal
-        reads only), whose changed positions are taken from the
+        dataset gives them, deletion_reads (flucut's reads against its 5'
+        terminal reads only), whose changed positions are taken from the
         comparison the dataset names."""
         pairs = [f"trimming={self.irma_raw},{self.irma_flucut}"]
         if self.irma_full and os.path.isdir(self.irma_full) and \
