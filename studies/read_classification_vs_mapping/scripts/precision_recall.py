@@ -57,7 +57,7 @@ COUNTS = ["tp", "fp", "fp_primer_seen", "fn", "tn"]
 # the share of the ends with the same call is over these calls
 ORIGINS = ("terminal", "internal")
 SEGMENTS = ["PB2", "PB1", "PA", "HA", "NP", "NA", "M", "NS"]
-CHEMISTRIES = ["R10", "R9", "not recorded"]
+CHEMISTRIES = ["R10", "R9"]
 # the primers of the mapping at the 3' end, by flucut's tags
 MAPPING_PRIMERS = (("fr", "Uni13"), ("ff", "Uni12"))
 

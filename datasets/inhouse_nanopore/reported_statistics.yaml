@@ -48,12 +48,12 @@ proportions:
     numerator_is: samples whose all-reads IRMA consensus has different HA1 and HA2 frames at the cleavage site
     denominator_is: all 104 samples
     source: results/studies/consensus_site_vs_reads/inhouse_nanopore/results/samples.tsv
-  - name: frameshifted, R9 or chemistry not recorded
+  - name: frameshifted, R9
     table: consensus_readings
-    among: chemistry not in R10
+    among: chemistry in R9
     event: reading_a in frameshifted
     numerator_is: frameshifted samples
-    denominator_is: the 10 samples basecalled with an R9.4.1 model or with no model recorded
+    denominator_is: the 10 samples of R9 chemistry
     source: results/studies/consensus_site_vs_reads/inhouse_nanopore/results/samples.tsv
   - name: frameshifted, R10
     table: consensus_readings
@@ -78,7 +78,7 @@ chemistry_model:
   reference: R10
   term: r9
   exposed_label: R9
-  group_label: R9 or not recorded
+  group_label: R9
   unrecorded: not recorded
   depth: spanning_full
   depth_name: full_reads_spanning_site

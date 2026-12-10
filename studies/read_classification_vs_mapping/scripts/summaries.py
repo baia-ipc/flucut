@@ -109,13 +109,12 @@ def label(row: dict) -> str:
   return row.get("label") or row["sample_id"]
 
 
-def chemistry(model: str | None) -> str:
+def chemistry(model: str | None, stated: str = "") -> str:
   """Flow cell chemistry from the basecalling model in the read
-  headers."""
-  if not model:
-    return "not recorded"
-  if "r10" in model:
+  headers; where the headers name no model, the chemistry the dataset
+  states for the sample."""
+  if model and "r10" in model:
     return "R10"
-  if "r9" in model:
+  if model and "r9" in model:
     return "R9"
-  return "not recorded"
+  return stated or "not recorded"

@@ -68,7 +68,8 @@ def description(row: dict, s: dict) -> dict:
                  if k != "none")
   model = (f.get("sequencing") or {}).get("basecall_model")
   return {
-      "chemistry": chemistry(model), "basecall_model": model or "",
+      "chemistry": chemistry(model, row.get("chemistry", "")),
+      "basecall_model": model or "",
       "reads_source": row.get("reads_source", ""),
       "subtype_flucut": s["subtype"]["flucut"],
       "subtype_mapping": s["subtype"]["measured"],

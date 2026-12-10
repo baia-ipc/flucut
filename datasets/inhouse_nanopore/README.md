@@ -59,7 +59,7 @@ from `pipeline:` (below).
 | `irma_no_deletion_reads_dir` | IRMA on the reads of `flucut_dir` without those of the class deletion (arm D), in `.../arm_d/irma/` |
 | `irma_log_path` | the log of the IRMA run of `irma_dir`, with the measures of GNU time |
 | `mixed_with` | another virus the barcode also holds, if any: Run 35 barcode 43 holds the H9N2 virus of its run beside its H5N1 (`manuscript-preparatory-work/study-result-summaries/unresolved_subtype_calls.md`, 3.1) |
-| `chemistry` | the flow-cell chemistry as the basecalling model in the read headers gives it: `R10` (R10.4.1), `R9` (R9.4.1) or `not recorded` (the Porechop-demultiplexed files of five 2022 samples, which name no model); taken from `results/studies/read_classification_vs_mapping/inhouse_nanopore/results/samples.tsv` |
+| `chemistry` | the flow-cell chemistry: `R10` (R10.4.1) or `R9` (R9.4.1). For 99 samples the basecalling model in the read headers gives it; the five samples of two 2022 runs (Run 21 and Run 35, Porechop-demultiplexed files that name no model) are R9 by the statement of the laboratory |
 
 ## isolates.tsv (one row per isolate)
 
