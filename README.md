@@ -369,10 +369,9 @@ the included ones
 - Illumina: the segment ends are covered less, reads with an internal deletion
   are seldom recognised (a short read shows the junction only if it crosses it),
   and markers are limited by the read length: the NA stalk and PB1-F2 are not read.
-- Influenza B: flucut names no lineage, reads no marker, counts no reads of a
-  second subtype, and chooses the primer scheme among those of influenza A only
-  (give `-s ibv-ga2` or use `--virus b`). It is also slower, since each read end
-  is searched for the six primer pairs of IBV-GA2.
+- Influenza B: flucut names no lineage, reads no marker and counts no reads of a
+  second subtype. It is also slower, since each read end is searched for the six
+  primer pairs of IBV-GA2.
 - flucut assigns no clade: this needs a placement on a tree.
 
 ## Repository
