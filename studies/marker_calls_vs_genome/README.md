@@ -20,7 +20,8 @@ stop and the stop; `PB1-F2` the codons to the stop; `NA-stalk` the bases
 between its two anchors; the cleavage site the eight residues before the
 fusion peptide. An anchor may differ from its pattern in one residue
 (`placement` says exact or approximate); if it is absent, found twice or
-differs more, the marker is `not placeable` in that genome. The markers
+differs more, or the value it gives holds an ambiguity code (a codon with an N
+or another code), the marker is `not placeable` in that genome. The markers
 are those of influenza A: in an influenza B genome all are not placeable.
 
 ## Run

@@ -186,6 +186,14 @@ def load_definitions(path):
   return markers, site
 
 
+def determinate(value, note):
+  """(value, note) with the value dropped where it holds an ambiguity
+  code (X): such a value is not a true value of the genome."""
+  if value is not None and "X" in value:
+    return None, "ambiguity code in the sequence"
+  return value, note
+
+
 def genome_rows(sample, fasta, markers, site, virus="A"):
   """[sample, marker, expected, placement, note] for the markers and the
   cleavage site of one genome. The markers are those of influenza A: of
@@ -200,11 +208,13 @@ def genome_rows(sample, fasta, markers, site, virus="A"):
       value, placement, note = None, "none", "no such segment"
     else:
       value, placement, note = marker_value(seq, marker)
+      value, note = determinate(value, note)
     rows.append([sample, marker["marker"], value or NOT_PLACEABLE,
                  placement, note])
   seq = segments.get(4)
   value, placement, note = (cleavage_value(seq, site) if seq else
                             (None, "none", "no HA"))
+  value, note = determinate(value, note)
   rows.append([sample, "cleavage-site", value or NOT_PLACEABLE,
                placement, note])
   return rows

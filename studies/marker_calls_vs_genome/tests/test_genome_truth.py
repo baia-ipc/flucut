@@ -119,3 +119,10 @@ def test_position_of_a_residue_marker():
   # the window is the codon before the anchor: bases 12 to 14 (from 1)
   assert m.marker_span(seq, RESIDUES) == (12, 14)
   assert m.marker_span(dna("MMMAAA"), RESIDUES) is None
+
+
+def test_a_value_with_an_ambiguity_code_is_not_placeable():
+  seq = "GG" + dna("MMMEQSRMQFSSAAA")
+  assert g.determinate("E", "") == ("E", "")
+  assert g.determinate("EX", "") == (None, "ambiguity code in the sequence")
+  assert g.determinate(None, "absent") == (None, "absent")
