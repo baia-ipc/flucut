@@ -260,6 +260,22 @@ static void test_internal_3p(const fasta_t *refs) {
   test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_TERMINAL_5P);
   a.facing.origin = ORIGIN_UNKNOWN;
   test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_TERMINAL_5P);
+  /* a 5' end read backwards (its probe maps at the last bases of the
+     reference, on a read of the plus strand): the read starts at its 3'
+     end, and an internal facing primer is its 5' end */
+  a = test_three_prime(ORIGIN_INTERNAL);
+  a.right.found = a.right.ref.mapped = false;
+  a.facing = (amplicon_facing_t){.found = true, .origin = ORIGIN_INTERNAL,
+                                 .ref = a.left.ref};
+  a.facing.ref.ref_start = 1199;
+  a.facing.ref.reverse = true;
+  test_map(&a.left, 1999, ORIGIN_UNKNOWN);
+  a.left.ref.reverse = true;
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_INTERNAL_5P);
+  test_eq_size(c.cover, COVER_INTERNAL_5P_MINUS);
+  /* ... but not where the facing primer is not internal */
+  a.facing.origin = ORIGIN_UNKNOWN;
+  test_eq_size(test_category(refs, &a, &c), READ_CATEGORY_TERMINAL_5P);
   /* the primer of the right end decides where there is one */
   a = test_three_prime(ORIGIN_TERMINAL);
   a.right.ref.ref_start = 1999;

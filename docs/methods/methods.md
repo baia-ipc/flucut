@@ -2718,7 +2718,10 @@ COVER(rs, a)
             the next nearest being at least 80 further
 39      return UNPLACED_AMPLICON // of the length of a segment, on none: not drawn
 40  else return // not drawn (UNPLACED_FRAGMENT)
-41  c = INTERNAL_3P if c ∈ {TERMINAL, NO_PRIMER} and the 3′ end is INTERNAL
+41  if a.right has no primer, the primer facing it is INTERNAL and the 5′ end reads backwards
+            (its position runs against the strand of a, towards the start of R): c = INTERNAL_5P
+            // the read is of the other strand, and starts at its 3′ end
+        elseif c ∈ {TERMINAL, NO_PRIMER} and the 3′ end is INTERNAL: c = INTERNAL_3P
         // the span of the bases written, with the kept conserved terminus
         (from′, to′) = WIDEN(from, to, a, both)
 42  if both and a.junction ≠ NIL // is the template much shorter than its span? (→ A14)

@@ -175,6 +175,18 @@ static const reference_hit_t* right_end_internal(const amplicon_t *a) {
          a->facing.origin == ORIGIN_INTERNAL ? &a->facing.ref : NULL;
 }
 
+/* whether the 5' end of <a> reads the wrong way for its role: its probe
+   maps towards the start of the reference on an amplicon of the plus
+   strand, or forward on one of the minus strand (<lp>: its position). A
+   Uni12-side primer found at the start of a read, with the bases of the
+   3' terminus of the segment read backwards beside it, is not a 5' end:
+   the read is of the minus strand, and starts at its 3' end */
+static bool left_reads_backwards(const amplicon_t *a,
+    const reference_hit_t *lp) {
+  return a->left.found && lp != NULL &&
+         lp->reverse != (a->strand == STRAND_MINUS);
+}
+
 /* the class of a read internally primed at its 3' end, if that end
    decides it: the 5' end decides first if it was internally primed
    too, and a read with an internal deletion is one whatever its ends
@@ -272,6 +284,13 @@ bool read_cover_locate(const fasta_t *refs, const reference_set_t *set,
                        length_of_one_segment(refs, set, span);
     return false;
   }
+  /* with a Uni12-side primer facing the layout instead of a right
+     primer, and a 5' end which reads backwards, the facing primer is the
+     5' end of a read of the other strand: if it is internal, so is the
+     5' end of the read */
+  if (!r->found && right_end_internal(a) != NULL &&
+      left_reads_backwards(a, lp))
+    cover->cover = primed_cover(true, a->strand == STRAND_PLUS);
   apply_right_end(a, cover);
   if (both && (a->junction.found ||
                junction_certain(span, cover->to - cover->from)))

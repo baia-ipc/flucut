@@ -327,6 +327,14 @@ is none, a Uni12-side primer facing the layout (tags ``ff``, ``of``,
 not, has the category ``internal_3p``; one internally primed at both
 ends is ``internal_5p`` (:ref:`reads-by-category`).
 
+A read with a Uni12-side primer at both ends has no Uni13-side primer to
+say which way it runs. If the probe of the primer at its start maps
+backwards, towards the start of the reference at the last bases of the
+segment, that primer is not a 5' primer: the read is of the minus
+strand and starts at its 3' end. The facing primer is then its 5' end,
+and if it is internal the read is ``internal_5p``. Only the category
+changes; the bases removed are the same.
+
 At the 3' end the bases directly beside the primer decide where the end
 is. A read with an internal deletion can keep even fewer bases of the
 segment beside its primer than the eight the junction rule above needs,
