@@ -7,8 +7,9 @@ position its base in the IRMA run of the raw reads.
       --arm <arm> --out <part_depth.tsv> [--jobs 4]
 
 For each position that the cut reads turn into N (kind support_lost, not at
-a junction), every read of the BAM of the raw run that has a base there is
-followed to the part of it that the cut reads contain (flucut writes the
+a junction), every read of the BAM of the raw run that has the base of the
+raw consensus there (any of its bases, where the consensus has an ambiguity
+code) is followed to the part of it that the cut reads contain (flucut writes the
 parts of a read cut at its deletions as <read>_j1, <read>_j2, ...; the
 part is found by sequence). The read counts as
 
@@ -17,11 +18,13 @@ part is found by sequence). The read counts as
   clipped      its part is in the BAM of the cut run, and the base is in a
                soft-clipped stretch of the alignment
   kept         its part is in the BAM of the cut run, the base aligned
-  edge         the base is within EDGE bases of an end of its part
-  unmatched    no part of the cut reads contains the base
+  removed      no part of the cut reads contains the base: flucut removed
+               it from the end of the read (or wrote no part of the read)
+  unplaced     its part is not in the BAM of the cut run, or the base
+               cannot be found in the record of the part
 
 Writes a row for each position: sample, segment, gene, position, raw (the
-reads with a base there), the five counts above, and floor (MIN_CONS_SUPPORT
+reads with the base of the raw consensus there), the five counts above, and floor (MIN_CONS_SUPPORT
 of the raw run: a position with fewer agreeing reads is masked with N).
 """
 
@@ -40,11 +43,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "..", "..", "..", "eval-tools",
                              "amplicon-classifier")]
 from amplicon_classifier.irma_config import read_parameters  # noqa: E402
+sys.path[:0] = [os.path.join(HERE, "..", "..", "..", "eval-tools",
+                             "sample-runner")]
+from sample_runner import consensus_pairs as cp  # noqa: E402
 
-EDGE = 7  # a base this near an end of its part is a base at a cut
+WINDOW = 7  # bases on each side of a base, to find it in the record of its part
 COLUMNS = ["sample_id", "segment", "gene", "position", "raw", "short_part",
-           "clipped", "kept", "edge", "unmatched", "floor"]
+           "clipped", "kept", "removed", "unplaced", "floor"]
 _COMPLEMENT = str.maketrans("ACGTN", "TGCAN")
+_BASES = {"A": "A", "C": "C", "G": "G", "T": "T", "R": "AG", "Y": "CT",
+          "S": "CG", "W": "AT", "K": "GT", "M": "AC", "B": "CGT",
+          "D": "AGT", "H": "ACT", "V": "ACG"}
 
 
 def revcomp(s):
@@ -96,7 +105,7 @@ def cut_parts(fastq, wanted):
 
 
 def find_part(seq, q, parts):
-  """(part name, its length, distance of the base from its ends) of the
+  """(part name, its length, first and last place of the part in seq) of the
   part of a read that contains its base q, or None."""
   for name, part in parts.items():
     i = seq.find(part[:20])
@@ -104,20 +113,23 @@ def find_part(seq, q, parts):
     if not forward:
       i = seq.find(revcomp(part)[:20])
     if i >= 0 and i <= q < i + len(part):
-      k = q - i if forward else len(part) - 1 - (q - i)
-      return name, len(part), min(k, len(part) - 1 - k)
+      return name, len(part), i, i + len(part)
   return None
 
 
-def base_is_aligned(record, seq, q):
+def base_is_aligned(record, seq, q, lo, hi):
   """Whether the base q of seq, found in the part's record, is aligned
-  (None if it cannot be found there)."""
-  km = seq[max(0, q - 7):q + 8]
+  (None if it cannot be found there); the part is seq[lo:hi], and the bases
+  around q that are looked for stay inside it."""
+  start = max(lo, q - WINDOW)
+  km = seq[start:min(hi, q + WINDOW + 1)]
+  if len(km) < 8:
+    return None
   j = record.query_sequence.find(km)
-  offset = 7
+  offset = q - start
   if j < 0:
     j = record.query_sequence.find(revcomp(km))
-    offset = len(km) - 1 - 7
+    offset = len(km) - 1 - offset
   if j < 0:
     return None
   return record.query_alignment_start <= j + offset < record.query_alignment_end
@@ -135,11 +147,15 @@ def sample_rows(job):
     by_gene[(r["gene"], r["segment"])].append(int(r["position"]))
   at, bams = {}, {}
   for (gene, segment), positions in by_gene.items():
+    run = cp.IrmaRun(raw_dir)
+    called = cp.amended_at(run.plain(int(segment)), run.amended(int(segment)))
     bams[gene] = (pysam.AlignmentFile(segment_bam(raw_dir, gene)),
                   {r.query_name: r for r in pysam.AlignmentFile(
                       segment_bam(arm_dir, gene))})
     for read, lst in raw_reads_at(bams[gene][0], positions).items():
-      at.setdefault(read, []).extend((gene, segment, *x) for x in lst)
+      at.setdefault(read, []).extend(
+          (gene, segment, *x) for x in lst
+          if x[1][x[2]].upper() in _BASES.get(called.get(x[0], "N"), ""))
   parts = cut_parts(fastq, set(at))
   counts = defaultdict(Counter)
   for read, lst in at.items():
@@ -148,22 +164,22 @@ def sample_rows(job):
       c["raw"] += 1
       found = find_part(seq, q, parts.get(read, {}))
       if found is None:
-        c["unmatched"] += 1
+        c["removed"] += 1
         continue
-      name, length, edge = found
+      name, length, lo, hi = found
       record = bams[gene][1].get(name)
       if length < min_len:
         c["short_part"] += 1
       elif record is None:
-        c["unmatched"] += 1
+        c["unplaced"] += 1
       else:
-        aligned = base_is_aligned(record, seq, q)
+        aligned = base_is_aligned(record, seq, q, lo, hi)
         if aligned is None:
-          c["edge" if edge < EDGE else "unmatched"] += 1
+          c["unplaced"] += 1
         else:
           c["kept" if aligned else "clipped"] += 1
   return [[sample, segment, gene, p, c["raw"], c["short_part"],
-           c["clipped"], c["kept"], c["edge"], c["unmatched"], floor]
+           c["clipped"], c["kept"], c["removed"], c["unplaced"], floor]
           for (gene, segment, p), c in sorted(counts.items())]
 
 
