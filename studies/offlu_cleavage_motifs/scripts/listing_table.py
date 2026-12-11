@@ -75,9 +75,11 @@ def main() -> None:
   results = sys.argv[1]
   sites = os.path.join(results, "sites")
   rows = []
-  for sample in sorted(os.listdir(sites)):
-    rows.append(row_of(sample,
-                       os.path.join(sites, sample, "cleavage_site.json")))
+  # a sample name may hold a slash (run/barcode): its directory is nested
+  for here, _, files in sorted(os.walk(sites)):
+    if "cleavage_site.json" in files:
+      rows.append(row_of(os.path.relpath(here, sites),
+                         os.path.join(here, "cleavage_site.json")))
   write_tsv(os.path.join(results, "listing.tsv"), rows, FIELDS)
   summary = summary_of(rows)
   write_tsv(os.path.join(results, "listing_summary.tsv"), summary,

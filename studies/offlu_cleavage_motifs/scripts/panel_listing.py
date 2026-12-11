@@ -87,8 +87,13 @@ def main() -> None:
   rows = []
   for panel in ("H5", "H7"):
     for name, seq in fasta(os.path.join(panels, panel + ".fasta")):
-      protein = translate(seq)
-      hits = [m.start() for m in FUSION.finditer(protein)]
+      # the reading frame is the one in which the fusion peptide is found
+      protein, hits = "", []
+      for frame in range(3):
+        protein = translate(seq[frame:])
+        hits = [m.start() for m in FUSION.finditer(protein)]
+        if hits:
+          break
       row = {"panel": panel, "record": name.split()[0],
              "description": name.split(" ", 1)[1] if " " in name else "",
              "fusion_peptides": len(hits), "residues": "",
