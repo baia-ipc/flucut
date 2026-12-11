@@ -1,0 +1,83 @@
+run	dataset	bioproject	biosample	sample_name	isolate_or_strain	host_recorded	isolation_source	collection_date	location	host_class	note
+SRR15886377	Illumina-Public-Animal-nonH5	PRJNA763061	SAMN21423949	01BALF	A/Swine/Spain/01/2010 (H1N1)	Sus scrofa	BALF	2017-04-14	Spain: Girona	swine	experimental infection of a vaccinated domestic pig
+SRR24780875	Illumina-Public-Animal-nonH5	PRJNA978106	SAMN35546672	17-008643-002	A/duck/Alabama/17-008643-2/2017(H7N9)	Anas sp.	swab	2017-03-15	USA: Alabama, Madison County	ducks	
+SRR24780930	Illumina-Public-Animal-nonH5	PRJNA978106	SAMN35546622	AH0069756	A/mallard/Kentucky/AH0069756/2016(H7N7)	Anas platyrhynchos	Swab Pool, Cloacal/Oropharyngeal	2016-02-22	USA: Kentucky, Henderson County	ducks	
+SRR25266142	Illumina-Public-Animal-nonH5	PRJNA994299	SAMN36425374	02_BALF	H1N2	Domestic pig	BALF	2020-08-02	Spain: Barcelona	swine	experimental infection of a vaccinated domestic pig
+SRR8031150	Illumina-Public-Animal-nonH5	PRJNA183620	SAMN04507462	NIGSP_SD2_00177	A/swine/Manitoba/D0372/2015(H1N2)	Sus scrofa	nasal mucosa	2015-01-13	Canada: Manitoba	swine	
+SRR37298962	Illumina-Public-FluB	PRJNA1426172	SAMN55848166	FLU_202503174_B_S28	-	Homo sapiens	nasal swab	2025	France	human	
+SRR37299073	Illumina-Public-FluB	PRJNA1426172	SAMN55847869	FLU_202502374_B_S76	-	Homo sapiens	nasal swab	2025	France	human	
+SRR37299179	Illumina-Public-FluB	PRJNA1426172	SAMN55847949	FLU_202502660_B_S20	-	Homo sapiens	nasal swab	2025	France	human	
+SRR37299327	Illumina-Public-FluB	PRJNA1426172	SAMN55848305	FLU_202503821_B_S90	-	Homo sapiens	nasal swab	2025	France	human	
+SRR29165096	Illumina-Public-H5N1	PRJNA1114404	SAMN41527232	B2410989-URINE-54	B2410989-URINE-54	Dairy cow	urine	2024-03-29	USA: Ohio	cattle	BioProject: HPAI in dairy cattle on dairy farms
+SRR29165097	Illumina-Public-H5N1	PRJNA1114404	SAMN41527231	B2408700-NS	B2408700-NS	Dairy cow	nasal swab	2024-03-29	USA: Ohio	cattle	BioProject: HPAI in dairy cattle on dairy farms
+SRR29165102	Illumina-Public-H5N1	PRJNA1114404	SAMN41527226	B2408700-MILK-PBS-10	B2408700-MILK-PBS-10	Dairy cow	milk	2024-03-29	USA: Ohio	cattle	BioProject: HPAI in dairy cattle on dairy farms
+SRR31168528	Illumina-Public-H5N1	PRJNA1102327	SAMN44492993	24-028986-002	24-028986-002	CATTLE	MILK, BULK TANK	2024	USA	cattle	
+SRR34913296	Illumina-Public-H5N1	PRJNA1102327	SAMN50501550	25-020784-009	25-020784-009	CATTLE	milk	2025	USA	cattle	
+SRR37221768	Illumina-Public-H5N1	PRJNA1102327	SAMN55340284	26G01054-010	26G01054-010	CATTLE	milk	2024	USA	cattle	
+SRR37221769	Illumina-Public-H5N1	PRJNA1102327	SAMN55340283	26G01054-008	26G01054-008	CATTLE	milk	2024	USA	cattle	
+SRR39413549	Illumina-Public-H5N1	PRJNA1102327	SAMN61244613	26G08404-029	26G08404-029	CATTLE, DOMESTIC DAIRY (NO BREED SPECIFIED)	milk	2026	USA	cattle	
+SRR39565236	Illumina-Public-H5N1	PRJNA1102327	SAMN61548177	26G08463-001	26G08463-001	CATTLE	MILK, BULK	2026	USA	cattle	
+SRR40141855	Illumina-Public-H5N1	PRJNA1102327	SAMN62372307	26G10578-001	26G10578-001	CATTLE	MILK, BULK	2026	USA	cattle	
+SRR40141856	Illumina-Public-H5N1	PRJNA1102327	SAMN62372306	26G10577-001	26G10577-001	CATTLE	MILK, BULK	2026	USA	cattle	
+SRR41220304	Illumina-Public-H5N1	PRJNA1207547	SAMN64244378	26G12301-002	26G12301-002	Branta canadensis	SWAB, OROPHARYNGEAL	2026	USA	wild birds	BioProject: USDA wildlife surveillance
+SRR41220325	Illumina-Public-H5N1	PRJNA1207547	SAMN64244394	26G13577-003	26G13577-003	Branta canadensis	SWAB, TRACHEAL	2026	USA	wild birds	BioProject: USDA wildlife surveillance
+SRR11445844	Illumina-Public-Seasonal	PRJNA615341	SAMN14450860	A/Belgium/G0051/2017	Nasopharyngeal swab; A(H3N2)	Homo sapiens	Clinical specimens	2017-01-02	Belgium	human	
+SRR37299008	Illumina-Public-Seasonal	PRJNA1426172	SAMN55847819	FLU_202502292_A_S17	-	Homo sapiens	nasal swab	2025	France	human	
+SRR37299009	Illumina-Public-Seasonal	PRJNA1426172	SAMN55848050	FLU_202502870_A_S34	-	Homo sapiens	nasal swab	2025	France	human	
+SRR37299015	Illumina-Public-Seasonal	PRJNA1426172	SAMN55847811	FLU_202502284_A_S10	-	Homo sapiens	nasal swab	2025	France	human	
+SRR37299172	Illumina-Public-Seasonal	PRJNA1426172	SAMN55847955	FLU_202502672_A_S10	-	Homo sapiens	nasal swab	2025	France	human	
+SRR37299176	Illumina-Public-Seasonal	PRJNA1426172	SAMN55847952	FLU_202502665_A_S8	-	Homo sapiens	nasal swab	2025	France	human	
+SRR37299320	Illumina-Public-Seasonal	PRJNA1426172	SAMN55848312	FLU_202503866_A_S50	-	Homo sapiens	nasal swab	2025	France	human	
+SRR37299323	Illumina-Public-Seasonal	PRJNA1426172	SAMN55848309	FLU_202503853_A_S48	-	Homo sapiens	nasal swab	2025	France	human	
+SRR37299333	Illumina-Public-Seasonal	PRJNA1426172	SAMN55848199	FLU_202503268_A_S8	-	Homo sapiens	nasal swab	2025	France	human	
+SRR37299403	Illumina-Public-Seasonal	PRJNA1426172	SAMN55847991	FLU_202502730_A_S12	-	Homo sapiens	nasal swab	2025	France	human	
+SRR9678394	Illumina-Public-Seasonal	PRJNA554447	SAMN12265821	QA-8592	8592; H1N1	Homo sapiens	nasal swab	2016	Qatar	human	
+SRR26260576	Nanopore-Public-Animal-nonH5	PRJNA1023297	SAMN37650015	K2102092	strain H7N3	Coturnix coturnix	cloacal swab	2021-10-01	USA: California	quail	BioProject: quail died during an outbreak at a commercial mixed breed facility
+SRR31013464	Nanopore-Public-Animal-nonH5	PRJNA1173216	SAMN44296461	A/chicken/England/1158-11406-1/2008(H7N7)	1158-11406-1	chicken	passaged in allantoic fluid	2008	United Kingdom: England	chickens	
+SRR31013468	Nanopore-Public-Animal-nonH5	PRJNA1173216	SAMN44296449	A/chicken/Mexico/CPA-37905/2015(H7N3)	CPA-37905	chicken	swab	2015	Mexico	chickens	
+SRR31649752	Nanopore-Public-Animal-nonH5	PRJNA1195966	SAMN45240160	W24_02595	H7N6	Gallus gallus	Oropharingeal swab	2024-11-29	New Zealand	chickens	
+SRR36318306	Nanopore-Public-Animal-nonH5	PRJNA1374278	SAMN53683377	W23_00003_54	A/Mallard/NZ/W23_00003_54/2023	Mallard	swab	2023	New Zealand	wild birds	
+SRR36318310	Nanopore-Public-Animal-nonH5	PRJNA1374278	SAMN53683439	W24_02665-10b	A/Mallard/NZ/W24_02665-10b/2024(H7N6)	Chicken	swab	2024	New Zealand	wild birds	host field Chicken, isolate name Mallard; classed as wild birds by decision of the authors
+SRR36318311	Nanopore-Public-Animal-nonH5	PRJNA1374278	SAMN53683376	W23_00002_53	A/Mallard/NZ/W23_00002_53/2023	Mallard	swab	2023	New Zealand	wild birds	
+SRR36318312	Nanopore-Public-Animal-nonH5	PRJNA1374278	SAMN53683438	W24_02663-1b	A/Mallard/NZ/W24_02663-1b/2024(H7N6)	Chicken	swab	2024	New Zealand	wild birds	host field Chicken, isolate name Mallard; classed as wild birds by decision of the authors
+SRR36318313	Nanopore-Public-Animal-nonH5	PRJNA1374278	SAMN53683437	W1300077_c235	A/Mallard/NZ/W1300077_c235/2013(H4N2)	Mallard	allantoic fluid culture	2013	New Zealand	wild birds	
+SRR36318314	Nanopore-Public-Animal-nonH5	PRJNA1374278	SAMN53683436	NZ0800177_51	A/Mallard/NZ/NZ0800177_51/2008(H3N1)	Mallard	allantoic fluid culture	2008	New Zealand	wild birds	
+SRR24826964	Nanopore-Public-FluB	PRJNA980132	SAMN35621151	4eeacf	4eeacf	Homo sapiens	nasopharyngeal swab	2022-12-16	United Kingdom	human	
+SRR35746125	Nanopore-Public-FluB	PRJNA1331805	SAMN52400693	C250400112	IBL-C250400112; B/Brisbane/60/2008	Homo sapiens	nasopharyngeal swab	2025-04-02	USA: Idaho	human	
+SRR7841666	Nanopore-Public-FluB	PRJNA491222	SAMN10067910	B/Asaka/7/2018	Nasal swab	Homo sapiens	Physical	2018-02-22	Japan: Saitama	human	
+SRR36760506	Nanopore-Public-H5Nx	PRJNA1400594	SAMN54551484	A/wild turkey/Massachusetts/25NE00167/2025/H5N1	25NE00167	Meleagris	swab	2025-03-07	USA: Massachusetts	wild birds	
+SRR36760520	Nanopore-Public-H5Nx	PRJNA1400594	SAMN54551471	A/Great black-backed gull/Massachusetts/25HP00817/2025/H5N1	25HP00817	Larus marinus	swab	2025-02-23	USA: Massachusetts	wild birds	
+SRR36760543	Nanopore-Public-H5Nx	PRJNA1400594	SAMN54551450	A/Black vulture/Massachusetts/24WP00295/2025/H5N1	24WP00295	Coragyps atratus	swab	2025-02-13	USA: Massachusetts	wild birds	
+SRR37040743	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966277	EC27_BF_CP2	EC27_BF_CP2	-	Wastewater sample from dairy farm	2025-03-04	USA: California	environmental	no host recorded; cell passaged; serotype H5N1 in the record
+SRR37040744	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966276	EC27_AF_CP2	EC27_AF_CP2	-	Wastewater sample from dairy farm	2025-03-04	USA: California	environmental	no host recorded; cell passaged; serotype H5N1 in the record
+SRR37040746	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966275	EC27_OA_CP1	EC27_OA_CP1	-	Wastewater sample from dairy farm	2025-03-04	USA: California	environmental	no host recorded; cell passaged; serotype H5N1 in the record
+SRR37040752	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966269	EC27_Pl_1B_CP1	EC27_Pl_1B_CP1	-	Wastewater sample from dairy farm	2025-03-04	USA: California	environmental	no host recorded; cell passaged; serotype H5N1 in the record
+SRR37040753	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966268	EC27_Pl_1A_CP1	EC27_Pl_1A_CP1	-	Wastewater sample from dairy farm	2025-03-04	USA: California	environmental	no host recorded; cell passaged; serotype H5N1 in the record
+SRR37040754	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966267	CP1_EC_71	CP1_EC_71	-	Air sample from dairy farm	2025-03-09	USA: California	environmental	no host recorded; cell passaged; serotype H5N1 in the record
+SRR37040755	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966266	CP1_EC70	CP1_EC70	-	Air sample from dairy farm	2025-03-09	USA: California	environmental	no host recorded; cell passaged; serotype H5N1 in the record
+SRR37040757	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966265	CP1_EC54	CP1_EC54	-	Air sample from dairy farm	2025-03-07	USA: California	environmental	no host recorded; cell passaged; serotype H5N1 in the record
+SRR37040758	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966264	CP1_EC47	CP1_EC47	-	Air sample from dairy farm	2025-03-07	USA: California	environmental	no host recorded; cell passaged; serotype H5N1 in the record
+SRR37040769	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966254	EC47	EC47	-	Air sample from dairy farm	2025-03-07	USA: California	environmental	no host recorded; not passaged; serotype H5N1 in the record
+SRR37040770	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966277	EC27_BF_CP2	EC27_BF_CP2	-	Wastewater sample from dairy farm	2025-03-04	USA: California	environmental	no host recorded; cell passaged; serotype H5N1 in the record
+SRR37040771	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966276	EC27_AF_CP2	EC27_AF_CP2	-	Wastewater sample from dairy farm	2025-03-04	USA: California	environmental	no host recorded; cell passaged; serotype H5N1 in the record
+SRR37040772	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966275	EC27_OA_CP1	EC27_OA_CP1	-	Wastewater sample from dairy farm	2025-03-04	USA: California	environmental	no host recorded; cell passaged; serotype H5N1 in the record
+SRR37040779	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966269	EC27_Pl_1B_CP1	EC27_Pl_1B_CP1	-	Wastewater sample from dairy farm	2025-03-04	USA: California	environmental	no host recorded; cell passaged; serotype H5N1 in the record
+SRR37040780	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966268	EC27_Pl_1A_CP1	EC27_Pl_1A_CP1	-	Wastewater sample from dairy farm	2025-03-04	USA: California	environmental	no host recorded; cell passaged; serotype H5N1 in the record
+SRR37040781	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966267	CP1_EC_71	CP1_EC_71	-	Air sample from dairy farm	2025-03-09	USA: California	environmental	no host recorded; cell passaged; serotype H5N1 in the record
+SRR37040782	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966266	CP1_EC70	CP1_EC70	-	Air sample from dairy farm	2025-03-09	USA: California	environmental	no host recorded; cell passaged; serotype H5N1 in the record
+SRR37040783	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966265	CP1_EC54	CP1_EC54	-	Air sample from dairy farm	2025-03-07	USA: California	environmental	no host recorded; cell passaged; serotype H5N1 in the record
+SRR37040784	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966264	CP1_EC47	CP1_EC47	-	Air sample from dairy farm	2025-03-07	USA: California	environmental	no host recorded; cell passaged; serotype H5N1 in the record
+SRR37040795	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966254	EC47	EC47	-	Air sample from dairy farm	2025-03-07	USA: California	environmental	no host recorded; not passaged; serotype H5N1 in the record
+SRR37040796	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966277	EC27_BF_CP2	EC27_BF_CP2	-	Wastewater sample from dairy farm	2025-03-04	USA: California	environmental	no host recorded; cell passaged; serotype H5N1 in the record
+SRR37040797	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966276	EC27_AF_CP2	EC27_AF_CP2	-	Wastewater sample from dairy farm	2025-03-04	USA: California	environmental	no host recorded; cell passaged; serotype H5N1 in the record
+SRR37040798	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966275	EC27_OA_CP1	EC27_OA_CP1	-	Wastewater sample from dairy farm	2025-03-04	USA: California	environmental	no host recorded; cell passaged; serotype H5N1 in the record
+SRR37040805	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966269	EC27_Pl_1B_CP1	EC27_Pl_1B_CP1	-	Wastewater sample from dairy farm	2025-03-04	USA: California	environmental	no host recorded; cell passaged; serotype H5N1 in the record
+SRR37040806	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966268	EC27_Pl_1A_CP1	EC27_Pl_1A_CP1	-	Wastewater sample from dairy farm	2025-03-04	USA: California	environmental	no host recorded; cell passaged; serotype H5N1 in the record
+SRR37040807	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966267	CP1_EC_71	CP1_EC_71	-	Air sample from dairy farm	2025-03-09	USA: California	environmental	no host recorded; cell passaged; serotype H5N1 in the record
+SRR37040808	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966266	CP1_EC70	CP1_EC70	-	Air sample from dairy farm	2025-03-09	USA: California	environmental	no host recorded; cell passaged; serotype H5N1 in the record
+SRR37040809	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966265	CP1_EC54	CP1_EC54	-	Air sample from dairy farm	2025-03-07	USA: California	environmental	no host recorded; cell passaged; serotype H5N1 in the record
+SRR37040810	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966264	CP1_EC47	CP1_EC47	-	Air sample from dairy farm	2025-03-07	USA: California	environmental	no host recorded; cell passaged; serotype H5N1 in the record
+SRR37040812	Nanopore-Public-H5Nx	PRJNA1416438	SAMN54966254	EC47	EC47	-	Air sample from dairy farm	2025-03-07	USA: California	environmental	no host recorded; not passaged; serotype H5N1 in the record
+ERR15108819	Nanopore-Public-Seasonal	PRJEB79943	SAMEA118448436	DB-A-human-18	-	Homo sapiens	-	2022	Switzerland	human	"description ""Clinical sample"""
+SRR32055417	Nanopore-Public-Seasonal	PRJNA1213174	SAMN46320225	23MB311496	A/Hong Kong/POLYU-0373/2023	Homo sapiens	clinical	2023-04-15	Hong Kong	human	
+SRR32055733	Nanopore-Public-Seasonal	PRJNA1213174	SAMN46320739	23MB329044	A/Hong Kong/POLYU-0887/2023	Homo sapiens	clinical	2023-07-17	Hong Kong	human	
