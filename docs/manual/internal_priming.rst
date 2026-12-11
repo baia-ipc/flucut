@@ -626,13 +626,13 @@ This part is for readers who want to know why internal priming is
 handled as it is. The problem is one of influenza A; influenza B raises
 a different form of it, described below.
 
-The case of I351K in HA
-.......................
+The case of HA2 I6K (HA0 I351K)
+...............................
 
 In H5N1 sequences obtained with the universal primers, the HA segment
-carried an isoleucine to lysine change, I351K: residue 6 of HA2, at the
-start of the fusion peptide. The number is counted on the HA0 precursor
-from the initiator methionine (352 in the sequences whose cleavage site,
+carried an isoleucine to lysine change, HA2 I6K (HA0 I351K): residue 6 of
+HA2, at the start of the fusion peptide. The HA0 number is counted on the
+precursor from the initiator methionine (352 in the sequences whose cleavage site,
 just upstream, is one residue longer). The motif read
 
 .. code-block:: text

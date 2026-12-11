@@ -73,7 +73,7 @@
 # absent and never because its placement is ambiguous.
 #
 # The sixth position is the isoleucine which internal priming by the
-# Uni12 primer turns into a lysine (I351K, residue 6 of HA2, see
+# Uni12 primer turns into a lysine (HA2 I6K, which is HA0 I351K, see
 # docs/manual/internal_priming.rst); 21 of the 4484 records carry it, spelled
 # AAA, in eight subtypes. A pattern accepting a lysine there would read
 # a cleavage site from a sequence whose fusion peptide is a primer.
