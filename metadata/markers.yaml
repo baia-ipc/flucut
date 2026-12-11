@@ -57,8 +57,9 @@
 #              and the field
 #
 # The cleavage site of the haemagglutinin: the last residues of HA1,
-# where the protein is cut in two, which decide the pathotype of an H5
-# or H7 virus (see docs/manual/cleavage_site.rst). HA2 begins directly after it
+# where the protein is cut in two, which are the genotypic standard for high
+# pathogenicity of an H5 or H7 virus (WOAH Manual 3.3.4; see
+# docs/manual/cleavage_site.rst). HA2 begins directly after it
 # with the fusion peptide, which every haemagglutinin has and which
 # lies outside the low-complexity stretch of the site: GLFGAIAG in
 # most, GIFGAIAG in the H3 of horses and pigs, GLLGAIAG in some others

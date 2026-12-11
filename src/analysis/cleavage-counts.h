@@ -211,10 +211,10 @@ typedef struct {
    What the reads say about the site.
 
    The reads are counted by the residues they carry, not by the bases:
-   the residues are what decides the pathotype, and the reads agree on
-   them far more often than on the spelling, which differs by a base
-   wherever a read has an error. <nt> is the most frequent spelling of
-   the residues reported.
+   the residues are what the genotypic classification rests on, and the
+   reads agree on them far more often than on the spelling, which differs
+   by a base wherever a read has an error. <nt> is the most frequent
+   spelling of the residues reported.
 */
 typedef struct {
   bool found;                      /* false: no read gave the site */

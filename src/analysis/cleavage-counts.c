@@ -289,9 +289,10 @@ void cleavage_result_of(const cleavage_counts_t *counts, size_t chemistry,
     return;
   /* The reads are gathered by the residues they carry, not by the bases:
      a read with an error in the third base of a codon usually still
-     reads as the same site, and it is the residues which decide the
-     pathotype. The spellings are few enough (CLEAVAGE_MAX_MOTIFS) to
-     gather them exactly; this runs once for a report, not for a read. */
+     reads as the same site, and it is the residues on which the
+     genotypic classification rests. The spellings are few enough
+     (CLEAVAGE_MAX_MOTIFS) to gather them exactly; this runs once for a
+     report, not for a read. */
   cleavage_motif_t *proteins;
   XCALLOC(proteins, counts->n_motifs, sizeof(cleavage_motif_t));
   size_t *spelling_reads;

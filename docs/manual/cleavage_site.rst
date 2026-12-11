@@ -9,8 +9,9 @@ before the virus can fuse with a cell. The residues at the cut are the
 *cleavage site*. In the highly pathogenic avian H5 and H7 viruses it is
 a run of basic residues (arginine R, lysine K), for example
 ``PQRERRRKR``; in the low pathogenic ones a single one, for example
-``PQRETR``. The difference is what distinguishes the two pathotypes, so
-a consensus which is wrong there describes the wrong virus.
+``PQRETR``. Several basic residues are the genotypic standard for high
+pathogenicity in the WOAH Manual (chapter 3.3.4), so a consensus which
+is wrong there can lead to the wrong classification.
 
 The run of basic residues is encoded by an A/G-rich stretch of the
 segment. Low-complexity sequence of that kind is where sequencing reads
@@ -66,7 +67,7 @@ peptide differs from its reference's belongs to a lineage that reference
 does not represent.
 
 The reads are counted by the **residues** they carry, not by the bases.
-The residues decide the pathotype, and the reads agree on them far more
+The residues are what the genotypic classification rests on, and the reads agree on them far more
 often than on the spelling, which differs by a base wherever a read has
 an error.
 
@@ -133,7 +134,7 @@ The verdict is one of
 
 ``confirm``
    one of those fails. The residues are still reported, with the reason.
-   Confirm before reporting a pathotype.
+   Confirm before interpreting the motif.
 
 ``too few reads``
    fewer than 20 reads reach the site; nothing is said about it.
@@ -157,7 +158,8 @@ Two numbers beside the majority are often more useful than it:
 
 * the share of the reads whose **own** site is multibasic, whatever its
   spelling. The reads can disagree on the exact residues and still agree
-  that the site is multibasic, which is what the pathotype turns on;
+  that the site is multibasic, which is what the genotypic classification as
+  high pathogenicity turns on;
 * the **other sites** found in the same reads. The fusion peptide is the
   same in every subtype, so the anchor finds the site of every
   haemagglutinin in the sample. A barcode holding the reads of more than
@@ -216,10 +218,13 @@ The comparison is given in full, with references, in
 What it is not
 --------------
 
-It does not assign a pathotype. A multibasic cleavage site is the
-sequence determinant of high pathogenicity, not a diagnosis: the
-pathotype is decided by the designated authorities, on more than the HA
-segment and usually with a test in birds.
+It does not assign a pathotype. A motif identical to a previously
+reported HPAI motif supports a genotypic classification as HPAI; a new
+motif must be tested in vivo (intravenous pathogenicity index) and an
+ambiguous one is interpreted by a WOAH or FAO reference laboratory (WOAH
+Manual 3.3.4). flucut reports the motif and the support of the reads. It
+does not compare the motif with the OFFLU list of reported H5 and H7
+motifs.
 
 It does not correct a consensus. A majority over reads which gain and
 lose bases in this stretch is itself biased towards losing them, so a
@@ -434,7 +439,7 @@ without indel calling, the cleavage site was wrong in all five of its
 isolates whose site differs in length from the reference, and the errors
 ran both ways. Three highly pathogenic H7 viruses were given a
 **monobasic** site, a low pathogenicity H5 a polybasic one. A wrong site
-is a wrong pathotype, not a wrong base.
+can lead to a wrong classification, not only to a wrong base.
 
 `Ratcliff et al. 2024 <https://doi.org/10.1128/spectrum.01880-24>`__
 make the same point for Nanopore chemistry: they found the correct motif
@@ -444,9 +449,10 @@ automated pipelines". They read the motif from a Sanger consensus, with
 the pattern ``(R|K)[^RKH](R|K)``, and list minor variants as not
 addressed.
 
-Reference laboratories do not use an automated caller for this: the
-pathotype is established by RT-qPCR and Sanger sequencing of the site,
-or by reading the consensus by hand. Not confirmed: whether FluSurver
+In the WOAH Manual the cleavage site is determined by sequencing and
+compared with the OFFLU list of reported motifs; an initial Sanger result
+for a low pathogenicity H5 or H7 virus is confirmed by inoculation of
+birds or by deep sequencing of at least 1000 reads. Not confirmed: whether FluSurver
 reports the site, and whether BV-BRC annotates it.
 
 In the code

@@ -7,9 +7,10 @@
    The site is the last residues of HA1, where the protein is cut in
    two. In the highly pathogenic avian H5 and H7 viruses it is a run of
    basic residues (e.g. PQRERRRKR), encoded by an A/G-rich stretch; in
-   the low pathogenic ones a single one (e.g. PQRETR). It is the residue
-   that decides the pathotype, so a consensus which is wrong there
-   reports the wrong virus.
+   the low pathogenic ones a single one (e.g. PQRETR). Several basic
+   residues are the genotypic standard for high pathogenicity (WOAH
+   Manual 3.3.4), so a consensus which is wrong there can lead to the
+   wrong classification.
 
    That stretch is exactly the kind of low-complexity sequence the reads
    get wrong, by an insertion or a deletion, and an assembler called
