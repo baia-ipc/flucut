@@ -74,6 +74,13 @@ enum { CLEAVAGE_MULTIBASIC,  /* a run of basic residues (R, K) */
 size_t cleavage_reading_of(const char *aa);
 size_t cleavage_basic_residues(const char *aa);
 
+/* The basic residues (R, K) in a run which ends with the last residue of
+   <aa> (1 in the low pathogenic sites, e.g. PQRETR; 5 in PQRERRRKR).
+   The tables of OFFLU count the critical basic residues the same way,
+   but leave out the position -4 of the low pathogenic site, where it is
+   a basic residue of a run (PQRKKR counts 3 there, 4 here) */
+size_t cleavage_basic_run(const char *aa);
+
 /* The name used in the reports */
 const char* cleavage_reading_name(size_t reading);
 

@@ -185,6 +185,14 @@ reads-two-subtypes	NC_004908.1	1700	9
       "reference_site": "NVPARSSR",
       "disagrees_with_reference": false,
       "verdict": "too few reads",
+      "listed_motif": {
+        "status": "not_applicable",
+        "residues": "RVNSLKLAVGLRNVPARSSR",
+        "reads": 5,
+        "support": 0.8000,
+        "basic_run": 1,
+        "listed_as": null
+      },
       "sites": [
         {"protein": "NVPARSSR", "motif": "AACGTGCCTGCTAGATCAAGTAGA", "reads": 4, "share": 0.8000, "reads_as": "monobasic"},
         {"protein": "DVHARPSR", "motif": "GACGTGCATGCGAGACCAAGTAGA", "reads": 1, "share": 0.2000, "reads_as": "monobasic"}
@@ -319,6 +327,14 @@ reads-two-subtypes	NC_004908.1	1700	9
         "reference_site": "NVPARSSR",
         "disagrees_with_reference": false,
         "verdict": "too few reads",
+        "listed_motif": {
+          "status": "not_applicable",
+          "residues": "RVNSLKLAVGLRNVPARSSR",
+          "reads": 5,
+          "support": 0.8000,
+          "basic_run": 1,
+          "listed_as": null
+        },
         "sites": [
           {"protein": "NVPARSSR", "motif": "AACGTGCCTGCTAGATCAAGTAGA", "reads": 4, "share": 0.8000, "reads_as": "monobasic"},
           {"protein": "DVHARPSR", "motif": "GACGTGCATGCGAGACCAAGTAGA", "reads": 1, "share": 0.2000, "reads_as": "monobasic"}

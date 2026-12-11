@@ -1,0 +1,772 @@
+# The cleavage-site motifs listed by OFFLU in "Influenza A Cleavage Sites",
+# version 4 January 2022 (https://offlu.org/publications/influenza-a-cleavage-sites-2/),
+# which the WOAH Manual (chapter 3.3.4) points to: the residues before the
+# cleavage, as the document writes them before "/GLF".
+#
+# flucut compares the motif it reads from the reads with these: a motif
+# identical to one listed as HP is "listed as highly pathogenic"; one
+# listed only as LP is "listed as low pathogenic"; a motif found in no
+# row is "not listed" and has to be interpreted by a reference
+# laboratory (docs/manual/cleavage_site.rst). The same motif may be
+# listed twice, with different phenotypes.
+#
+# Records
+#
+#   motif       the residues, as written in the document
+#     subtype   H5 or H7
+#     phenotype LP, HP, or LP/HP where the document lists both
+#     table     1 (H5Nx HPAI), 2 (H7 HPAI) or 3 (unusual 2-3 basic residues)
+#     source    the virus, clade or group of viruses of the row
+#
+# Written by studies/offlu_cleavage_motifs/scripts/make_motifs_yaml.py,
+# which checks every motif against the text of the document.
+
+- motif: PQRETR
+  subtype: H5
+  phenotype: LP
+  table: 1
+  source: H5 low pathogenic consensus
+
+- motif: PQRERRRKKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 Gs/Gd lineage
+
+- motif: PQREERRKKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 1
+
+- motif: PQREGRRKKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 1
+
+- motif: PQRVGRRKKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 1
+
+- motif: PQRESRRKK
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 2.1
+
+- motif: PQKEGRRKKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 2.1
+
+- motif: PQIERRRKKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 2.1
+
+- motif: PQRERRREKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 2.1
+
+- motif: PQGEKRRKKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 2.2
+
+- motif: PQGERRRKKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 2.2
+
+- motif: PQGEGRRKKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 2.2
+
+- motif: PQGDRRRKKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 2.2
+
+- motif: PQRERRRKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 2.3.1
+
+- motif: PQRERRRKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 2.3.2
+
+- motif: PRRERRRKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 2.3.2
+
+- motif: PQREKRRKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 2.3.2
+
+- motif: PQKERRRKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 2.3.2
+
+- motif: PQIERRRRKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 2.3.2
+
+- motif: PQRESRRRKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 2.3.2
+
+- motif: PQRERRRKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 2.3.3
+
+- motif: PLRERRRKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5Nx clade 2.3.4
+
+- motif: PLREKRRKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5Nx clade 2.3.4
+
+- motif: PPREKRRKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5Nx clade 2.3.4
+
+- motif: PLREKRRRKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5Nx clade 2.3.4
+
+- motif: PLRERRRKKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5Nx clade 2.3.4
+
+- motif: PLRERIRKKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5Nx clade 2.3.4
+
+- motif: PLGEKRRKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5Nx clade 2.3.4
+
+- motif: PLIEKRRKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5Nx clade 2.3.4
+
+- motif: PLRDKRRKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5Nx clade 2.3.4
+
+- motif: PLRGKRRKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5Nx clade 2.3.4
+
+- motif: PQRERRRKKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 2-like
+
+- motif: PQRERRKKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 2-like
+
+- motif: PQRERRRKKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 3
+
+- motif: PQRERRRKKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 4
+
+- motif: PQREIRRKKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 5
+
+- motif: PQRERRRKKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 6
+
+- motif: PQIEGRRRKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 7
+
+- motif: PQRGRRRKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 7
+
+- motif: PQRGRRRKKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 7
+
+- motif: PQREGGRKKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 7
+
+- motif: PQREGGRRRKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 7
+
+- motif: PQREREGGRRRKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 7
+
+- motif: PQRERRRKKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 clade 9
+
+- motif: PQRRKKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N2 A/ostrich/SA/AI2114/11 and AI2887/11
+
+- motif: PQRRRKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N2 A/ostrich/SA/AI2114/11 and AI2887/11
+
+- motif: PQREKRRKKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N2 A/ostrich/SA/AI1091/06
+
+- motif: PQGERRRKKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 A/gull/Germany/R882/06
+
+- motif: PQRRRKKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N2 A/chicken/Italy/1485/97
+
+- motif: PQRRKRKTR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N2 A/chicken/Puebla/8623-607/94
+
+- motif: PQRKRKRKTR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N2 A/chicken/Puebla/8623-607/94
+
+- motif: PQRKRKTR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N2 A/chicken/Puebla/8624-602/94
+
+- motif: PQRKRRKTR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N1 A/turkey/England/50-92/91
+
+- motif: PQRKRKKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N8 A/turkey/Ireland/1378/83
+
+- motif: PQRRRKKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N9 A/turkey/Ontario/7732/66
+
+- motif: PQRETRRQKR
+  subtype: H5
+  phenotype: HP
+  table: 1
+  source: H5N3 A/tern/South Africa/61
+
+- motif: PEIPKGR
+  subtype: H7
+  phenotype: LP
+  table: 2
+  source: H7 low pathogenic consensus
+
+- motif: PELPKGK
+  subtype: H7
+  phenotype: LP
+  table: 2
+  source: H7 low pathogenic consensus
+
+- motif: PEPPKGR
+  subtype: H7
+  phenotype: LP
+  table: 2
+  source: H7 low pathogenic consensus
+
+- motif: PENPKTR
+  subtype: H7
+  phenotype: LP
+  table: 2
+  source: H7 low pathogenic consensus
+
+- motif: PESPKTR
+  subtype: H7
+  phenotype: LP
+  table: 2
+  source: H7 low pathogenic consensus
+
+- motif: PEIPGKREKR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N7 Australia 2020 A/chicken/Victoria/20-02865-8
+
+- motif: PENPKTDRKSRHRRIR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N3 USA 2020 A/turkey/South_Carolina/20-010561-003
+
+- motif: PEVPKGKRTAR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N9 and H7N3 China and Japan 2016-2018
+
+- motif: PEVPKRKRTAR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N9 and H7N3 China and Japan 2016-2018
+
+- motif: PEVPKGKRIAR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N9 and H7N3 China and Japan 2016-2018
+
+- motif: PEVPKRRRTAR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N9 and H7N3 China and Japan 2016-2018
+
+- motif: PENPKTDRKSRHRRIR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N9 USA 2017 A/chicken/Tennessee/17-007147-2
+
+- motif: PELPKGRKRR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N7 Italy 2016 A/chicken/Italy/16VIR-1873
+
+- motif: PENPKKRKTR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N8 USA 2016 A/turkey/Indiana/16-001403-1
+
+- motif: PEIPRHRKGR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N7 UK 2015 A/chicken/England/26352
+
+- motif: PEIPKRKRR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N7 Germany 2015 A/chicken/Germany/AR1386
+
+- motif: PETPKRRERR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N7 Italy 2013 A/chicken/Italy/13VIR4527_11
+
+- motif: PENPKDRKSRHRRTR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N3 Mexico 2012-2018
+
+- motif: PENPKDRKNRHRRTR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N3 Mexico 2012-2018
+
+- motif: PENPKGKKSRHRKTR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N3 Mexico 2012-2018
+
+- motif: PELPKGTKPRPRR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N7 Spain 2009 A/chicken/Spain/6279-2
+
+- motif: PEIPKRKKR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N7 UK 2008 A/chicken/England/1158-11406
+
+- motif: PENPKTTKPRPRR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N3 Canada 2007 A/chicken/Saskatchewan/HR-00011
+
+- motif: PEIPKGRHRRPKR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N7 North Korea 2005 A/chicken/North Korea/1
+
+- motif: PENPKQAYRKRMTR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N3 Canada 2004 A/chicken/Canada/rv504
+
+- motif: PENPKQAYQKRMTR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N3 Canada 2004 A/chicken/Canada/rv504
+
+- motif: PENPKQAYKKRMTR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N3 Canada 2004 A/chicken/Canada/rv504
+
+- motif: PENPKQAYHKRMTR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N3 Canada 2004 A/chicken/Canada/rv504
+
+- motif: PENPKQAHQKRMTR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N3 Canada 2004 A/chicken/Canada/rv504
+
+- motif: PENPRQAYRKRMTR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N3 Canada 2004 A/chicken/Canada/rv504
+
+- motif: PENPKQACQKRMTR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N3 Canada 2004 A/chicken/Canada/rv504
+
+- motif: PEIPKRRRR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N7 Netherlands 2003 A/chicken/Netherlands/219
+
+- motif: PEKPKTCSPLSRCRETR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N3 Chile 2002 A/chicken/Chile/4322
+
+- motif: PEKPKTCSPLSRCRKTR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N3 Chile 2002 A/chicken/Chile/4322
+
+- motif: PEIPKGSRVRR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N1 Italy 1999 A/chicken/Italy/444
+
+- motif: PEIPKGSRMRR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N1 Italy 1999 A/chicken/Italy/444
+
+- motif: PEIPKRSRVRR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N1 Italy 1999 A/chicken/Italy/444
+
+- motif: PEIPRRRKR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N4 Australia 1997 A/chicken/New South Wales/2
+
+- motif: PEIPRKRKR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N4 Australia 1997 A/chicken/New South Wales/2
+
+- motif: PETPKRKRKR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N3 Pakistan 1995 A/chicken/Pakistan/447/95 and others
+
+- motif: PETPKRRKR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N3 Pakistan 1995 A/chicken/Pakistan/447/95 and others
+
+- motif: PETPKRRNR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N3 Pakistan 1995 A/chicken/Pakistan/447/95 and others
+
+- motif: PEIPRKRKR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N3 Australia 1994 A/chicken/Queensland/94
+
+- motif: PEIPKRRR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N1 USA 1994 A/Pekin_robin/California/30412
+
+- motif: PEIPKKKKR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N3 Australia 1992 A/chicken/Victoria/224/92
+
+- motif: PEIPKRKKR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N3 Australia 1992 A/chicken/Victoria/224/92
+
+- motif: PEIPKKRKKR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N3 Australia 1992 A/chicken/Victoria/224/92
+
+- motif: PEIPKKKKKKR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N3 Australia 1992 A/chicken/Victoria/224/92
+
+- motif: PEIPKKREKR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N7 Australia 1985 A/chicken/Victoria/85
+
+- motif: PEIPKKKKR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N7 Germany 1979 A/chicken/Leipzig/79 and geese
+
+- motif: PEIPKRKKR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N7 Germany 1979 A/chicken/Leipzig/79 and geese
+
+- motif: PEIPKKRKKR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N7 Germany 1979 A/chicken/Leipzig/79 and geese
+
+- motif: PEIPKKKKKKR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N7 Germany 1979 A/chicken/Leipzig/79 and geese
+
+- motif: PEIPKKREKR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N7 Australia 1976 A/chicken/Victoria/76
+
+- motif: PETPKRRRR
+  subtype: H7
+  phenotype: HP
+  table: 2
+  source: H7N3 England 1963 A/turkey/England/63
+
+- motif: PQRETR
+  subtype: H5
+  phenotype: LP
+  table: 3
+  source: H5 low pathogenic consensus
+
+- motif: HQRRKR
+  subtype: H5
+  phenotype: HP
+  table: 3
+  source: H5N1 H5N2 H5N9 France 2015 A/chicken/France/150169a/15
+
+- motif: PQRRKR
+  subtype: H5
+  phenotype: HP
+  table: 3
+  source: H5N2 Taiwan 2012 A/chicken/Taiwan/A1997/12
+
+- motif: PQRKKR
+  subtype: H5
+  phenotype: HP
+  table: 3
+  source: H5N2 Taiwan 2008 A/chicken/Taiwan/K703-1/08 (HP in 6 week old chickens, IVPI 0.89 in 8 week old)
+
+- motif: PQRKKR
+  subtype: H5
+  phenotype: LP
+  table: 3
+  source: H5N2 USA 2004 A/chicken/Texas/298313/04 (declared HP by sequence similarity)
+
+- motif: PQREKR
+  subtype: H5
+  phenotype: LP
+  table: 3
+  source: H5 Taiwan 2003 A/chicken/Taiwan/1209/03
+
+- motif: PQKKKR
+  subtype: H5
+  phenotype: LP/HP
+  table: 3
+  source: H5N2 USA 1983 A/chicken/PA/1370/83
+
+- motif: PQRKKR
+  subtype: H5
+  phenotype: HP
+  table: 3
+  source: H5N1 Scotland 1959 A/chicken/Scotland/59
+
+- motif: PEIPKGR
+  subtype: H7
+  phenotype: LP
+  table: 3
+  source: H7 low pathogenic consensus
+
+- motif: PELPKGR
+  subtype: H7
+  phenotype: LP
+  table: 3
+  source: H7N4 China 2018 A/chicken/Jiangsu/1/2018
+
+- motif: PELPKRR
+  subtype: H7
+  phenotype: LP
+  table: 3
+  source: H7N1 UAE 2004 A/houbara bustard/UAE/2004
+
+- motif: PETPKRRNR
+  subtype: H7
+  phenotype: HP
+  table: 3
+  source: H7N3 Pakistan 1995 A/chicken/Pakistan/16/99/95
+
+- motif: PEIPKKREK
+  subtype: H7
+  phenotype: HP
+  table: 3
+  source: H7N7 England 1979 A/turkey/England/199/79
+
+- motif: PEIPKKR
+  subtype: H7
+  phenotype: LP
+  table: 3
+  source: H7Nx Australia 1976 A/duck/Victoria/76

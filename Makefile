@@ -115,6 +115,15 @@ $(MARKERS_INC): metadata/markers.yaml $(METADATA_AWK) \
 	awk -f scripts/metadata-records.awk -f scripts/markers-table.awk $< > $@
 $(OBJS): | $(MARKERS_INC)
 
+# the cleavage-site motifs listed by OFFLU, from metadata/cleavage_motifs.yaml
+# (see cleavage-listed.h)
+MOTIFS_INC = $(OBJDIR)/cleavage-motifs-table.h
+$(MOTIFS_INC): metadata/cleavage_motifs.yaml $(METADATA_AWK) \
+               scripts/cleavage-motifs-table.awk | $(OBJDIR)
+	awk -f scripts/metadata-records.awk \
+	  -f scripts/cleavage-motifs-table.awk $< > $@
+$(OBJS): | $(MOTIFS_INC)
+
 # the primers and the schemes, from metadata/primers.yaml, in the same
 # way: the conserved termini and the tails as macros, the tables for
 # primers.c and scheme.c (see primers.h)

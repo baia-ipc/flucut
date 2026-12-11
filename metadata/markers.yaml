@@ -79,10 +79,16 @@
 # AAA, in eight subtypes. A pattern accepting a lysine there would read
 # a cleavage site from a sequence whose fusion peptide is a primer.
 
+# site_nt is the width of the site which is judged (the verdict, the
+# control windows). wide_nt is the width of a second, wider reading of
+# the same reads, which is compared with the motifs listed in
+# cleavage_motifs.yaml: the listed motifs are up to 17 residues long, the
+# 8 of the site are too few to tell one from another.
 - site: cleavage
   fusion_peptide: G..GAIAG
   anchor_nt: 24
   site_nt: 24
+  wide_nt: 60
 
 # --- the markers -----------------------------------------------------
 

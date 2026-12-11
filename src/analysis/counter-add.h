@@ -69,6 +69,7 @@ void counter_add_cleavage(counter_t *self, const char *nt);
 void counter_add_cleavage_control(counter_t *self, size_t i,
     const char *nt);
 void counter_add_cleavage_fusion(counter_t *self, const char *nt);
+void counter_add_cleavage_wide(counter_t *self, const char *nt);
 
 /*
    Read the markers of <chosen> out of the <len> bases of <read> and

@@ -176,6 +176,14 @@ reads-b	KX058884.1	1850	6
       "reference_site": "PAKLLKER",
       "disagrees_with_reference": false,
       "verdict": "too few reads",
+      "listed_motif": {
+        "status": "not_applicable",
+        "residues": "PLKLANGTKYRPPAKLLKER",
+        "reads": 6,
+        "support": 0.8333,
+        "basic_run": 1,
+        "listed_as": null
+      },
       "sites": [
         {"protein": "PAKLLKER", "motif": "CCTGCAAAACTATTAAAGGAAAGG", "reads": 5, "share": 0.8333, "reads_as": "monobasic"},
         {"protein": "PAKLLKGR", "motif": "CCTGCAAAACTATTAAAGGGAAGG", "reads": 1, "share": 0.1667, "reads_as": "monobasic"}
@@ -277,6 +285,14 @@ reads-b	KX058884.1	1850	6
         "reference_site": "PAKLLKER",
         "disagrees_with_reference": false,
         "verdict": "too few reads",
+        "listed_motif": {
+          "status": "not_applicable",
+          "residues": "PLKLANGTKYRPPAKLLKER",
+          "reads": 6,
+          "support": 0.8333,
+          "basic_run": 1,
+          "listed_as": null
+        },
         "sites": [
           {"protein": "PAKLLKER", "motif": "CCTGCAAAACTATTAAAGGAAAGG", "reads": 5, "share": 0.8333, "reads_as": "monobasic"},
           {"protein": "PAKLLKGR", "motif": "CCTGCAAAACTATTAAAGGGAAGG", "reads": 1, "share": 0.1667, "reads_as": "monobasic"}

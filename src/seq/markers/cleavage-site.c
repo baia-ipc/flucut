@@ -26,6 +26,13 @@ size_t cleavage_basic_residues(const char *aa) {
   return n;
 }
 
+size_t cleavage_basic_run(const char *aa) {
+  size_t n = 0, len = strlen(aa);
+  while (n < len && is_basic(aa[len - 1 - n]))
+    n++;
+  return n;
+}
+
 size_t cleavage_reading_of(const char *aa) {
   size_t len = strlen(aa);
   if (len == 0 || strchr(aa, '*') != NULL || strchr(aa, 'X') != NULL)

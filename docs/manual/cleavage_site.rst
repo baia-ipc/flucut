@@ -175,6 +175,55 @@ that: a read with an error has a reading of its own, so both count the
 errors of single reads and are large in nearly every sample. Why the
 share is 10% is explained in :ref:`cleavage-supported-sites`.
 
+.. _cleavage-listed:
+
+The list of OFFLU
+-----------------
+
+The WOAH Manual takes a motif identical to a previously reported high
+pathogenicity motif as the genotypic standard for HPAI, and OFFLU keeps
+the table of the motifs reported for the H5 and H7 haemagglutinin
+(*Influenza A Cleavage Sites*, version 4 January 2022,
+https://offlu.org/publications/influenza-a-cleavage-sites-2/). flucut
+carries the motifs of its three tables in ``metadata/cleavage_motifs.yaml``
+and says which of them the reads carry.
+
+The listed motifs are up to 17 residues long and the site which is judged
+has 8, so the reads are also read over the 20 residues before the fusion
+peptide (``wide_nt`` in ``metadata/markers.yaml``); a read counts for this
+only if it carries all of them. The most frequent of those residues are
+compared with the list: a listed motif matches when they end with it, the
+longest first. Only an H5 or an H7 is compared; for another subtype the
+status is ``not_applicable``. The result is the object ``listed_motif`` of
+``cleavage_site`` in ``flucut_summary.json`` (``docs/json_summary.md``) and
+two rows of the card of the HTML report. The ``status`` is
+
+``listed_high``
+   the motif is listed, and every row that lists it is a highly
+   pathogenic virus;
+``listed_low``
+   the motif is listed, and every row that lists it is a low pathogenic
+   virus;
+``listed_both``
+   the motif is listed with both phenotypes (a motif of a low pathogenic
+   virus and of a highly pathogenic one, or listed as LP/HP);
+``not_listed``
+   it is in no row. OFFLU asks that a site with more than one basic
+   residue, or with an insertion, which is not listed goes to a
+   reference laboratory; ``basic_run`` is the number of basic residues
+   before the cleavage;
+``not_read``
+   no read carries the whole window;
+``not_applicable``
+   the haemagglutinin is not an H5 or an H7.
+
+The status is that of the majority of the reads over a longer window than
+the verdict looks at, where each base is another chance for an error, so
+its ``support`` is lower than the one of the site; it does not change the
+verdict. The list is a table of 2022: a motif reported later is not listed
+until the file is updated, and which motif of the list belongs to which
+virus is in ``metadata/cleavage_motifs.yaml``.
+
 Where it is reported
 --------------------
 
@@ -222,19 +271,21 @@ It does not assign a pathotype. A motif identical to a previously
 reported HPAI motif supports a genotypic classification as HPAI; a new
 motif must be tested in vivo (intravenous pathogenicity index) and an
 ambiguous one is interpreted by a WOAH or FAO reference laboratory (WOAH
-Manual 3.3.4). flucut reports the motif and the support of the reads. It
-does not compare the motif with the OFFLU list of reported H5 and H7
-motifs.
+Manual 3.3.4). flucut reports the motif and the support of the reads,
+and says whether the motif is one of those OFFLU lists (:ref:`cleavage-listed`);
+it says nothing more of the virus.
 
 It does not correct a consensus. A majority over reads which gain and
 lose bases in this stretch is itself biased towards losing them, so a
 site supported by few reads is a reason to confirm it, not an answer.
 
-It reads eight codons. That covers the basic run of every reference
+It judges eight codons. That covers the basic run of every reference
 flucut ships, the longest of which is six residues, but an insert
 longer than that, as some highly pathogenic H7 carry, is shown only in
 part; the site still reads as multibasic, so only the residues printed
-are cut short.
+are cut short. The twenty residues before the fusion peptide are read as
+well, for the comparison with the list of OFFLU; a site longer than
+twenty is cut at its beginning.
 
 It does not assign a clade. The site and the clade are read in different
 ways and at different moments: the site from single reads beside the

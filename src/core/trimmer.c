@@ -292,6 +292,9 @@ static void read_cleavage_site(trimmer_t *self, const char *seq, size_t len,
   char window[CLEAVAGE_SITE_NT + 1];
   if (anchor_bases_before(&hit, seq, len, CLEAVAGE_SITE_NT, window))
     counter_add_cleavage(counts, window);
+  char wide[CLEAVAGE_WIDE_NT + 1];
+  if (anchor_bases_before(&hit, seq, len, CLEAVAGE_WIDE_NT, wide))
+    counter_add_cleavage_wide(counts, wide);
   if (anchor_bases_at(&hit, seq, len, CLEAVAGE_ANCHOR_NT, window))
     counter_add_cleavage_fusion(counts, window);
   for (size_t i = 0; i < CLEAVAGE_N_CONTROLS; i++)

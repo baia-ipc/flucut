@@ -33,6 +33,8 @@
 #include "chimera.h"
 #include "chimera-test.h"
 #include "cleavage-counts-test.h"
+#include "cleavage-listed.h"
+#include "cleavage-wide.h"
 #include "codons.h"
 #include "counter.h"
 #include "counter-test.h"
@@ -166,6 +168,10 @@ static test_group_t test_groups[] = {
   {'U', "the resources used by a run", run_resources_test, false},
   {'Y', "the configuration file", user_config_test, false},
   {'m', "the markers read from the reads", markers_test, false},
+  {'M', "the cleavage-site motifs listed by OFFLU", cleavage_listed_test,
+   false},
+  {'w', "the cleavage site read over the wider window", cleavage_wide_test,
+   false},
 };
 #define N_TEST_GROUPS (sizeof(test_groups) / sizeof(test_groups[0]))
 

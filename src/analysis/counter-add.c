@@ -181,6 +181,11 @@ void counter_add_cleavage_fusion(counter_t *self, const char *nt) {
   cleavage_counts_add_fusion(&self->cleavage, nt);
 }
 
+void counter_add_cleavage_wide(counter_t *self, const char *nt) {
+  assert(self != NULL);
+  cleavage_counts_add_wide(&self->cleavage, nt);
+}
+
 void counter_add_cleavage_searched(counter_t *self) {
   assert(self != NULL);
   cleavage_counts_searched(&self->cleavage);

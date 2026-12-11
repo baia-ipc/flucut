@@ -197,6 +197,41 @@ static void write_lengths(json_writer_t *w, const report_t *r,
 }
 
 /*
+   The motif over the wider window and the list of OFFLU
+   (cleavage-listed.h): what the reads carry before HA2, and whether it
+   is one of the motifs listed for the H5 and H7 haemagglutinin
+*/
+static void write_listed_motif(json_writer_t *w, const cleavage_result_t *s) {
+  FILE *f = w->f;
+  json_member(w, "listed_motif");
+  json_open_block(w, '{');
+  json_member(w, "status");
+  fprintf(f, "\"%s\"", cleavage_listing_status(s));
+  json_member(w, "residues");
+  if (s->wide_reads == 0)
+    fputs("null", f);
+  else
+    fputs_json_string(s->wide_aa, f);
+  json_count_member(w, "reads", s->wide_reads);
+  json_share_member(w, "support", s->wide_reads > 0 ? s->wide_support : 0.0);
+  json_count_member(w, "basic_run", s->wide_basic_run);
+  json_member(w, "listed_as");
+  if (!s->listing_applies || s->listed.listing == CLEAVAGE_NOT_LISTED ||
+      s->wide_reads == 0) {
+    fputs("null", f);
+  } else {
+    fputs("{\"motif\": ", f);
+    fputs_json_string(s->listed.aa, f);
+    fprintf(f, ", \"subtype\": \"%s\", \"table\": %zu, \"rows\": %zu, "
+            "\"source\": ", s->listed.subtype, s->listed.first_table,
+            s->listed.rows);
+    fputs_json_string(s->listed.first_source, f);
+    fputs("}", f);
+  }
+  json_close_block(w, '}', true);
+}
+
+/*
    What the reads say about the cleavage site of the haemagglutinin
    (cleavage-counts.h); null when it was not read (no HA reference with
    the fusion peptide, or no reference at all)
@@ -263,6 +298,7 @@ static void write_cleavage_site(json_writer_t *w, const report_t *r,
   fputs(s.disagrees_with_reference ? "true" : "false", f);
   json_member(w, "verdict");
   fprintf(f, "\"%s\"", cleavage_verdict_name(s.verdict));
+  write_listed_motif(w, &s);
   /* the sites the reads carry, most frequent first: more than one means
      the reads of more than one haemagglutinin are in the sample */
   json_member(w, "sites");

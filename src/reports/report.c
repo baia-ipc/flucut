@@ -8,6 +8,7 @@
 #include "logger.h"
 #include "report.h"
 #include "segments.h"
+#include "qc-summary.h"
 #include "test.h"
 
 void report_cleavage(const report_t *r, const counter_t *c,
@@ -18,6 +19,15 @@ void report_cleavage(const report_t *r, const counter_t *c,
   cleavage_result_of(counter_cleavage(c),
       cleavage_chemistry(r->options->illumina, m->values[READ_METADATA_MODEL]),
       out);
+  /* the list of OFFLU holds the motifs of the H5 and of the H7; the
+     subtype is the one the sample is reported with */
+  out->listing_applies = false;
+  if (out->wide_reads > 0) {
+    qc_summary_t qc;
+    qc_summary(r->references, c, r->options->segment, &qc);
+    int ha = qc.subtype[0] == 'H' ? atoi(qc.subtype + 1) : 0;
+    out->listing_applies = ha == 5 || ha == 7;
+  }
 }
 
 const char* report_end_name(size_t end) {

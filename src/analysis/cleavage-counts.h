@@ -34,7 +34,9 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
+#include "cleavage-listed.h"
 #include "cleavage-site.h"
+#include "cleavage-wide.h"
 
 /*
    The control windows: two of the width of the site, taken from the
@@ -153,6 +155,9 @@ typedef struct {
      conserved, so this is a check that it landed where it should and
      shows the variant this sample carries */
   cleavage_tally_t fusion;
+  /* the same reads over the wider window, compared with the listed
+     motifs (cleavage-wide.h) */
+  cleavage_wide_t wide;
   /* the fusion peptide of the HA reference ("": none) */
   char reference_fusion[CLEAVAGE_SITE_AA + 1];
   size_t n_motifs;
@@ -187,6 +192,9 @@ void cleavage_counts_add_control(cleavage_counts_t *self, size_t i,
 
 /* Count the bases <nt> the read carries where the anchor matched */
 void cleavage_counts_add_fusion(cleavage_counts_t *self, const char *nt);
+
+/* Count the motif <nt> (CLEAVAGE_WIDE_NT bases) of the wide window */
+void cleavage_counts_add_wide(cleavage_counts_t *self, const char *nt);
 
 /* The reads the site was read from (the motifs and the overflow) */
 size_t cleavage_counts_reads(const cleavage_counts_t *self);
@@ -245,6 +253,17 @@ typedef struct {
   bool control_weak;
   size_t basic;                    /* basic residues in the last 6 of it */
   size_t reading;                  /* CLEAVAGE_* */
+  /* the same reads over CLEAVAGE_WIDE_NT bases before HA2, those which
+     carry all of them: the most frequent residues, the reads carrying
+     them out of the reads read, and what the list of OFFLU says of them
+     (cleavage-listed.h). The verdict does not depend on this */
+  bool listing_applies;      /* the HA is an H5 or an H7 (set by the report) */
+  size_t wide_reads;
+  char wide_aa[CLEAVAGE_WIDE_AA + 1];
+  size_t wide_basic_run;       /* cleavage_basic_run() of wide_aa */
+  size_t wide_motif_reads;
+  double wide_support;
+  cleavage_listed_match_t listed;
   size_t verdict;                  /* CLEAVAGE_FIRM, ... */
   size_t chemistry;                /* the chemistry it was judged by */
   /* the site of the HA reference of the sample ("": not known), and
@@ -287,6 +306,14 @@ void cleavage_result_of(const cleavage_counts_t *counts, size_t chemistry,
    a model of the form dna_r10.4.1_... or dna_r9.4.1_...
 */
 size_t cleavage_chemistry(bool illumina, const char *basecall_model);
+
+/*
+   What the report says of the motif and the list of OFFLU: not_applicable
+   (the list holds H5 and H7 motifs, and the HA is another subtype or its
+   subtype is not known), not_read (no read carries the whole window),
+   not_listed, listed_low, listed_high or listed_both
+*/
+const char* cleavage_listing_status(const cleavage_result_t *result);
 
 /* The names used in the reports */
 const char* cleavage_chemistry_name(size_t chemistry);

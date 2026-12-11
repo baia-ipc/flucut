@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include "html-page.h"
 #include "html-report.h"
+#include "html-report-listed.h"
 #include "html-report-markers.h"
 #include "html-report-reads.h"
 #include "html-report-sample.h"
@@ -405,6 +406,7 @@ static void write_cleavage_site(html_writer_t *w, const report_t *r,
   markup_td(w, "chemistry");
   markup_td(w, "%s", cleavage_chemistry_name(site.chemistry));
   html_close(w);
+  listed_write_rows(w, &site);
   if (site.fusion_aa[0] != '\0') {
     markup_open_row(w);
     markup_td(w, "fusion peptide in the reads");

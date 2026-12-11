@@ -130,6 +130,11 @@ void cleavage_counts_add_fusion(cleavage_counts_t *self, const char *nt) {
   control_add(&self->fusion, aa, 1);
 }
 
+void cleavage_counts_add_wide(cleavage_counts_t *self, const char *nt) {
+  assert(self != NULL);
+  cleavage_wide_add(&self->wide, nt);
+}
+
 size_t cleavage_counts_reads(const cleavage_counts_t *self) {
   assert(self != NULL);
   size_t n = self->overflow;
@@ -159,6 +164,7 @@ void cleavage_counts_merge(cleavage_counts_t *self,
   for (size_t k = 0; k < other->fusion.n; k++)
     control_add(&self->fusion, other->fusion.entries[k].aa,
                 other->fusion.entries[k].reads);
+  cleavage_wide_merge(&self->wide, &other->wide);
   for (size_t i = 0; i < other->n_motifs; i++)
     add_reads(self, other->motifs[i].nt, other->motifs[i].reads);
 }
@@ -184,6 +190,7 @@ void cleavage_counts_save(const cleavage_counts_t *self, FILE *file) {
   for (size_t k = 0; k < self->fusion.n; k++)
     fprintf(file, "cleavage-fusion %s %zu\n", self->fusion.entries[k].aa,
             self->fusion.entries[k].reads);
+  cleavage_wide_save(&self->wide, file);
   for (size_t i = 0; i < self->n_motifs; i++)
     fprintf(file, "cleavage %s %zu\n", self->motifs[i].nt,
             self->motifs[i].reads);
@@ -237,6 +244,8 @@ bool cleavage_counts_load_line(cleavage_counts_t *self, char *line) {
     control_add(&self->fusion, aa, strtoull(rest, NULL, 10));
     return true;
   }
+  if (strncmp(line, "cleavage-wide", 13) == 0)
+    return cleavage_wide_load_line(&self->wide, line);
   if (strncmp(line, "cleavage-reference ", 19) == 0) {
     char aa[CLEAVAGE_SITE_AA + 2], fusion[CLEAVAGE_SITE_AA + 2] = "";
     if (sscanf(line + 19, "%9s %9s", aa, fusion) < 1)
@@ -391,6 +400,15 @@ void cleavage_result_of(const cleavage_counts_t *counts, size_t chemistry,
       out->reference_reading != out->reading;
   out->control_weak = out->control_reads > 0 &&
       out->control_support < CLEAVAGE_MIN_CONTROL_SUPPORT;
+  /* the wider reading, compared with the listed motifs */
+  out->wide_reads = counts->wide.reads;
+  if (cleavage_wide_majority(&counts->wide, out->wide_aa,
+                             &out->wide_motif_reads)) {
+    out->wide_support = (double)out->wide_motif_reads /
+                        (double)out->wide_reads;
+    out->wide_basic_run = cleavage_basic_run(out->wide_aa);
+    cleavage_listed_find(out->wide_aa, &out->listed);
+  }
   if (out->reads < CLEAVAGE_MIN_READS)
     out->verdict = CLEAVAGE_TOO_FEW_READS;
   else if (out->disagrees_with_reference || out->control_weak ||
@@ -419,6 +437,15 @@ size_t cleavage_chemistry(bool illumina, const char *basecall_model) {
   if (model_has(basecall_model, "r9"))
     return CLEAVAGE_CHEMISTRY_R9;
   return CLEAVAGE_CHEMISTRY_UNKNOWN;
+}
+
+const char* cleavage_listing_status(const cleavage_result_t *result) {
+  assert(result != NULL);
+  if (!result->listing_applies)
+    return "not_applicable";
+  if (result->wide_reads == 0)
+    return "not_read";
+  return cleavage_listing_name(result->listed.listing);
 }
 
 const char* cleavage_chemistry_name(size_t chemistry) {
