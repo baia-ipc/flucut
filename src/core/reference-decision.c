@@ -186,10 +186,9 @@ static size_t follow_common(const int *segment, const int *subtype,
 }
 
 /* Limit the references allowed in the segment <s> to AUTO_REFERENCE_MAX_KEPT:
-   the chosen one (SIZE_MAX if there is none) and those allowed with most
-   votes; an allowed reference without votes is dropped when it does not
-   fit, and nothing is limited in a segment without any vote, where the
-   references cannot be told apart */
+   the chosen one <chosen> and those allowed with most votes (an allowed
+   reference without votes is dropped when it does not fit; where no
+   reference has a vote, nothing tells them apart and none is dropped). */
 static void limit_kept(const int *segment, const size_t *votes, size_t n,
     int s, size_t chosen, bool *allowed) {
   size_t n_allowed = 0, total = 0;
@@ -203,11 +202,8 @@ static void limit_kept(const int *segment, const size_t *votes, size_t n,
     return;
   bool *keep;
   XCALLOC(keep, n, sizeof(bool));
-  size_t kept = 0;
-  if (chosen != SIZE_MAX) {
-    keep[chosen] = true;
-    kept = 1;
-  }
+  keep[chosen] = true;
+  size_t kept = 1;
   while (kept < AUTO_REFERENCE_MAX_KEPT) {
     size_t best = SIZE_MAX;
     for (size_t i = 0; i < n; i++)
@@ -268,7 +264,6 @@ size_t auto_settings_decide_chosen(const int *segment, const int *subtype,
           pool = common;
       } else if (lead_votes < AUTO_REFERENCE_MIN_VOTES) {
         undecided++;
-        limit_kept(segment, votes, n, s, SIZE_MAX, allowed);
         continue;
       }
     }

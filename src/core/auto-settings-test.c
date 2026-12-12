@@ -66,19 +66,26 @@ void auto_settings_test(void) {
     for (size_t i = 0; i < 10; i++)
       test_assert(allowed[i] == (i < AUTO_REFERENCE_MAX_KEPT));
     test_assert(chosen[0]);
-    /* too few votes for a choice: only references with votes are kept,
-       the ones with most of them */
+    /* too few votes for a choice: no reference can be left out, the
+       references with votes may all be of another subtype */
     const size_t few[] = {5, 4, 3, 2, 1, 1, 1, 1, 0, 0};
     test_eq_size(auto_settings_decide_references(segment, NULL, few, 10,
                                                  allowed), 1);
     for (size_t i = 0; i < 10; i++)
-      test_assert(allowed[i] == (i < AUTO_REFERENCE_MAX_KEPT));
-    /* no vote at all: nothing tells the references apart, all are kept */
-    const size_t none[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-    test_eq_size(auto_settings_decide_references(segment, NULL, none, 10,
-                                                 allowed), 1);
-    for (size_t i = 0; i < 10; i++)
       test_assert(allowed[i]);
+  }
+  /* a segment with too few votes follows the subtype of the clear
+     segments: of the ten references of that subtype in segment 3, six are
+     kept; segment 1 is clear with a reference of the subtype */
+  {
+    const int segment[] = {1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3};
+    const int subtype[] = {0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1};
+    const size_t votes[] = {90, 0, 5, 4, 3, 2, 1, 1, 1, 0, 0, 0};
+    bool allowed[12];
+    test_eq_size(auto_settings_decide_references(segment, subtype, votes,
+                                                 12, allowed), 0);
+    for (size_t i = 2; i < 12; i++)
+      test_assert(allowed[i] == (i < 2 + AUTO_REFERENCE_MAX_KEPT));
   }
   /* the votes of the references of a subtype are counted together:
      segment 4 has four references of the subtype 0 and one of the
