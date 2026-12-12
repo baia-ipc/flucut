@@ -220,9 +220,12 @@ two rows of the card of the HTML report. The ``status`` is
 The status is that of the majority of the reads over a longer window than
 the verdict looks at, where each base is another chance for an error, so
 its ``support`` is lower than the one of the site; it does not change the
-verdict. The list is a table of 2022: a motif reported later is not listed
-until the file is updated, and which motif of the list belongs to which
-virus is in ``metadata/cleavage_motifs.yaml``.
+verdict. For a listed motif the report also names the viruses or clades
+the list gives it for (a motif may be listed for several, as ``PQRERRRKR``
+for the clades 2.3.1, 2.3.2 and 2.3.3 of H5N1), with LP or HP beside each
+when the rows differ, and the tables of the document; the JSON summary has
+one entry for each row. The list is a table of 2022: a motif reported later
+is not listed until the file is updated.
 
 Where it is reported
 --------------------

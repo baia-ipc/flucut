@@ -40,6 +40,8 @@ def row_of(sample: str, path: str) -> dict:
   site = kept.get("cleavage_site") or {}
   listed = site.get("listed_motif") or {}
   as_ = listed.get("listed_as") or {}
+  entries = as_.get("entries") or []
+  tables = sorted({e["table"] for e in entries})
   return {
       "sample": sample,
       "subtype": kept.get("subtype") or "",
@@ -52,9 +54,9 @@ def row_of(sample: str, path: str) -> dict:
       "status": listed.get("status", "no_site"),
       "listed_motif": as_.get("motif", ""),
       "listed_subtype": as_.get("subtype", ""),
-      "listed_table": as_.get("table", ""),
+      "listed_table": ",".join(str(t) for t in tables),
       "listed_rows": as_.get("rows", ""),
-      "listed_source": as_.get("source", ""),
+      "listed_source": "; ".join(e["source"] for e in entries),
   }
 
 

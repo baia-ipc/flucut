@@ -56,8 +56,6 @@ typedef struct {
   const char *aa;          /* the listed motif that matched (NULL: none) */
   const char *subtype;     /* H5, H7, or H5/H7 if it is listed for both */
   size_t rows;             /* rows of the list carrying it */
-  size_t first_table;      /* table of its first row */
-  const char *first_source;
 } cleavage_listed_match_t;
 
 /* The rows of the list */
@@ -69,6 +67,17 @@ const cleavage_listed_t* cleavage_listed_row(size_t i);
    the longest listed motif they end with
 */
 void cleavage_listed_find(const char *aa, cleavage_listed_match_t *out);
+
+/*
+   The rows of the list that carry the listed motif <aa> (the aa of a
+   match): up to <max> pointers, in the order of the list; returns how
+   many rows there are
+*/
+size_t cleavage_listed_entries(const char *aa, const cleavage_listed_t **out,
+    size_t max);
+
+/* LP, HP or LP/HP, as the list writes it */
+const char* cleavage_listed_phenotype_name(size_t phenotype);
 
 /* The name used in the reports: not_listed, listed_low, listed_high,
    listed_both */

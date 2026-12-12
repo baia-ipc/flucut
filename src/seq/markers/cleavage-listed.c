@@ -49,11 +49,8 @@ void cleavage_listed_find(const char *aa, cleavage_listed_match_t *out) {
     const cleavage_listed_t *row = CLEAVAGE_LISTED + i;
     if (strlen(row->aa) != best || !ends_with(aa, len, row->aa))
       continue;
-    if (out->rows == 0) {
+    if (out->rows == 0)
       out->aa = row->aa;
-      out->first_table = row->table;
-      out->first_source = row->source;
-    }
     out->rows++;
     low |= row->phenotype != CLEAVAGE_LISTED_HIGH;
     high |= row->phenotype != CLEAVAGE_LISTED_LOW;
@@ -63,6 +60,28 @@ void cleavage_listed_find(const char *aa, cleavage_listed_match_t *out) {
   out->listing = low && high ? CLEAVAGE_LISTED_AS_BOTH :
                  high ? CLEAVAGE_LISTED_AS_HIGH : CLEAVAGE_LISTED_AS_LOW;
   out->subtype = h5 && h7 ? "H5/H7" : h5 ? "H5" : "H7";
+}
+
+size_t cleavage_listed_entries(const char *aa, const cleavage_listed_t **out,
+    size_t max) {
+  assert(aa != NULL);
+  size_t n = 0;
+  for (size_t i = 0; i < CLEAVAGE_N_LISTED; i++) {
+    if (strcmp(CLEAVAGE_LISTED[i].aa, aa) != 0)
+      continue;
+    if (n < max)
+      out[n] = CLEAVAGE_LISTED + i;
+    n++;
+  }
+  return n;
+}
+
+const char* cleavage_listed_phenotype_name(size_t phenotype) {
+  switch (phenotype) {
+    case CLEAVAGE_LISTED_LOW: return "LP";
+    case CLEAVAGE_LISTED_HIGH: return "HP";
+    default: return "LP/HP";
+  }
 }
 
 const char* cleavage_listing_name(size_t listing) {
@@ -102,6 +121,20 @@ static void test_find(void) {
   test_eq_size(m.listing, CLEAVAGE_NOT_LISTED);
 }
 
+static void test_entries(void) {
+  const cleavage_listed_t *rows[8];
+  /* listed for three clades */
+  size_t n = cleavage_listed_entries("PQRERRRKR", rows, 8);
+  test_eq_size(n, 3);
+  test_eq_str(rows[0]->subtype, "H5");
+  test_eq_size(rows[2]->phenotype, CLEAVAGE_LISTED_HIGH);
+  /* more rows than the room: the count is still the number of rows */
+  test_eq_size(cleavage_listed_entries("PQRERRRKR", rows, 1), 3);
+  test_eq_size(cleavage_listed_entries("PQRERRRKRX", rows, 8), 0);
+  test_eq_str(cleavage_listed_phenotype_name(CLEAVAGE_LISTED_VARIABLE),
+              "LP/HP");
+}
+
 static void test_basic_run(void) {
   test_eq_size(cleavage_basic_run("SPQRETR"), 1);
   test_eq_size(cleavage_basic_run("SPQRERRRKR"), 5);
@@ -123,6 +156,7 @@ static void test_table(void) {
 
 void cleavage_listed_test(void) {
   test_find();
+  test_entries();
   test_basic_run();
   test_table();
 }

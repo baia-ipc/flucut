@@ -196,6 +196,28 @@ static void write_lengths(json_writer_t *w, const report_t *r,
   json_close_block(w, ']', true);
 }
 
+/* the listed motif the residues end with, and every row listing it */
+static void write_listed_as(FILE *f, const cleavage_listed_match_t *m) {
+  enum { MAX_ROWS = 16 };
+  const cleavage_listed_t *rows[MAX_ROWS];
+  size_t n = cleavage_listed_entries(m->aa, rows, MAX_ROWS);
+  if (n > MAX_ROWS)
+    n = MAX_ROWS;
+  fputs("{\"motif\": ", f);
+  fputs_json_string(m->aa, f);
+  fprintf(f, ", \"subtype\": \"%s\", \"rows\": %zu, \"entries\": [",
+          m->subtype, m->rows);
+  for (size_t i = 0; i < n; i++) {
+    const char *pheno = cleavage_listed_phenotype_name(rows[i]->phenotype);
+    fprintf(f, "%s{\"subtype\": \"%s\", \"phenotype\": \"%s\", "
+            "\"table\": %zu, \"source\": ", i > 0 ? ", " : "",
+            rows[i]->subtype, pheno, rows[i]->table);
+    fputs_json_string(rows[i]->source, f);
+    fputs("}", f);
+  }
+  fputs("]}", f);
+}
+
 /*
    The motif over the wider window and the list of OFFLU
    (cleavage-listed.h): what the reads carry before HA2, and whether it
@@ -220,13 +242,7 @@ static void write_listed_motif(json_writer_t *w, const cleavage_result_t *s) {
       s->wide_reads == 0) {
     fputs("null", f);
   } else {
-    fputs("{\"motif\": ", f);
-    fputs_json_string(s->listed.aa, f);
-    fprintf(f, ", \"subtype\": \"%s\", \"table\": %zu, \"rows\": %zu, "
-            "\"source\": ", s->listed.subtype, s->listed.first_table,
-            s->listed.rows);
-    fputs_json_string(s->listed.first_source, f);
-    fputs("}", f);
+    write_listed_as(f, &s->listed);
   }
   json_close_block(w, '}', true);
 }
