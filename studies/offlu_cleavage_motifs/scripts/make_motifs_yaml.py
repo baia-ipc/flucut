@@ -164,54 +164,54 @@ HEADER = """\
 
 
 def motifs_of_pdf(path):
-    """The motifs of each table of the PDF, as a list per table."""
-    reader = pypdf.PdfReader(path)
-    pages = [p.extract_text() or "" for p in reader.pages]
-    # Table 1 from its title on page 2 to the end of page 3, Table 2 on
-    # page 4 and the start of page 5, Table 3 from its title on page 5;
-    # page 1 only has examples in its text
-    table1 = pages[1][pages[1].index("Table 1:"):] + pages[2]
-    cut = pages[4].index("Table 3.")
-    table2 = pages[3] + pages[4][:cut]
-    table3 = pages[4][cut:]
-    pattern = re.compile(r"\b([A-Z]{4,20})/GLF")
-    return {1: pattern.findall(table1), 2: pattern.findall(table2),
-            3: pattern.findall(table3)}
+  """The motifs of each table of the PDF, as a list per table."""
+  reader = pypdf.PdfReader(path)
+  pages = [p.extract_text() or "" for p in reader.pages]
+  # Table 1 from its title on page 2 to the end of page 3, Table 2 on
+  # page 4 and the start of page 5, Table 3 from its title on page 5;
+  # page 1 only has examples in its text
+  table1 = pages[1][pages[1].index("Table 1:"):] + pages[2]
+  cut = pages[4].index("Table 3.")
+  table2 = pages[3] + pages[4][:cut]
+  table3 = pages[4][cut:]
+  pattern = re.compile(r"\b([A-Z]{4,20})/GLF")
+  return {1: pattern.findall(table1), 2: pattern.findall(table2),
+          3: pattern.findall(table3)}
 
 
 def check(by_table):
-    for table in (1, 2, 3):
-        listed = collections.Counter(
-            m for r in ROWS if r[0] == table for m in r[4])
-        found = collections.Counter(by_table[table])
-        if listed != found:
-            only_listed = listed - found
-            only_found = found - listed
-            sys.exit(f"Table {table}: listed here and not in the PDF "
-                     f"{dict(only_listed)}; in the PDF and not listed "
-                     f"{dict(only_found)}")
+  for table in (1, 2, 3):
+    listed = collections.Counter(
+        m for r in ROWS if r[0] == table for m in r[4])
+    found = collections.Counter(by_table[table])
+    if listed != found:
+      only_listed = listed - found
+      only_found = found - listed
+      sys.exit(f"Table {table}: listed here and not in the PDF "
+               f"{dict(only_listed)}; in the PDF and not listed "
+               f"{dict(only_found)}")
 
 
 def write(path):
-    with open(path, "w") as out:
-        out.write(HEADER)
-        for table, subtype, phenotype, label, motifs in ROWS:
-            for motif in motifs:
-                out.write(f"\n- motif: {motif}\n  subtype: {subtype}\n"
-                          f"  phenotype: {phenotype}\n  table: {table}\n"
-                          f"  source: {label}\n")
+  with open(path, "w") as out:
+    out.write(HEADER)
+    for table, subtype, phenotype, label, motifs in ROWS:
+      for motif in motifs:
+        out.write(f"\n- motif: {motif}\n  subtype: {subtype}\n"
+                  f"  phenotype: {phenotype}\n  table: {table}\n"
+                  f"  source: {label}\n")
 
 
 def main():
-    if len(sys.argv) != 3:
-        sys.exit(__doc__)
-    by_table = motifs_of_pdf(sys.argv[1])
-    check(by_table)
-    write(sys.argv[2])
-    n = sum(len(r[4]) for r in ROWS)
-    print(f"{n} records, {len({m for r in ROWS for m in r[4]})} distinct "
-          f"motifs, written to {sys.argv[2]}")
+  if len(sys.argv) != 3:
+    sys.exit(__doc__)
+  by_table = motifs_of_pdf(sys.argv[1])
+  check(by_table)
+  write(sys.argv[2])
+  n = sum(len(r[4]) for r in ROWS)
+  print(f"{n} records, {len({m for r in ROWS for m in r[4]})} distinct "
+        f"motifs, written to {sys.argv[2]}")
 
 
 if __name__ == "__main__":
-    main()
+  main()

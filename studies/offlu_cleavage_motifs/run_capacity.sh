@@ -29,7 +29,8 @@ ERRORS=${ERRORS:-"0.04 0.08"}
 READS=${READS:-600}
 JOBS=${JOBS:-4}
 export HERE REPO OUT PYTHON READS
-export PYTHONPATH=$HERE/scripts:$REPO/studies/lib:$REPO/eval-tools/read-simulation
+export PYTHONPATH=$HERE/scripts:$REPO/studies/lib
+PYTHONPATH=$PYTHONPATH:$REPO/eval-tools/read-simulation
 
 [ -x "$FLUCUT" ] || { echo "no flucut at $FLUCUT" >&2; exit 1; }
 
