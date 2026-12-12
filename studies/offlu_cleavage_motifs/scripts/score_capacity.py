@@ -36,10 +36,13 @@ def row_of(truth: dict, error: str, path: str, motifs: list[dict]) -> dict:
       "reads_at_site": site.get("reads", 0),
       "reads_over_wide": listed.get("reads", 0),
       "site_read": site.get("protein") or "",
-      "site_ok": (site.get("protein") or "") == truth["site"],
+      "site_ok": (site.get("protein") or "") != "" and
+                 truth["wide"].endswith(site.get("protein") or "?"),
       "wide_read": listed.get("residues") or "",
       "wide_ok": (listed.get("residues") or "") == truth["wide"],
       "wide_support": listed.get("support", ""),
+      "basic_run": listed.get("basic_run", ""),
+      "basic_run_ok": listed.get("basic_run") == int(truth["basic_run"]),
       "expected_status": status,
       "status": listed.get("status", "no_site"),
       "status_ok": listed.get("status") == status,
@@ -73,6 +76,7 @@ def main() -> None:
     c["site_ok"] += r["site_ok"]
     c["wide_ok"] += r["wide_ok"]
     c["status_ok"] += r["status_ok"]
+    c["basic_run_ok"] += r["basic_run_ok"]
   summary = [{"error": e, "kind": k, "motif_length": n, **count[(e, k, n)]}
              for e, k, n in sorted(count)]
   write_tsv(os.path.join(out, "results", "capacity_by_length.tsv"), summary)

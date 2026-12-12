@@ -6,13 +6,15 @@ motif at a time, the rest of the genome staying as it is, so that reads
 simulated from it show what flucut reads at a site of that length and
 spelling. Besides the listed motifs, a series of motifs which lengthen
 the low pathogenic H5 site by 0 to 16 residues says how long a site can
-be before the window of flucut is too short.
+be before the window of flucut is too short, and a series of listed
+motifs changed by one residue (a substitution, a basic residue inserted,
+one deleted) says whether a motif that is not listed is read and counted.
 
 Usage:
     make_site_genomes.py <cleavage_motifs.yaml> <genome.fasta> <out dir>
 
 Writes <out dir>/<id>/genome.fasta for every motif and
-<out dir>/truth.tsv: id, kind (listed or inserted), motif, the residues
+<out dir>/truth.tsv: id, kind (listed, inserted or changed), motif, the residues
 before the fusion peptide as the genome now carries them (20 of them, the
 wide window) and the 8 of the site.
 
@@ -41,6 +43,27 @@ SITE_AA = 8
 # the low pathogenic H5 site, lengthened by residues of a basic run
 LOW_H5 = ("PQRE", "TR")
 INSERT = "KRRKRKKRRKRKKRRKR"
+
+
+def changed_motifs(motifs: list[dict]) -> list[tuple[str, str]]:
+  """Listed motifs changed by one residue, as (name, motif): every third
+  motif of the list by length, in four ways each, kept when the changed
+  motif ends with no listed motif (so it is a motif that is not listed)."""
+  listed = sorted({r["motif"] for r in motifs
+                   if "HP" in r["phenotype"]}, key=lambda m: (len(m), m))
+  out = []
+  for i, motif in enumerate(listed[::3]):
+    run = len(motif) - len(motif.rstrip("KR"))
+    mid = len(motif) - run // 2 - 1
+    ways = {
+        "other": motif[:3] + ("N" if motif[3] != "N" else "A") + motif[4:],
+        "basic_lost": motif[:mid] + "Q" + motif[mid + 1:],
+        "basic_added": motif[:mid] + "K" + motif[mid:],
+        "basic_deleted": motif[:mid] + motif[mid + 1:]}
+    for way, new in ways.items():
+      if listing.find(motifs, new)[0] == "not_listed":
+        out.append((f"changed_{way}_{i:02d}", new))
+  return out
 
 
 def encode(residues: str) -> str:
@@ -85,6 +108,7 @@ def main() -> None:
       sorted({r["motif"] for r in motifs}, key=lambda m: (len(m), m)))]
   wanted += [("inserted", LOW_H5[0] + INSERT[:n] + LOW_H5[1],
               f"inserted_{n:02d}") for n in range(17)]
+  wanted += [("changed", m, n) for n, m in changed_motifs(motifs)]
   rows = []
   for kind, motif, ident in wanted:
     new, wide = with_motif(ha, motifs, motif)
@@ -93,7 +117,8 @@ def main() -> None:
                                                       "genome.fasta"))
     rows.append({"id": ident, "kind": kind, "motif": motif,
                  "length": len(motif), "wide": wide,
-                 "site": wide[-SITE_AA:]})
+                 "site": wide[-SITE_AA:],
+                 "basic_run": len(wide) - len(wide.rstrip("KR"))})
   write_tsv(os.path.join(out, "truth.tsv"), rows)
   print(f"{len(rows)} genomes in {out}")
 
