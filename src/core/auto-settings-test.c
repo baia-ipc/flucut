@@ -87,6 +87,18 @@ void auto_settings_test(void) {
     for (size_t i = 2; i < 12; i++)
       test_assert(allowed[i] == (i < 2 + AUTO_REFERENCE_MAX_KEPT));
   }
+  /* a sample of which few probes are located by their k-mers is mostly
+     not influenza: its read ends are located by their k-mers only; not
+     one with too few probes tried */
+  {
+    test_assert(auto_settings_kmers_only(16000, 147));
+    test_assert(auto_settings_kmers_only(16000, 1636));
+    test_assert(!auto_settings_kmers_only(16000, 7082));
+    test_assert(!auto_settings_kmers_only(16000, 16000));
+    test_assert(!auto_settings_kmers_only(AUTO_REFERENCE_MIN_PROBES - 1, 0));
+    test_assert(auto_settings_kmers_only(AUTO_REFERENCE_MIN_PROBES, 199));
+    test_assert(!auto_settings_kmers_only(AUTO_REFERENCE_MIN_PROBES, 200));
+  }
   /* the votes of the references of a subtype are counted together:
      segment 4 has four references of the subtype 0 and one of the
      subtype 1, which leads among the references but not among the

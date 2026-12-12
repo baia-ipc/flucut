@@ -279,6 +279,11 @@ size_t auto_settings_decide_chosen(const int *segment, const int *subtype,
   return undecided;
 }
 
+bool auto_settings_kmers_only(size_t tried, size_t located) {
+  return tried >= AUTO_REFERENCE_MIN_PROBES &&
+         (double)located < AUTO_REFERENCE_MIN_LOCATED * (double)tried;
+}
+
 bool auto_settings_close(size_t ref_votes, size_t chosen_votes) {
   return (double)ref_votes >= AUTO_REFERENCE_CLOSE_SHARE *
                               (double)chosen_votes;

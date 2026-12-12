@@ -43,6 +43,10 @@ void worker_restrict_virus(worker_t *w, virus_set_t types) {
   trimmer_restrict_virus(w->trimmer, types);
 }
 
+void worker_locate_by_kmers_only(worker_t *w, bool on) {
+  trimmer_locate_by_kmers_only(w->trimmer, on);
+}
+
 void worker_restrict_references(worker_t *w,
     const reference_selection_t *selection) {
   trimmer_restrict_references(w->trimmer, selection);

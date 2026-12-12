@@ -68,6 +68,10 @@ void worker_restrict_references(worker_t *w,
    amplicon_analyzer_restrict_virus */
 void worker_restrict_virus(worker_t *w, virus_set_t types);
 
+/* Locate the read ends by their k-mers only (<on>), see
+   trimmer_locate_by_kmers_only */
+void worker_locate_by_kmers_only(worker_t *w, bool on);
+
 /* Free the memory of a worker */
 void worker_free(worker_t *w);
 

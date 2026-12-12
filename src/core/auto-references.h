@@ -78,6 +78,14 @@
    places, and its probes are placed on any of them. The choices are
    reported.
 
+   <kmers_only>, unless NULL, is set to whether the read ends of the
+   sample are to be located by their k-mers only, without aligning the
+   end of a read to the whole of each reference when no k-mer locates it
+   (see auto_settings_kmers_only(): fewer than
+   AUTO_REFERENCE_MIN_LOCATED of the probes were located; not with
+   --exhaustive-search). In a sample which is mostly not influenza, that
+   alignment finds almost nothing and takes most of the time.
+
    <types>, unless NULL, is set to the types of influenza of the sample:
    the type of the references most probes were located in, where it has
    at least AUTO_VIRUS_SHARE of the votes, and both types otherwise.
@@ -104,7 +112,7 @@
 */
 bool* auto_settings_choose_references(const trimmer_config_t *config,
     const char *file, virus_set_t *types, subtype_reads_t *subtype_reads,
-    bool **chosen, size_t **votes, Logger *logger);
+    bool **chosen, size_t **votes, bool *kmers_only, Logger *logger);
 
 /*
    The types of influenza of the references <allowed> (all of them if

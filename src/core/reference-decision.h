@@ -31,6 +31,12 @@
    reference of a segment would otherwise keep many of them, and every
    read end is searched in all the references kept */
 #define AUTO_REFERENCE_MAX_KEPT 6
+/* the fewest probes tried, and the smallest share of them located by
+   their k-mers, for the read ends of a sample to be searched in the
+   whole references as well as by their k-mers (see
+   auto_settings_kmers_only) */
+#define AUTO_REFERENCE_MIN_PROBES 1000
+#define AUTO_REFERENCE_MIN_LOCATED 0.2
 /* the segments which make the subtype (HA, NA): their reference is never
    chosen after the other segments */
 #define AUTO_REFERENCE_HA 4
@@ -76,6 +82,15 @@ size_t auto_settings_decide_chosen(const int *segment, const int *subtype,
 */
 int auto_settings_common_subtype(const int *segment, const int *subtype,
     const size_t *votes, size_t n);
+
+/* Whether the read ends of a sample are to be located by their k-mers
+   only: of <tried> probes of its first reads (at least
+   AUTO_REFERENCE_MIN_PROBES), fewer than AUTO_REFERENCE_MIN_LOCATED of
+   them were <located> by their k-mers. The sample is then mostly not
+   influenza (or very far from every reference), and aligning the end of
+   each of its reads to the whole of every reference would find almost
+   nothing, at the cost of most of the run time. */
+bool auto_settings_kmers_only(size_t tried, size_t located);
 
 /* Whether a reference with <ref_votes> is as close to the reads of a
    sample as the reference chosen for its segment, with <chosen_votes>:

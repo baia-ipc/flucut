@@ -155,7 +155,8 @@ static void choose_group_references(live_t *w, live_group_t *st,
   }
   subtype_reads_t subtype_reads;
   st->allowed = auto_settings_choose_references(w->config, first,
-      &st->virus, &subtype_reads, &st->chosen, &st->votes, w->logger);
+      &st->virus, &subtype_reads, &st->chosen, &st->votes, &st->kmers_only,
+      w->logger);
   if (!resumed) {
     counter_set_subtype_reads(st->counts, &subtype_reads);
     counter_add_chosen_references(st->counts, st->chosen);
@@ -189,6 +190,7 @@ static void process_file(live_t *w, live_group_t *st, const char *path,
   for (size_t t = 0; t < opts->threads; t++) {
     worker_restrict_references(workers + t, w->selection);
     worker_restrict_virus(workers + t, st->virus);
+    worker_locate_by_kmers_only(workers + t, st->kmers_only);
   }
   reference_selection_delete(previous);
   read_outputs_open(st->output, st->n_done > 0, w->logger);

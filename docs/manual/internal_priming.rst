@@ -298,8 +298,13 @@ than they find junctions.
 
 The references are indexed by their k-mers (10-mers), so that the time
 hardly depends on their number; a probe without a candidate is aligned
-to all of them. ``--exhaustive-search`` aligns every probe to all of
-them, to check the index.
+to all of them, unless the sample is mostly not influenza: if fewer than
+20% of the probes of its first 2,000 reads are located by their k-mers
+(at least 1,000 probes tried), the probes of the read ends without a
+candidate are not aligned to the references (almost none would be
+found, and the alignments would take most of the run time); the log says
+so. ``--exhaustive-search`` aligns every probe to all of them, to check
+the index.
 
 With references, an end classified as internal (or whose origin cannot be
 determined: cut when unsure) loses its whole primer, and only an end

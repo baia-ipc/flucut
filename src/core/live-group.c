@@ -92,6 +92,7 @@ void live_group_init(live_group_t *st, const options_t *opts,
   st->chosen = NULL;
   st->votes = NULL;
   st->virus = VIRUS_SET_BOTH;
+  st->kmers_only = false;
   if (opts->resume)
     load_state(opts, st, logger);
   if (st->n_done == 0)

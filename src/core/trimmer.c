@@ -81,6 +81,11 @@ void trimmer_restrict_virus(trimmer_t *self, virus_set_t types) {
     chimera_finder_restrict_virus(self->chimera, types);
 }
 
+void trimmer_locate_by_kmers_only(trimmer_t *self, bool on) {
+  if (self->refs != NULL)
+    reference_set_set_seeds_only(self->refs, self->config->seeds_only || on);
+}
+
 void trimmer_restrict_references(trimmer_t *self,
     const reference_selection_t *selection) {
   const bool *allowed = reference_selection_allowed(selection);

@@ -1884,7 +1884,15 @@ aligns every probe to every reference, to check the index (identical
 outputs in the benchmark). The Illumina preset has no search of whole
 references: probes with few errors that belong to a reference share
 exact k-mers with it, and host reads would otherwise each be aligned to
-every reference (3 times slower on a run of milk samples).
+every reference (3 times slower on a run of milk samples). The same
+holds for a Nanopore sample which is mostly not influenza: where fewer
+than 20% of the probes of its first 2,000 reads (at least 1,000 probes
+were tried) are located by their k-mers, the choice of the references
+switches the search of whole references off for that sample (decided
+once, before the reads are trimmed; not with `--exhaustive-search`). The
+alignment to every kept reference of the read ends that no k-mer locates
+finds almost none of them in such a sample and takes most of its run
+time.
 
 **Running time and memory.**
 

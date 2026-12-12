@@ -191,6 +191,11 @@ void trimmer_restrict_references(trimmer_t *self,
    amplicon_analyzer_restrict_virus */
 void trimmer_restrict_virus(trimmer_t *self, virus_set_t types);
 
+/* Locate the read ends by their k-mers only (<on>), as for the platforms
+   configured so (see reference_set_set_seeds_only); set for each sample,
+   see auto_settings_kmers_only() */
+void trimmer_locate_by_kmers_only(trimmer_t *self, bool on);
+
 /* Delete (NULL is accepted) */
 void trimmer_delete(trimmer_t *self);
 

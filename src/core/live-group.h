@@ -40,6 +40,9 @@ typedef struct {
   /* the types of influenza of those references: the primers searched
      in its reads (see auto_settings_reference_types) */
   virus_set_t virus;
+  /* whether its read ends are located by their k-mers only (see
+     auto_settings_kmers_only) */
+  bool kmers_only;
 } live_group_t;
 
 /*

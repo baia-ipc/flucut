@@ -17,11 +17,12 @@
    as several references match them, are counted in <ambiguous>, by the
    segment <segment> of the reference found; the votes of the read are
    added to <agreement> and, by the HA or NA subtype <number> of the
-   references, to <subtype_reads> */
+   references, to <subtype_reads>; the probes tried and those located
+   are counted in <tried> and <located> */
 static void vote(reference_set_t *refs, const int *segment,
     const int *number, const char *seq, size_t len, size_t *votes,
     size_t *ambiguous, read_agreement_t *agreement,
-    subtype_reads_t *subtype_reads) {
+    subtype_reads_t *subtype_reads, size_t *tried, size_t *located) {
   size_t probe_len = reference_set_probe_len(refs);
   if (len < probe_len)
     return;
@@ -34,8 +35,10 @@ static void vote(reference_set_t *refs, const int *segment,
     last = offset;
     reference_hit_t hit;
     reference_set_locate_seeded(refs, seq + offset, probe_len, &hit);
+    (*tried)++;
     if (!hit.mapped)
       continue;
+    (*located)++;
     if (hit.ambiguous)
       ambiguous[segment[hit.ref_index]]++;
     else {
@@ -180,7 +183,7 @@ static virus_set_t votes_virus(const fasta_t *fa, const size_t *votes,
 
 bool* auto_settings_choose_references(const trimmer_config_t *config,
     const char *file, virus_set_t *types, subtype_reads_t *subtype_reads,
-    bool **chosen, size_t **votes_out, Logger *logger) {
+    bool **chosen, size_t **votes_out, bool *kmers_only, Logger *logger) {
   assert(config != NULL);
   assert(file != NULL);
   /* the types of all the references, until the votes say which one the
@@ -195,6 +198,8 @@ bool* auto_settings_choose_references(const trimmer_config_t *config,
     *chosen = NULL;
   if (votes_out != NULL)
     *votes_out = NULL;
+  if (kmers_only != NULL)
+    *kmers_only = false;
   if (config->index == NULL)
     return NULL;
   const fasta_t *fa = reference_index_fasta(config->index);
@@ -230,7 +235,7 @@ bool* auto_settings_choose_references(const trimmer_config_t *config,
   reads_reader_t *reader = reads_reader_new(file, logger);
   fastq_batch_t batch;
   fastq_batch_init(&batch);
-  size_t n = 0, undecided = 0;
+  size_t n = 0, undecided = 0, tried = 0, located = 0;
   const size_t stages[] = {AUTO_REFERENCE_READS, AUTO_REFERENCE_MORE_READS};
   for (size_t stage = 0; stage < 2; stage++) {
     size_t got = 0;
@@ -240,7 +245,8 @@ bool* auto_settings_choose_references(const trimmer_config_t *config,
       for (size_t i = 0; i < got; i++) {
         const fastq_record_t *rec = batch.records + i;
         vote(refs, segment, number, batch.data.s + rec->seq_from,
-             rec->seq_len, votes, ambiguous, &agreement, &of_subtypes);
+             rec->seq_len, votes, ambiguous, &agreement, &of_subtypes,
+             &tried, &located);
       }
       n += got;
     }
@@ -255,6 +261,14 @@ bool* auto_settings_choose_references(const trimmer_config_t *config,
   reference_set_delete(refs);
   if (types != NULL)
     *types = votes_virus(fa, votes, n_refs);
+  if (kmers_only != NULL && !config->exhaustive &&
+      auto_settings_kmers_only(tried, located)) {
+    *kmers_only = true;
+    lprintf(logger, LOG_INFO, "%s: %zu of %zu probes of the first %zu reads "
+            "are located by their k-mers: the sample is mostly not "
+            "influenza, its read ends are located by their k-mers only\n",
+            file, located, tried, n);
+  }
   log_references(config, file, segment, subtype, votes, ambiguous, allowed,
                  chosen_refs, n, logger);
   read_agreement_log(&agreement, fa, segment, votes, file, logger);
