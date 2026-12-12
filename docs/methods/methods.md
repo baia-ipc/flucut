@@ -645,11 +645,13 @@ segment that is not clear follows the subtype chosen by most clear
 segments (lines 21–22), if one of its plausible references has that
 subtype (lines 27–31); the HA and the NA never follow, as they make the
 subtype (line 29). Otherwise it takes its leading reference (lines 32–33) or, with too
-few votes, keeps all its references (line 34). The references as close
+few votes, keeps its references with most votes (line 34). The references as close
 to the reads as the chosen one, with at least half its votes (in the HA
 and the NA, of its subtype), are kept with it; a segment with too few
 votes which follows the clear ones keeps all the references of their
-subtype (lines 35–36). A sample far from every reference of a segment
+subtype (lines 35–36). At most 6 references are kept in a segment: the
+chosen one and those with most votes, and only references with votes
+when the segment has any (line 37). A sample far from every reference of a segment
 splits its votes among several of them, each close to its reads in
 other places, and its probes are placed on any of them. If a segment has too few votes, the count is
 extended once, to up to 20,000 reads (lines 7–8). The kept references
@@ -720,14 +722,15 @@ CLOSEST_REFERENCES(file)
 31                          allowed[s] = {follow} // as the clear segments
 32                      elseif lead_votes ≥ 20
 33                          allowed[s] = {pick[s]} // no clear lead: the leading reference
-34                      else INC(too_few); continue // s keeps all its references
+34                      else INC(too_few); keep_most_voted(s); continue // s keeps its 6 references with most votes
                     // c: the reference chosen; the references as close are kept with it
                     // pool: lead[s] in the HA and the NA, common after a follow with
                     // lead_votes < 20, any subtype otherwise
 35                  c = the reference in allowed[s]
 36                  allowed[s] = allowed[s] ∪ {R in refs[s] : R.subtype in pool and
                                  (votes[R] ≥ 0.5 · votes[c] or (follow ≠ NIL and lead_votes < 20))}
-37  return allowed
+37                  keep_most_voted(s) // c and the 5 others of allowed[s] with most votes, if more than 6
+38  return allowed
 ```
 
 A read shorter than *P* gives no probe; a read so short that two of its

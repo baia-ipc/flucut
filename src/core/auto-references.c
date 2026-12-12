@@ -85,6 +85,7 @@ static void log_references(const trimmer_config_t *config, const char *file,
                                             fa->n_records);
   for (int s = 1; s <= SEGMENTS_N; s++) {
     size_t n_refs, total, n_allowed = 0, chosen = SIZE_MAX;
+    bool has_chosen = false;
     size_t best = reference_segment_best(segment, votes, fa->n_records, s,
                                          &n_refs, &total);
     if (n_refs < 2)
@@ -93,6 +94,7 @@ static void log_references(const trimmer_config_t *config, const char *file,
       if (segment[i] == s && allowed[i]) {
         if (chosen == SIZE_MAX || chosen_refs[i])
           chosen = i;
+        has_chosen |= chosen_refs[i];
         n_allowed++;
       }
     }
@@ -103,11 +105,18 @@ static void log_references(const trimmer_config_t *config, const char *file,
       if (segment[i] == s)
         lprintf(logger, LOG_DEBUG, "votes of %s for %s: %s %zu\n", name,
                 file, fa->records[i].name, votes[i]);
-    if (n_allowed == n_refs) {
-      lprintf(logger, LOG_INFO, "reference of %s for %s: not chosen, too "
-              "few probes (%zu) in the first %zu reads (%zu more match "
-              "several references): all %zu are used\n", name, file, total,
-              n_reads, ambiguous[s], n_refs);
+    if (!has_chosen) {
+      if (n_allowed == n_refs)
+        lprintf(logger, LOG_INFO, "reference of %s for %s: not chosen, too "
+                "few probes (%zu) in the first %zu reads (%zu more match "
+                "several references): all %zu are used\n", name, file,
+                total, n_reads, ambiguous[s], n_refs);
+      else
+        lprintf(logger, LOG_INFO, "reference of %s for %s: not chosen, too "
+                "few probes (%zu) in the first %zu reads (%zu more match "
+                "several references): the %zu with most votes of %zu are "
+                "used\n", name, file, total, n_reads, ambiguous[s],
+                n_allowed, n_refs);
       continue;
     }
     /* how it was chosen: by the votes of its subtype in this segment,

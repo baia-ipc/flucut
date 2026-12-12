@@ -469,15 +469,19 @@ only.
 Otherwise a segment without a clear lead takes its leading reference
 (in the HA and the NA, the one with most votes of the leading subtype),
 and for a segment with too few votes the reads up to 20,000
-are used as well; if it still has too few, it keeps all its references.
+are used as well; if it still has too few, it keeps its references with
+most votes.
 
 The references as close to the reads as the chosen one are kept with
 it: those with at least half its votes (in the HA and the NA, of its
 subtype); a segment with too few votes which follows the clear ones
-keeps all the references of their subtype. A sample far from every
-reference of a segment (e.g. a laboratory strain decades older than
-the references) splits its votes among several of them, each close to
-its reads in other places, and its probes are placed on any of them.
+keeps the references of their subtype. At most six references are kept
+per segment: the chosen one and those with most votes (all of them if
+the segment has no vote at all, as nothing tells them apart). A sample
+far from every reference of a segment (e.g. a laboratory strain decades
+older than the references) splits its votes among several of them, each
+close to its reads in other places, and its probes are placed on any of
+them.
 The kept references of a segment count as one segment: two probes of a
 read on two of them are taken as one stretch of the segment when their
 distance agrees (so the read is not split between them), the markers

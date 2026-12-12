@@ -2,6 +2,7 @@
 
 #include <assert.h>
 #include <stdint.h>
+#include "alloc.h"
 #include "reference-decision.h"
 #include "segments.h"
 
@@ -184,6 +185,46 @@ static size_t follow_common(const int *segment, const int *subtype,
   return chosen;
 }
 
+/* Limit the references allowed in the segment <s> to AUTO_REFERENCE_MAX_KEPT:
+   the chosen one (SIZE_MAX if there is none) and those allowed with most
+   votes; an allowed reference without votes is dropped when it does not
+   fit, and nothing is limited in a segment without any vote, where the
+   references cannot be told apart */
+static void limit_kept(const int *segment, const size_t *votes, size_t n,
+    int s, size_t chosen, bool *allowed) {
+  size_t n_allowed = 0, total = 0;
+  for (size_t i = 0; i < n; i++) {
+    if (segment[i] != s)
+      continue;
+    total += votes[i];
+    n_allowed += allowed[i] ? 1 : 0;
+  }
+  if (n_allowed <= AUTO_REFERENCE_MAX_KEPT || total == 0)
+    return;
+  bool *keep;
+  XCALLOC(keep, n, sizeof(bool));
+  size_t kept = 0;
+  if (chosen != SIZE_MAX) {
+    keep[chosen] = true;
+    kept = 1;
+  }
+  while (kept < AUTO_REFERENCE_MAX_KEPT) {
+    size_t best = SIZE_MAX;
+    for (size_t i = 0; i < n; i++)
+      if (segment[i] == s && allowed[i] && !keep[i] && votes[i] > 0 &&
+          (best == SIZE_MAX || votes[i] > votes[best]))
+        best = i;
+    if (best == SIZE_MAX)
+      break;
+    keep[best] = true;
+    kept++;
+  }
+  for (size_t i = 0; i < n; i++)
+    if (segment[i] == s)
+      allowed[i] = keep[i];
+  free(keep);
+}
+
 size_t auto_settings_decide_references(const int *segment,
     const int *subtype, const size_t *votes, size_t n, bool *allowed) {
   return auto_settings_decide_chosen(segment, subtype, votes, n, allowed,
@@ -227,6 +268,7 @@ size_t auto_settings_decide_chosen(const int *segment, const int *subtype,
           pool = common;
       } else if (lead_votes < AUTO_REFERENCE_MIN_VOTES) {
         undecided++;
+        limit_kept(segment, votes, n, s, SIZE_MAX, allowed);
         continue;
       }
     }
@@ -235,6 +277,7 @@ size_t auto_settings_decide_chosen(const int *segment, const int *subtype,
         allowed[i] = i == chosen ||
                      ((pool < 0 || subtype[i] == pool) &&
                       (few || auto_settings_close(votes[i], votes[chosen])));
+    limit_kept(segment, votes, n, s, chosen, allowed);
     if (chosen_refs != NULL)
       chosen_refs[chosen] = true;
   }

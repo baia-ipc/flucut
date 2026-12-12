@@ -26,6 +26,11 @@
    common subtype and the leading one are equally good, below it the
    first is worse; benchmark/reference_choice/) */
 #define AUTO_REFERENCE_CLOSE_SHARE 0.5
+/* the most references kept for a segment: the chosen one and those
+   with most votes among the close ones; a sample far from every
+   reference of a segment would otherwise keep many of them, and every
+   read end is searched in all the references kept */
+#define AUTO_REFERENCE_MAX_KEPT 6
 /* the segments which make the subtype (HA, NA): their reference is never
    chosen after the other segments */
 #define AUTO_REFERENCE_HA 4

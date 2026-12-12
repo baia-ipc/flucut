@@ -65,13 +65,15 @@
    (the sample is about as close to other references, and more reads
    would not change that), and for a segment with too few votes the
    reads up to AUTO_REFERENCE_MORE_READS are used as well; if it still
-   has too few, it keeps all its references.
+   has too few, it keeps its references with most votes.
 
    The references as close to the reads as the chosen one are kept
    with it: those with at least AUTO_REFERENCE_CLOSE_SHARE of its votes
    (in the HA and the NA, of its subtype); where a segment with too few
    votes follows the common subtype, all the references of that
-   subtype. A sample far from every reference of a segment splits its
+   subtype; at most AUTO_REFERENCE_MAX_KEPT per segment: the chosen one
+   and those with most votes (all, if the segment has no vote at all). A
+   sample far from every reference of a segment splits its
    votes among several of them, each close to the reads in other
    places, and its probes are placed on any of them. The choices are
    reported.

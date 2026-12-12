@@ -52,6 +52,34 @@ void auto_settings_test(void) {
     test_assert(chosen[3] && !chosen[4]);
     test_assert(!chosen[5] && !chosen[6]);
   }
+  /* at most AUTO_REFERENCE_MAX_KEPT references are kept in a segment:
+     the chosen one and those with most votes; ten references in
+     segment 3 */
+  {
+    const int segment[] = {3, 3, 3, 3, 3, 3, 3, 3, 3, 3};
+    bool allowed[10], chosen[10];
+    /* close contenders in all but one: nine are close, six are kept (the
+       chosen, the second, and the first of the equal ones) */
+    const size_t close[] = {100, 60, 55, 55, 55, 55, 55, 55, 55, 10};
+    test_eq_size(auto_settings_decide_chosen(segment, NULL, close, 10,
+                                             allowed, chosen), 0);
+    for (size_t i = 0; i < 10; i++)
+      test_assert(allowed[i] == (i < AUTO_REFERENCE_MAX_KEPT));
+    test_assert(chosen[0]);
+    /* too few votes for a choice: only references with votes are kept,
+       the ones with most of them */
+    const size_t few[] = {5, 4, 3, 2, 1, 1, 1, 1, 0, 0};
+    test_eq_size(auto_settings_decide_references(segment, NULL, few, 10,
+                                                 allowed), 1);
+    for (size_t i = 0; i < 10; i++)
+      test_assert(allowed[i] == (i < AUTO_REFERENCE_MAX_KEPT));
+    /* no vote at all: nothing tells the references apart, all are kept */
+    const size_t none[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+    test_eq_size(auto_settings_decide_references(segment, NULL, none, 10,
+                                                 allowed), 1);
+    for (size_t i = 0; i < 10; i++)
+      test_assert(allowed[i]);
+  }
   /* the votes of the references of a subtype are counted together:
      segment 4 has four references of the subtype 0 and one of the
      subtype 1, which leads among the references but not among the
