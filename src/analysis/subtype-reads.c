@@ -196,13 +196,13 @@ void subtype_reads_log(const subtype_reads_t *self, const char *file,
               "reads\n", file, gene, e.scattered_reads, e.reads, letter,
               e.leading, e.leading_reads);
     if (e.second == 0) {
-      lprintf(logger, LOG_INFO, "%s subtypes in the reads of %s: %zu "
+      lprintf(logger, LOG_DEBUG, "%s subtypes in the reads of %s: %zu "
               "reads with several voting probes, %zu all for %c%d, none "
               "for another subtype\n", gene, file, e.reads,
               e.leading_reads, letter, e.leading);
       continue;
     }
-    lprintf(logger, LOG_INFO, "%s subtypes in the reads of %s: %zu reads "
+    lprintf(logger, LOG_DEBUG, "%s subtypes in the reads of %s: %zu reads "
             "with several voting probes, %zu all for %c%d, %zu all for "
             "%c%d (%.1f expected if the probes voted independently of "
             "their read; excess %.1f, %.2f%% of the reads%s)\n", gene,

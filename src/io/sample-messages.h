@@ -23,12 +23,13 @@
 
 /*
    Log the references chosen for the HA and the NA of the sample <name>,
-   with their subtype (<chosen>: one value for each reference of <index>,
-   see auto_settings_choose_references(); NULL: none chosen, nothing is
-   said)
+   with their subtype and the number of references kept as close
+   (<chosen> and <allowed>: one value for each reference of <index>, see
+   auto_settings_choose_references(); <allowed> NULL: all; <chosen> NULL:
+   none was decided, nothing is said)
 */
 void sample_log_references(const char *name, const reference_index_t *index,
-    const bool *chosen, Logger *logger);
+    const bool *chosen, const bool *allowed, Logger *logger);
 
 /*
    Log what the reads of the sample <name> (counts <c>) say, for the

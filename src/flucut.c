@@ -179,7 +179,7 @@ static void trim_group(const options_t *opts, const trimmer_config_t *config,
     counter_set_subtype_reads(counts, &subtype_reads);
     counter_add_chosen_references(counts, chosen);
     log_sample_virus(types, g->name, logger);
-    sample_log_references(g->name, config->index, chosen, logger);
+    sample_log_references(g->name, config->index, chosen, allowed, logger);
     /* (built once for the workers, which share it) */
     selection = reference_selection_new(config->references, allowed,
                                         chosen, votes);

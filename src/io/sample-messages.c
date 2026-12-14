@@ -30,33 +30,43 @@ static void gene_subtype(const char *subtype, int segment, char *buf,
     snprintf(buf, size, "%.*s", (int)(n - subtype), subtype);
 }
 
-/* the references chosen for <segment>, as "name (subtype)" and how many
-   more are kept as close, into <buf> */
+/* the reference chosen for <segment> as "name (subtype)", with how many
+   more are kept as close, or how many are used where none is chosen,
+   into <buf>; <allowed>: the references considered (NULL: all) */
 static void chosen_text(const reference_index_t *index, const bool *chosen,
-    int segment, char *buf, size_t size) {
+    const bool *allowed, int segment, char *buf, size_t size) {
   const fasta_t *fa = reference_index_fasta(index);
-  snprintf(buf, size, "not chosen");
+  size_t kept = 0;
+  long first = -1;
   for (size_t i = 0; i < fa->n_records; i++) {
-    if (!chosen[i] || reference_index_segment(index, i) != segment)
+    if (reference_index_segment(index, i) != segment)
       continue;
-    char subtype[16];
-    gene_subtype(reference_index_subtype_name(index,
-                     reference_index_subtype(index, i)),
-                 segment, subtype, sizeof(subtype));
-    snprintf(buf, size, "%s%s%s%s", fa->records[i].name,
-             subtype[0] != '\0' ? " (" : "", subtype,
-             subtype[0] != '\0' ? ")" : "");
+    kept += allowed == NULL || allowed[i];
+    if (chosen[i])
+      first = (long)i;
+  }
+  if (first < 0) {
+    snprintf(buf, size, "none chosen, %zu used", kept);
     return;
   }
+  char subtype[16];
+  gene_subtype(reference_index_subtype_name(index,
+                   reference_index_subtype(index, (size_t)first)),
+               segment, subtype, sizeof(subtype));
+  size_t n = (size_t)snprintf(buf, size, "%s", fa->records[first].name);
+  if (subtype[0] != '\0' && n < size)
+    n += (size_t)snprintf(buf + n, size - n, " (%s)", subtype);
+  if (kept > 1 && n < size)
+    snprintf(buf + n, size - n, ", %zu more as close", kept - 1);
 }
 
 void sample_log_references(const char *name, const reference_index_t *index,
-    const bool *chosen, Logger *logger) {
+    const bool *chosen, const bool *allowed, Logger *logger) {
   if (index == NULL || chosen == NULL)
     return;
   char ha[96], na[96];
-  chosen_text(index, chosen, SEGMENT_HA, ha, sizeof(ha));
-  chosen_text(index, chosen, SEGMENT_NA, na, sizeof(na));
+  chosen_text(index, chosen, allowed, SEGMENT_HA, ha, sizeof(ha));
+  chosen_text(index, chosen, allowed, SEGMENT_NA, na, sizeof(na));
   lprintf(logger, LOG_INFO, "%s: reference of the HA: %s; of the NA: %s\n",
           name, ha, na);
 }

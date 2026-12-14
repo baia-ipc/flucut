@@ -110,12 +110,12 @@ static void log_references(const trimmer_config_t *config, const char *file,
                 file, fa->records[i].name, votes[i]);
     if (!has_chosen) {
       if (n_allowed == n_refs)
-        lprintf(logger, LOG_INFO, "reference of %s for %s: not chosen, too "
+        lprintf(logger, LOG_DEBUG, "reference of %s for %s: not chosen, too "
                 "few probes (%zu) in the first %zu reads (%zu more match "
                 "several references): all %zu are used\n", name, file,
                 total, n_reads, ambiguous[s], n_refs);
       else
-        lprintf(logger, LOG_INFO, "reference of %s for %s: not chosen, too "
+        lprintf(logger, LOG_DEBUG, "reference of %s for %s: not chosen, too "
                 "few probes (%zu) in the first %zu reads (%zu more match "
                 "several references): the %zu with most votes of %zu are "
                 "used\n", name, file, total, n_reads, ambiguous[s],
@@ -146,7 +146,7 @@ static void log_references(const trimmer_config_t *config, const char *file,
     if (n_allowed > 1)
       snprintf(others, sizeof(others), "; kept with %zu as close",
                n_allowed - 1);
-    lprintf(logger, LOG_INFO, "reference of %s for %s: %s (%zu of %zu "
+    lprintf(logger, LOG_DEBUG, "reference of %s for %s: %s (%zu of %zu "
             "probes of the first %zu reads%s; %zu more match several "
             "references)%s%s\n", name, file, fa->records[chosen].name,
             votes[chosen], total, n_reads, subtype_votes, ambiguous[s],

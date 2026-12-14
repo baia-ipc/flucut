@@ -111,7 +111,7 @@ void read_agreement_log(const read_agreement_t *self, const fasta_t *fa,
         break;
       used += (size_t)w;
     }
-    lprintf(logger, LOG_INFO, "probes within a read of %s for %s: %zu "
+    lprintf(logger, LOG_DEBUG, "probes within a read of %s for %s: %zu "
             "reads with several voting probes, all for one reference in "
             "%zu (%.1f%%; %.1f%% expected if the probes voted "
             "independently of their read); by reference, with the reads "
