@@ -39,6 +39,7 @@
 #include "reference.h"
 #include "results.h"
 #include "run-report.h"
+#include "sample-messages.h"
 #include "scheme.h"
 #include "scheme-choice.h"
 #include "segments.h"
@@ -178,6 +179,7 @@ static void trim_group(const options_t *opts, const trimmer_config_t *config,
     counter_set_subtype_reads(counts, &subtype_reads);
     counter_add_chosen_references(counts, chosen);
     log_sample_virus(types, g->name, logger);
+    sample_log_references(g->name, config->index, chosen, logger);
     /* (built once for the workers, which share it) */
     selection = reference_selection_new(config->references, allowed,
                                         chosen, votes);
@@ -234,6 +236,8 @@ static void trim_groups(options_t *opts, trimmer_config_t *config,
                                            &n_groups, false, true, logger);
   read_outputs_t **outputs = group_outputs(groups, n_groups, opts, logger);
   log_groups(groups, n_groups, logger);
+  if (n_groups == 1)
+    run_report_announce_dashboard(report, false, logger);
   /* the platform (whose window the scheme choice uses), -s auto, then
      -e auto (which measures the primers of the scheme): from the first
      file */
@@ -264,7 +268,7 @@ static void trim_groups(options_t *opts, trimmer_config_t *config,
       results_write(opts->outdir, results, n_groups, total, refs, report,
                     true, logger);
     if (n_groups > 1 && i == 0)
-      run_report_announce_dashboard(report, logger);
+      run_report_announce_dashboard(report, true, logger);
     counter_t *counts = counter_new(scheme, refs);
     if (opts->resume &&
         group_already_trimmed(opts, groups + i, outputs[i], counts)) {

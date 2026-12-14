@@ -355,7 +355,7 @@ void live_run(options_t *opts, trimmer_config_t *config,
       .last_new = time(NULL), .refresh = LIVE_REFRESH_MAX};
   /* the reports of a run in progress, before the first file */
   write_results(&w, true);
-  run_report_announce_dashboard(report, logger);
+  run_report_announce_dashboard(report, true, logger);
   while (!live_stop) {
     time_t before = w.last_new;
     bool cont = scan(&w);

@@ -74,9 +74,11 @@ void run_report_write(run_report_t *self,
     const report_section_t *sections, size_t n, const counter_t *total,
     bool running, Logger *logger);
 
-/* Tell the user where the dashboard is and how to follow the run with it
-   (to be called once it has been written) */
-void run_report_announce_dashboard(const run_report_t *self,
+/* Tell the user where the dashboard is: <follows>, the dashboard is
+   written during the run, which can be followed with it (to be called
+   once it has been written); otherwise it is written at the end of the
+   run (the message is then given in verbose mode only) */
+void run_report_announce_dashboard(const run_report_t *self, bool follows,
     Logger *logger);
 
 /* Delete the report (NULL is accepted) */

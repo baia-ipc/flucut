@@ -104,11 +104,16 @@ void run_report_write(run_report_t *self,
   json_report_write(self->json_path, &r, logger);
 }
 
-void run_report_announce_dashboard(const run_report_t *self,
+void run_report_announce_dashboard(const run_report_t *self, bool follows,
     Logger *logger) {
   assert(self != NULL);
-  lprintf(logger, LOG_SUCCESS, "Dashboard: %s (open it in a web browser "
-          "to follow the run)\n", self->dashboard_path);
+  if (follows)
+    lprintf(logger, LOG_SUCCESS, "Dashboard: %s (open it in a web browser "
+            "to follow the run)\n", self->dashboard_path);
+  else
+    lprintf(logger, LOG_INFO, "Dashboard: %s (written at the end of the "
+            "run: open it in a web browser to see the results)\n",
+            self->dashboard_path);
 }
 
 void run_report_delete(run_report_t *self) {

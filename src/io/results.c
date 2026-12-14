@@ -9,6 +9,7 @@
 #include "lengths.h"
 #include "logger.h"
 #include "results.h"
+#include "sample-messages.h"
 #include "segments.h"
 #include "strbuf.h"
 
@@ -259,8 +260,11 @@ void results_write(const char *outdir, const results_group_t *groups,
     if (g->counts == NULL)
       continue;
     const counter_reads_t *stats = counter_reads(g->counts);
-    if (!running)
+    if (!running) {
       results_log_counts(g->output, stats, refs != NULL, logger);
+      sample_log_findings(g->name, g->counts, refs,
+                          run_report_options(report), logger);
+    }
     size_t n_short = write_lengths(counter_lengths(g->counts), refs,
         g->name, g->output, lengths_file, log);
     summary_line(summary, g->name, g->counts, stats, refs != NULL, n_short,

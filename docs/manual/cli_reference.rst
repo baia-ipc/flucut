@@ -337,7 +337,10 @@ Other options
 ``-q, --quiet``
    Only error messages.
 ``-v, --verbose``
-   Additional information (e.g. the values of the options).
+   Additional information: the values of the options, the path of the
+   dashboard at the start, and for each sample the references chosen for
+   its HA and NA, and at its end its subtype, the cleavage site of its HA
+   and the markers which deserve attention. The rest is in the dashboard.
 ``-D, --debug``
    Debugging information.
 ``-L, --logfile <file>``
