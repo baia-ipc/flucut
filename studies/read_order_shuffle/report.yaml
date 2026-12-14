@@ -1,0 +1,26 @@
+# The report of this study (studies/lib/studylib/report_spec.py)
+title: Read order
+tiles:
+- label: segments compared
+  table: results/reference_choice.tsv
+  value: count
+- label: runs with a different reference (segments x random orders)
+  table: results/reference_choice.tsv
+  value: sum:seeds_different
+bar:
+  table: results/reference_choice.tsv
+  column: first_same
+  label: reference chosen from the first reads alone is the one of the file order, by segment
+sections:
+- title: Choices in another order
+  text: per sample and segment, the reference chosen in the order of the file and in the random orders
+  tables:
+  - results/summary.tsv
+  - results/reference_choice.tsv
+  - results/subtype_choice.tsv
+  - results/scheme_choice.tsv
+  table_captions:
+    results/summary.tsv: Totals of the comparison of the order of the file with random orders of its reads, and what each counts.
+    results/reference_choice.tsv: Reference chosen for each segment of each sample in the order of the file and in the random orders. One row is one sample and segment.
+    results/subtype_choice.tsv: Subtype of each sample in the order of the file, in the random orders and from the first reads alone.
+    results/scheme_choice.tsv: Primer scheme chosen for each sample in the order of the file, in the random orders and from the first reads alone.

@@ -51,8 +51,7 @@ made once for each listed motif, with the cleavage site of its
 haemagglutinin replaced by that motif, and once for the low pathogenic H5
 site lengthened by 0 to 16 residues of a basic run. Reads are simulated
 from each (`eval-tools/read-simulation`), flucut reads them, and
-`results/capacity.tsv` puts what it read at the eight residues of the
-verdict and at the twenty of the comparison beside what the genome
-carries; `results/capacity_by_length.tsv` counts the genomes read
-correctly by the length of the motif. `ERRORS` (default `0.04 0.08`) and
+`results/capacity.tsv` puts what it read at the site (the twenty residues
+before HA2) beside what the genome carries; `results/capacity_by_length.tsv`
+counts the genomes read correctly by the length of the motif. `ERRORS` (default `0.04 0.08`) and
 `READS` (reads per segment, default 600) set the simulation.

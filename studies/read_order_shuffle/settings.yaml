@@ -1,0 +1,9 @@
+# The random orders and the first reads of the read order study.
+# the number of random orders of the reads of each sample (seeds 1 to n)
+seeds: 10
+# the reads at the start of the file (flucut chooses the references from
+# the probes of its first 2000 reads)
+first_reads: 2000
+# the samples of this platform are studied (the others of the dataset
+# are left out)
+platform: nanopore

@@ -19,28 +19,21 @@ import sys
 import panel_listing as listing
 from studylib.tables import read_tsv, write_tsv
 
-WIDE_AA = 20
-SITE_AA = 8
-
 
 def row_of(truth: dict, error: str, path: str, motifs: list[dict]) -> dict:
   with open(path) as f:
     kept = json.load(f)
   site = kept.get("cleavage_site") or {}
   listed = site.get("listed_motif") or {}
-  status, expected = listing.find(motifs, truth["wide"])
+  status, expected = listing.find(motifs, truth["site"])
   as_ = listed.get("listed_as") or {}
   return {
       "id": truth["id"], "kind": truth["kind"], "motif": truth["motif"],
       "length": truth["length"], "error": error,
       "reads_at_site": site.get("reads", 0),
-      "reads_over_wide": listed.get("reads", 0),
       "site_read": site.get("protein") or "",
-      "site_ok": (site.get("protein") or "") != "" and
-                 truth["wide"].endswith(site.get("protein") or "?"),
-      "wide_read": listed.get("residues") or "",
-      "wide_ok": (listed.get("residues") or "") == truth["wide"],
-      "wide_support": listed.get("support", ""),
+      "site_ok": (site.get("protein") or "") == truth["site"],
+      "site_support": site.get("support", ""),
       "basic_run": listed.get("basic_run", ""),
       "basic_run_ok": listed.get("basic_run") == int(truth["basic_run"]),
       "expected_status": status,
@@ -74,7 +67,6 @@ def main() -> None:
     c = count[key]
     c["genomes"] += 1
     c["site_ok"] += r["site_ok"]
-    c["wide_ok"] += r["wide_ok"]
     c["status_ok"] += r["status_ok"]
     c["basic_run_ok"] += r["basic_run_ok"]
   summary = [{"error": e, "kind": k, "motif_length": n, **count[(e, k, n)]}

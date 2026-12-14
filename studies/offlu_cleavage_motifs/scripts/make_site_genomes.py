@@ -16,7 +16,7 @@ Usage:
 Writes <out dir>/<id>/genome.fasta for every motif and
 <out dir>/truth.tsv: id, kind (listed, inserted or changed), motif, the residues
 before the fusion peptide as the genome now carries them (20 of them, the
-wide window) and the 8 of the site.
+site) and the length of the run of K and R that ends it.
 
 The genome is the one of the simulated sets (simulated_error_rates): the
 haemagglutinin of an H5N1 virus (genome.md of read-simulation). Every
@@ -37,8 +37,7 @@ CODON = {"A": "GCA", "C": "TGT", "D": "GAT", "E": "GAG", "F": "TTT",
          "M": "ATG", "N": "AAT", "P": "CCA", "Q": "CAA", "R": "AGA",
          "S": "AGC", "T": "ACA", "V": "GTT", "W": "TGG", "Y": "TAT"}
 
-WIDE_AA = 20
-SITE_AA = 8
+SITE_AA = 20
 
 # the low pathogenic H5 site, lengthened by residues of a basic run
 LOW_H5 = ("PQRE", "TR")
@@ -85,12 +84,12 @@ def with_motif(seq: str, motifs: list[dict], motif: str) -> tuple[str, str]:
   """The haemagglutinin carrying <motif> in place of its own listed one,
   and the 20 residues before the fusion peptide it now carries."""
   frame, fp, protein = site_of(seq)
-  _, own = listing.find(motifs, protein[fp - WIDE_AA:fp])
+  _, own = listing.find(motifs, protein[fp - SITE_AA:fp])
   old = len(own["motif"])
   start = frame + 3 * (fp - old)
   new = seq[:start] + encode(motif) + seq[frame + 3 * fp:]
   frame, fp, protein = site_of(new)
-  return new, protein[fp - WIDE_AA:fp]
+  return new, protein[fp - SITE_AA:fp]
 
 
 def fasta_with(path: str, name_part: str, new_seq: str, out: str) -> None:
@@ -111,14 +110,13 @@ def main() -> None:
   wanted += [("changed", m, n) for n, m in changed_motifs(motifs)]
   rows = []
   for kind, motif, ident in wanted:
-    new, wide = with_motif(ha, motifs, motif)
+    new, site = with_motif(ha, motifs, motif)
     os.makedirs(os.path.join(out, ident), exist_ok=True)
     fasta_with(genome, "segment 4", new, os.path.join(out, ident,
                                                       "genome.fasta"))
     rows.append({"id": ident, "kind": kind, "motif": motif,
-                 "length": len(motif), "wide": wide,
-                 "site": wide[-SITE_AA:],
-                 "basic_run": len(wide) - len(wide.rstrip("KR"))})
+                 "length": len(motif), "site": site,
+                 "basic_run": len(site) - len(site.rstrip("KR"))})
   write_tsv(os.path.join(out, "truth.tsv"), rows)
   print(f"{len(rows)} genomes in {out}")
 
