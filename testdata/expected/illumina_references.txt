@@ -37,7 +37,7 @@ md5: faaf0f6f5fe9d5ce2603bd6718454a2b
 512 AGCAAAAGCAGGGGA...TACAGGAGTATGAGA
 == summary.tsv ==
 output	reads_in	bases_in	reads_out	bases_out	both_ends	one_end	no_end	minus_strand	dimers	too_short	filtered	with_internal_match	split	cut_at_junction	cut_again	left_terminal	left_internal	left_unknown	right_terminal	right_internal	right_unknown	short_complete	out_terminal_5p	out_internal_5p	out_internal_3p	out_deletion	out_fragment	out_unplaced_amplicon	out_unplaced_fragment	cleavage_site	cleavage_reads	cleavage_support	cleavage_control	cleavage_multibasic	cleavage_verdict	pb2_627	pb2_631	pb2_701	pa_38	na_275	ha_226_228	m2_31	na_stalk	ns1_tail	pb1_f2	markers_attention
-reads	12	12635	14	12460	10	1	4	2	1	1	0	0	2	0	0	8	2	1	7	0	3	4	8	2	0	0	1	0	3	RVNSLKLAVGLRNVPARSSR	7	0.8571	0.8571	0.0000	too few reads	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA
+reads	12	12635	14	12460	10	1	4	2	1	1	0	0	2	0	0	8	2	1	7	0	3	4	8	2	0	0	1	0	3	RVNSLKLAVGLRNVPARSSR	6	1.0000	1.0000	0.0000	too few reads	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA
 == lengths.tsv ==
 output	group	length	reads
 reads	NC_004908.1	20	1
@@ -160,22 +160,22 @@ reads	NC_004908.1	1700	5
     "cleavage_site": {
       "chemistry": "Illumina",
       "reads_searched": 15,
-      "reads": 7,
-      "distinct_motifs": 2,
-      "distinct_sites": 2,
+      "reads": 6,
+      "distinct_motifs": 1,
+      "distinct_sites": 1,
       "supported_sites": 1,
       "motif": "AGAGTTAATAGTCTCAAACTGGCAGTCGGTCTGAGGAACGTGCCTGCTAGATCAAGTAGA",
       "protein": "RVNSLKLAVGLRNVPARSSR",
       "motif_reads": 6,
-      "support": 0.8571,
+      "support": 1.0000,
       "multibasic_share": 0.0000,
-      "control_reads": 14,
-      "control_support": 0.8571,
+      "control_reads": 12,
+      "control_support": 1.0000,
       "basic_residues": 2,
       "reads_as": "monobasic",
       "fusion_peptide": "GLFGAIAG",
-      "fusion_peptide_reads": 7,
-      "fusion_peptide_support": 0.8571,
+      "fusion_peptide_reads": 6,
+      "fusion_peptide_support": 1.0000,
       "reference_fusion_peptide": "GLFGAIAG",
       "reference_site": "RVNSLKLAVGLRNVPARSSR",
       "disagrees_with_reference": false,
@@ -186,8 +186,7 @@ reads	NC_004908.1	1700	5
         "listed_as": null
       },
       "sites": [
-        {"protein": "RVNSLKLAVGLRNVPARSSR", "motif": "AGAGTTAATAGTCTCAAACTGGCAGTCGGTCTGAGGAACGTGCCTGCTAGATCAAGTAGA", "reads": 6, "share": 0.8571, "reads_as": "monobasic"},
-        {"protein": "RVNSLKLAVVMRDVHARPSR", "motif": "AGAGTTAATAGTCTCAAACTGGCAGTCGTTATGAGGGACGTGCATGCGAGACCAAGTAGA", "reads": 1, "share": 0.1429, "reads_as": "monobasic"}
+        {"protein": "RVNSLKLAVGLRNVPARSSR", "motif": "AGAGTTAATAGTCTCAAACTGGCAGTCGGTCTGAGGAACGTGCCTGCTAGATCAAGTAGA", "reads": 6, "share": 1.0000, "reads_as": "monobasic"}
       ]
     },
     "marker_panel_version": 1,
@@ -296,22 +295,22 @@ reads	NC_004908.1	1700	5
       "cleavage_site": {
         "chemistry": "Illumina",
         "reads_searched": 15,
-        "reads": 7,
-        "distinct_motifs": 2,
-        "distinct_sites": 2,
+        "reads": 6,
+        "distinct_motifs": 1,
+        "distinct_sites": 1,
         "supported_sites": 1,
         "motif": "AGAGTTAATAGTCTCAAACTGGCAGTCGGTCTGAGGAACGTGCCTGCTAGATCAAGTAGA",
         "protein": "RVNSLKLAVGLRNVPARSSR",
         "motif_reads": 6,
-        "support": 0.8571,
+        "support": 1.0000,
         "multibasic_share": 0.0000,
-        "control_reads": 14,
-        "control_support": 0.8571,
+        "control_reads": 12,
+        "control_support": 1.0000,
         "basic_residues": 2,
         "reads_as": "monobasic",
         "fusion_peptide": "GLFGAIAG",
-        "fusion_peptide_reads": 7,
-        "fusion_peptide_support": 0.8571,
+        "fusion_peptide_reads": 6,
+        "fusion_peptide_support": 1.0000,
         "reference_fusion_peptide": "GLFGAIAG",
         "reference_site": "RVNSLKLAVGLRNVPARSSR",
         "disagrees_with_reference": false,
@@ -322,8 +321,7 @@ reads	NC_004908.1	1700	5
           "listed_as": null
         },
         "sites": [
-          {"protein": "RVNSLKLAVGLRNVPARSSR", "motif": "AGAGTTAATAGTCTCAAACTGGCAGTCGGTCTGAGGAACGTGCCTGCTAGATCAAGTAGA", "reads": 6, "share": 0.8571, "reads_as": "monobasic"},
-          {"protein": "RVNSLKLAVVMRDVHARPSR", "motif": "AGAGTTAATAGTCTCAAACTGGCAGTCGTTATGAGGGACGTGCATGCGAGACCAAGTAGA", "reads": 1, "share": 0.1429, "reads_as": "monobasic"}
+          {"protein": "RVNSLKLAVGLRNVPARSSR", "motif": "AGAGTTAATAGTCTCAAACTGGCAGTCGGTCTGAGGAACGTGCCTGCTAGATCAAGTAGA", "reads": 6, "share": 1.0000, "reads_as": "monobasic"}
         ]
       },
       "marker_panel_version": 1,

@@ -31,6 +31,23 @@ static bool peptide_matches(const char *peptide, const char *aa,
   return true;
 }
 
+bool anchor_window_codes_for(const char *nt, size_t len,
+    const char *peptide) {
+  assert(nt != NULL);
+  assert(peptide != NULL);
+  char protein[ANCHOR_MAX_LEN / 3 + 2];
+  if (len > ANCHOR_MAX_LEN)
+    return false;
+  size_t n = codons_translate(nt, len, protein);
+  size_t plen = strlen(peptide), different = 0;
+  if (plen > n)
+    return false;
+  for (size_t i = 0; i < plen; i++)
+    if (peptide[i] != '.' && peptide[i] != protein[i])
+      different++;
+  return different <= 1;
+}
+
 size_t anchor_peptide_occurrences(const char *seq, size_t seq_len,
     const char *peptide, long *first) {
   assert(peptide != NULL);

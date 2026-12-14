@@ -183,8 +183,8 @@
   "                          (default: all segments)\n" \
   "   --report-segment <s>   show in the HTML report only the references\n" \
   "                          of one segment, given by its number (1-8) or\n" \
-  "                          gene (e.g. HA): its putative internal priming sites,\n" \
-  "                          complete amplicons and coverage; the\n" \
+  "                          gene (e.g. HA): its putative internal priming\n" \
+  "                          sites, complete amplicons and coverage; the\n" \
   "                          trimming and the other outputs do not change\n" \
   "                          (default: all segments)\n" \
   "\n" \

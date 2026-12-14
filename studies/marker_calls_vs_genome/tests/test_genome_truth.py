@@ -104,7 +104,8 @@ def test_segments_are_found_by_the_header_or_the_order(tmp_path):
 
 def test_an_influenza_b_genome_has_no_marker_of_influenza_a(tmp_path):
   fasta = tmp_path / "b.fasta"
-  fasta.write_text(">x segment 4\n" + dna("MKKLVLATGLRNSPNVPSIQSRGLFGAIAGFLE") + "\n")
+  protein = "MKKLVLATGLRNSPNVPSIQSRGLFGAIAGFLE"
+  fasta.write_text(">x segment 4\n" + dna(protein) + "\n")
   markers, site = g.load_definitions(
       os.path.join(os.path.dirname(__file__), "..", "..", "..", "metadata",
                    "markers.yaml"))

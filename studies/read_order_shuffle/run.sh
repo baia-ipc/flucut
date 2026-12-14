@@ -78,7 +78,8 @@ step_run() {
     pids+=($!)
   done
   for p in "${pids[@]}"; do wait "$p" || fail=1; done
-  [ $fail -eq 0 ] || die "a machine failed: run the step again (finished runs are kept)"
+  [ $fail -eq 0 ] ||
+    die "a machine failed: run the step again (finished runs are kept)"
 }
 
 step_lengths() {

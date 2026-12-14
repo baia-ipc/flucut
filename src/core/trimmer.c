@@ -295,10 +295,18 @@ static void read_cleavage_site(trimmer_t *self, const char *seq, size_t len,
                    self->config->probe_error_rate, &hit))
     return;
   char window[CLEAVAGE_SITE_NT + 1];
+  /* a fragment read is searched whole, and the bases of another gene
+     can be near enough to the anchor to be found: only a read whose
+     bases at the anchor code for the fusion peptide is counted */
+  bool fusion = anchor_bases_at(&hit, seq, len, CLEAVAGE_ANCHOR_NT, window);
+  if (self->config->illumina &&
+      !(fusion && anchor_window_codes_for(window, CLEAVAGE_ANCHOR_NT,
+                                          CLEAVAGE_FUSION_PEPTIDE)))
+    return;
+  if (fusion)
+    counter_add_cleavage_fusion(counts, window);
   if (anchor_bases_before(&hit, seq, len, CLEAVAGE_SITE_NT, window))
     counter_add_cleavage(counts, window);
-  if (anchor_bases_at(&hit, seq, len, CLEAVAGE_ANCHOR_NT, window))
-    counter_add_cleavage_fusion(counts, window);
   for (size_t i = 0; i < CLEAVAGE_N_CONTROLS; i++)
     if (anchor_bases_after(&hit, seq, len, i * CLEAVAGE_SITE_NT,
                            CLEAVAGE_SITE_NT, window))

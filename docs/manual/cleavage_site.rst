@@ -95,7 +95,10 @@ What reaches the site differs between the platforms:
   which covers the site carries no primer, so it has no category and is
   not located at all. flucut therefore searches **every read** with the
   anchor of the chosen HA reference, and the anchor itself says which
-  ones cover the site.
+  ones cover the site. The anchor is searched as bases, with errors
+  allowed, so a read of another gene can match it by chance; a read is
+  counted only if its bases at the anchor code for the fusion peptide, but
+  for one residue.
 * with either platform, every read is compared with the site of the HA
   reference chosen for the sample, the one its HA row in the report
   names.
