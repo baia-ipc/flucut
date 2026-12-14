@@ -303,7 +303,7 @@ Example
 
    HA cleavage site
 
-   QRERRRKR           ✓ firm   · multibasic
+   KLVLATGLRNSPQRERRRKR ✓ firm   · multibasic
 
    reads it was read from        6,977 of 9,588 searched
    reads with these residues     4,524 (64.8%)
@@ -312,7 +312,7 @@ Example
    reads agreeing beside the site 87.7% of 13,410
    chemistry                     R10
    fusion peptide in the reads   GLFGAIAG (99.1% of 6,977)
-   reference: site and peptide   LREKRRKR, GLFGAIAG
+   reference: site and peptide   KLVLATGLRNSPLREKRRKR, GLFGAIAG
 
 A sample holding the reads of a second haemagglutinin instead reads
 
@@ -320,7 +320,7 @@ A sample holding the reads of a second haemagglutinin instead reads
 
    HA cleavage site
 
-   NVPSRSSR           ! confirm · monobasic
+   KLVLATGLRNSPNVPSRSSR ! confirm · monobasic
 
    reads it was read from        65 of 950 searched
    reads with these residues     41 (63.1%)
@@ -329,16 +329,16 @@ A sample holding the reads of a second haemagglutinin instead reads
    reads agreeing beside the site 61.7% of 128
    chemistry                     R10
    fusion peptide in the reads   GLFGAIAG (96.9% of 65)
-   reference: site and peptide   LREKRRKR, GLFGAIAG
+   reference: site and peptide   KLVLATGLRNSPLREKRRKR, GLFGAIAG
 
    the 5 most frequent sites in these reads
-     NVPSRSSR  41  63.1%  monobasic
-     QKERRRKR   9  13.8%  multibasic
-     LRERRRKR   3   4.6%  multibasic
+     KLVLATGLRNSPNVPSRSSR  41  63.1%  monobasic
+     KLVLATGLRNSPQKERRRKR   9  13.8%  multibasic
+     KLVLATGLRNSPLRERRRKR   3   4.6%  multibasic
      …
 
    Most of the reads do not read like the reference of this sample
-   (LREKRRKR): it holds the reads of more than one haemagglutinin, and
+   (KLVLATGLRNSPLREKRRKR): it holds the reads of more than one haemagglutinin, and
    the site above is not necessarily the one of its own virus.
 
 Design notes

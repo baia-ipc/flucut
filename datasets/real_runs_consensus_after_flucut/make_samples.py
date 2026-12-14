@@ -10,10 +10,11 @@ references/real_runs_consensus_after_flucut/consensus/<sample>.fasta with the
 header "<sample> segment N"; a slash of the sample name becomes an
 underscore in the file name. The expected subtype is the one IRMA names for
 the HA and the NA (the files A_HA_H5.fasta and A_NA_N1.fasta). The flucut
-run of the untrimmed reads of the Nanopore samples is the flucut_dir of
-their sheet, which the study links; flucut is run again on the Illumina
-runs, whose earlier runs are of several builds. A sample whose IRMA assembly
-or earlier flucut run is missing is left out and listed on standard error.
+run of the untrimmed reads is made by the study, on the reads of every
+sample with the flucut of the repository; the number of reads of a Nanopore
+sample is read from the flucut_dir of its sheet. A sample whose IRMA assembly
+or flucut run on the sheet is missing is left out and listed on standard
+error.
 
 Usage:
   make_samples.py [--root=DIR] [--out=FILE]
@@ -33,8 +34,9 @@ import sys
 
 from docopt import docopt
 
-# sheet, factor, flucut options, and whether the flucut run of the sheet
-# (its flucut_dir) is linked; if not, the study runs flucut on the reads
+# sheet, factor, flucut options, and whether the number of reads comes from
+# the flucut run of the sheet (its flucut_dir); if not, from the reads file.
+# The study runs flucut on the reads of every sample.
 SHEETS = [("code/datasets/inhouse_nanopore/samples.tsv", "nanopore", "",
            True),
           ("code/datasets/public_illumina_arm_runs/samples.tsv", "illumina",
@@ -110,9 +112,9 @@ def pairs_of(fastq):
   return lines // 4, len(first)
 
 
-def sample_row(root, row, factor, options, linked, subtypes):
+def sample_row(root, row, factor, options, counted, subtypes):
   name = row["sample"]
-  if linked:
+  if counted:
     reads, length = reads_of(os.path.join(root, row["flucut_dir"]))
   else:
     reads, length = pairs_of(os.path.join(root, row["reads_1"]))
@@ -121,7 +123,7 @@ def sample_row(root, row, factor, options, linked, subtypes):
           "factor": factor, "series": "no", "pairs": reads,
           "read_length": length, "reads_1": row["reads_1"],
           "reads_2": row.get("reads_2", ""), "flucut_options": options,
-          "flucut_dir": row["flucut_dir"] if linked else "",
+          "flucut_dir": "",
           "genome_path": "%s/%s.fasta" % (CONSENSUS_DIR,
                                           name.replace("/", "_")),
           "expected_subtype_ha": ha, "expected_subtype_na": na,
@@ -133,19 +135,19 @@ def main(args):
   root = os.path.abspath(os.path.join(os.path.dirname(
       os.path.abspath(__file__)), args["--root"]))
   rows, missing = [], []
-  for sheet, factor, options, linked in SHEETS:
+  for sheet, factor, options, counted in SHEETS:
     for row in read_sheet(os.path.join(root, sheet)):
       irma = os.path.join(root, row["irma_dir"])
       summary = os.path.join(root, row["flucut_dir"], "flucut_summary.json")
       if not os.path.isdir(os.path.join(irma, "tables")) or \
-          (linked and not os.path.exists(summary)):
+          (counted and not os.path.exists(summary)):
         missing.append(row["sample"])
         continue
       path = os.path.join(root, CONSENSUS_DIR,
                           row["sample"].replace("/", "_") + ".fasta")
       if write_consensus(irma, row["sample"], path) < len(SEGMENTS):
         missing.append(row["sample"] + " (fewer than 8 segments)")
-      rows.append(sample_row(root, row, factor, options, linked,
+      rows.append(sample_row(root, row, factor, options, counted,
                              irma_subtypes(irma)))
   with open(args["--out"], "w") as out:
     writer = csv.DictWriter(out, COLUMNS, delimiter="\t",

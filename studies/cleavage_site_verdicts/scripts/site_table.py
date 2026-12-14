@@ -26,7 +26,7 @@ SITE_FIELDS = [
     "basic_residues", "multibasic_share", "fusion_peptide",
     "fusion_peptide_reads", "fusion_peptide_support",
     "reference_fusion_peptide", "reference_site",
-    "disagrees_with_reference", "reads_disagree_beside_the_site",
+    "disagrees_with_reference",
     "distinct_sites", "distinct_motifs", "supported_sites", "chemistry",
 ]
 

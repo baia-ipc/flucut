@@ -10,7 +10,7 @@ archives.
 
 | group (`factor`) | samples | flucut run |
 |---|---|---|
-| `nanopore` | the 104 samples of `inhouse_nanopore` | the earlier run of the untrimmed reads (`flucut_dir` of its sheet), linked by the study |
+| `nanopore` | the 104 samples of `inhouse_nanopore` | run by the study on the reads of the sheet |
 | `illumina` | the 29 runs of `public_illumina_arm_runs` | run by the study on the downloaded reads (`-p illumina`) |
 
 ## Make the table
@@ -36,6 +36,6 @@ error, as is one with fewer than eight segments, which stays in the table.
 | `pairs`, `read_length` | reads of the input of flucut (read pairs for Illumina) and their median length (Nanopore) or the length of the first read (Illumina) |
 | `reads_1`, `reads_2` | the reads |
 | `flucut_options` | `-p illumina` for the Illumina runs |
-| `flucut_dir` | the earlier flucut run, for the Nanopore samples |
+| `flucut_dir` | empty: the study runs flucut on every sample |
 | `genome_path` | the consensus FASTA |
 | `expected_subtype_ha`, `expected_subtype_na` | HA and NA subtype of the IRMA files (not used by the figures) |
