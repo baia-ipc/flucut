@@ -79,16 +79,18 @@ void cleavage_counts_add(cleavage_counts_t *self, const char *nt) {
   add_reads(self, nt, 1);
 }
 
-/* the slot of <aa> in the table of a control window */
+/* the slot of <aa> (a string of at most CLEAVAGE_SITE_AA residues: the
+   control windows are as wide as the site, the fusion peptide is
+   shorter) in the table of a window */
 static size_t control_slot(const cleavage_tally_t *c, const char *aa) {
   size_t h = 2166136261u;
-  for (size_t i = 0; i < CLEAVAGE_SITE_AA; i++) {
-    h ^= (unsigned char)aa[i];
+  for (const char *p = aa; *p != '\0'; p++) {
+    h ^= (unsigned char)*p;
     h *= 16777619u;
   }
   size_t s = h & (CLEAVAGE_CONTROL_SLOTS - 1);
   while (c->slots[s] != 0 &&
-         memcmp(c->entries[c->slots[s] - 1].aa, aa, CLEAVAGE_SITE_AA) != 0)
+         strcmp(c->entries[c->slots[s] - 1].aa, aa) != 0)
     s = (s + 1) & (CLEAVAGE_CONTROL_SLOTS - 1);
   return s;
 }
@@ -105,8 +107,8 @@ static void control_add(cleavage_tally_t *c, const char *aa,
     c->overflow += reads;
     return;
   }
-  memcpy(c->entries[c->n].aa, aa, CLEAVAGE_SITE_AA);
-  c->entries[c->n].aa[CLEAVAGE_SITE_AA] = '\0';
+  assert(strlen(aa) <= CLEAVAGE_SITE_AA);
+  strcpy(c->entries[c->n].aa, aa);
   c->entries[c->n].reads = reads;
   c->n++;
   c->slots[s] = c->n;
@@ -128,11 +130,6 @@ void cleavage_counts_add_fusion(cleavage_counts_t *self, const char *nt) {
   char aa[CLEAVAGE_SITE_AA + 1];
   codons_translate(nt, CLEAVAGE_ANCHOR_NT, aa);
   control_add(&self->fusion, aa, 1);
-}
-
-void cleavage_counts_add_wide(cleavage_counts_t *self, const char *nt) {
-  assert(self != NULL);
-  cleavage_wide_add(&self->wide, nt);
 }
 
 size_t cleavage_counts_reads(const cleavage_counts_t *self) {
@@ -164,7 +161,6 @@ void cleavage_counts_merge(cleavage_counts_t *self,
   for (size_t k = 0; k < other->fusion.n; k++)
     control_add(&self->fusion, other->fusion.entries[k].aa,
                 other->fusion.entries[k].reads);
-  cleavage_wide_merge(&self->wide, &other->wide);
   for (size_t i = 0; i < other->n_motifs; i++)
     add_reads(self, other->motifs[i].nt, other->motifs[i].reads);
 }
@@ -190,10 +186,25 @@ void cleavage_counts_save(const cleavage_counts_t *self, FILE *file) {
   for (size_t k = 0; k < self->fusion.n; k++)
     fprintf(file, "cleavage-fusion %s %zu\n", self->fusion.entries[k].aa,
             self->fusion.entries[k].reads);
-  cleavage_wide_save(&self->wide, file);
   for (size_t i = 0; i < self->n_motifs; i++)
     fprintf(file, "cleavage %s %zu\n", self->motifs[i].nt,
             self->motifs[i].reads);
+}
+
+/* the next word of a line, after the spaces: copied to <out> (room for
+   <cap> bytes) and <*p> moved past it; false if there is none or it does
+   not fit */
+static bool next_word(char **p, char *out, size_t cap) {
+  char *s = *p;
+  while (*s == ' ')
+    s++;
+  size_t n = strcspn(s, " \n");
+  if (n == 0 || n >= cap)
+    return false;
+  memcpy(out, s, n);
+  out[n] = '\0';
+  *p = s + n;
+  return true;
 }
 
 bool cleavage_counts_load_line(cleavage_counts_t *self, char *line) {
@@ -218,12 +229,9 @@ bool cleavage_counts_load_line(cleavage_counts_t *self, char *line) {
   if (strncmp(line, "cleavage-control ", 17) == 0) {
     char *rest;
     size_t i = strtoull(line + 17, &rest, 10);
-    char aa[CLEAVAGE_SITE_AA + 2];
-    if (i >= CLEAVAGE_N_CONTROLS || sscanf(rest, "%9s", aa) != 1 ||
+    char aa[CLEAVAGE_SITE_AA + 1];
+    if (i >= CLEAVAGE_N_CONTROLS || !next_word(&rest, aa, sizeof(aa)) ||
         strlen(aa) != CLEAVAGE_SITE_AA)
-      return false;
-    rest = strchr(rest + 1, ' ');
-    if (rest == NULL)
       return false;
     control_add(self->control + i, aa, strtoull(rest, NULL, 10));
     return true;
@@ -235,21 +243,20 @@ bool cleavage_counts_load_line(cleavage_counts_t *self, char *line) {
     return true;
   }
   if (strncmp(line, "cleavage-fusion ", 16) == 0) {
-    char aa[CLEAVAGE_SITE_AA + 2];
-    char *rest;
-    if (sscanf(line + 16, "%9s", aa) != 1 ||
-        strlen(aa) != CLEAVAGE_SITE_AA ||
-        (rest = strchr(line + 16, ' ')) == NULL)
+    char aa[CLEAVAGE_SITE_AA + 1];
+    char *rest = line + 16;
+    if (!next_word(&rest, aa, sizeof(aa)) ||
+        strlen(aa) != CLEAVAGE_ANCHOR_NT / 3)
       return false;
     control_add(&self->fusion, aa, strtoull(rest, NULL, 10));
     return true;
   }
-  if (strncmp(line, "cleavage-wide", 13) == 0)
-    return cleavage_wide_load_line(&self->wide, line);
   if (strncmp(line, "cleavage-reference ", 19) == 0) {
-    char aa[CLEAVAGE_SITE_AA + 2], fusion[CLEAVAGE_SITE_AA + 2] = "";
-    if (sscanf(line + 19, "%9s %9s", aa, fusion) < 1)
+    char aa[CLEAVAGE_SITE_AA + 1], fusion[CLEAVAGE_SITE_AA + 1] = "";
+    char *rest = line + 19;
+    if (!next_word(&rest, aa, sizeof(aa)))
       return false;
+    next_word(&rest, fusion, sizeof(fusion));
     cleavage_counts_set_reference(self, aa, fusion);
     return true;
   }
@@ -398,20 +405,12 @@ void cleavage_result_of(const cleavage_counts_t *counts, size_t chemistry,
   out->disagrees_with_reference =
       out->reference_reading < CLEAVAGE_N_READINGS &&
       out->reference_reading != out->reading;
-  out->control_weak = out->control_reads > 0 &&
-      out->control_support < CLEAVAGE_MIN_CONTROL_SUPPORT;
-  /* the wider reading, compared with the listed motifs */
-  out->wide_reads = counts->wide.reads;
-  if (cleavage_wide_majority(&counts->wide, out->wide_aa,
-                             &out->wide_motif_reads)) {
-    out->wide_support = (double)out->wide_motif_reads /
-                        (double)out->wide_reads;
-    out->wide_basic_run = cleavage_basic_run(out->wide_aa);
-    cleavage_listed_find(out->wide_aa, &out->listed);
-  }
+  /* the residues compared with the listed motifs */
+  out->basic_run = cleavage_basic_run(out->aa);
+  cleavage_listed_find(out->aa, &out->listed);
   if (out->reads < CLEAVAGE_MIN_READS)
     out->verdict = CLEAVAGE_TOO_FEW_READS;
-  else if (out->disagrees_with_reference || out->control_weak ||
+  else if (out->disagrees_with_reference ||
            out->support < CLEAVAGE_MIN_SUPPORT)
     out->verdict = CLEAVAGE_CONFIRM;
   else
@@ -443,7 +442,7 @@ const char* cleavage_listing_status(const cleavage_result_t *result) {
   assert(result != NULL);
   if (!result->listing_applies)
     return "not_applicable";
-  if (result->wide_reads == 0)
+  if (!result->found)
     return "not_read";
   return cleavage_listing_name(result->listed.listing);
 }

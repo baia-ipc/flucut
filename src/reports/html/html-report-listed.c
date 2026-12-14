@@ -20,7 +20,7 @@ static const char* listing_text(const cleavage_result_t *site) {
     default:
       /* OFFLU: more than one basic residue where the low pathogenicity
          site has one goes to a reference laboratory */
-      return site->wide_basic_run > 1
+      return site->basic_run > 1
           ? "not listed, with more than one basic residue at the cleavage: "
             "a reference laboratory interprets it, and a new motif is "
             "tested in vivo"
@@ -70,17 +70,7 @@ void listed_write_rows(html_writer_t *w, const cleavage_result_t *site) {
   assert(site != NULL);
   if (!site->listing_applies)
     return;
-  markup_open_row(w);
-  markup_td(w, "motif over %d residues", CLEAVAGE_WIDE_AA);
-  if (site->wide_reads == 0) {
-    markup_td(w, "no read carries all of them");
-  } else {
-    markup_td(w, "%s (%s of %s)", site->wide_aa,
-              percent_text(site->wide_motif_reads, site->wide_reads).s,
-              html_num(site->wide_reads).s);
-  }
-  html_close(w);
-  if (site->wide_reads == 0)
+  if (!site->found)
     return;
   markup_open_row(w);
   markup_td(w, "list of OFFLU");

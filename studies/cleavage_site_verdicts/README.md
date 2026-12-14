@@ -2,10 +2,11 @@
 
 flucut reads the haemagglutinin cleavage site from the reads and says how
 far to trust the reading: **firm**, **to confirm**, or **too few reads**.
-Three numbers decide it — reads over the site, support at the site,
-support in the two control windows beside it — together with a fourth
-condition, that the majority reads as the sample's own haemagglutinin
-reference does.
+Two numbers decide it — reads over the site and support at the site —
+together with a condition, that the majority reads as the sample's own
+haemagglutinin reference does. The support in the two control windows
+beside the site is reported and does not decide; the evaluation can still
+fit it as a third threshold.
 
 This evaluation runs flucut on the samples of a dataset and measures that
 rule:
@@ -19,7 +20,7 @@ rule:
 - **what it reads against an independent record**, where the dataset
   names a deposited haemagglutinin for a sample.
 
-The three thresholds, the grid they are refitted on and the splits are in
+The thresholds, the grid they are refitted on and the splits are in
 `settings.yaml`.
 
 Every split keeps a sequencing run whole: the errors at the site cluster

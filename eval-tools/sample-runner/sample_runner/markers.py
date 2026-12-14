@@ -68,7 +68,8 @@ def load_table(repository: str, commit: str) -> list[dict]:
                 "marker": "HA-cleavage", "protein": "HA", "segment": 4,
                 "kind": "cleavage", "anchor": rec["fusion_peptide"],
                 "offset": -int(rec["site_nt"]), "window": int(rec["site_nt"]),
-                "positions": "the 8 residues before HA2",
+                "positions": "the {} residues before HA2".format(
+                    int(rec["site_nt"]) // 3),
                 "numbering": "residues before the fusion peptide that begins "
                              "HA2",
                 "meaning": "a run of basic residues is the cleavage site of a "

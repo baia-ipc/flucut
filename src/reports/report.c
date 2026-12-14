@@ -22,7 +22,7 @@ void report_cleavage(const report_t *r, const counter_t *c,
   /* the list of OFFLU holds the motifs of the H5 and of the H7; the
      subtype is the one the sample is reported with */
   out->listing_applies = false;
-  if (out->wide_reads > 0) {
+  if (out->found) {
     qc_summary_t qc;
     qc_summary(r->references, c, r->options->segment, &qc);
     int ha = qc.subtype[0] == 'H' ? atoi(qc.subtype + 1) : 0;

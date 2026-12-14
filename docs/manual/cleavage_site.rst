@@ -49,12 +49,15 @@ is a primer.
 
 flucut takes those 24 bases of the HA reference as an *anchor*, finds the anchor inside each read (in
 both orientations, with the error allowance of the probes), and reads
-the 24 bases immediately before the match, as the read carries them.
+the 60 bases (20 residues) immediately before the match, as the read
+carries them. A read counts only if it carries all 60. The width is
+``site_nt`` in ``metadata/markers.yaml``; the motifs OFFLU lists are up
+to 17 residues long, so the 20 hold the longest of them.
 
 Because the anchor sits directly beside the site, an insertion or a
 deletion anywhere else in the read cannot shift what is read out of
-frame. Nothing is mapped and nothing is assembled: one search of a
-24-base pattern in each read is enough, so the site is reported while
+frame. Nothing is mapped and nothing is assembled: one search of the
+24-base anchor in each read is enough, so the site is reported while
 the run is still sequencing.
 
 flucut also reports the fusion peptide itself, as the reads carry it
@@ -100,19 +103,17 @@ What reaches the site differs between the platforms:
 How far to trust it
 -------------------
 
-Two things are measured from the same reads, and both must hold.
+The verdict rests on the reads over the site: *do enough of them agree?*
+The share of the reads carrying the majority residues over the whole
+site, the 20 residues, is the **support**.
 
-First, *do the reads agree at the site?* The share of them carrying the
-majority residues is the **support**.
-
-Second, *do they agree where nothing is difficult?* Beside the anchor,
-on the HA2 side, lie two windows of the same width as the site, taken
-from the same reads, where HA2 is ordinary coding sequence. The share
-agreeing there is the **control support**. It tells a site the reads
-cannot resolve from reads that agree nowhere: a sample high in the
-control and low at the site has a genuinely hard site, while a sample
-low in both has reads too noisy, or holding more than one virus, for a
-claim about any position.
+Beside the anchor, on the HA2 side, lie two windows of the same width as
+the site, taken from the same reads, where HA2 is ordinary coding
+sequence. The share of reads agreeing there is the **control support**.
+It is reported beside the site and does not decide the verdict: it tells
+a site the reads cannot resolve (high in the control, low at the site)
+from reads that agree nowhere, which are too noisy, or hold more than one
+virus, for a claim about any position.
 
 .. list-table::
    :header-rows: 1
@@ -120,32 +121,34 @@ claim about any position.
    * - measured
      - needed to be firm
    * - reads over the site
-     - 20
+     - 40
    * - support at the site
      - 0.45
-   * - support in the control windows
-     - 0.60
 
 The verdict is one of
 
 ``firm``
-   enough reads, enough of them agree at the site, they agree beside it,
-   and they read like the reference of the sample.
+   enough reads, enough of them agree at the site, and they read like the
+   reference of the sample.
 
 ``confirm``
    one of those fails. The residues are still reported, with the reason.
    Confirm before interpreting the motif.
 
 ``too few reads``
-   fewer than 20 reads reach the site; nothing is said about it.
+   fewer than 40 reads reach the site; nothing is said about it.
 
 Neither threshold names a platform or a chemistry. The chemistry is
 still read from the basecalling model in the read titles
 (``dna_r10.4.1_…``, ``dna_r9.4.1_…``) and reported, because it is worth
-knowing, but it decides nothing: the control windows separate the
-chemistries by themselves (see :ref:`cleavage-thresholds`). A bad flow
-cell, or a chemistry that does not exist yet, is then judged on the
-reads in front of it rather than on a label.
+knowing, but it decides nothing. A bad flow cell, or a chemistry that
+does not exist yet, is judged on the reads in front of it rather than on
+a label.
+
+A read has to carry all 60 bases before the anchor to count. In
+Illumina data, where a read is a fragment of an amplicon, fewer reads do,
+so a sample with few fragments reaching the site can fall under the floor
+of 40 reads.
 
 The thresholds are the numbers of one laboratory's runs and are a
 starting point: a laboratory whose runs differ should look at what its
@@ -188,12 +191,11 @@ https://offlu.org/publications/influenza-a-cleavage-sites-2/). flucut
 carries the motifs of its three tables in ``metadata/cleavage_motifs.yaml``
 and says which of them the reads carry.
 
-The listed motifs are up to 17 residues long and the site which is judged
-has 8, so the reads are also read over the 20 residues before the fusion
-peptide (``wide_nt`` in ``metadata/markers.yaml``); a read counts for this
-only if it carries all of them. The most frequent of those residues are
-compared with the list: a listed motif matches when they end with it, the
-longest first. Only an H5 or an H7 is compared; for another subtype the
+The listed motifs are up to 17 residues long and the site has 20, so the
+site holds the longest of them with the residues upstream of it. The most
+frequent residues of the site are compared with the list: a listed motif
+matches when they end with it, the longest first. Only an H5 or an H7 is
+compared; for another subtype the
 status is ``not_applicable``. The result is the object ``listed_motif`` of
 ``cleavage_site`` in ``flucut_summary.json`` (``docs/json_summary.md``) and
 two rows of the card of the HTML report. The ``status`` is
@@ -213,14 +215,12 @@ two rows of the card of the HTML report. The ``status`` is
    reference laboratory; ``basic_run`` is the number of basic residues
    before the cleavage;
 ``not_read``
-   no read carries the whole window;
+   no read carries the whole site;
 ``not_applicable``
    the haemagglutinin is not an H5 or an H7.
 
-The status is that of the majority of the reads over a longer window than
-the verdict looks at, where each base is another chance for an error, so
-its ``support`` is lower than the one of the site; it does not change the
-verdict. For a listed motif the report also names the viruses or clades
+The status does not change the verdict. For a listed motif the report
+also names the viruses or clades
 the list gives it for (a motif may be listed for several, as ``PQRERRRKR``
 for the clades 2.3.1, 2.3.2 and 2.3.3 of H5N1), with LP or HP beside each
 when the rows differ, and the tables of the document; the JSON summary has
@@ -282,13 +282,11 @@ It does not correct a consensus. A majority over reads which gain and
 lose bases in this stretch is itself biased towards losing them, so a
 site supported by few reads is a reason to confirm it, not an answer.
 
-It judges eight codons. That covers the basic run of every reference
-flucut ships, the longest of which is six residues, but an insert
-longer than that, as some highly pathogenic H7 carry, is shown only in
-part; the site still reads as multibasic, so only the residues printed
-are cut short. The twenty residues before the fusion peptide are read as
-well, for the comparison with the list of OFFLU; a site longer than
-twenty is cut at its beginning.
+It reads twenty residues before the fusion peptide. That covers the basic
+run of every reference flucut ships and the longest motif of the list of
+OFFLU (17 residues); a site longer than twenty is cut at its beginning.
+A read has to be right in all 20 residues to agree with the others, so
+the support at the site is lower than it would be over fewer residues.
 
 It does not assign a clade. The site and the clade are read in different
 ways and at different moments: the site from single reads beside the
@@ -354,40 +352,42 @@ are, what other tools do, or where the code is.
 Why these thresholds
 ....................
 
-The three floors of the table above (20 reads, 0.45 at the site, 0.60 in
-the control windows) are the defaults of a ``firm`` verdict. They were
-set from the reads of runs of one laboratory and one protocol, run
-through flucut and compared with the consensus IRMA builds from the same
-reads. The reasoning, without the figures:
+The two floors of the table above (40 reads, 0.45 at the site) are the
+defaults of a ``firm`` verdict. They were set from the reads of runs of
+one laboratory and one protocol (the 104 Nanopore samples of its
+dataset), run through flucut and compared with the consensus IRMA builds
+from the same reads: a sample whose consensus reads HA1 and HA2 in
+different frames at the site (12 of the 104) should not be called firm.
+The reasoning:
 
-* **The control windows carry the chemistry.** The reads of the older
-  Nanopore chemistry (R9) fall below the control floor and those of R10
-  sit well above it. A rule naming the chemistry would therefore do
-  nothing the reads are not already saying, so there is none. A bad
-  flow cell, or a chemistry that does not exist yet, is judged on the
-  reads in front of it rather than on a label.
+* **The site is 20 residues, so the support is lower than it would be
+  over fewer.** A read agrees with the majority only if all 20 residues
+  are the same, so a read with an error anywhere in the 60 bases counts
+  against it. The 20 residues are what the list of OFFLU is compared
+  with, and what holds a long site with its upstream residues.
+* **The control support is reported and not judged.** On the 104 samples
+  it separates the chemistries by itself (R9: 0.10 to 0.30; R10: 0.31 to
+  0.85), but it adds nothing to the verdict: no sample is held back from
+  ``firm`` by a control floor alone, and the control floor fitted on a
+  grid from 0 to 0.95 is 0 in every one of the 5 folds of whole runs and
+  in every one of the 37 leave-one-run-out folds. The support at the site
+  already catches the samples it would.
 * **The support at the site is not divided by the control support.**
   Dividing the agreement at the site by the agreement in the controls,
   so that each sample calibrates itself, looks natural and is worse. The
   samples which fail are not samples where the site is unusually hard;
   they are samples that are thin, or hold two viruses, and that degrades
   the control as much as the site, so the quotient cancels much of the
-  signal. The two measurements are worth more apart.
-* **The three floors overlap, and none is idle.** The read count, the
-  support at the site and the control support each guard against a
-  different failure: too few reads, reads which disagree at the site,
-  reads which disagree anywhere. A sample kept from ``firm`` by one of
-  them is often kept from it by another as well, so the three are not
-  separately identified by the data, and which one catches a given
-  sample depends on where the other two are set. Refitting them on part
-  of the runs and judging them on the rest (whole sequencing runs are
-  split, because errors cluster by run) did not beat the shipped values,
-  and a fit on a small set can throw away a floor which was idle on its
-  own training samples and would have caught samples in the next.
-
-The thresholds are a starting point for the reason given above: a
-laboratory whose runs differ should look at what its own clean samples
-reach.
+  signal.
+* **The two floors overlap.** The read count and the support at the site
+  guard against different failures (too few reads; reads which disagree
+  at the site), and a sample kept from ``firm`` by one is often kept from
+  it by the other as well, so the two are not separately identified by
+  the data. Judged by thresholds fitted without its own run (whole
+  sequencing runs are split, because errors cluster by run), the rule
+  calls 3 of the 12 frameshifted samples firm and 75 of the other 92;
+  fitted on all 104 and judged on them, none of the 12 and 73 of the 92.
+  The second pair is a fit, not a performance.
 
 The measurements are in ``results/studies/cleavage_site_verdicts/`` and the
 study is described in ``manuscript-preparatory-work/study-result-summaries/h5_cleavage_site.md`` of

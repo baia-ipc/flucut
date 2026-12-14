@@ -219,9 +219,9 @@ static void write_listed_as(FILE *f, const cleavage_listed_match_t *m) {
 }
 
 /*
-   The motif over the wider window and the list of OFFLU
-   (cleavage-listed.h): what the reads carry before HA2, and whether it
-   is one of the motifs listed for the H5 and H7 haemagglutinin
+   The motif of the site and the list of OFFLU (cleavage-listed.h):
+   whether the residues the reads carry before HA2 are one of the motifs
+   listed for the H5 and H7 haemagglutinin
 */
 static void write_listed_motif(json_writer_t *w, const cleavage_result_t *s) {
   FILE *f = w->f;
@@ -229,17 +229,10 @@ static void write_listed_motif(json_writer_t *w, const cleavage_result_t *s) {
   json_open_block(w, '{');
   json_member(w, "status");
   fprintf(f, "\"%s\"", cleavage_listing_status(s));
-  json_member(w, "residues");
-  if (s->wide_reads == 0)
-    fputs("null", f);
-  else
-    fputs_json_string(s->wide_aa, f);
-  json_count_member(w, "reads", s->wide_reads);
-  json_share_member(w, "support", s->wide_reads > 0 ? s->wide_support : 0.0);
-  json_count_member(w, "basic_run", s->wide_basic_run);
+  json_count_member(w, "basic_run", s->basic_run);
   json_member(w, "listed_as");
   if (!s->listing_applies || s->listed.listing == CLEAVAGE_NOT_LISTED ||
-      s->wide_reads == 0) {
+      !s->found) {
     fputs("null", f);
   } else {
     write_listed_as(f, &s->listed);
@@ -287,8 +280,6 @@ static void write_cleavage_site(json_writer_t *w, const report_t *r,
      difficult: reported, not used to judge the site */
   json_count_member(w, "control_reads", s.control_reads);
   json_share_member(w, "control_support", s.control_support);
-  json_member(w, "reads_disagree_beside_the_site");
-  fputs(s.control_weak ? "true" : "false", f);
   json_count_member(w, "basic_residues", s.basic);
   json_member(w, "reads_as");
   fprintf(f, "\"%s\"", cleavage_reading_name(s.reading));

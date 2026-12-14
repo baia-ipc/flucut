@@ -31,7 +31,7 @@ md5: d25197922c1aeeea8a457dcd759890dd
 1871 ATTTTCTAATATCCA...GCTCTTGTTACTACT
 == summary.tsv ==
 output	reads_in	bases_in	reads_out	bases_out	both_ends	one_end	no_end	minus_strand	dimers	too_short	filtered	with_internal_match	split	cut_at_junction	cut_again	left_terminal	left_internal	left_unknown	right_terminal	right_internal	right_unknown	short_complete	out_terminal_5p	out_internal_5p	out_internal_3p	out_deletion	out_fragment	out_unplaced_amplicon	out_unplaced_fragment	cleavage_site	cleavage_reads	cleavage_support	cleavage_control	cleavage_multibasic	cleavage_verdict	pb2_627	pb2_701	pa_38	na_275	ha_226_228	m2_31	na_stalk	ns1_tail	pb1_f2	markers_attention
-reads-b	13	15718	11	15366	11	1	1	2	1	2	0	0	0	0	0	9	2	1	8	0	3	4	8	2	0	0	1	0	0	PAKLLKER	6	0.8333	0.9167	0.0000	too few reads	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA
+reads-b	13	15718	11	15366	11	1	1	2	1	2	0	0	0	0	0	9	2	1	8	0	3	4	8	2	0	0	1	0	0	PLKLANGTKYRPPAKLLKER	6	0.8333	0.8333	0.0000	too few reads	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA
 == lengths.tsv ==
 output	group	length	reads
 reads-b	KX058884.1	20	1
@@ -159,34 +159,30 @@ reads-b	KX058884.1	1850	6
       "distinct_motifs": 2,
       "distinct_sites": 2,
       "supported_sites": 1,
-      "motif": "CCTGCAAAACTATTAAAGGAAAGG",
-      "protein": "PAKLLKER",
+      "motif": "CCCTTGAAGCTGGCCAATGGAACCAAATATAGACCTCCTGCAAAACTATTAAAGGAAAGG",
+      "protein": "PLKLANGTKYRPPAKLLKER",
       "motif_reads": 5,
       "support": 0.8333,
       "multibasic_share": 0.0000,
       "control_reads": 12,
-      "control_support": 0.9167,
-      "reads_disagree_beside_the_site": false,
+      "control_support": 0.8333,
       "basic_residues": 3,
       "reads_as": "monobasic",
       "fusion_peptide": "GFFGAIAG",
       "fusion_peptide_reads": 6,
       "fusion_peptide_support": 0.8333,
       "reference_fusion_peptide": "GFFGAIAG",
-      "reference_site": "PAKLLKER",
+      "reference_site": "PLKLANGTKYRPPAKLLKER",
       "disagrees_with_reference": false,
       "verdict": "too few reads",
       "listed_motif": {
         "status": "not_applicable",
-        "residues": "PLKLANGTKYRPPAKLLKER",
-        "reads": 6,
-        "support": 0.8333,
         "basic_run": 1,
         "listed_as": null
       },
       "sites": [
-        {"protein": "PAKLLKER", "motif": "CCTGCAAAACTATTAAAGGAAAGG", "reads": 5, "share": 0.8333, "reads_as": "monobasic"},
-        {"protein": "PAKLLKGR", "motif": "CCTGCAAAACTATTAAAGGGAAGG", "reads": 1, "share": 0.1667, "reads_as": "monobasic"}
+        {"protein": "PLKLANGTKYRPPAKLLKER", "motif": "CCCTTGAAGCTGGCCAATGGAACCAAATATAGACCTCCTGCAAAACTATTAAAGGAAAGG", "reads": 5, "share": 0.8333, "reads_as": "monobasic"},
+        {"protein": "PMNLANGTKYIPPAKLLKGR", "motif": "CCCATGAACCTGGCCAATGGAACCAAATATATACCGCCTGCAAAACTATTAAAGGGAAGG", "reads": 1, "share": 0.1667, "reads_as": "monobasic"}
       ]
     },
     "markers": [],
@@ -268,34 +264,30 @@ reads-b	KX058884.1	1850	6
         "distinct_motifs": 2,
         "distinct_sites": 2,
         "supported_sites": 1,
-        "motif": "CCTGCAAAACTATTAAAGGAAAGG",
-        "protein": "PAKLLKER",
+        "motif": "CCCTTGAAGCTGGCCAATGGAACCAAATATAGACCTCCTGCAAAACTATTAAAGGAAAGG",
+        "protein": "PLKLANGTKYRPPAKLLKER",
         "motif_reads": 5,
         "support": 0.8333,
         "multibasic_share": 0.0000,
         "control_reads": 12,
-        "control_support": 0.9167,
-        "reads_disagree_beside_the_site": false,
+        "control_support": 0.8333,
         "basic_residues": 3,
         "reads_as": "monobasic",
         "fusion_peptide": "GFFGAIAG",
         "fusion_peptide_reads": 6,
         "fusion_peptide_support": 0.8333,
         "reference_fusion_peptide": "GFFGAIAG",
-        "reference_site": "PAKLLKER",
+        "reference_site": "PLKLANGTKYRPPAKLLKER",
         "disagrees_with_reference": false,
         "verdict": "too few reads",
         "listed_motif": {
           "status": "not_applicable",
-          "residues": "PLKLANGTKYRPPAKLLKER",
-          "reads": 6,
-          "support": 0.8333,
           "basic_run": 1,
           "listed_as": null
         },
         "sites": [
-          {"protein": "PAKLLKER", "motif": "CCTGCAAAACTATTAAAGGAAAGG", "reads": 5, "share": 0.8333, "reads_as": "monobasic"},
-          {"protein": "PAKLLKGR", "motif": "CCTGCAAAACTATTAAAGGGAAGG", "reads": 1, "share": 0.1667, "reads_as": "monobasic"}
+          {"protein": "PLKLANGTKYRPPAKLLKER", "motif": "CCCTTGAAGCTGGCCAATGGAACCAAATATAGACCTCCTGCAAAACTATTAAAGGAAAGG", "reads": 5, "share": 0.8333, "reads_as": "monobasic"},
+          {"protein": "PMNLANGTKYIPPAKLLKGR", "motif": "CCCATGAACCTGGCCAATGGAACCAAATATATACCGCCTGCAAAACTATTAAAGGGAAGG", "reads": 1, "share": 0.1667, "reads_as": "monobasic"}
         ]
       },
       "markers": [],

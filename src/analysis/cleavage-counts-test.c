@@ -12,10 +12,16 @@
 
 /* --- unit tests --- */
 
-/* the cleavage site of a highly pathogenic and of a low pathogenic
-   haemagglutinin, as the reads carry them (metadata/examples.yaml) */
-#define HPAI_NT EXAMPLE_CLEAVAGE_SITE_MULTIBASIC
-#define LPAI_NT EXAMPLE_CLEAVAGE_SITE_MONOBASIC
+/* the site is CLEAVAGE_SITE_NT = 60 bases: 12 codons of the haemagglutinin
+   upstream of the 8 codons of metadata/examples.yaml, those of a highly
+   pathogenic and of a low pathogenic site */
+#define UPSTREAM "ACTGGAATGGGTAATGTTCCTGAACAAACCTCTGGT"
+#define UPSTREAM_AA "TGMGNVPEQTSG"
+#define SITE(bases) UPSTREAM bases
+#define HPAI_NT SITE(EXAMPLE_CLEAVAGE_SITE_MULTIBASIC)
+#define LPAI_NT SITE(EXAMPLE_CLEAVAGE_SITE_MONOBASIC)
+#define HPAI_AA UPSTREAM_AA "QRERRRKR"
+#define LPAI_AA UPSTREAM_AA "NVPARSSR"
 
 static void add_n(cleavage_counts_t *c, const char *nt, size_t n) {
   for (size_t i = 0; i < n; i++) {
@@ -37,13 +43,13 @@ static void test_counts(void) {
      last codon AGG instead of AGA, both R) and 10 whose last residue is
      an isoleucine instead */
   add_n(&c, HPAI_NT, 70);
-  add_n(&c, "CAAAGAGAGAGAAGAAGAAAAAGG", 20);
-  add_n(&c, "CAAAGAGAGAGAAGAAGAAAAATA", 10);
+  add_n(&c, SITE("CAAAGAGAGAGAAGAAGAAAAAGG"), 20);
+  add_n(&c, SITE("CAAAGAGAGAGAAGAAGAAAAATA"), 10);
   test_eq_size(cleavage_counts_reads(&c), 100);
   test_eq_size(c.n_motifs, 3);
   cleavage_result_of(&c, CLEAVAGE_CHEMISTRY_R10, &r);
   test_assert(r.found);
-  test_eq_str(r.aa, "QRERRRKR");
+  test_eq_str(r.aa, HPAI_AA);
   /* the most frequent spelling of those residues */
   test_eq_str(r.nt, HPAI_NT);
   test_eq_size(r.reads, 100);
@@ -63,10 +69,10 @@ static void test_counts(void) {
   test_assert(!r.disagrees_with_reference);
   /* the sites found, most frequent first */
   test_eq_size(r.n_top, 2);
-  test_eq_str(r.top[0].aa, "QRERRRKR");
+  test_eq_str(r.top[0].aa, HPAI_AA);
   test_eq_size(r.top[0].reads, 90);
   test_eq_size(r.top[0].reading, CLEAVAGE_MULTIBASIC);
-  test_eq_str(r.top[1].aa, "QRERRRKI");
+  test_eq_str(r.top[1].aa, UPSTREAM_AA "QRERRRKI");
   test_eq_size(r.top[1].reads, 10);
   test_eq_size(r.top[1].reading, CLEAVAGE_UNREADABLE);
 
@@ -85,7 +91,7 @@ static void test_counts(void) {
   cleavage_counts_set_reference(&mixed, "LREKRRKR", "GLFGAIAG");
   add_n(&mixed, LPAI_NT, 100);
   cleavage_result_of(&mixed, CLEAVAGE_CHEMISTRY_R10, &r);
-  test_eq_str(r.aa, "NVPARSSR");
+  test_eq_str(r.aa, LPAI_AA);
   test_assert(r.support > 0.99);
   test_assert(r.disagrees_with_reference);
   test_eq_size(r.verdict, CLEAVAGE_CONFIRM);
@@ -145,7 +151,7 @@ static void test_supported_readings(void) {
   test_assert(r.distinct_proteins > 3);
   /* ... and not here: the two readings of the sample */
   test_eq_size(r.supported_proteins, 2);
-  test_eq_str(r.top[0].aa, "QRERRRKR");
+  test_eq_str(r.top[0].aa, HPAI_AA);
   test_eq_size(r.top[1].reads, 30);
 
   /* a reading carried by two reads, below the share, is not supported;
@@ -161,8 +167,8 @@ static void test_supported_readings(void) {
   test_eq_size(r.supported_proteins, 2);
 }
 
-/* the control windows: reads which agree at the site but nowhere else
-   are not firm */
+/* the control windows: what the reads agree on beside the site is
+   reported, and does not change the verdict */
 static void test_control(void) {
   cleavage_counts_t c;
   cleavage_counts_clear(&c);
@@ -172,28 +178,26 @@ static void test_control(void) {
      site alone decides */
   cleavage_result_of(&c, CLEAVAGE_CHEMISTRY_R10, &r);
   test_eq_size(r.control_reads, 0);
-  test_assert(!r.control_weak);
   test_eq_size(r.verdict, CLEAVAGE_FIRM);
   /* control windows the reads agree on (the second motif differs in a
      residue, not only in a base: the control counts residues too) */
   for (size_t i = 0; i < 90; i++)
     for (size_t w = 0; w < CLEAVAGE_N_CONTROLS; w++)
-      cleavage_counts_add_control(&c, w, "TTTATAGAGGGAGGATGGCAGGGA");
+      cleavage_counts_add_control(&c, w, SITE("TTTATAGAGGGAGGATGGCAGGGA"));
   for (size_t i = 0; i < 10; i++)
     for (size_t w = 0; w < CLEAVAGE_N_CONTROLS; w++)
-      cleavage_counts_add_control(&c, w, "TTTATAGAGGGAGGATGGCAGTCA");
+      cleavage_counts_add_control(&c, w, SITE("TTTATAGAGGGAGGATGGCAGTCA"));
   cleavage_result_of(&c, CLEAVAGE_CHEMISTRY_R10, &r);
   test_eq_size(r.control_reads, 200);
   test_assert(r.control_support > 0.89 && r.control_support < 0.91);
-  test_assert(!r.control_weak);
   test_eq_size(r.verdict, CLEAVAGE_FIRM);
-  /* reads which agree nowhere, not even where nothing is difficult:
-     the site is not wrong so much as unknown */
+  /* reads which agree nowhere beside the site: reported, and the verdict
+     rests on the site alone */
   cleavage_counts_t noisy;
   cleavage_counts_clear(&noisy);
   add_n(&noisy, HPAI_NT, 100);
   char nt[CLEAVAGE_SITE_NT + 1];
-  memcpy(nt, "TTTATAGAGGGAGGATGGCAGGGA", sizeof(nt));
+  memcpy(nt, SITE("TTTATAGAGGGAGGATGGCAGGGA"), sizeof(nt));
   for (size_t i = 0; i < 100; i++) {
     for (size_t j = 0; j < 4; j++)
       nt[j] = "ACGT"[(i >> (2 * j)) & 3];
@@ -201,11 +205,10 @@ static void test_control(void) {
       cleavage_counts_add_control(&noisy, w, nt);
   }
   cleavage_result_of(&noisy, CLEAVAGE_CHEMISTRY_R10, &r);
-  test_assert(r.control_support < CLEAVAGE_MIN_CONTROL_SUPPORT);
-  test_assert(r.control_weak);
-  test_eq_size(r.verdict, CLEAVAGE_CONFIRM);
+  test_assert(r.control_support < 0.2);
+  test_eq_size(r.verdict, CLEAVAGE_FIRM);
   /* the site itself is still reported, with its own support */
-  test_eq_str(r.aa, "QRERRRKR");
+  test_eq_str(r.aa, HPAI_AA);
   test_assert(r.support > 0.99);
 }
 
@@ -246,7 +249,7 @@ static void test_fusion(void) {
     cleavage_counts_clear(&tie);
     const char *fusion[2] = {"GGACTGTTTGGGGCTATAGCAGGC",
                              "GGAATTTTTGGGGCTATAGCAGGC"};
-    const char *spelling[2] = {"CAAAGAGAGAGAAGAAGAAAAAGG", HPAI_NT};
+    const char *spelling[2] = {SITE("CAAAGAGAGAGAAGAAGAAAAAGG"), HPAI_NT};
     for (size_t k = 0; k < 2; k++) {
       for (size_t i = 0; i < 10; i++)
         cleavage_counts_add_fusion(&tie, fusion[(k + order) % 2]);
@@ -265,19 +268,27 @@ static void test_readings(void) {
   cleavage_counts_clear(&c);
   add_n(&c, LPAI_NT, 50);
   cleavage_result_of(&c, CLEAVAGE_CHEMISTRY_R10, &r);
-  test_eq_str(r.aa, "NVPARSSR");
+  test_eq_str(r.aa, LPAI_AA);
   test_eq_size(r.reading, CLEAVAGE_MONOBASIC);
   test_eq_size(r.verdict, CLEAVAGE_FIRM);
   /* a motif with a stop codon cannot be read */
   cleavage_counts_clear(&c);
-  add_n(&c, "CAAAGAGAGTAGAGAAGAAAAAGA", 50);
+  add_n(&c, SITE("CAAAGAGAGTAGAGAAGAAAAAGA"), 50);
   cleavage_result_of(&c, CLEAVAGE_CHEMISTRY_R10, &r);
   test_eq_size(r.reading, CLEAVAGE_UNREADABLE);
   /* and one with an ambiguous base */
   cleavage_counts_clear(&c);
-  add_n(&c, "CAAAGAGAGAGAAGAAGAAAAANA", 50);
+  add_n(&c, SITE("CAAAGAGAGAGAAGAAGAAAAANA"), 50);
   cleavage_result_of(&c, CLEAVAGE_CHEMISTRY_R10, &r);
   test_eq_size(r.reading, CLEAVAGE_UNREADABLE);
+  /* a stop codon further upstream than the last 8 residues does not
+     change what the site is */
+  cleavage_counts_clear(&c);
+  add_n(&c, "ACTTAGATGGGTAATGTTCCTGAACAAACCTCTGGT"
+            "CAAAGAGAGAGAAGAAGAAAAAGA", 50);
+  cleavage_result_of(&c, CLEAVAGE_CHEMISTRY_R10, &r);
+  test_eq_size(r.reading, CLEAVAGE_MULTIBASIC);
+  test_eq_size(r.verdict, CLEAVAGE_FIRM);
 }
 
 static void test_overflow(void) {

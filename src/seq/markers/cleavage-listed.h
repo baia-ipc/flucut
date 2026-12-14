@@ -11,12 +11,11 @@
    haemagglutinin (metadata/cleavage_motifs.yaml).
 
    A motif read from the reads is looked up in that list. The motif is
-   the residues before HA2 as far as the reads were read (CLEAVAGE_WIDE_NT
-   bases, wider than the site which is judged), and a listed motif
-   matches when the residues end with it: every listed motif begins at the
-   proline which opens the site and ends at the cleavage, so what lies
-   before it is the haemagglutinin outside the site. When several listed
-   motifs match, the longest decides.
+   the residues of the site before HA2 (CLEAVAGE_SITE_NT bases), and a
+   listed motif matches when the residues end with it: every listed
+   motif begins at the proline which opens the site and ends at the
+   cleavage, so what lies before it is the haemagglutinin outside the
+   site. When several listed motifs match, the longest decides.
 
    This says which of the listed motifs the reads carry. It does not say
    that the virus is highly pathogenic, and "not listed" does not say it

@@ -61,8 +61,9 @@
   "Influenza A virus (A/test/2020(H5N1)) segment 6 neuraminidase (NA) " \
   "gene, complete cds"
 
-/* HA: a head, the site (8 codons, multibasic in the first reference and
-   monobasic in the second) and the fusion peptide GLFGAIAG in codons
+/* HA: a head (12 codons), the site (8 codons, multibasic in the first
+   reference and monobasic in the second; with the head the 20 codons
+   of the site which is read) and the fusion peptide GLFGAIAG in codons
    which differ in every third base between the two */
 #define HA_HEAD "ATGGATGTTAATCCTACTCTTCTTTTTCTTAAAGTT"
 #define HA_SITE_HP "CGTGAACGTCGTCGTAAAAAACGT"   /* RERRRKKR */

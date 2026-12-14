@@ -35,7 +35,12 @@ size_t cleavage_basic_run(const char *aa) {
 
 size_t cleavage_reading_of(const char *aa) {
   size_t len = strlen(aa);
-  if (len == 0 || strchr(aa, '*') != NULL || strchr(aa, 'X') != NULL)
+  /* only the residues next to HA2 decide how the site reads: a stop
+     codon or an ambiguous base further upstream, in the haemagglutinin
+     around the site, does not change what the site is */
+  const char *core = aa + (len > CLEAVAGE_CORE_AA ? len - CLEAVAGE_CORE_AA
+                                                  : 0);
+  if (len == 0 || strchr(core, '*') != NULL || strchr(core, 'X') != NULL)
     return CLEAVAGE_UNREADABLE;
   if (!is_basic(aa[len - 1]))
     return CLEAVAGE_UNREADABLE;

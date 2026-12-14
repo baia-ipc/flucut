@@ -36,7 +36,6 @@
 #include <stdio.h>
 #include "cleavage-listed.h"
 #include "cleavage-site.h"
-#include "cleavage-wide.h"
 
 /*
    The control windows: two of the width of the site, taken from the
@@ -82,28 +81,17 @@ typedef struct {
 #define CLEAVAGE_SLOTS 2048
 
 /* fewer reads than this: no motif is reported */
-#define CLEAVAGE_MIN_READS 20
+#define CLEAVAGE_MIN_READS 40
 
 /*
-   What a result must reach before it is reported as firm: the reads
-   must agree at the site, and they must agree where nothing is
-   difficult. The second is what the control windows are for.
+   What a result must reach before it is reported as firm: the share of
+   the reads which carry the same residues over the whole site. The site
+   is 20 residues, and a read has to be right in all of them, so the share
+   is lower than it would be over 8 (docs/manual/cleavage_site.rst).
 
-   The two are independent. A sample whose reads agree in the control
-   windows but not at the site has a site its reads cannot resolve; a
-   sample whose reads agree in neither has reads too noisy, or too
-   mixed, for any claim about any position, and the site is then not
-   wrong so much as unknown.
-
-   Neither number depends on the platform or the chemistry. On 104
-   Nanopore samples the control windows separate the chemistries by
-   themselves - every R9 sample falls below the floor and the R10
-   samples sit well above it - so the data says what a rule naming the
-   chemistry used to say, and says it from the reads in hand
-   (docs/manual/cleavage_site.rst).
+   The number does not depend on the platform or the chemistry.
 */
 #define CLEAVAGE_MIN_SUPPORT 0.45
-#define CLEAVAGE_MIN_CONTROL_SUPPORT 0.60
 
 /* the kind of data, which decides the support needed */
 enum { CLEAVAGE_CHEMISTRY_UNKNOWN,  /* Nanopore, chemistry not in the titles */
@@ -155,9 +143,6 @@ typedef struct {
      conserved, so this is a check that it landed where it should and
      shows the variant this sample carries */
   cleavage_tally_t fusion;
-  /* the same reads over the wider window, compared with the listed
-     motifs (cleavage-wide.h) */
-  cleavage_wide_t wide;
   /* the fusion peptide of the HA reference ("": none) */
   char reference_fusion[CLEAVAGE_SITE_AA + 1];
   size_t n_motifs;
@@ -192,9 +177,6 @@ void cleavage_counts_add_control(cleavage_counts_t *self, size_t i,
 
 /* Count the bases <nt> the read carries where the anchor matched */
 void cleavage_counts_add_fusion(cleavage_counts_t *self, const char *nt);
-
-/* Count the motif <nt> (CLEAVAGE_WIDE_NT bases) of the wide window */
-void cleavage_counts_add_wide(cleavage_counts_t *self, const char *nt);
 
 /* The reads the site was read from (the motifs and the overflow) */
 size_t cleavage_counts_reads(const cleavage_counts_t *self);
@@ -247,22 +229,12 @@ typedef struct {
      nothing is difficult; not used to judge the site */
   size_t control_reads;
   double control_support;          /* 0 where there are no control reads */
-  /* the reads of this sample do not agree even in the control windows:
-     too noisy, or holding more than one virus, for a claim about any
-     position */
-  bool control_weak;
   size_t basic;                    /* basic residues in the last 6 of it */
   size_t reading;                  /* CLEAVAGE_* */
-  /* the same reads over CLEAVAGE_WIDE_NT bases before HA2, those which
-     carry all of them: the most frequent residues, the reads carrying
-     them out of the reads read, and what the list of OFFLU says of them
-     (cleavage-listed.h). The verdict does not depend on this */
+  /* what the list of OFFLU says of the most frequent residues
+     (cleavage-listed.h); the verdict does not depend on it */
   bool listing_applies;      /* the HA is an H5 or an H7 (set by the report) */
-  size_t wide_reads;
-  char wide_aa[CLEAVAGE_WIDE_AA + 1];
-  size_t wide_basic_run;       /* cleavage_basic_run() of wide_aa */
-  size_t wide_motif_reads;
-  double wide_support;
+  size_t basic_run;          /* cleavage_basic_run() of aa */
   cleavage_listed_match_t listed;
   size_t verdict;                  /* CLEAVAGE_FIRM, ... */
   size_t chemistry;                /* the chemistry it was judged by */

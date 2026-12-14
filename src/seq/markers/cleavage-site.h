@@ -49,7 +49,7 @@
    The fusion peptide which starts HA2 and anchors the site
    (CLEAVAGE_FUSION_PEPTIDE), the bases of the anchor taken from the
    reference (CLEAVAGE_ANCHOR_NT) and the width of the site
-   (CLEAVAGE_SITE_NT, the 8 codons before HA2): written by the build
+   (CLEAVAGE_SITE_NT, the 20 codons before HA2): written by the build
    from metadata/markers.yaml, where the peptide and its variants are
    described.
 */
@@ -62,10 +62,15 @@
    rate of the run */
 #define CLEAVAGE_ANCHOR_ERROR_RATE 0.2
 
+/* the residues before HA2 which decide how a site reads (the last 8 of
+   the CLEAVAGE_SITE_AA of the site) */
+#define CLEAVAGE_CORE_AA 8
+
 /* how a motif reads */
 enum { CLEAVAGE_MULTIBASIC,  /* a run of basic residues (R, K) */
        CLEAVAGE_MONOBASIC,   /* one basic residue before HA2 */
-       CLEAVAGE_UNREADABLE,  /* a stop codon, an ambiguous base, or no
+       CLEAVAGE_UNREADABLE,  /* a stop codon or an ambiguous base in the
+                                last CLEAVAGE_CORE_AA residues, or no
                                 basic residue before HA2 */
        CLEAVAGE_N_READINGS };
 

@@ -187,7 +187,7 @@ static void test_cleavage_references(void) {
       cleavage_anchors_chosen(anchors, NULL, chosen_refs);
   test_assert(chosen != NULL);
   /* the reads are compared with the site of the chosen reference */
-  test_eq_str(chosen->aa, "RERRRKKR");
+  test_eq_str(chosen->aa, "MDVNPTLLFLKVRERRRKKR");
   /* a read on the first reference is searched with its own anchor,
      which the anchor of the chosen reference would not find */
   const cleavage_reference_t *site =
@@ -201,7 +201,7 @@ static void test_cleavage_references(void) {
   char window[CLEAVAGE_SITE_NT + 1];
   test_assert(anchor_bases_before(&hit, seqs[0], strlen(seqs[0]),
                                   CLEAVAGE_SITE_NT, window));
-  test_eq_str(window, HA_SITE_LP);
+  test_eq_str(window, HA_HEAD HA_SITE_LP);
   /* one on the HA reference without an anchor, or not placed: the
      anchor of the chosen reference; one on another segment: none */
   test_assert(cleavage_anchors_of_read(anchors, chosen, 2) == chosen);

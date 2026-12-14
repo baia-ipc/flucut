@@ -2,14 +2,16 @@
 # grid its thresholds are refitted on, how the samples are split, and the
 # columns the consensus readings of a dataset are read from.
 
-# The three numbers of the rule, as the program applies them
-# (src/analysis/cleavage-counts.h): reads over the site, support at the
-# site, support in the two control windows beside it. A run that
-# measures other thresholds gives another settings file.
+# The numbers of the rule, as the program applies them
+# (src/analysis/cleavage-counts.h): reads over the site and support at
+# the site. The program does not judge by the support in the two control
+# windows beside the site (it reports it), which is the floor 0 here; the
+# grid below still fits it, to show whether a floor would help. A run
+# that measures other thresholds gives another settings file.
 thresholds:
-  min_reads: 20
+  min_reads: 40
   min_support: 0.45
-  min_control_support: 0.60
+  min_control_support: 0.0
 
 # The grid the thresholds are refitted on: coarse in the read count,
 # where the samples lie far apart, fine in the two supports.

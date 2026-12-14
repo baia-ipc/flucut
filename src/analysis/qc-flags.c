@@ -62,10 +62,6 @@ static void add_cleavage(qc_flags_t *out, const cleavage_result_t *site) {
   else if (site->disagrees_with_reference)
     add(out, "cleavage_site", "the reads over the HA cleavage site are "
         "of more than one haemagglutinin");
-  else if (site->control_weak)
-    add(out, "cleavage_site", "the reads disagree at the HA cleavage "
-        "site and beside it (%.0f%% there)",
-        100 * site->control_support);
   else if (site->verdict != CLEAVAGE_FIRM)
     add(out, "cleavage_site", "%.0f%% of the reads agree on the HA "
         "cleavage site", 100 * site->support);
@@ -212,11 +208,6 @@ void qc_flags_test(void) {
   test_eq_str(flags.flags[0].key, "cleavage_site");
   test_eq_str(flags.flags[0].text,
               "30% of the reads agree on the HA cleavage site");
-  site.control_weak = true;
-  site.control_support = 0.42;
-  qc_flags(&s, &qc, true, &site, NULL, NULL, &flags);
-  test_eq_str(flags.flags[0].text, "the reads disagree at the HA cleavage "
-              "site and beside it (42% there)");
   site.disagrees_with_reference = true;
   qc_flags(&s, &qc, true, &site, NULL, NULL, &flags);
   test_eq_str(flags.flags[0].text, "the reads over the HA cleavage site "
