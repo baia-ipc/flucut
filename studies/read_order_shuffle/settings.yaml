@@ -1,9 +1,16 @@
-# The random orders and the first reads of the read order study.
+# The random orders and the reads of the read order study.
 # the number of random orders of the reads of each sample (seeds 1 to n)
 seeds: 10
-# the reads at the start of the file (flucut chooses the references from
-# the probes of its first 2000 reads)
+# the reads given to flucut in each order: flucut chooses the references
+# and the subtype from the probes of its first 2000 reads, and the primer
+# scheme from up to the first 20000
+run_reads: 20000
+# the reads at the start of the files whose lengths are compared with the
+# lengths of all the reads
 first_reads: 2000
 # the samples of this platform are studied (the others of the dataset
 # are left out)
 platform: nanopore
+# of the samples of one sequencing run (column run, if the dataset has
+# it) the first by name is studied; 0: all of them
+samples_per_run: 1

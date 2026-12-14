@@ -26,12 +26,17 @@ def test_shuffle_keeps_every_read_and_depends_on_the_seed():
   assert a != reads
 
 
-def test_records_reads_a_gzip_file_and_rejects_other_text(tmp_path):
-  path = tmp_path / "r.fastq.gz"
-  with gzip.open(path, "wt") as f:
-    f.writelines(fastq(5))
-  with shuffle_reads.open_text(str(path)) as f:
-    assert len(list(shuffle_reads.records(f))) == 5
+def test_chunks_of_a_folder_are_read_in_the_order_they_were_written(tmp_path):
+  for i in (10, 2, 1):
+    with gzip.open(tmp_path / f"X_pass_barcode01_{i}.fastq.gz", "wt") as f:
+      f.write(f"@read{i}\nACGT\n+\nIIII\n")
+  names = [os.path.basename(p) for p in shuffle_reads.read_files(str(tmp_path))]
+  assert names == [f"X_pass_barcode01_{i}.fastq.gz" for i in (1, 2, 10)]
+  first = list(shuffle_reads.all_records(str(tmp_path)))
+  assert [r.split("\n")[0] for r in first] == ["@read1", "@read2", "@read10"]
+
+
+def test_records_rejects_other_text(tmp_path):
   bad = tmp_path / "bad.fastq"
   bad.write_text("not a fastq\nfile\nat\nall\n")
   with open(bad) as f:
@@ -70,8 +75,8 @@ def summary(tmp_path, arm, sample, reference, subtype="H5N1", scheme="mbt",
 def test_the_comparison_counts_the_other_references(tmp_path):
   flucut = tmp_path / "flucut"
   flucut.mkdir()
-  for arm, ref, sub in (("order", "r1", "H5N1"), ("first", "r1", "H5N1"),
-                        ("seed1", "r1", "H5N1"), ("seed2", "r2", "H5N2")):
+  for arm, ref, sub in (("order", "r1", "H5N1"), ("seed1", "r1", "H5N1"),
+                        ("seed2", "r2", "H5N2")):
     summary(flucut, arm, "s", ref, subtype=sub,
             deletion=0.2 if ref == "r1" else 0.3)
   samples = tmp_path / "samples.tsv"
@@ -86,10 +91,8 @@ def test_the_comparison_counts_the_other_references(tmp_path):
   assert row["seeds"] == "2" and row["seeds_same"] == "1"
   assert row["seeds_different"] == "1" and row["other_references"] == "r2"
   assert float(row["max_difference"]) == 0.01
-  assert row["first_same"] == "yes"
   summary_rows = {r.split("\t")[0]: r.split("\t")[1] for r in
                   (out / "summary.tsv").read_text().splitlines()[1:]}
   assert summary_rows["segments_with_a_different_reference"] == "1"
   assert summary_rows["samples_with_another_subtype"] == "1"
   assert summary_rows["samples_with_another_scheme"] == "0"
-  assert summary_rows["values_changed_over_5_points"] == "1 of 3"

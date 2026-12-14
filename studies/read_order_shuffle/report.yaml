@@ -7,10 +7,6 @@ tiles:
 - label: runs with a different reference (segments x random orders)
   table: results/reference_choice.tsv
   value: sum:seeds_different
-bar:
-  table: results/reference_choice.tsv
-  column: first_same
-  label: reference chosen from the first reads alone is the one of the file order, by segment
 sections:
 - title: Choices in another order
   text: per sample and segment, the reference chosen in the order of the file and in the random orders

@@ -2,8 +2,8 @@
 # Read order: does the choice of flucut change when the reads of a
 # Nanopore run come in another order? flucut chooses the reference of
 # each segment, the subtype and the primer scheme from the first reads of
-# a file; here the reads of each sample are put in random orders and
-# flucut is run on each (see README.md).
+# a file; here the reads of each sample are put in random orders, and
+# flucut is run on the first reads of each (see README.md).
 #
 # Usage:
 #   run.sh [--settings <settings.yaml>] <dataset.yaml> <output-dir> [step ...]
@@ -13,12 +13,13 @@
 #             default this one) share the jobs, JOBS runs at once on each
 #   lengths   results/read_lengths.tsv: the read lengths of the first
 #             reads and of all reads of each sample
-#   compare   results/: what flucut chose, in the order of the file, in
-#             each random order and from the first reads only
+#   compare   results/: what flucut chose in the order of the file and in
+#             each random order
 #
-# The dataset gives sample and reads_1; samples of another platform than
-# the one in the settings (column platform, if the dataset has it) are
-# left out.
+# The dataset gives sample and reads_1 (a FASTQ file or a folder of
+# them); samples of another platform than the one in the settings
+# (column platform, if the dataset has it) are left out, and so are those
+# beyond samples_per_run of one sequencing run (column run, if it has it).
 
 source "$(dirname "$0")/../lib/study.sh"
 STEPS=(jobs run lengths compare)
@@ -29,10 +30,13 @@ study_requirements() {
 }
 
 samples_of_the_platform() {
-  local platform
+  local platform per_run
   platform=$(settings_get platform nanopore)
-  dataset_samples sample,reads_1 platform |
-    awk -F'\t' -v p="$platform" '$3 == "" || $3 == p { print $1 "\t" $2 }'
+  per_run=$(settings_get samples_per_run 0)
+  dataset_samples sample,reads_1 platform,run |
+    awk -F'\t' -v p="$platform" -v n="$per_run" '
+      ($3 == "" || $3 == p) && (n == 0 || $4 == "" || ++seen[$4] <= n) {
+        print $1 "\t" $2 }'
 }
 
 step_jobs() {
@@ -42,7 +46,6 @@ step_jobs() {
   ! grep -q ' ' "$OUT/work/samples.tsv" || die "a name or path holds a space"
   awk -F'\t' -v n="$seeds" '{
     print $1, "order", $2
-    print $1, "first", $2
     for (k = 1; k <= n; k++) print $1, "seed" k, $2 }' \
     "$OUT/work/samples.tsv" > "$OUT/work/jobs.txt"
   wc -l < "$OUT/work/jobs.txt" | sed 's/$/ runs to make/'
@@ -53,7 +56,7 @@ run_on() {
   local host=$1 slice=$2
   local cmd=(env "OUT=$OUT" "FLUCUT=$FLUCUT" "PYTHON=$PYTHON"
              "PYTHONPATH=$PYTHONPATH" "THREADS=$THREADS"
-             "FIRST_READS=$(settings_get first_reads 2000)"
+             "RUN_READS=$(settings_get run_reads 20000)"
              "OPTIONS=${OPTIONS:-}"
              xargs -P "$JOBS" -L 1 "$STUDY_DIR/scripts/one_run.sh")
   if [ "$host" = "$(hostname -s)" ] || [ "$host" = localhost ]; then

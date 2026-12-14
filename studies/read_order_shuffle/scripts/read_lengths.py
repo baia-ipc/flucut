@@ -14,7 +14,7 @@ import multiprocessing
 import statistics
 import sys
 
-from shuffle_reads import open_text
+from shuffle_reads import all_records
 
 COLUMNS = ["sample", "reads", "mean_all", "median_all", "p10_all", "p90_all",
            "first_reads", "mean_first", "median_first", "p10_first",
@@ -22,12 +22,7 @@ COLUMNS = ["sample", "reads", "mean_all", "median_all", "p10_all", "p90_all",
 
 
 def lengths(path: str) -> list[int]:
-  out = []
-  with open_text(path) as f:
-    for i, line in enumerate(f):
-      if i % 4 == 1:
-        out.append(len(line.rstrip("\n")))
-  return out
+  return [len(r.split("\n", 2)[1]) for r in all_records(path)]
 
 
 def percentile(values: list[int], q: float) -> float:
