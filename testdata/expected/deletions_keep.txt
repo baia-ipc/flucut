@@ -12,8 +12,8 @@ md5: 564ba1743111c4573e6709803a319d3f
 @deletion_minus simulated	fs:Z:-	fl:Z:uni12r	ol:Z:terminal	ml:Z:NC_004908.1:12:+	fr:Z:mbtuni-13	or:Z:terminal	mr:Z:NC_004908.1:1714:-	ct:Z:deletion	tl:i:10	tr:i:0
 575 AGTAGAAACAAGGTT...TCCCCTGCTTTTGCT
 == summary.tsv ==
-output	reads_in	bases_in	reads_out	bases_out	both_ends	one_end	no_end	minus_strand	dimers	too_short	filtered	with_internal_match	split	cut_at_junction	cut_again	left_terminal	left_internal	left_unknown	right_terminal	right_internal	right_unknown	short_complete	out_terminal_5p	out_internal_5p	out_internal_3p	out_deletion	out_fragment	out_unplaced_amplicon	out_unplaced_fragment	cleavage_site	cleavage_reads	cleavage_support	cleavage_control	cleavage_multibasic	cleavage_verdict	pb2_627	pb2_701	pa_38	na_275	ha_226_228	m2_31	na_stalk	ns1_tail	pb1_f2	markers_attention
-deletion	2	1170	2	1150	2	0	0	1	0	0	0	0	0	0	0	2	0	0	2	0	0	2	0	0	0	2	0	0	0	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA
+output	reads_in	bases_in	reads_out	bases_out	both_ends	one_end	no_end	minus_strand	dimers	too_short	filtered	with_internal_match	split	cut_at_junction	cut_again	left_terminal	left_internal	left_unknown	right_terminal	right_internal	right_unknown	short_complete	out_terminal_5p	out_internal_5p	out_internal_3p	out_deletion	out_fragment	out_unplaced_amplicon	out_unplaced_fragment	cleavage_site	cleavage_reads	cleavage_support	cleavage_control	cleavage_multibasic	cleavage_verdict	pb2_627	pb2_631	pb2_701	pa_38	na_275	ha_226_228	m2_31	na_stalk	ns1_tail	pb1_f2	markers_attention
+deletion	2	1170	2	1150	2	0	0	1	0	0	0	0	0	0	0	2	0	0	2	0	0	2	0	0	0	2	0	0	0	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA
 == lengths.tsv ==
 output	group	length	reads
 deletion	NC_004908.1	550	2
@@ -131,6 +131,7 @@ deletion	NC_004908.1	550	2
       ]
     },
     "cleavage_site": null,
+    "marker_panel_version": 1,
     "markers": [
       {
         "name": "HA-226-228",
@@ -230,6 +231,7 @@ deletion	NC_004908.1	550	2
         ]
       },
       "cleavage_site": null,
+      "marker_panel_version": 1,
       "markers": [
         {
           "name": "HA-226-228",
@@ -285,6 +287,6 @@ deletion	NC_004908.1	550	2
 <h3>Reads</h3>
 <h3>Internal priming sites</h3>
 <h3>Bases by segment</h3>
-<h3>Markers</h3>
+<h3>Markers (panel version 1)</h3>
 <h3>Segments</h3>
 <h3>Read length and quality</h3>

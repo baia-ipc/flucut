@@ -42,7 +42,7 @@ next to the repository.
      - supported and measured: fragments
    * - Nine amino-acid markers
      - supported and measured: located reads restrict marker search to segment
-     - not applicable: nine markers are influenza A markers; B references have no marker anchors
+     - not applicable: the markers are influenza A markers; B references have no marker anchors
      - supported and measured: --markers off skips anchors
      - not applicable: influenza A markers; not useful for B sample
    * - HA cleavage site
@@ -81,7 +81,7 @@ single coordinate on a segment. Junction calls require the distance
 between mapped ends, so deletion junctions cannot generally be inferred
 from a fragment. Cleavage-site search in the Illumina mode scans every
 read; in the Nanopore mode it scans only 5' terminal reads placed on the HA
-cleavage reference. The nine markers are influenza A markers.
+cleavage reference. The markers are influenza A markers.
 
 Markers are read only in reads located on a segment, on either platform,
 and only for the markers of that segment. A read placed on no segment is
@@ -99,7 +99,7 @@ divergent sample can therefore lose markers that a search of all reads
 would have found. Influenza B has no marker anchors, so nothing is lost
 there.
 
-Searching all nine markers in both orientations in the unplaced Illumina
+Searching all the markers in both orientations in the unplaced Illumina
 fragments would be most of the marker cost, since nearly all the reads
 searched for a marker are unplaced, and it is not done. A test that
 rules out a read holding no piece of an anchor before the alignment
@@ -111,6 +111,6 @@ the marker cost are in ``results/studies/trimming_comparison/``, described in
 ``manuscript-preparatory-work/study-result-summaries/benchmark_against_other_trimmers.md`` of the
 project.
 
-Influenza B has no polybasic haemagglutinin cleavage site, and the nine
+Influenza B has no polybasic haemagglutinin cleavage site, and the
 amino-acid markers are defined only for influenza A. For B samples those
 outputs are not applicable, rather than missing measurements.

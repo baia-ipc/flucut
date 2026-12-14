@@ -89,6 +89,11 @@
   anchor_nt: 24
   site_nt: 60
 
+# The version of the panel of markers below, which a report states: it
+# changes when a marker is added, removed or redefined.
+- site: panel
+  version: 1
+
 # --- the markers -----------------------------------------------------
 
 - marker: PB2-627
@@ -104,6 +109,20 @@
   positions: 627
   numbering: PB2, counted from the initiator methionine
   meaning: lysine replicates in mammalian cells at their temperature; glutamate is the avian residue
+
+- marker: PB2-631
+  protein: PB2
+  segment: 1
+  kind: residues
+  anchor: LTVNVRGS
+  offset: -15
+  window: 3
+  usual: M
+  attention: L
+  flag: yes
+  positions: 631
+  numbering: PB2, counted from the initiator methionine
+  meaning: leucine is carried by the H5N1 viruses of cattle and raises polymerase activity in mammalian cells; methionine is the usual residue
 
 - marker: PB2-701
   protein: PB2

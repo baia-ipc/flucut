@@ -17,7 +17,7 @@ cells:
     detection: 'supported and measured: -p auto is virus-independent (real and simulated runs)'
     scheme: 'supported and measured: B uses IBV-GA2; both adds it to chosen A scheme'
     trimming: 'supported and measured: placed B amplicons; B segment numbering'
-    markers: 'not applicable: nine markers are influenza A markers; B references have no marker anchors'
+    markers: 'not applicable: the markers are influenza A markers; B references have no marker anchors'
     cleavage: 'not applicable: influenza B HA has no polybasic cleavage site'
     subtype: 'supported and measured: B lineage reported where reference names it'
     tests: 'real runs and divergent simulations'

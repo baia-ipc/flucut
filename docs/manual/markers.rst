@@ -22,6 +22,16 @@ changed.
 What flucut reads
 -----------------
 
+The markers are a panel of sites and regions of surveillance interest.
+The panel is selective and versioned (``version`` in
+``metadata/markers.yaml``, shown in the JSON summary as
+``marker_panel_version`` and in the HTML report): it lists positions
+whose phenotype is established and that have a short conserved peptide
+beside them. It is not a comprehensive list of the positions of
+interest and not a risk-assessment tool. What a residue means depends on
+the subtype, the lineage and the host, so a value is a site to inspect,
+not a verdict on a virus.
+
 .. list-table::
    :header-rows: 1
    :widths: 14 8 16 24 38
@@ -37,6 +47,13 @@ What flucut reads
      - PB2, from the initiator methionine
      - lysine replicates in mammalian cells at their temperature;
        glutamate is the avian residue
+   * - ``PB2-631``
+     - PB2
+     - 631
+     - PB2, from the initiator methionine
+     - leucine is carried by the H5N1 viruses of cattle and raises the
+       activity of the polymerase in mammalian cells; methionine is the
+       usual residue
    * - ``PB2-701``
      - PB2
      - 701

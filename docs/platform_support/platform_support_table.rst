@@ -24,7 +24,7 @@
      - supported and measured: fragments
    * - Nine amino-acid markers
      - supported and measured: located reads restrict marker search to segment
-     - not applicable: nine markers are influenza A markers; B references have no marker anchors
+     - not applicable: the markers are influenza A markers; B references have no marker anchors
      - supported and measured: --markers off skips anchors
      - not applicable: influenza A markers; not useful for B sample
    * - HA cleavage site

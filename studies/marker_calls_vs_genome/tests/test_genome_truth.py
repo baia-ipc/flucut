@@ -104,13 +104,13 @@ def test_segments_are_found_by_the_header_or_the_order(tmp_path):
 
 def test_an_influenza_b_genome_has_no_marker_of_influenza_a(tmp_path):
   fasta = tmp_path / "b.fasta"
-  fasta.write_text(">x segment 4\n" + dna("MKNVPSIQSRGLFGAIAGFLE") + "\n")
+  fasta.write_text(">x segment 4\n" + dna("MKKLVLATGLRNSPNVPSIQSRGLFGAIAGFLE") + "\n")
   markers, site = g.load_definitions(
       os.path.join(os.path.dirname(__file__), "..", "..", "..", "metadata",
                    "markers.yaml"))
   rows = g.genome_rows("s", str(fasta), markers, site, "B")
   assert {r[2] for r in rows[:-1]} == {g.NOT_PLACEABLE}
-  assert rows[-1][1:3] == ["cleavage-site", "NVPSIQSR"]
+  assert rows[-1][1:3] == ["cleavage-site", "KLVLATGLRNSPNVPSIQSR"]
 
 
 def test_position_of_a_residue_marker():

@@ -78,6 +78,7 @@ void json_markers_write(json_writer_t *w, const counter_t *c) {
   assert(w != NULL);
   assert(c != NULL);
   const marker_counts_t *counts = counter_markers(c);
+  json_count_member(w, "marker_panel_version", PANEL_VERSION);
   json_member(w, "markers");
   json_open_block(w, '[');
   for (size_t i = 0; i < MARKER_N_MARKERS; i++) {

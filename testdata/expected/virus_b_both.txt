@@ -30,8 +30,8 @@ md5: d25197922c1aeeea8a457dcd759890dd
 @other_segment_primer simulated	fs:Z:+	fl:Z:b-m-uni3f	ol:Z:terminal	ml:Z:KX058884.1:15:+	fr:Z:b-hana-unir	or:Z:terminal	mr:Z:KX058884.1:1870:-	ct:Z:terminal_5p	tl:i:23	tr:i:10
 1871 ATTTTCTAATATCCA...GCTCTTGTTACTACT
 == summary.tsv ==
-output	reads_in	bases_in	reads_out	bases_out	both_ends	one_end	no_end	minus_strand	dimers	too_short	filtered	with_internal_match	split	cut_at_junction	cut_again	left_terminal	left_internal	left_unknown	right_terminal	right_internal	right_unknown	short_complete	out_terminal_5p	out_internal_5p	out_internal_3p	out_deletion	out_fragment	out_unplaced_amplicon	out_unplaced_fragment	cleavage_site	cleavage_reads	cleavage_support	cleavage_control	cleavage_multibasic	cleavage_verdict	pb2_627	pb2_701	pa_38	na_275	ha_226_228	m2_31	na_stalk	ns1_tail	pb1_f2	markers_attention
-reads-b	13	15718	11	15366	11	1	1	2	1	2	0	0	0	0	0	9	2	1	8	0	3	4	8	2	0	0	1	0	0	PLKLANGTKYRPPAKLLKER	6	0.8333	0.8333	0.0000	too few reads	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA
+output	reads_in	bases_in	reads_out	bases_out	both_ends	one_end	no_end	minus_strand	dimers	too_short	filtered	with_internal_match	split	cut_at_junction	cut_again	left_terminal	left_internal	left_unknown	right_terminal	right_internal	right_unknown	short_complete	out_terminal_5p	out_internal_5p	out_internal_3p	out_deletion	out_fragment	out_unplaced_amplicon	out_unplaced_fragment	cleavage_site	cleavage_reads	cleavage_support	cleavage_control	cleavage_multibasic	cleavage_verdict	pb2_627	pb2_631	pb2_701	pa_38	na_275	ha_226_228	m2_31	na_stalk	ns1_tail	pb1_f2	markers_attention
+reads-b	13	15718	11	15366	11	1	1	2	1	2	0	0	0	0	0	9	2	1	8	0	3	4	8	2	0	0	1	0	0	PLKLANGTKYRPPAKLLKER	6	0.8333	0.8333	0.0000	too few reads	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA
 == lengths.tsv ==
 output	group	length	reads
 reads-b	KX058884.1	20	1
@@ -185,6 +185,7 @@ reads-b	KX058884.1	1850	6
         {"protein": "PMNLANGTKYIPPAKLLKGR", "motif": "CCCATGAACCTGGCCAATGGAACCAAATATATACCGCCTGCAAAACTATTAAAGGGAAGG", "reads": 1, "share": 0.1667, "reads_as": "monobasic"}
       ]
     },
+    "marker_panel_version": 1,
     "markers": [],
     "primers": {
       "left": {"uni12r": 0, "b-pbs-unif": 0, "b-pa-unif": 0, "b-hana-unif": 11, "b-np-unif": 0, "b-m-uni3f": 1, "b-mg-uni3f": 0, "b-ns-uni3f": 0},
@@ -290,6 +291,7 @@ reads-b	KX058884.1	1850	6
           {"protein": "PMNLANGTKYIPPAKLLKGR", "motif": "CCCATGAACCTGGCCAATGGAACCAAATATATACCGCCTGCAAAACTATTAAAGGGAAGG", "reads": 1, "share": 0.1667, "reads_as": "monobasic"}
         ]
       },
+      "marker_panel_version": 1,
       "markers": [],
       "primers": {
         "left": {"uni12r": 0, "b-pbs-unif": 0, "b-pa-unif": 0, "b-hana-unif": 11, "b-np-unif": 0, "b-m-uni3f": 1, "b-mg-uni3f": 0, "b-ns-uni3f": 0},
