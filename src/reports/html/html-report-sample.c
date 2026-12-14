@@ -307,7 +307,7 @@ static void sites_table(html_writer_t *w, const report_t *r,
 static void write_sites(html_writer_t *w, const report_t *r,
     const counter_t *c) {
   markup_open(w, "section", "card sites");
-  html_tag_text(w, "h3", "Internal priming sites");
+  html_tag_text(w, "h3", "Putative internal priming sites");
   size_t n, total = counter_reads_analyzed(counter_reads(c));
   report_site_t *sites = report_sites(r->references, r->scheme, c, &n);
   n = report_select_sites(r->references, r->options->report_segment, sites,

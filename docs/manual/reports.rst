@@ -43,7 +43,7 @@ cleavage site, the numbers under the plots of the reads, the explanation
 of the tables; a click opens it) and what is a long list (the table of
 the samples of a large run, the strips of the HA in all samples) scrolls
 inside its own panel. A sample is a grid of panels: the reads, the
-internal priming sites and the bases by segment on the left, the segments
+putative internal priming sites and the bases by segment on the left, the segments
 and the lengths and qualities of the reads in the middle, and the
 subtypes, the cleavage site and the markers on the right. A small window
 (under 1000 pixels wide or 560 high) shows the panels one under the
@@ -211,7 +211,7 @@ samples points to the amplification; one low in a single sample points
 to that sample. The dots of the samples which cannot be judged are
 hollow.
 
-Nothing else is pooled across samples: coverage, internal priming sites
+Nothing else is pooled across samples: coverage, putative internal priming sites
 and amplicon lengths are those of each sample.
 
 HA in all samples
@@ -389,7 +389,7 @@ Without references
 ~~~~~~~~~~~~~~~~~~
 
 With ``-r off`` the read ends are not classified: there is no subtype,
-no segment and no internal priming site. The report has the reads by
+no segment and no putative internal priming site. The report has the reads by
 primers found, the reads written, the lengths of all complete amplicons
 (internal priming shows there as amplicons much shorter than their
 segment) and the read lengths and qualities.
@@ -429,7 +429,7 @@ report, in a documented format (version 1, described in
   references; each site with the primer which primed it), ``short_complete`` and ``complete_amplicons`` (with the
   histograms of the lengths).
 
-For example, the internal priming sites of each group with ``jq``::
+For example, the putative internal priming sites of each group with ``jq``::
 
    jq -r '.groups[] | .name as $g | .internal_sites[]? |
           [$g, .reference, .end, .primer, .position, .reads] | @tsv' \

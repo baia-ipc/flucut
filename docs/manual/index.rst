@@ -6,7 +6,7 @@ flucut removes the primers of the influenza A multisegment RT-PCR
 the assembly of the segments, e.g. with IRMA. It finds the primers at
 both ends of each read, in both orientations, also when a read begins
 inside a primer, and removes them by position. It recognises the reads
-started by a primer at an internal site of a segment (internal
+started by a primer at a putative internal site of a segment (internal
 priming), whose primer bases otherwise reach the consensus as false
 variants.
 

@@ -160,7 +160,7 @@ are put in their categories (5' terminal, internal priming at the 5'
 and at the 3' end, internal deletion, fragment, unplaced amplicon,
 unplaced fragment), written by category with
 ``--by-category``, and counted in the reports, with the segments, their
-coverage and the internal priming sites. The HA cleavage site and the
+coverage and the putative internal priming sites. The HA cleavage site and the
 fusion peptide are read as for influenza A: the anchor ``G..GAIAG``
 matches the ``GFFGAIAG`` of influenza B (:doc:`cleavage_site`).
 

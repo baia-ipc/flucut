@@ -22,6 +22,11 @@ real and is not. Such sites recur from run to run in a given set of
 sequences, so the false variant is reproducible, which makes it easy to
 mistake for a true one.
 
+flucut calls such a place a *putative* internal priming site: it sees
+reads that begin with the primer at a position inside a segment, but it
+cannot verify that the primer annealed there (a read can also begin
+there for another reason, such as a break of the template).
+
 What flucut does about it
 -------------------------
 
@@ -105,7 +110,7 @@ the references:
   the first (or last) 20 bases of each record with at most two errors,
   or the first (or last) base of a record which lacks it. A probe of a
   terminal end begins right there, give or take a base or two of read
-  errors, while the internal priming sites lie from about 20 bases
+  errors, while the putative internal priming sites lie from about 20 bases
   inside the segment on;
 - at an interior position: internal priming (``internal``); the tags
   ``ml``/``mr`` give the reference and the position;
@@ -293,7 +298,7 @@ primer); at a real junction the reference before the rest is unrelated
 to the flank. For example, on one R10 sample this keeps about 250 ends at
 recurrent internal sites of PB1, HA and M internal. Flanks shorter than
 eight bases are not taken, even when they agree with the terminus base by
-base: at internal sites they would make more ends terminal by mistake
+base: at putative internal sites they would make more ends terminal by mistake
 than they find junctions.
 
 The references are indexed by their k-mers (10-mers), so that the time
@@ -623,7 +628,7 @@ shorter amplicons. flucut writes their lengths to ``lengths.tsv``
   internally primed amplicons can be the majority;
 - without references, the peaks of the lengths are listed.
 
-For example, an amplicon primed at an internal site has the length from
+For example, an amplicon primed at a putative internal site has the length from
 that site to the end of the segment.
 
 Design notes
@@ -658,7 +663,7 @@ The cost of removing every primer
 .................................
 
 Removing the primer from every read removes the artefact without any
-reference, because a read started at an internal site looks exactly like
+reference, because a read started at a putative internal site looks exactly like
 a read of a real amplicon: the primer-derived bases are at its end. The
 cost is the termini: the consensus lacks the 12 and 13 bases under the
 primers. Nothing measured is lost, since in a normal amplicon those
@@ -707,7 +712,7 @@ Keeping only the 9 or 10 universal bases there is not possible: the
 bases which differ between the segments lie between the template and the
 universal terminus, so what is kept at an end is either the whole
 stretch of segment sequence under the primer or none of it. Whether
-influenza B also has an internal priming site of the kind the HA of
+influenza B also has a putative internal priming site of the kind the HA of
 influenza A has is not known: its primers are longer and tailed, so a
 chance match inside a segment is far less likely.
 
@@ -756,7 +761,7 @@ the reads, but whether the artefact reaches the consensus. A comparison
 of trimmers should therefore report, for each tool, the primer bases
 left at the ends of the reads, the template bases wrongly removed, the
 reads lost, and **the bases of the consensus which come from a primer**,
-at the termini and at internal priming sites, with the IRMA consensus of
+at the termini and at putative internal priming sites, with the IRMA consensus of
 the trimmed reads compared with the truth. A tool which trims only what
 it recognises as an adapter at the very start of a read, or which trims
 by sequence difference instead of by position, can leave the internal

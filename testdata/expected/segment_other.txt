@@ -299,7 +299,7 @@ reads	not_located	1700	5
 </html>
 <h2>reads</h2>
 <h3>Reads</h3>
-<h3>Internal priming sites</h3>
+<h3>Putative internal priming sites</h3>
 <h3>Bases by segment</h3>
 <h3>Markers (panel version 1)</h3>
 <h3>Segments</h3>

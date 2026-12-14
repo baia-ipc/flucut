@@ -282,7 +282,7 @@ These options are used with ``--references``.
 ``--report-segment <s>``
    Show in the HTML report only the references of one segment, given by
    its number (``1`` to ``8``) or its gene (e.g. ``HA``, in any case):
-   the internal priming sites, the complete amplicons and the coverage
+   the putative internal priming sites, the complete amplicons and the coverage
    are those of that segment only. For example, to look at the HA
    alone::
 

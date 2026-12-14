@@ -239,7 +239,7 @@ void plots_coverage(html_writer_t *w, const counter_t *c,
     double x = COV_LEFT + (double)site * inner / (double)(len - 1);
     svg_line(w, "site", x, COV_TOP - 2, x, bottom);
     char tip[160];
-    snprintf(tip, sizeof(tip), "internal priming site at %zu, primer %s",
+    snprintf(tip, sizeof(tip), "putative internal priming site at %zu, primer %s",
              site + 1, primer);
     bool right_half = site * 2 > len;
     html_open(w, "text");

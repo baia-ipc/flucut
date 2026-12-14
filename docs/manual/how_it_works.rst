@@ -72,7 +72,7 @@ used; from 4% on, 30% (3 errors in Uni12, 6 in the tailed Uni13). On reads simul
 error rates of 1, 2, 4, 8 and 12% (measured: 0.9, 1.7, 3.0, 5.0 and
 6.3%: the alignments with more errors than allowed are not found), 20%
 left few primer bases up to 4%; at 8 and 12%, 30% left 4 times fewer
-primer bases and 2 to 4 times fewer bases of the internal priming site
+primer bases and 2 to 4 times fewer bases of the putative internal priming site
 than 20%, at the cost of about 3 times more template bases removed
 (the step ``errors`` of ``benchmark/trimmers/run.sh``). The rule has two values and
 one threshold, measured once, before the trimming.
@@ -240,7 +240,7 @@ With ``--references``
    classified as a segment terminus; the tail and anything outside the
    primer are removed. This gives complete segment ends while the bases
    of a primer that differ from the template never reach the consensus at
-   an internal priming site. An end
+   a putative internal priming site. An end
    that is internally primed, or whose origin cannot be determined
    (cut when unsure), has its whole primer removed
    (:doc:`internal_priming`). The kept terminus bases are those of the

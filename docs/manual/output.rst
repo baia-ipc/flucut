@@ -136,7 +136,7 @@ A read has one category, the first of this list that applies:
 
 The single category does not hide the other end: the tags ``ol``,
 ``or`` and ``of`` give the origin of each end of every read, and the
-summary counts the ends by origin and the internal priming sites of each
+summary counts the ends by origin and the putative internal priming sites of each
 end, with the primer which primed each (:doc:`reports`, ``docs/json_summary.md``).
 
 The 5' end is the end with the Uni12-side primer (left), the 3' end the
@@ -358,7 +358,7 @@ in progress, if it has several groups. They contain the settings of the
 run and, for each group (a sample), its state and subtype, the reads by
 primers found and by origin, their lengths and qualities before and
 after the trimming, the segments with their depth, coverage by read
-origin and complete amplicons, and the internal priming sites. Each is
+origin and complete amplicons, and the putative internal priming sites. Each is
 written to a temporary file (suffix ``.tmp``) and then renamed.
 
 Messages

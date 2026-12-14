@@ -491,14 +491,14 @@ The markers near a segment terminus are reached by more of the reads
 searched than those in the middle of their segment (``PB2-627``,
 ``HA-226-228``, ``NA-275``). Samples with many defective genomes keep
 the two ends of a segment and lose the middle, and the markers in the
-middle are also the ones whose reads an internal priming site takes
+middle are also the ones whose reads a putative internal priming site takes
 away; the read counts reported say so. Refusing a read which shares no
 residue with the anchor costs few reads, except in a strain whose own
 anchor differs from that of every built-in reference: most of its reads
 are then refused at that marker, and the verdict rests on the rest.
 Reading a marker only from the bases flucut keeps costs reads only where
 the artefact was, for example where the anchor of ``PB2-627`` sits on an
-internal priming site of the Uni12 primer, which flucut reports in its
+putative internal priming site of the Uni12 primer, which flucut reports in its
 own table of internal priming.
 
 What the markers do not do

@@ -45,7 +45,7 @@ The consensus
 Two genomes were simulated: a circulating H5N1 virus close to the
 built-in references (90-98.5% identical) and a genome far from them
 (A/Puerto Rico/8/1934 with the HA of A/chicken/Cambodia/X0815302/2013,
-84-92%). Both HA carry the Uni12-like internal priming site. 3200 reads
+84-92%). Both HA carry the Uni12-like putative internal priming site. 3200 reads
 per set (400 per segment, 60% of the HA reads started at the internal
 site, random flanks of 0-40 bases at each end, about 4% errors), five
 seeds, assembled by IRMA 1.4.0 (FLU-minion) with the reference
@@ -58,7 +58,7 @@ elongation:
   about 200 bases short at the segment ends (25 per segment lie under
   the primers), and so does flucut with ``-r off``;
 - every tool which removes the primers gives the template codon ATA at
-  the internal site; on the far genome the untrimmed reads give the
+  the putative internal site; on the far genome the untrimmed reads give the
   primer's AAA in 4 of 5 seeds.
 
 The reads
@@ -88,7 +88,7 @@ sequence found anywhere in a read: the PA of this virus carries one with
 a single mismatch from Uni12, and every full-length PA read is cut
 there. On reads which begin with the primer, anchored cutadapt removes
 fewer template bases than flucut (168 against 1056) and leaves more
-primer bases at the internal site (108 against 17).
+primer bases at the putative internal site (108 against 17).
 
 Reads with barcodes
 -------------------

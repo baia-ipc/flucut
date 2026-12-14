@@ -391,7 +391,7 @@ reads-two-subtypes	NC_004908.1	1700	9
 </html>
 <h2>reads-two-subtypes</h2>
 <h3>Reads</h3>
-<h3>Internal priming sites</h3>
+<h3>Putative internal priming sites</h3>
 <h3>Bases by segment</h3>
 <h3>HA and NA subtypes in the reads</h3>
 <h3>HA cleavage site</h3>
