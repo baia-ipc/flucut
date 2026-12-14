@@ -79,6 +79,11 @@ run_one() {
     ln -s "$earlier" "$out"
     return
   fi
+  # a sample already read is kept; one being read by another runner of
+  # the same output directory (on another machine) is left to it
+  [ -s "$out/flucut_summary.json" ] && return 0
+  mkdir -p "$(dirname "$out")"
+  mkdir "$out.lock" 2>/dev/null || return 0
   rm -rf "$out"
   mkdir -p "$out"
   # shellcheck disable=SC2086
@@ -86,6 +91,7 @@ run_one() {
     "$reads_1" ${reads_2:+"$reads_2"}
   # the calls are in the summary: the trimmed reads are not needed
   find "$out" -name '*.fastq.gz' -delete
+  rmdir "$out.lock"
 }
 export -f run_one
 

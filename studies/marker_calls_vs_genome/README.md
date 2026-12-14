@@ -36,7 +36,7 @@ code/studies/marker_calls_vs_genome/run.sh \
 |---|---|
 | `truth` | `work/expected.tsv`: the expected value of each marker, for each genome |
 | `positions` | `results/marker_positions.tsv`: where each marker lies on its segment in each genome (first and last base of the value read, counted from 1) |
-| `run` | flucut on each sample (`JOBS` at a time, `THREADS` each); its summary and log are kept in `work/flucut/<sample>/`; `results/flucut_build.tsv` gives its version and checksum |
+| `run` | flucut on each sample (`JOBS` at a time, `THREADS` each); its summary and log are kept in `work/flucut/<sample>/`; a sample already read is kept, and the step can be started on several machines at once (the output directory must be on a shared file system): each takes the samples no other is reading; `results/flucut_build.tsv` gives its version and checksum |
 | `compare` | `marker_calls.tsv` and `subtype_calls.tsv` |
 | `summary` | the tables below |
 
