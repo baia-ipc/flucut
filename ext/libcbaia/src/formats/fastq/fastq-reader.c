@@ -55,7 +55,7 @@ static fastq_reader_t* open_reader(const char *filename, Logger *logger) {
 
 fastq_reader_t* fastq_reader_new(const char *filename, Logger *logger) {
   fastq_reader_t *self = open_reader(filename, logger);
-  lprintf(logger, LOG_INFO, "Reading %s\n", filename);
+  lprintf(logger, LOG_DEBUG, "Reading %s\n", filename);
   return self;
 }
 

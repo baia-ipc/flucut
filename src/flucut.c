@@ -194,7 +194,7 @@ static void trim_group(const options_t *opts, const trimmer_config_t *config,
   }
   for (size_t j = 0; j < g->n_files; j++) {
     if (g->n_files > 1)
-      lprintf(logger, LOG_PHASE, "Trimming %s...\n", g->files[j]);
+      lprintf(logger, LOG_DEBUG, "Trimming %s...\n", g->files[j]);
     worker_process_file(workers, opts->threads, g->files[j], out, counts,
                         logger);
   }
