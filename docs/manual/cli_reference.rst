@@ -360,20 +360,23 @@ their kind:
   ``Trimming run1/barcode01.fastq.gz (1 of 3)...``, or ``Trimming
   barcode01, 12 files (1 of 3)...`` for a directory), and, at the end,
   the reads written for each output and the reports;
-- ``WARNING`` (magenta): something to look at, e.g. complete amplicons
-  shorter than the closest reference (below 90% of its length: internal
-  priming or deletions; with ``-r``), named by their segment when the
-  reference says it, as in ``HA segment: 4 of 9 complete amplicons
-  shorter than the closest reference (NC_004908.1, 1714 bases)``, or
-  files of reads ignored beside the barcode directories;
+- ``WARNING`` (magenta): something to look at, e.g. the reads of a
+  segment which fit no reference of the set, or files of reads ignored
+  beside the barcode directories;
 - ``ERROR`` (red): the program stops;
 - with ``-v``, also ``PARAM`` (blue: the values of the options),
-  ``PHASE`` (bright yellow: the steps, e.g. the trimming of each file
-  of a directory)
+  ``PHASE`` (bright yellow: the steps, e.g. writing the reports)
   and ``INFO`` (yellow: the scheme and its primers, the input groups,
-  the references read, the internally primed ends, the lengths of the
-  amplicons without references, the tables written).
+  the references read, the internally primed ends, the complete
+  amplicons shorter than the closest reference (below 90% of its
+  length: internal priming or deletions; with ``-r``), named by their
+  segment when the reference says it, as in ``HA segment: 4 of 9
+  complete amplicons shorter than the closest reference (NC_004908.1,
+  1714 bases)``, the lengths of the amplicons without references, the
+  tables written).
 
 Without ``-v``, a run thus prints a green line when the trimming of each
 sample starts and, at the end, one for each output, the warnings if any,
-and a green line for the reports.
+and a green line for the reports. What was found in each sample (internal
+priming, deletions, subtype, cleavage site, markers) is in the dashboard,
+and the main findings are also printed with ``-v``.

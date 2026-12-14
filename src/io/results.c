@@ -231,7 +231,7 @@ static size_t write_lengths(const lengths_t *l, const fasta_t *refs,
     char seg[32] = "";
     if (segment > 0)
       snprintf(seg, sizeof(seg), "%s segment: ", segments_gene(segment));
-    lprintf(logger, LOG_WARN, "%s: %s%zu of %zu complete amplicons "
+    lprintf(logger, LOG_INFO, "%s: %s%zu of %zu complete amplicons "
             "shorter than the closest reference (%s, %zu bases), most at "
             "%zu-%zu bases: internal priming or deletions\n", path, seg,
             s.short_count, s.total, name, refs->records[g].seq_len,
