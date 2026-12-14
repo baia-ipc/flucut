@@ -5,9 +5,9 @@ SUCCESS | Dashboard: OUTDIR/flucut_dashboard.html (open it in a web browser to f
 SUCCESS | Trimming testdata/reads.fastq (1 of 2)...
 SUCCESS | Trimming testdata/deletion.fastq (2 of 2)...
 SUCCESS | OUTDIR/reads.{terminal_5p,internal_5p,internal_3p,deletion,fragment,unplaced_amplicon,unplaced_fragment}.fastq.gz: 10 of 12 reads written (10 with both primers, 1 with one, 1 with none; 2 too short, of which 1 dimers)
-WARNING | OUTDIR/reads.{terminal_5p,internal_5p,internal_3p,deletion,fragment,unplaced_amplicon,unplaced_fragment}.fastq.gz: HA segment: 4 of 9 complete amplicons shorter than the closest reference (NC_004908.1, 1714 bases), most at 1000-1009 bases: internal priming or deletions
+SUCCESS | OUTDIR/reads.{terminal_5p,internal_5p,internal_3p,deletion,fragment,unplaced_amplicon,unplaced_fragment}.fastq.gz: HA segment: 4 of 9 complete amplicons shorter than the closest reference (NC_004908.1, 1714 bases), most at 1000-1009 bases: internal priming or deletions
 SUCCESS | OUTDIR/deletion.{terminal_5p,internal_5p,internal_3p,deletion,fragment,unplaced_amplicon,unplaced_fragment}.fastq.gz: 4 of 2 reads written (2 with both primers, 0 with one, 0 with none; 0 too short, of which 0 dimers)
-WARNING | OUTDIR/deletion.{terminal_5p,internal_5p,internal_3p,deletion,fragment,unplaced_amplicon,unplaced_fragment}.fastq.gz: HA segment: 2 of 2 complete amplicons shorter than the closest reference (NC_004908.1, 1714 bases), most at 550-559 bases: internal priming or deletions
+SUCCESS | OUTDIR/deletion.{terminal_5p,internal_5p,internal_3p,deletion,fragment,unplaced_amplicon,unplaced_fragment}.fastq.gz: HA segment: 2 of 2 complete amplicons shorter than the closest reference (NC_004908.1, 1714 bases), most at 550-559 bases: internal priming or deletions
 SUCCESS | Reports written: OUTDIR/flucut_report.html, OUTDIR/flucut_dashboard.html, OUTDIR/flucut_summary.json
 == deletion.deletion.fastq.gz ==
 md5: 043dcdf4dbbadedc0c94cd6f4eaf8493
@@ -80,7 +80,7 @@ deletion	NC_004908.1	550	2
 {
   "format": 1,
   "program": "flucut",
-  "version": "1.0rc1",
+  "version": "1.0rc2",
   "updated": "DATE",
   "running": false,
   "command": "bin/flucut -o OUTDIR --by-category -r testdata/ref-ha.fasta testdata/reads.fastq testdata/deletion.fastq",

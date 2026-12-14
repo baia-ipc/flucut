@@ -3,7 +3,7 @@ exit status: 0
 WARNING | Primer scheme uni12-mbt13+ibv-ga2 (-s auto): too few read ends with a conserved terminus: the default is used, in the first 12 reads of testdata/reads.fastq; left end: 10 read ends with the terminus, too few; right end: 9 read ends with the terminus, too few
 SUCCESS | Trimming testdata/reads.fastq...
 SUCCESS | OUTDIR/reads.fastq.gz: 10 of 12 reads written (10 with both primers, 1 with one, 1 with none; 1 too short, of which 1 dimers)
-WARNING | OUTDIR/reads.fastq.gz: HA segment: 4 of 9 complete amplicons shorter than the closest reference (NC_004908.1, 1714 bases), most at 1000-1009 bases: internal priming or deletions
+SUCCESS | OUTDIR/reads.fastq.gz: HA segment: 4 of 9 complete amplicons shorter than the closest reference (NC_004908.1, 1714 bases), most at 1000-1009 bases: internal priming or deletions
 SUCCESS | Reports written: OUTDIR/flucut_report.html, OUTDIR/flucut_dashboard.html, OUTDIR/flucut_summary.json
 == reads.fastq.gz ==
 md5: 28728b3022e15ef060b0a4a9f5c4cc41
@@ -40,7 +40,7 @@ reads	NC_004908.1	1700	5
 {
   "format": 1,
   "program": "flucut",
-  "version": "1.0rc1",
+  "version": "1.0rc2",
   "updated": "DATE",
   "running": false,
   "command": "bin/flucut -o OUTDIR --unplaced filter -r testdata/ref-ha.fasta testdata/reads.fastq",
