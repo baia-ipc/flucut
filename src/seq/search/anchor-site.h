@@ -77,17 +77,6 @@ size_t anchor_peptide_occurrences(const char *seq, size_t seq_len,
     const char *peptide, long *first);
 
 /*
-   Whether the <len> bases at <nt>, read in frame from their first
-   base, code for <peptide> ('.' matches any residue) but for at most
-   one residue, which a sequencing error can change. A match of the
-   anchor within the errors of a read says that its bases are near the
-   anchor's; this says that they still code for the peptide, which is
-   what a stretch of another gene near enough to the anchor does not.
-*/
-bool anchor_window_codes_for(const char *nt, size_t len,
-    const char *peptide);
-
-/*
    Whether the bases of <self> are found nowhere else in the <seq_len>
    bases of <seq> than at <pos>, within <max_error_rate> of its length
    as errors, which is how it is searched in a read. That the peptide

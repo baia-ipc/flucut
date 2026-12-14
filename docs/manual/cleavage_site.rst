@@ -92,13 +92,12 @@ What reaches the site differs between the platforms:
   reference it lies on, or with that of the chosen reference when its
   own has no anchor.
 * with ``-p illumina``, a read is a fragment of an amplicon. A fragment
-  which covers the site carries no primer, so it has no category and is
-  not located at all. flucut therefore searches **every read** with the
-  anchor of the chosen HA reference, and the anchor itself says which
-  ones cover the site. The anchor is searched as bases, with errors
-  allowed, so a read of another gene can match it by chance; a read is
-  counted only if its bases at the anchor code for the fusion peptide, but
-  for one residue.
+  which covers the site carries no primer, so it has no category.
+  flucut therefore searches **every read located on an HA reference** with
+  the anchor of that reference, and the anchor itself says which ones
+  cover the site. A read of another segment is not searched, whatever its
+  bases: the anchor is searched with errors allowed, and a stretch of
+  another gene can be near enough to it.
 * with either platform, every read is compared with the site of the HA
   reference chosen for the sample, the one its HA row in the report
   names.

@@ -265,9 +265,13 @@ static size_t piece_bounds(const amplicon_t *a, long cut, long *bounds) {
      the sample are searched, each with the anchor of the HA reference
      it lies on (that of the sample's reference where its own has none);
    - a read of a fragment (Illumina) which covers the site carries no
-     primer, so it has no category and is not located at all: every read
-     is searched with the anchor of the sample's reference, and the
+     primer, so it has no category: every read located on an HA reference
+     is searched, with the anchor of the HA reference it lies on, and the
      anchor itself says which ones cover the site.
+
+   In either case only a read located on an HA reference is searched: a
+   read of another segment cannot carry the site, however near its bases
+   are to the anchor.
 
    Every read is compared with the site of the HA reference chosen for
    the sample, whichever reference it lies on.
@@ -277,14 +281,13 @@ static void read_cleavage_site(trimmer_t *self, const char *seq, size_t len,
   if (self->cleavage == NULL)
     return;
   const cleavage_reference_t *site = self->cleavage;
-  if (!self->config->illumina) {
-    if (!cover->located || category != READ_CATEGORY_TERMINAL_5P)
-      return;
-    site = cleavage_anchors_of_read(self->config->cleavage, self->cleavage,
-                                    (long)cover->ref);
-    if (site == NULL)
-      return;
-  }
+  if (!cover->located ||
+      (!self->config->illumina && category != READ_CATEGORY_TERMINAL_5P))
+    return;
+  site = cleavage_anchors_of_read(self->config->cleavage, self->cleavage,
+                                  (long)cover->ref);
+  if (site == NULL)
+    return;
   counter_set_cleavage_reference(counts, self->cleavage->aa,
                                  self->cleavage->fusion);
   counter_add_cleavage_searched(counts);
@@ -295,18 +298,10 @@ static void read_cleavage_site(trimmer_t *self, const char *seq, size_t len,
                    self->config->probe_error_rate, &hit))
     return;
   char window[CLEAVAGE_SITE_NT + 1];
-  /* a fragment read is searched whole, and the bases of another gene
-     can be near enough to the anchor to be found: only a read whose
-     bases at the anchor code for the fusion peptide is counted */
-  bool fusion = anchor_bases_at(&hit, seq, len, CLEAVAGE_ANCHOR_NT, window);
-  if (self->config->illumina &&
-      !(fusion && anchor_window_codes_for(window, CLEAVAGE_ANCHOR_NT,
-                                          CLEAVAGE_FUSION_PEPTIDE)))
-    return;
-  if (fusion)
-    counter_add_cleavage_fusion(counts, window);
   if (anchor_bases_before(&hit, seq, len, CLEAVAGE_SITE_NT, window))
     counter_add_cleavage(counts, window);
+  if (anchor_bases_at(&hit, seq, len, CLEAVAGE_ANCHOR_NT, window))
+    counter_add_cleavage_fusion(counts, window);
   for (size_t i = 0; i < CLEAVAGE_N_CONTROLS; i++)
     if (anchor_bases_after(&hit, seq, len, i * CLEAVAGE_SITE_NT,
                            CLEAVAGE_SITE_NT, window))

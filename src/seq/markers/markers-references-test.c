@@ -2,7 +2,6 @@
 
 #include <stdio.h>
 #include <string.h>
-#include "anchor-site.h"
 #include "cleavage-site.h"
 #include "marker-read.h"
 #include "markers-references-test.h"
@@ -212,26 +211,9 @@ static void test_cleavage_references(void) {
   reference_index_delete(ix);
 }
 
-/* the bases at the anchor of a read must still code for the fusion
-   peptide, but for one residue; those of another gene near enough to the
-   anchor do not */
-static void test_window_codes_for_the_peptide(void) {
-  /* GLFGAIAG, then the same with one residue changed (G to S at the
-     fourth), then another gene's bases */
-  test_assert(anchor_window_codes_for("GGACTGTTTGGGGCTATAGCAGGC", 24,
-                                      "G..GAIAG"));
-  test_assert(anchor_window_codes_for("GGACTGTTTAGCGCTATAGCAGGC", 24,
-                                      "G..GAIAG"));
-  test_assert(!anchor_window_codes_for("GCTTTGTCCAAAATGCCCTAAGTG", 24,
-                                       "G..GAIAG"));
-  test_assert(!anchor_window_codes_for("GGACTGTTTGGGGCTATAGC", 20,
-                                       "G..GAIAG"));
-}
-
 void markers_references_test(void) {
   test_sibling_references();
   test_anchor_of_another_reference();
   test_anchor_of_the_same_type();
   test_cleavage_references();
-  test_window_codes_for_the_peptide();
 }
