@@ -385,7 +385,7 @@ the included ones
 
 A manuscript describing flucut is in preparation: *flucut: fast and accurate
 quality control and preprocessing for influenza whole-genome amplicon
-sequencing* (Gonnella, Siegers, Karlsson).
+sequencing* (Gonnella, Siegers, Chhay, Karlsson).
 
 ## License
 
